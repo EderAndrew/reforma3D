@@ -300,9 +300,20 @@ plano). Identificadores: `FR` (funcional), `SEC` (segurança/privacidade), `NFR`
   primeiro plano quando aplicável.
 - **FR-031**: A aplicação DEVE estabelecer convenções documentadas para tipografia, espaçamento,
   bordas, raios, sombras, estados de interação (hover, ativo, desabilitado), foco e contraste.
-- **FR-032**: A identidade visual inicial DEVE ser minimalista, elegante e neutra, apenas em tema claro,
-  e estruturada para receber o design futuro (Figma) por substituição de tokens, sem reescrever
-  componentes.
+- **FR-032**: A identidade visual inicial DEVE ser a do **design Reforma3D no Figma** (protótipo
+  "Planejamento Residencial 3D"): paleta, fonte, raios e sombras, apenas em tema claro. O design entra
+  **somente como tokens** (variáveis CSS do tema shadcn/ui), e os componentes vêm da CLI do shadcn/ui.
+  Uma mudança futura de design DEVE ser feita substituindo tokens, sem reescrever componentes. As
+  telas do protótipo (landing, wizard de importação, editor) estão fora do escopo desta spec.
+- **FR-035**: Quando um valor do design reprovar no FR-034, DEVE ser aplicado o menor ajuste que
+  atenda ao WCAG 2.2 AA, com o valor original e o ajustado registrados lado a lado na documentação do
+  design system. A acessibilidade prevalece sobre a fidelidade ao design (Constitution, Princípio VII).
+- **FR-036**: As referências do design ficam em `docs/design/`: capturas de tela do protótipo em
+  `docs/design/references/` e os tokens extraídos do export do Figma (`docs/design/figma-tokens.css`). Tudo vem acompanhado
+  de registro de procedência (arquivo de origem, data, o que foi extraído). As capturas são
+  **referência de direção visual**, não especificação exata: as telas reais são definidas pelas specs
+  de cada funcionalidade e PODEM divergir delas. Os tokens extraídos, sim, são normativos. Código de
+  aplicação gerado pela ferramenta de design NÃO DEVE ser versionado nem executado.
 - **FR-033**: Somente os componentes de interface necessários para a página de diagnóstico DEVEM ser
   adicionados.
 - **FR-034**: Superfícies convencionais DEVEM buscar WCAG 2.2 AA: contraste mínimo de 4.5:1 para texto
@@ -557,21 +568,22 @@ Obrigatórias de decidir em `/speckit-plan` (não são escolhas desta spec):
   SEC-031); política de fixação de ações da CI (SEC-042).
 - **D-06**: Lista de navegadores/versões suportados e estratégia de testes gráficos em CI headless
   (FR-073, FR-102, EC-15).
-- **D-07**: Valores concretos dos tokens visuais, fontes e escalas (FR-030 a FR-032).
+- **D-07**: Mapeamento dos valores do design exportado do Figma para os tokens do shadcn/ui, ajustes de
+  contraste (FR-035), fonte, escalas e paleta da cena de diagnóstico (FR-030 a FR-036).
 - **D-08**: Estratégia de renderização sob demanda e de carregamento sob demanda da cena (FR-080,
   FR-082).
 - **D-09**: Quais ADRs efetivamente criar (FR-123).
 
 ### Conformidade com a Constitution e Inconsistências Identificadas
 
-- **C-1 — Unidade canônica interna.** A Constitution (Sync Impact Report, TODO; Princípio III) determina
-  que a unidade canônica DEVE ser decidida por ADR "no primeiro plano técnico". Esta spec é o primeiro
-  plano técnico, mas exclui explicitamente domínio geométrico e medidas.
-  **Decisão (2026-12-11, responsável pelo produto):** a ADR da unidade canônica é **adiada** para a
-  primeira spec que introduza medidas (geometria ou plantas), em respeito ao Princípio I (YAGNI) e ao
-  escopo desta spec. O plano da SPEC-001 DEVE registrar essa divergência com o TODO constitucional, e o
-  TODO DEVERIA ser ajustado posteriormente via `/speckit-constitution`. Nenhum código desta spec DEVE
-  assumir uma unidade de medida de domínio.
+- **C-1 — Unidade canônica interna.** A Constitution 1.0.0 previa, num TODO da ratificação, decidir a
+  unidade canônica por ADR "no primeiro plano técnico". Esta spec é o primeiro plano técnico, mas
+  exclui domínio geométrico e medidas.
+  **Decisão (2026-12-11, responsável pelo produto):** a ADR é adiada para a primeira spec que
+  introduza medidas (geometria ou plantas), em respeito ao Princípio I (YAGNI).
+  **Resolvida** pela emenda **Constitution 1.0.1** (Princípio III): a ADR é exigida na primeira
+  especificação que introduza medidas de domínio. Não há mais divergência. Nenhum código desta spec
+  DEVE assumir uma unidade de medida de domínio.
 - **C-2 — Template de spec sem seção de segurança.** Tratado conforme a Constitution: controles
   registrados em "Security & Privacy Requirements" e "Edge Cases".
 - **C-3 — Estrutura herdada do template.** A Constitution manda tratar `apps/docs`,
@@ -582,9 +594,12 @@ Obrigatórias de decidir em `/speckit-plan` (não são escolhas desta spec):
 - **C-4 — Versões já fixadas no template.** O repositório já fixa versões de runtime, gerenciador de
   pacotes, TypeScript e framework web. A solicitação proíbe versões experimentais sem aprovação; o
   plano DEVE confirmar a estabilidade e o suporte oficial de cada uma ou propor alteração (D-01).
-- **C-5 — Ferramenta de design.** A Constitution registra como TODO a confirmação entre Figma e Stitch;
-  a solicitação cita Figma. Esta spec apenas exige que os tokens permitam receber o design futuro,
-  independentemente da ferramenta (FR-032).
+- **C-5 — Ferramenta de design.** A Constitution 1.0.0 deixava em aberto, num TODO, a escolha entre
+  Figma e Stitch.
+  **Decisão (2026-12-11, responsável pelo produto):** a ferramenta é o **Figma**. O design Reforma3D
+  (protótipo no Figma Make) é a identidade visual inicial, aplicada só como tokens (FR-032, FR-036).
+  **Resolvida** pela emenda **Constitution 1.0.1** (Princípio VII), que adota o Figma como
+  ferramenta de design.
 - **C-6 — Prioridades.** O template pede histórias priorizadas e independentes; a solicitação define
   todas como P1. Mantido P1 em todas, pois a fundação só é estável com todas atendidas (Princípio I);
   a independência é preservada no teste de cada história.
@@ -671,3 +686,6 @@ infraestrutura de produção; cache remoto de build.
 - A evidência da validação gráfica real (FR-102) pode ser manual (captura ou gravação em navegador
   compatível), dado que runners de CI geralmente não possuem GPU.
 - `apps/docs` do template será removida (C-3), salvo decisão contrária no plano.
+- O código do Figma Make foi exportado em 2026-12-11. Dele foram extraídos só os tokens, a fonte e o
+  logo (recriado em SVG) para `docs/design/`. O app gerado fica fora do repositório.
+- A fonte da interface é a Inter (pesos 400, 500, 600, 650 e 700), confirmada pelo export.

@@ -38,6 +38,7 @@ The project constitution at `.specify/memory/constitution.md` overrides specs, p
 Constitution → `/speckit-specify` → `/speckit-clarify` (if needed) → `/speckit-plan` → `/speckit-tasks` → `/speckit-analyze` (required before implement) → `/speckit-implement` → validate (quality gates + `/speckit-converge`).
 
 - No relevant feature is implemented without a spec. Significant architecture decisions go in ADRs under `docs/adr/`: DB/backend, AI provider, geometry model, canonical unit, persistence, auth, queues, payments.
+- Feature artifacts live in `specs/NNN-short-name/` (`spec.md`, then `plan.md`, `tasks.md`, `checklists/`). The active feature is the one named in `.specify/feature.json`, which currently points to `specs/001-project-foundation` (SPEC-001, which has a spec but no plan yet). The skills drive helper scripts in `.specify/scripts/bash/` and templates in `.specify/templates/`. `docs/adr/` does not exist yet.
 - Plans run a "Constitution Check" against Principles I–X before Phase 0 and after Phase 1.
 - When the tasks template marks tests as "OPTIONAL", the constitution still requires tests for critical domain rules. Specs must record their security/privacy controls under Requirements/Edge Cases, because the spec template has no dedicated section for them.
 - Done means acceptance criteria met, tests passing, and lint + typecheck + build passing. Never claim tests pass without running them. Never add dependencies without justification.
