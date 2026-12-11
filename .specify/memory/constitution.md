@@ -1,49 +1,44 @@
 <!--
 SYNC IMPACT REPORT
 ==================
-Version change: (template sem versão) → 1.0.0
-Bump rationale: ratificação inicial — primeira versão normativa do projeto.
+Version change: 1.0.0 → 1.0.1
+Bump rationale: PATCH — resolução de dois TODOs da ratificação, sem alterar princípios. Esclarece
+quando a ADR da unidade canônica é exigida e qual é a ferramenta de design.
 
-Princípios definidos (placeholders do template → título):
-  [PRINCIPLE_1_NAME] → I. Simplicidade e Arquitetura Progressiva (NÃO NEGOCIÁVEL)
-  [PRINCIPLE_2_NAME] → II. Domínio Independente e Fonte Única de Verdade
-  [PRINCIPLE_3_NAME] → III. Precisão Geométrica e Cálculos Determinísticos
-  [PRINCIPLE_4_NAME] → IV. Inteligência Artificial como Intérprete Não Confiável
-  [PRINCIPLE_5_NAME] → V. Security by Design (NÃO NEGOCIÁVEL)
-  (adicionados)      → VI. Privacy by Design e LGPD
-                       VII. Experiência do Usuário, Acessibilidade e Estética
-                       VIII. Qualidade de Código e Contratos Tipados
-                       IX. Testabilidade e Evidência
-                       X. Desenvolvimento Orientado a Especificações (NÃO NEGOCIÁVEL)
+Princípios modificados (sem renomear):
+  III. Precisão Geométrica e Cálculos Determinísticos — a ADR da unidade canônica é exigida na
+       primeira spec que introduza medidas de domínio (antes: "no primeiro plano técnico", só no
+       TODO). Decisão do responsável pelo produto em 2026-12-11 (SPEC-001, C-1).
+  VII. Experiência do Usuário, Acessibilidade e Estética — Figma confirmado como ferramenta de
+       design (antes: TODO "Figma ou Stitch"). Decisão do responsável pelo produto em 2026-12-11
+       (SPEC-001, C-5).
 
-Seções adicionadas:
-  [SECTION_2_NAME] → Restrições Tecnológicas e Operacionais
-  [SECTION_3_NAME] → Fluxo de Desenvolvimento e Quality Gates
-  Governance       → preenchida (supremacia, emendas, versionamento, revisão de conformidade)
-
+Seções adicionadas: nenhuma.
 Seções removidas: nenhuma.
 
-Templates dependentes (verificados, NÃO modificados — o escopo deste comando é só a constitution):
-  ✅ .specify/templates/plan-template.md — "Constitution Check" deriva gates deste arquivo
-     em tempo de execução; tabela "Complexity Tracking" é compatível com o Princípio I.
-  ⚠ .specify/templates/spec-template.md — não possui seção dedicada a segurança/privacidade;
-     o Princípio V exige que cada spec identifique os controles aplicáveis. Até um preset/override
-     ser criado, os controles DEVEM ser registrados em "Requirements" e "Edge Cases".
-  ⚠ .specify/templates/tasks-template.md — declara testes como "OPTIONAL"; conflita com o
-     Princípio IX (regras de domínio críticas exigem testes automatizados). Ao gerar tasks,
-     prevalece esta constitution.
-  ✅ .specify/templates/checklist-template.md — sem conflitos.
+Templates dependentes (verificados, NÃO modificados):
+  ✅ .specify/templates/plan-template.md — sem impacto.
+  ✅ .specify/templates/spec-template.md — sem impacto (lacuna de seção de segurança segue
+     registrada desde 1.0.0).
+  ✅ .specify/templates/tasks-template.md — sem impacto (conflito "tests OPTIONAL" segue
+     registrado desde 1.0.0).
+  ✅ .specify/templates/checklist-template.md — sem impacto.
 
-TODOs / itens que exigem aprovação humana:
-  - Unidade canônica interna (Princípio III) — DEVE ser decidida por ADR no primeiro plano técnico.
+Artefatos alinhados por esta emenda:
+  ✅ specs/001-project-foundation/{spec.md, plan.md} — C-1 e C-5 já registram essas decisões.
+
+TODOs resolvidos:
+  - Unidade canônica interna (momento da ADR) — resolvido acima.
+  - Ferramenta de design (Figma ou Stitch) — resolvido: Figma.
+  - Divergência da estrutura do template (apps/docs, eslint-config, typescript-config) — tratada
+    no plano da SPEC-001 (research R-05), efetivada na implementação.
+
+TODOs remanescentes (exigem aprovação humana):
   - Representação monetária (centavos inteiros vs. biblioteca decimal) — ADR no plano de orçamento.
-  - Ferramenta de design (§35 original cita Figma; o ambiente também possui Stitch) — confirmar.
-  - Etapa "Validate" do fluxo Spec Kit não possui comando nativo — mapeada para Quality Gates
-    + /speckit-converge; confirmar.
-  - "Revisão de código" e "PRs" (controle de versão) — definir como aplicar com time de uma
-    pessoa (ex.: auto-revisão assistida + checagens automatizadas).
-  - Estado atual do repositório diverge da estrutura conceitual (apps/docs, packages/eslint-config
-    e packages/typescript-config do template create-turbo) — tratar no plano da Fundação.
+  - Etapa "Validate" do fluxo Spec Kit sem comando nativo — mapeada para Quality Gates +
+    /speckit-converge; confirmar.
+  - "Revisão de código" e "PRs" com time de uma pessoa — a SPEC-001 adota auto-revisão assistida
+    + CI obrigatória; confirmar como regra geral.
 -->
 
 # Reforma3D Constitution
@@ -125,6 +120,9 @@ como ele é desenhado.*
 
 - O sistema DEVE usar o sistema métrico, com uma **unidade canônica interna documentada** (por
   ADR) e conversões explícitas; NÃO DEVE realizar arredondamentos intermediários desnecessários.
+  A ADR da unidade canônica DEVE ser criada na **primeira especificação que introduza medidas de
+  domínio** (geometria, plantas ou dimensões de objetos); até lá, nenhum código DEVE assumir uma
+  unidade de medida de domínio.
 - Tolerâncias geométricas DEVEM ser definidas e documentadas. O sistema DEVE diferenciar a
   precisão matemática da precisão das medidas fornecidas.
 - Valores `NaN`, `Infinity`, dimensões não positivas ou coordenadas fora dos limites
@@ -276,9 +274,9 @@ impacto de segurança física, não apenas digital.*
   consistência entre interfaces.
 - A interface DEVE ter identidade visual própria e consistente, usando shadcn/ui, Tailwind CSS,
   design tokens, componentes reutilizáveis, estados visuais consistentes e Lucide Icons.
-  modern-web-guidance PODE ser usado como referência complementar. Artefatos de design (ex.:
-  Figma) orientam a implementação, mas NÃO substituem requisitos de acessibilidade, segurança ou
-  viabilidade técnica.
+  modern-web-guidance PODE ser usado como referência complementar. A ferramenta de design adotada
+  é o **Figma**. Artefatos de design orientam a implementação, mas NÃO substituem requisitos de
+  acessibilidade, segurança ou viabilidade técnica.
 - Interfaces convencionais DEVEM buscar conformidade com **WCAG 2.2 nível AA**: contraste
   adequado, navegação por teclado quando aplicável, foco visível, labels acessíveis, mensagens de
   erro compreensíveis, nenhuma informação comunicada apenas por cor, respeito a
@@ -525,4 +523,4 @@ possui evidências de funcionamento. **Implementado mas não validado não é co
   comprovada; a segurança está presente em todas as fases. **Construir. Validar. Estabilizar.
   Expandir.**
 
-**Version**: 1.0.0 | **Ratified**: 2026-12-11 | **Last Amended**: 2026-12-11
+**Version**: 1.0.1 | **Ratified**: 2026-12-11 | **Last Amended**: 2026-12-11
