@@ -1,11 +1,12 @@
-import { Box } from "lucide-react";
-
 import { Reforma3DLogo } from "@/components/brand/reforma3d-logo";
+import { DiagnosticPanel } from "@/features/diagnostic/diagnostic-panel";
+import { DiagnosticStoreProvider } from "@/features/diagnostic/diagnostic-store-provider";
+import { SceneSlot } from "@/features/diagnostic/scene/scene-slot";
 
 /**
  * Página de diagnóstico (contracts/ui-diagnostic-page.md). Desktop-first: cena e painel lado a
- * lado em telas largas, empilhados em telas estreitas (NFR-007). A cena 3D e os controles
- * interativos chegam em US3; aqui a região da cena é um placeholder estático de dimensões fixas.
+ * lado em telas largas, empilhados em telas estreitas (NFR-007). Continua Server Component: só a
+ * cena, o painel e o Provider da store de diagnóstico são componentes de cliente.
  */
 export default function DiagnosticPage() {
   return (
@@ -28,37 +29,43 @@ export default function DiagnosticPage() {
           funcionam juntos antes do desenvolvimento do produto.
         </p>
 
-        <div className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
-          <section
-            aria-labelledby="scene-title"
-            aria-describedby="scene-description"
-            className="overflow-hidden rounded-xl border border-border bg-card shadow-card"
-          >
-            <h2 id="scene-title" className="sr-only">
-              Cena 3D
-            </h2>
-            <div className="flex h-[26rem] flex-col items-center justify-center gap-3 bg-secondary px-6 text-center">
-              <Box aria-hidden="true" className="size-10 text-primary-text" />
-              <p id="scene-description" className="max-w-sm text-foreground">
-                Aqui aparece um objeto 3D sobre um piso. Os controles para
-                alterar a cor e a visibilidade ficam no painel Controles de
+        <DiagnosticStoreProvider>
+          <div className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+            <section
+              aria-labelledby="scene-title"
+              aria-describedby="scene-description"
+              className="flex flex-col overflow-hidden rounded-xl border border-border bg-card shadow-card"
+            >
+              <h2 id="scene-title" className="sr-only">
+                Cena 3D
+              </h2>
+              <SceneSlot />
+              <p
+                id="scene-description"
+                className="border-t border-border px-5 py-3 text-sm text-muted-foreground"
+              >
+                Um objeto de cantos arredondados sobre um piso. Arraste para
+                girar a câmera e use a roda do mouse ou o gesto de pinça para
+                aproximar. Cor e visibilidade ficam no painel Controles de
                 diagnóstico.
               </p>
-            </div>
-          </section>
+            </section>
 
-          <section
-            aria-labelledby="controls-title"
-            className="rounded-xl border border-border bg-card p-6 shadow-card"
-          >
-            <h2 id="controls-title" className="text-base font-semibold">
-              Controles de diagnóstico
-            </h2>
-            <p className="mt-2 text-sm text-muted-foreground">
-              Cor do objeto, visibilidade e restauração da configuração inicial.
-            </p>
-          </section>
-        </div>
+            <section
+              aria-labelledby="controls-title"
+              className="rounded-xl border border-border bg-card p-6 shadow-card"
+            >
+              <h2 id="controls-title" className="text-base font-semibold">
+                Controles de diagnóstico
+              </h2>
+              <p className="mt-2 text-sm text-muted-foreground">
+                Cor do objeto, visibilidade e restauração da configuração
+                inicial.
+              </p>
+              <DiagnosticPanel />
+            </section>
+          </div>
+        </DiagnosticStoreProvider>
       </main>
     </>
   );

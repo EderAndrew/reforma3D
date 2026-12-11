@@ -1,0 +1,120 @@
+"use client";
+
+import { OrbitControls, RoundedBox } from "@react-three/drei";
+import { Canvas, useThree } from "@react-three/fiber";
+import { useEffect, useRef, type ComponentRef } from "react";
+
+import { DIAGNOSTIC_CONFIG } from "../diagnostic-config";
+import { useDiagnosticStore } from "../diagnostic-store-provider";
+
+/**
+ * Cena de diagnóstico: chão, um objeto procedural, luzes e controles orbitais (FR-060, FR-064).
+ * Renderiza sob demanda (FR-080). Sem modelos, texturas nem recursos remotos. `flat` desliga o
+ * tone mapping para que as cores da paleta apareçam fiéis aos tokens do design.
+ * Constantes de cena alinhadas ao 3D do protótipo (data-model.md § Design tokens).
+ */
+const SCENE = {
+  background: "#f2f4f1",
+  floor: "#dde3dd",
+  // Proporção do protótipo (0.6 : 1.2), em unidades físicas do three r155+: a difusa Lambert é
+  // dividida por π, então a escala 2 deixa o topo do piso próximo da cor do token.
+  ambientIntensity: 0.6 * 2,
+  directionalIntensity: 1.2 * 2,
+  shadowMapSize: 1024,
+  boxSize: 1.5,
+  target: [0, 0.5, 0] as const,
+};
+
+const { camera } = DIAGNOSTIC_CONFIG;
+
+type OrbitControlsRef = ComponentRef<typeof OrbitControls>;
+
+/** Observa o contador de reset da store e restaura o enquadramento salvo nos controles (R-17). */
+function CameraReset({
+  controls,
+}: {
+  controls: React.RefObject<OrbitControlsRef | null>;
+}) {
+  const request = useDiagnosticStore((state) => state.cameraResetRequest);
+  const invalidate = useThree((state) => state.invalidate);
+
+  useEffect(() => {
+    if (request === 0) return;
+    controls.current?.reset();
+    invalidate();
+  }, [request, controls, invalidate]);
+
+  return null;
+}
+
+function DiagnosticObject() {
+  const color = useDiagnosticStore((state) => state.color);
+  const visible = useDiagnosticStore((state) => state.visible);
+  const half = SCENE.boxSize / 2;
+
+  return (
+    <RoundedBox
+      args={[SCENE.boxSize, SCENE.boxSize, SCENE.boxSize]}
+      radius={0.14}
+      smoothness={4}
+      position={[0, half, 0]}
+      visible={visible}
+      castShadow
+    >
+      <meshStandardMaterial color={color} roughness={0.55} />
+    </RoundedBox>
+  );
+}
+
+export function DiagnosticScene() {
+  const controls = useRef<OrbitControlsRef>(null);
+  const setInteraction = useDiagnosticStore((state) => state.setInteraction);
+
+  return (
+    <Canvas
+      frameloop="demand"
+      dpr={[1, 2]}
+      shadows="percentage"
+      flat
+      camera={{ position: camera.position, fov: 45, near: 0.1, far: 100 }}
+    >
+      <color attach="background" args={[SCENE.background]} />
+      {/* A neblina na cor do fundo dissolve a borda do piso no horizonte. */}
+      <fog attach="fog" args={[SCENE.background, 14, 32]} />
+      <ambientLight intensity={SCENE.ambientIntensity} />
+      <directionalLight
+        position={[5, 8, 4]}
+        intensity={SCENE.directionalIntensity}
+        castShadow
+        shadow-mapSize={[SCENE.shadowMapSize, SCENE.shadowMapSize]}
+        shadow-radius={4}
+        shadow-bias={-0.0005}
+      >
+        <orthographicCamera
+          attach="shadow-camera"
+          args={[-4, 4, 4, -4, 0.5, 30]}
+        />
+      </directionalLight>
+
+      <mesh rotation-x={-Math.PI / 2} receiveShadow>
+        <planeGeometry args={[120, 120]} />
+        <meshStandardMaterial color={SCENE.floor} roughness={1} />
+      </mesh>
+
+      <DiagnosticObject />
+
+      <OrbitControls
+        ref={controls}
+        target={SCENE.target}
+        enableDamping={false}
+        enablePan={false}
+        minDistance={camera.minDistance}
+        maxDistance={camera.maxDistance}
+        maxPolarAngle={camera.maxPolarAngle}
+        onStart={() => setInteraction("interacting")}
+        onEnd={() => setInteraction("idle")}
+      />
+      <CameraReset controls={controls} />
+    </Canvas>
+  );
+}

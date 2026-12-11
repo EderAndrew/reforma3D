@@ -59,3 +59,86 @@ test.describe("estrutura", () => {
     expect(results.violations).toEqual([]);
   });
 });
+
+// contracts/ui-diagnostic-page.md § Controles (US-003, FR-062, FR-063, FR-065, EC-17, SC-006).
+test.describe("controles", () => {
+  const INITIAL_STATUS = /Cor atual: Sálvia · Objeto visível · Câmera parada/;
+
+  test("cor, visibilidade e restauração pelo mouse", async ({ page }) => {
+    await page.goto("/");
+    const panel = page.getByRole("region", {
+      name: "Controles de diagnóstico",
+    });
+    const colors = panel.getByRole("radiogroup", { name: "Cor do objeto" });
+    const status = panel.getByRole("status");
+    const visibility = panel.getByRole("switch", { name: "Mostrar objeto" });
+
+    const radios = colors.getByRole("radio");
+    const names = ["Sálvia", "Madeira", "Grafite", "Creme", "Verde suave"];
+    await expect(radios).toHaveCount(names.length);
+    for (const [index, name] of names.entries()) {
+      await expect(radios.nth(index)).toHaveAccessibleName(name);
+    }
+    await expect(colors.getByRole("radio", { name: "Sálvia" })).toBeChecked();
+    await expect(status).toHaveText(INITIAL_STATUS);
+    await expect(status).toHaveAttribute("aria-live", "polite");
+
+    await colors.getByRole("radio", { name: "Madeira" }).click();
+    await expect(colors.getByRole("radio", { name: "Madeira" })).toBeChecked();
+    await expect(status).toContainText("Cor atual: Madeira");
+
+    await expect(visibility).toHaveAttribute("aria-checked", "true");
+    await visibility.click();
+    await expect(visibility).toHaveAttribute("aria-checked", "false");
+    await expect(status).toContainText("Objeto oculto");
+
+    await panel
+      .getByRole("button", { name: "Restaurar configuração inicial" })
+      .click();
+    await expect(colors.getByRole("radio", { name: "Sálvia" })).toBeChecked();
+    await expect(visibility).toHaveAttribute("aria-checked", "true");
+    await expect(status).toHaveText(INITIAL_STATUS);
+  });
+
+  test("tudo operável só pelo teclado, com foco visível (EC-17)", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    const panel = page.getByRole("region", {
+      name: "Controles de diagnóstico",
+    });
+    const status = panel.getByRole("status");
+
+    const expectFocusVisible = async (name: string) => {
+      const focused = page.locator(":focus");
+      await expect(focused).toHaveAccessibleName(name);
+      const outline = await focused.evaluate((el) => {
+        const style = getComputedStyle(el);
+        return { style: style.outlineStyle, width: style.outlineWidth };
+      });
+      expect(outline.style).not.toBe("none");
+      expect(outline.width).not.toBe("0px");
+    };
+
+    await page.keyboard.press("Tab");
+    await expectFocusVisible("Sálvia");
+    await page.keyboard.press("ArrowDown");
+    await expectFocusVisible("Madeira");
+    await expect(panel.getByRole("radio", { name: "Madeira" })).toBeChecked();
+    await expect(status).toContainText("Cor atual: Madeira");
+
+    await page.keyboard.press("Tab");
+    await expectFocusVisible("Mostrar objeto");
+    await page.keyboard.press("Space");
+    await expect(
+      panel.getByRole("switch", { name: "Mostrar objeto" }),
+    ).toHaveAttribute("aria-checked", "false");
+    await expect(status).toContainText("Objeto oculto");
+
+    await page.keyboard.press("Tab");
+    await expectFocusVisible("Restaurar configuração inicial");
+    await page.keyboard.press("Enter");
+    await expect(status).toHaveText(INITIAL_STATUS);
+    await expect(panel.getByRole("radio", { name: "Sálvia" })).toBeChecked();
+  });
+});
