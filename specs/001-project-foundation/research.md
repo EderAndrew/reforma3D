@@ -2,7 +2,7 @@
 
 **Data**: 2026-12-11 · **Plano**: [plan.md](./plan.md) · **Spec**: [spec.md](./spec.md)
 
-Cada decisão segue o formato *Decisão / Justificativa / Alternativas consideradas*. Versões foram
+Cada decisão segue o formato _Decisão / Justificativa / Alternativas consideradas_. Versões foram
 consultadas no registro npm, no calendário oficial de releases do Node.js
 (`nodejs/Release/schedule.json`), na documentação do pnpm e na documentação empacotada do Next.js
 instalado (`node_modules/next/dist/docs`) na data acima.
@@ -14,15 +14,16 @@ instalado (`node_modules/next/dist/docs`) na data acima.
 **Decisão**: Node.js **26.x** (Active LTS desde 2026-10-28; manutenção a partir de 2027-10-20; fim
 em 2029-04-30). `engines.node: ">=26 <27"` na raiz e `.nvmrc` com `26`.
 
-**Justificativa**: o template declarava `>=24`, mas o Node 24 entrou em *Maintenance LTS* em
+**Justificativa**: o template declarava `>=24`, mas o Node 24 entrou em _Maintenance LTS_ em
 2026-10-20. Uma fundação nova deveria começar na linha Active LTS. Todas as ferramentas escolhidas
 aceitam Node 26 (Next `>=20.9.0`, Vitest `^22.12 || ^24 || >=26`, Playwright `>=20`). Uma única
 linha suportada evita prometer compatibilidade não testada na CI (NFR-002).
 
 **Alternativas consideradas**:
-- *Node 24 (manter)*: ainda é suportado até 2028-04, mas está em manutenção. Foi rejeitado por
+
+- _Node 24 (manter)_: ainda é suportado até 2028-04, mas está em manutenção. Foi rejeitado por
   oferecer uma janela menor e nenhum ganho.
-- *Faixa `^24 || ^26`*: exigiria uma matriz de CI para cumprir NFR-002. Foi rejeitada por
+- _Faixa `^24 || ^26`_: exigiria uma matriz de CI para cumprir NFR-002. Foi rejeitada por
   aumentar a complexidade sem ganho (Princípio I).
 
 **Observação**: a máquina de desenvolvimento atual roda Node v22.23.2, uma linha que o `engines`
@@ -31,6 +32,7 @@ atual (`>=24`) não bloqueia na prática. A troca para Node 26 é pré-requisito
 ## R-02 — Gerenciador de pacotes e bloqueio de versões (D-01, D-02, FR-001, FR-002, EC-01, EC-02)
 
 **Decisão**:
+
 - pnpm **11.29.1** (linha 11, ainda com patches), fixado em `packageManager: "pnpm@11.29.1"`.
 - `pnpm-workspace.yaml` com `engineStrict: true`. A instalação **falha** quando o Node não
   satisfaz `engines.node`, com mensagem indicando a faixa esperada (EC-01).
@@ -46,12 +48,13 @@ atual (`>=24`) não bloqueia na prática. A troca para Node 26 é pré-requisito
 pré-instalação.
 
 **Alternativas consideradas**:
-- *pnpm 12.29.0 (latest)*: a linha 12 é a atual. A migração foi adiada porque traz possíveis
+
+- _pnpm 12.29.0 (latest)_: a linha 12 é a atual. A migração foi adiada porque traz possíveis
   mudanças de lockfile e de configuração, e a compatibilidade com o Turborepo instalado não foi
   verificada. A reavaliação fica para uma spec futura (risco registrado).
-- *`devEngines.runtime` com download automático do Node*: foi rejeitado por ser implícito demais.
+- _`devEngines.runtime` com download automático do Node_: foi rejeitado por ser implícito demais.
   O desenvolvedor passaria a rodar um Node diferente do próprio sem perceber.
-- *Script `preinstall` próprio*: duplicaria um recurso nativo.
+- _Script `preinstall` próprio_: duplicaria um recurso nativo.
 
 ## R-03 — TypeScript (D-01, C-4, FR-090, FR-092)
 
@@ -66,8 +69,9 @@ Manter TS 7 exigiria silenciar um conflito de peer, o que o EC-03 proíbe. O TS 
 com Next.js 16 e mantém o mesmo modo `strict`.
 
 **Alternativas consideradas**:
-- *TS 7 + parser Babel (estado atual)*: não cumpre FR-090 nem FR-092. Rejeitada.
-- *TS 7 para `tsc` + TS 6 para o ESLint (duas versões)*: duas fontes de verdade de tipagem, com
+
+- _TS 7 + parser Babel (estado atual)_: não cumpre FR-090 nem FR-092. Rejeitada.
+- _TS 7 para `tsc` + TS 6 para o ESLint (duas versões)_: duas fontes de verdade de tipagem, com
   risco de divergência. Rejeitada (Princípio I).
 
 **Reavaliação**: migrar para o TS 7 quando o `typescript-eslint` publicar suporte (registrar em
@@ -75,27 +79,27 @@ com Next.js 16 e mantém o mesmo modo `strict`.
 
 ## R-04 — Matriz de compatibilidade da stack web/3D (D-01, EC-03)
 
-| Pacote | Versão | Restrição relevante verificada |
-|---|---|---|
-| next | 16.5.1 | peer `react ^19.0.0`; `engines.node >=20.9.0` |
-| react / react-dom | 19.3.1 | **teto imposto pelo R3F: `>=19 <19.4`** |
-| three / @types/three | 0.187.0 | R3F `>=0.156`; Drei `>=0.159`; requer **WebGL 2** |
-| @react-three/fiber | 9.8.2 | linha 9 estável (v10 ainda alpha/beta, rejeitada) |
-| @react-three/drei | 10.7.9 | peer `@react-three/fiber ^9.0.0`, `react ^19` |
-| zustand | 5.1.0 | peer `react >=18` |
-| zod | 4.6.7 | sem peers |
-| tailwindcss / @tailwindcss/postcss | 4.3.5 | — |
-| radix-ui | 1.8.4 | peer `react ^19` (primitivas do shadcn/ui) |
-| lucide-react | 1.90.0 | peer `react ^19` |
-| shadcn (CLI, não instalada) | 4.24.1 | usada via `pnpm dlx` com versão fixa |
-| typescript | 6.0.3 | ver R-03 |
-| eslint | 10.17.0 | typescript-eslint `^10` ✔; react-hooks 7.1.1 `^10` ✔ |
-| typescript-eslint | 8.75.0 | `typescript <6.1.0` |
-| prettier | 3.10.2 | — |
-| vitest | 5.1.2 | **peer obrigatório `vite ^6.4 \|\| ^7 \|\| ^8`** → vite 8.4.2 |
-| @playwright/test | 1.66.0 | Next declara peer opcional `^1.51.1` ✔ |
-| @axe-core/playwright | 4.14.1 | peer `playwright-core >=1` |
-| turbo | 2.11.14 | já instalado |
+| Pacote                             | Versão  | Restrição relevante verificada                                |
+| ---------------------------------- | ------- | ------------------------------------------------------------- |
+| next                               | 16.5.1  | peer `react ^19.0.0`; `engines.node >=20.9.0`                 |
+| react / react-dom                  | 19.3.1  | **teto imposto pelo R3F: `>=19 <19.4`**                       |
+| three / @types/three               | 0.187.0 | R3F `>=0.156`; Drei `>=0.159`; requer **WebGL 2**             |
+| @react-three/fiber                 | 9.8.2   | linha 9 estável (v10 ainda alpha/beta, rejeitada)             |
+| @react-three/drei                  | 10.7.9  | peer `@react-three/fiber ^9.0.0`, `react ^19`                 |
+| zustand                            | 5.1.0   | peer `react >=18`                                             |
+| zod                                | 4.6.7   | sem peers                                                     |
+| tailwindcss / @tailwindcss/postcss | 4.3.5   | —                                                             |
+| radix-ui                           | 1.8.4   | peer `react ^19` (primitivas do shadcn/ui)                    |
+| lucide-react                       | 1.90.0  | peer `react ^19`                                              |
+| shadcn (CLI, não instalada)        | 4.24.1  | usada via `pnpm dlx` com versão fixa                          |
+| typescript                         | 6.0.3   | ver R-03                                                      |
+| eslint                             | 10.17.0 | typescript-eslint `^10` ✔; react-hooks 7.1.1 `^10` ✔          |
+| typescript-eslint                  | 8.75.0  | `typescript <6.1.0`                                           |
+| prettier                           | 3.10.2  | —                                                             |
+| vitest                             | 5.1.2   | **peer obrigatório `vite ^6.4 \|\| ^7 \|\| ^8`** → vite 8.4.2 |
+| @playwright/test                   | 1.66.0  | Next declara peer opcional `^1.51.1` ✔                        |
+| @axe-core/playwright               | 4.14.1  | peer `playwright-core >=1`                                    |
+| turbo                              | 2.11.14 | já instalado                                                  |
 
 **Regra**: as versões são exatas, sem `^` ou `~`, nos manifestos (configurado com `saveExact`).
 Conflitos de peer na instalação NÃO são silenciados: nada de `strictPeerDependencies: false`,
@@ -108,6 +112,7 @@ nem de `overrides` para mascarar conflitos (EC-03).
 ## R-05 — Organização do monorepo e destino dos artefatos do template (D-03, C-3, FR-010–FR-012)
 
 **Decisão**:
+
 - `apps/docs`: **removida**. Não tem responsabilidade nesta spec.
 - `packages/ui`: **removido**. Os componentes shadcn/ui ficam em `apps/web/components/ui`. Com uma
   única aplicação consumidora, um pacote de UI compartilhado é abstração prematura (Princípio I). A
@@ -125,15 +130,17 @@ raiz e `apps/web` compartilham as mesmas regras sem duplicação, e os futuros
 em vez de dois, segue a estrutura conceitual da Constitution (`packages/config`).
 
 **Alternativas consideradas**:
-- *Manter os dois pacotes de configuração*: são dois pacotes para uma só responsabilidade.
+
+- _Manter os dois pacotes de configuração_: são dois pacotes para uma só responsabilidade.
   Rejeitada.
-- *Configuração inline em `apps/web` e na raiz*: duplicaria regras entre os dois lugares.
+- _Configuração inline em `apps/web` e na raiz_: duplicaria regras entre os dois lugares.
   Rejeitada.
-- *Manter `packages/ui`*: viola FR-011 (sem responsabilidade concreta além de uma app). Rejeitada.
+- _Manter `packages/ui`_: viola FR-011 (sem responsabilidade concreta além de uma app). Rejeitada.
 
 ## R-06 — Lint e formatação (FR-091, FR-092, FR-094)
 
 **Decisão**:
+
 - ESLint flat config com `@eslint/js` recommended, `typescript-eslint` em
   `strictTypeChecked` + `stylisticTypeChecked` (lint com tipos), `@next/eslint-plugin-next`
   (recommended + core-web-vitals), `eslint-plugin-react-hooks` e `eslint-config-prettier`, que vem
@@ -175,6 +182,7 @@ duplicaria o que o Playwright já verifica em navegador real. Rejeitada nesta sp
 ## R-08 — Testes E2E e validação gráfica em CI headless (D-06, FR-101, FR-102, EC-15)
 
 **Decisão**:
+
 - Playwright 1.66.0, projeto único **Chromium**, executado contra o **build de produção**
   (`next build && next start`) via `webServer`. Assim os cabeçalhos de produção e a CSP são
   testados de verdade (SEC-004, SC-013).
@@ -206,9 +214,10 @@ WebGL 1). Os demais ambientes recebem a alternativa visual. A CI automatiza apen
 outros são validados manualmente na entrega. A documentação não promete compatibilidade universal.
 
 **Alternativas consideradas**:
-- *Matriz Chromium + Firefox + WebKit na CI*: o WebGL no Firefox e no WebKit headless em runners
+
+- _Matriz Chromium + Firefox + WebKit na CI_: o WebGL no Firefox e no WebKit headless em runners
   sem GPU é instável. Foi rejeitada para preservar a reprodutibilidade (FR-103).
-- *Testes de screenshot (visual regression)*: frágeis com a renderização por software. Rejeitados.
+- _Testes de screenshot (visual regression)_: frágeis com a renderização por software. Rejeitados.
 
 ## R-09 — CSP e cabeçalhos de segurança (D-04, SEC-001–SEC-004)
 
@@ -235,8 +244,9 @@ ou PPR). Para uma página de diagnóstico sem deploy, o custo é nulo. A decisã
 (ver R-14) porque condiciona o futuro deploy.
 
 **Alternativas consideradas**:
-- *CSP estática em `next.config` com `'unsafe-inline'` em script-src*: viola o SEC-003. Rejeitada.
-- *CSP por hash (SRI experimental do Next)*: experimental, e a solicitação proíbe versões
+
+- _CSP estática em `next.config` com `'unsafe-inline'` em script-src_: viola o SEC-003. Rejeitada.
+- _CSP por hash (SRI experimental do Next)_: experimental, e a solicitação proíbe versões
   experimentais sem aprovação. Rejeitada.
 
 **Risco**: as primitivas Radix podem emitir o atributo `style` no HTML do SSR, bloqueado por
@@ -252,9 +262,10 @@ os ecossistemas `npm` e `github-actions`, semanal, que monitora manutenção e a
 dependência adicional. As exceções vão para a tabela de exceções de `SECURITY.md`.
 
 **Alternativas consideradas**:
-- *`actions/dependency-review-action`*: depende de GitHub Advanced Security em repositórios
+
+- _`actions/dependency-review-action`_: depende de GitHub Advanced Security em repositórios
   privados. A visibilidade do repositório não está definida. Rejeitada por ora.
-- *Snyk/Socket*: serviço externo com conta. Rejeitado (SEC-050, Princípio I).
+- _Snyk/Socket_: serviço externo com conta. Rejeitado (SEC-050, Princípio I).
 
 ## R-11 — Licenças (D-05, SEC-031)
 
@@ -281,7 +292,7 @@ O `.gitleaks.toml` é criado apenas se surgir falso positivo, com a justificativ
 de organização. Rodar o binário em contêiner evita instalar ferramentas globais localmente
 (FR-003). A execução local é opcional e está documentada.
 
-**Alternativas consideradas**: *GitHub Secret Scanning / push protection*, gratuito apenas em
+**Alternativas consideradas**: _GitHub Secret Scanning / push protection_, gratuito apenas em
 repositórios públicos. Fica recomendado como camada adicional no README, se o repositório for
 público.
 
@@ -303,13 +314,13 @@ SEC-043).
 
 ## R-14 — ADRs a criar (D-09, FR-123)
 
-| Avaliado | Cria ADR? | Motivo |
-|---|---|---|
-| Organização do monorepo | **Sim — ADR-0001** | Remove artefatos do template, funde os pacotes de configuração e adota TS 6 em vez de 7. Decisões não fixadas pela Constitution e com impacto duradouro. |
-| Fronteira cliente/servidor | Não | Já determinada pela Constitution ("Backend exclusivamente NestJS") e pelos padrões do App Router. Documentada em `docs/architecture.md`. |
-| Integração da stack 3D | **Sim — ADR-0002** | Cena client-only com carregamento sob demanda, `frameloop="demand"`, detecção de WebGL 2 e tratamento de perda de contexto: o padrão que futuras specs de renderização herdarão. |
-| Estratégia inicial de segurança | **Sim — ADR-0003** | A CSP com nonce força a renderização dinâmica e condiciona o futuro deploy. |
-| Unidade canônica | Não (adiada, C-1) | Decisão do responsável pelo produto (2026-12-11). |
+| Avaliado                        | Cria ADR?          | Motivo                                                                                                                                                                           |
+| ------------------------------- | ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Organização do monorepo         | **Sim — ADR-0001** | Remove artefatos do template, funde os pacotes de configuração e adota TS 6 em vez de 7. Decisões não fixadas pela Constitution e com impacto duradouro.                         |
+| Fronteira cliente/servidor      | Não                | Já determinada pela Constitution ("Backend exclusivamente NestJS") e pelos padrões do App Router. Documentada em `docs/architecture.md`.                                         |
+| Integração da stack 3D          | **Sim — ADR-0002** | Cena client-only com carregamento sob demanda, `frameloop="demand"`, detecção de WebGL 2 e tratamento de perda de contexto: o padrão que futuras specs de renderização herdarão. |
+| Estratégia inicial de segurança | **Sim — ADR-0003** | A CSP com nonce força a renderização dinâmica e condiciona o futuro deploy.                                                                                                      |
+| Unidade canônica                | Não (adiada, C-1)  | Decisão do responsável pelo produto (2026-12-11).                                                                                                                                |
 
 ## R-15 — Design Reforma3D (Figma) como tokens do shadcn/ui (D-07, FR-030–FR-036, C-5)
 
@@ -319,6 +330,7 @@ medidas por pixel em capturas de tela e ficaram próximas dos tokens reais (ex.:
 medida contra `#52796f` real).
 
 **Decisão**:
+
 - **Fonte da verdade**: os arquivos de tema e tokens exportados do Figma Make, versionados em
   `docs/design/` com `docs/design/README.md` de procedência (FR-036). O app gerado pelo Figma Make,
   incluindo os componentes, é **descartado**. Os componentes vêm da CLI do shadcn/ui, e o design entra
@@ -358,18 +370,20 @@ medida contra `#52796f` real).
   (FR-034). Não se instala o `tw-animate-css`.
 
 **Alternativas consideradas**:
-- *Manter a paleta neutra genérica e deixar o design para depois*: rejeitada, porque o design já
+
+- _Manter a paleta neutra genérica e deixar o design para depois_: rejeitada, porque o design já
   existe e o responsável pelo produto decidiu adotá-lo.
-- *Usar os componentes gerados pelo Figma Make*: código sem controle de versão de dependências e fora
+- _Usar os componentes gerados pelo Figma Make_: código sem controle de versão de dependências e fora
   do lint estrito, que viola FR-004 e FR-032. Rejeitada.
-- *Inter via `@fontsource-variable/inter`*: seria uma dependência a mais para algo que o `next/font`
+- _Inter via `@fontsource-variable/inter`_: seria uma dependência a mais para algo que o `next/font`
   faz nativamente. Rejeitada.
-- *Inter via `next/font/google`*: exige rede no build e no primeiro `next dev`, o que conflita com
+- _Inter via `next/font/google`_: exige rede no build e no primeiro `next dev`, o que conflita com
   FR-003 e NFR-002 (build reprodutível sem serviços externos). Rejeitada.
 
 ## R-16 — Renderização sob demanda e carregamento sob demanda (D-08, FR-080–FR-082)
 
 **Decisão**:
+
 - `<Canvas frameloop="demand">` (R3F). O `OrbitControls` do Drei invalida o quadro em `change`.
   `enableDamping={false}`, porque o damping exigiria quadros contínuos após cada interação. A
   mudança de cor e a restauração chamam `invalidate()` implicitamente (mudança de props) ou
@@ -396,9 +410,10 @@ comunicado por um contador `cameraResetRequest`, incrementado pela ação `reset
 contador e chama `controls.reset()`, que restaura o estado salvo na criação dos controles.
 
 **Alternativas consideradas**:
-- *Guardar a posição da câmera na store*: provocaria re-render a cada quadro de órbita, o que viola
+
+- _Guardar a posição da câmera na store_: provocaria re-render a cada quadro de órbita, o que viola
   o FR-043.
-- *Ref global para os controles*: acoplaria o painel à cena. Rejeitada.
+- _Ref global para os controles_: acoplaria o painel à cena. Rejeitada.
 
 ## R-18 — Variáveis de ambiente (SEC-010, SEC-020, SEC-021, EC-11)
 

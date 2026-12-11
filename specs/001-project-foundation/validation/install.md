@@ -4,11 +4,11 @@ Data: 2026-12-11 · Branch: `001-project-foundation`
 
 ## Ambiente
 
-| Item | Valor |
-|---|---|
+| Item | Valor                           |
+| ---- | ------------------------------- |
 | Node | v26.15.0 (nvm, `.nvmrc` = `26`) |
-| pnpm | 11.29.1 (`packageManager`) |
-| SO | macOS (Darwin 27.2.0, arm64) |
+| pnpm | 11.29.1 (`packageManager`)      |
+| SO   | macOS (Darwin 27.2.0, arm64)    |
 
 ## Comandos e resultados
 
@@ -33,7 +33,7 @@ Data: 2026-12-11 · Branch: `001-project-foundation`
    O único aviso foi sobre o local do cache do pnpm (outro volume de disco, sem relação com
    dependências):
    `The store at ~/Library/pnpm/store/v11 is not used because packages cannot be hard linked from it
-   into this project. Using the store at /Volumes/Portable/.pnpm-store/v11 instead.`
+into this project. Using the store at /Volumes/Portable/.pnpm-store/v11 instead.`
 
 3. `pnpm peers check` → `No peer dependency issues found` (código de saída 0).
 4. Scripts de build bloqueados: nenhum pacote com `requiresBuild` no lockfile, e nenhum
@@ -53,12 +53,12 @@ checksum: o campo `digest` do arquivo no GitHub vem nulo. Para conferir a integr
 extraído do zip foi comparado com o versionado no repositório da fonte na mesma tag
 (`docs/font-files/InterVariable.woff2`):
 
-| Verificação | Valor |
-|---|---|
-| Git blob (zip) | `5a8d3e72ad7ffb62af3b146e1b1f54ab5813a212` |
-| Git blob (repo `rsms/inter@v4.1`) | `5a8d3e72ad7ffb62af3b146e1b1f54ab5813a212` ✔ |
-| SHA-256 | `693b77d4f32ee9b8bfc995589b5fad5e99adf2832738661f5402f9978429a8e3` |
-| Tamanho | 352 240 bytes, assinatura `wOF2` |
+| Verificação                       | Valor                                                              |
+| --------------------------------- | ------------------------------------------------------------------ |
+| Git blob (zip)                    | `5a8d3e72ad7ffb62af3b146e1b1f54ab5813a212`                         |
+| Git blob (repo `rsms/inter@v4.1`) | `5a8d3e72ad7ffb62af3b146e1b1f54ab5813a212` ✔                       |
+| SHA-256                           | `693b77d4f32ee9b8bfc995589b5fad5e99adf2832738661f5402f9978429a8e3` |
+| Tamanho                           | 352 240 bytes, assinatura `wOF2`                                   |
 
 A licença SIL OFL-1.1 acompanha a fonte em `apps/web/app/fonts/Inter-LICENSE.txt`, como a OFL
 exige na redistribuição.

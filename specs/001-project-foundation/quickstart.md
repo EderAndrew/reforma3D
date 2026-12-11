@@ -42,14 +42,14 @@ Esperado: tudo verde, zero avisos.
 **Prova de falha (6 de 6)**: introduzir cada violação numa cópia de trabalho, confirmar que só a
 verificação correspondente falha (apontando arquivo e linha) e reverter.
 
-| Categoria | Violação sugerida | Comando que deve falhar |
-|---|---|---|
-| Formatação | Indentação errada num `.tsx` | `pnpm format:check` |
-| Lint | `eval("1")` (SEC-011) | `pnpm lint` |
-| Tipo | `const n: number = "a"` | `pnpm check-types` |
-| Teste unitário | Inverter a asserção de rejeição de `NaN` | `pnpm test` |
-| Build | Import de módulo inexistente | `pnpm build` |
-| E2E | Trocar o texto do botão "Restaurar configuração inicial" | `pnpm test:e2e` |
+| Categoria      | Violação sugerida                                        | Comando que deve falhar |
+| -------------- | -------------------------------------------------------- | ----------------------- |
+| Formatação     | Indentação errada num `.tsx`                             | `pnpm format:check`     |
+| Lint           | `eval("1")` (SEC-011)                                    | `pnpm lint`             |
+| Tipo           | `const n: number = "a"`                                  | `pnpm check-types`      |
+| Teste unitário | Inverter a asserção de rejeição de `NaN`                 | `pnpm test`             |
+| Build          | Import de módulo inexistente                             | `pnpm build`            |
+| E2E            | Trocar o texto do botão "Restaurar configuração inicial" | `pnpm test:e2e`         |
 
 ## V3 — Página e interface (US-002)
 
@@ -80,7 +80,7 @@ Salvar como `validation/scene-chrome.webm` e `validation/scene-firefox.webm` (ou
 equivalentes), anotando o navegador, a versão e o SO.
 
 **Renderização sob demanda (SC-010)**: DevTools → Performance → gravar 5 s com a cena parada.
-Nenhum *frame* com trabalho de GPU após a carga. Anexar a captura (complementa o teste E2E
+Nenhum _frame_ com trabalho de GPU após a carga. Anexar a captura (complementa o teste E2E
 automatizado).
 
 **Memória gráfica (SC-011)**: repetir 10× o ciclo "/" → `/nao-existe` → "Voltar ao início". No

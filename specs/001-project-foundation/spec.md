@@ -8,17 +8,17 @@
 
 **Input**: User description: "SPEC-001 — Project Foundation: estabelecer uma fundação tecnológica funcional, segura, reproduzível, testável e extensível para o Reforma3D. Ao final, um desenvolvedor deve conseguir clonar o repositório, instalar as dependências, executar a aplicação web, rodar as verificações de qualidade e visualizar uma cena tridimensional básica no navegador, sem antecipar funcionalidades de especificações futuras." (descrição completa, seções 1–27, fornecida via `/speckit-specify`)
 
-> **Natureza desta especificação.** Esta é a especificação da *fundação tecnológica*. Ao contrário das
+> **Natureza desta especificação.** Esta é a especificação da _fundação tecnológica_. Ao contrário das
 > especificações de funcionalidade, aqui as tecnologias são **restrições impostas** pela Constitution
 > (seção "Stack oficial") e pela solicitação — não escolhas de implementação. Elas estão isoladas na
 > subseção "Restrições Tecnológicas Impostas". Versões, organização interna, configuração e ferramentas
 > auxiliares são decisões do planejamento (ver "Decisões Delegadas ao Planejamento").
 >
-> **Atores.** *Desenvolvedor* (quem clona, executa e evolui o projeto), *Usuário* (quem acessa a
-> aplicação no navegador) e *Responsável pelo produto* (quem aprova riscos, exceções e decisões
+> **Atores.** _Desenvolvedor_ (quem clona, executa e evolui o projeto), _Usuário_ (quem acessa a
+> aplicação no navegador) e _Responsável pelo produto_ (quem aprova riscos, exceções e decisões
 > constitucionais).
 
-## User Scenarios & Testing *(mandatory)*
+## User Scenarios & Testing _(mandatory)_
 
 Todas as histórias são P1, conforme solicitado: a fundação só é considerada estável quando todas forem
 atendidas (Constitution, Princípio I — "é proibido avançar sobre uma fundação tecnicamente instável").
@@ -218,27 +218,27 @@ as verificações de dependências e de exposição de segredos, e revisar a doc
 
 ### Edge Cases
 
-| # | Situação | Comportamento esperado |
-|---|---|---|
-| EC-01 | Instalação com versão incompatível do runtime | Falha cedo com mensagem indicando a versão suportada. |
-| EC-02 | Instalação com versão incompatível do gerenciador de pacotes | Falha cedo ou orientação explícita para usar a versão fixada no projeto. |
-| EC-03 | Dependências incompatíveis entre si (ex.: versões de React e da stack 3D) | Detectado no planejamento por matriz de compatibilidade; na instalação, conflitos de dependências pares não são silenciados. |
-| EC-04 | Ausência de suporte gráfico 3D | Alternativa visual + mensagem; interface convencional funcional (US-005). |
-| EC-05 | Falha na criação do contexto gráfico | Idem EC-04, sem erro não tratado. |
-| EC-06 | Perda do contexto gráfico durante o uso | Usuário informado; recuperação quando restaurado; caso contrário, alternativa visual. |
-| EC-07 | Redimensionamento da janela | Cena se ajusta sem distorção; controles continuam acessíveis. |
-| EC-08 | Navegação entre páginas (ida e volta à página da cena) | Cena desmonta liberando recursos gráficos e remonta corretamente; sem acúmulo de memória perceptível após navegações repetidas. |
-| EC-09 | Desmontagem do canvas | Geometrias, materiais e contexto liberados; nenhum listener ou loop residual. |
-| EC-10 | Valor inválido aplicado ao estado de diagnóstico | Rejeitado pela validação; estado permanece válido (US-004). |
-| EC-11 | Configuração de ambiente ausente | Aplicação executa com padrões seguros ou falha com mensagem clara indicando a variável; nunca expõe valores. |
-| EC-12 | Falha de build | Comando retorna código de erro; CI reprova a verificação. |
-| EC-13 | Falha de testes | Comando retorna código de erro; CI reprova; testes não são desabilitados para aprovação. |
-| EC-14 | Vulnerabilidade identificada em dependência | Crítica/alta aplicável: bloqueia disponibilização pública até correção ou exceção documentada (justificativa, impacto, tratamento). |
-| EC-15 | Restrições gráficas em CI (sem GPU / headless) | Testes E2E que dependem de renderização real são separados ou adaptados; a validação gráfica real é comprovada por evidência complementar em navegador compatível; presença de canvas no DOM não é tratada como prova de renderização. |
-| EC-16 | Usuário com preferência por movimento reduzido | Nenhuma animação automática não solicitada na cena ou na interface. |
-| EC-17 | Navegação somente por teclado | Todos os controles convencionais (cor, restaurar, alternar visibilidade) são operáveis e têm foco visível. |
+| #     | Situação                                                                  | Comportamento esperado                                                                                                                                                                                                                 |
+| ----- | ------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| EC-01 | Instalação com versão incompatível do runtime                             | Falha cedo com mensagem indicando a versão suportada.                                                                                                                                                                                  |
+| EC-02 | Instalação com versão incompatível do gerenciador de pacotes              | Falha cedo ou orientação explícita para usar a versão fixada no projeto.                                                                                                                                                               |
+| EC-03 | Dependências incompatíveis entre si (ex.: versões de React e da stack 3D) | Detectado no planejamento por matriz de compatibilidade; na instalação, conflitos de dependências pares não são silenciados.                                                                                                           |
+| EC-04 | Ausência de suporte gráfico 3D                                            | Alternativa visual + mensagem; interface convencional funcional (US-005).                                                                                                                                                              |
+| EC-05 | Falha na criação do contexto gráfico                                      | Idem EC-04, sem erro não tratado.                                                                                                                                                                                                      |
+| EC-06 | Perda do contexto gráfico durante o uso                                   | Usuário informado; recuperação quando restaurado; caso contrário, alternativa visual.                                                                                                                                                  |
+| EC-07 | Redimensionamento da janela                                               | Cena se ajusta sem distorção; controles continuam acessíveis.                                                                                                                                                                          |
+| EC-08 | Navegação entre páginas (ida e volta à página da cena)                    | Cena desmonta liberando recursos gráficos e remonta corretamente; sem acúmulo de memória perceptível após navegações repetidas.                                                                                                        |
+| EC-09 | Desmontagem do canvas                                                     | Geometrias, materiais e contexto liberados; nenhum listener ou loop residual.                                                                                                                                                          |
+| EC-10 | Valor inválido aplicado ao estado de diagnóstico                          | Rejeitado pela validação; estado permanece válido (US-004).                                                                                                                                                                            |
+| EC-11 | Configuração de ambiente ausente                                          | Aplicação executa com padrões seguros ou falha com mensagem clara indicando a variável; nunca expõe valores.                                                                                                                           |
+| EC-12 | Falha de build                                                            | Comando retorna código de erro; CI reprova a verificação.                                                                                                                                                                              |
+| EC-13 | Falha de testes                                                           | Comando retorna código de erro; CI reprova; testes não são desabilitados para aprovação.                                                                                                                                               |
+| EC-14 | Vulnerabilidade identificada em dependência                               | Crítica/alta aplicável: bloqueia disponibilização pública até correção ou exceção documentada (justificativa, impacto, tratamento).                                                                                                    |
+| EC-15 | Restrições gráficas em CI (sem GPU / headless)                            | Testes E2E que dependem de renderização real são separados ou adaptados; a validação gráfica real é comprovada por evidência complementar em navegador compatível; presença de canvas no DOM não é tratada como prova de renderização. |
+| EC-16 | Usuário com preferência por movimento reduzido                            | Nenhuma animação automática não solicitada na cena ou na interface.                                                                                                                                                                    |
+| EC-17 | Navegação somente por teclado                                             | Todos os controles convencionais (cor, restaurar, alternar visibilidade) são operáveis e têm foco visível.                                                                                                                             |
 
-## Requirements *(mandatory)*
+## Requirements _(mandatory)_
 
 Convenção: **DEVE** = obrigatório nesta spec; **DEVERIA** = recomendação forte (desvio justificado no
 plano). Identificadores: `FR` (funcional), `SEC` (segurança/privacidade), `NFR` (não funcional).
@@ -544,14 +544,14 @@ exatas, configuração e organização interna são definidas no plano, prioriza
 compatíveis, mantidas e oficialmente suportadas. Versões experimentais exigem justificativa e
 aprovação explícita.
 
-| Área | Tecnologias |
-|---|---|
-| Monorepo | Turborepo, pnpm workspaces, TypeScript (modo estrito), Git, GitHub, GitHub Spec Kit |
-| Aplicação web | Next.js (App Router), React, Tailwind CSS, shadcn/ui, Lucide Icons, Zustand, Zod |
-| 3D | Three.js, React Three Fiber, Drei (geometria procedural) |
-| Qualidade | ESLint, Prettier |
-| Testes | Vitest (unitários), Playwright (end-to-end) |
-| CI | GitHub Actions |
+| Área          | Tecnologias                                                                         |
+| ------------- | ----------------------------------------------------------------------------------- |
+| Monorepo      | Turborepo, pnpm workspaces, TypeScript (modo estrito), Git, GitHub, GitHub Spec Kit |
+| Aplicação web | Next.js (App Router), React, Tailwind CSS, shadcn/ui, Lucide Icons, Zustand, Zod    |
+| 3D            | Three.js, React Three Fiber, Drei (geometria procedural)                            |
+| Qualidade     | ESLint, Prettier                                                                    |
+| Testes        | Vitest (unitários), Playwright (end-to-end)                                         |
+| CI            | GitHub Actions                                                                      |
 
 ### Decisões Delegadas ao Planejamento
 
@@ -630,7 +630,7 @@ infraestrutura de produção; cache remoto de build.
 - **Registro de Decisão Arquitetural (ADR)**: documento em `docs/adr/` com identificador, título,
   status, contexto, problema, alternativas, decisão, justificativa, consequências e riscos.
 
-## Success Criteria *(mandatory)*
+## Success Criteria _(mandatory)_
 
 ### Measurable Outcomes
 

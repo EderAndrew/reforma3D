@@ -6,14 +6,14 @@
 
 ## Content Quality
 
-- [x] No implementation details (languages, frameworks, APIs) — *exceção justificada, ver Notas*
+- [x] No implementation details (languages, frameworks, APIs) — _exceção justificada, ver Notas_
 - [x] Focused on user value and business needs
-- [x] Written for non-technical stakeholders — *exceção justificada, ver Notas*
+- [x] Written for non-technical stakeholders — _exceção justificada, ver Notas_
 - [x] All mandatory sections completed
 
 ## Requirement Completeness
 
-- [x] No [NEEDS CLARIFICATION] markers remain — *C-1 resolvido: ADR adiada (opção A)*
+- [x] No [NEEDS CLARIFICATION] markers remain — _C-1 resolvido: ADR adiada (opção A)_
 - [x] Requirements are testable and unambiguous
 - [x] Success criteria are measurable
 - [x] Success criteria are technology-agnostic (no implementation details)
@@ -27,7 +27,7 @@
 - [x] All functional requirements have clear acceptance criteria
 - [x] User scenarios cover primary flows
 - [x] Feature meets measurable outcomes defined in Success Criteria
-- [x] No implementation details leak into specification — *exceção justificada, ver Notas*
+- [x] No implementation details leak into specification — _exceção justificada, ver Notas_
 
 ## Notes
 

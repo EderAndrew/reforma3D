@@ -6,16 +6,16 @@ e ADR-0003.
 
 ## Produção (`NODE_ENV=production`)
 
-| Cabeçalho | Valor exato / regra |
-|---|---|
-| `Content-Security-Policy` | ver abaixo. **Um nonce novo por resposta**: duas requisições seguidas têm nonces diferentes |
-| `X-Content-Type-Options` | `nosniff` |
-| `Referrer-Policy` | `no-referrer` |
-| `Permissions-Policy` | `camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()` |
-| `X-Frame-Options` | `DENY` (complemento legado de `frame-ancestors`) |
-| `Cross-Origin-Opener-Policy` | `same-origin` |
-| `Strict-Transport-Security` | `max-age=63072000; includeSubDomains` (só em produção, SEC-002) |
-| `X-Powered-By` | **ausente** (`poweredByHeader: false`) |
+| Cabeçalho                    | Valor exato / regra                                                                         |
+| ---------------------------- | ------------------------------------------------------------------------------------------- |
+| `Content-Security-Policy`    | ver abaixo. **Um nonce novo por resposta**: duas requisições seguidas têm nonces diferentes |
+| `X-Content-Type-Options`     | `nosniff`                                                                                   |
+| `Referrer-Policy`            | `no-referrer`                                                                               |
+| `Permissions-Policy`         | `camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()`          |
+| `X-Frame-Options`            | `DENY` (complemento legado de `frame-ancestors`)                                            |
+| `Cross-Origin-Opener-Policy` | `same-origin`                                                                               |
+| `Strict-Transport-Security`  | `max-age=63072000; includeSubDomains` (só em produção, SEC-002)                             |
+| `X-Powered-By`               | **ausente** (`poweredByHeader: false`)                                                      |
 
 ### CSP de produção
 
@@ -33,6 +33,7 @@ frame-ancestors 'none'
 ```
 
 Asserções do teste:
+
 - Não contém `unsafe-eval`, `unsafe-inline` (exceto com EXC-002 registrada, restrita a
   `style-src-attr`), `*`, `http:`, `https:` nem `data:` fora de `img-src`.
 - `{NONCE}` tem ≥ 128 bits de entropia em base64 e é diferente entre requisições.
@@ -42,6 +43,7 @@ Asserções do teste:
 ## Desenvolvimento (`next dev`) — exceção EXC-001
 
 Igual à produção, exceto:
+
 - `script-src` acrescenta `'unsafe-eval'` (exigido pelo React em dev).
 - `style-src` acrescenta `'unsafe-inline'` (injeção de estilos do HMR).
 - **Sem** `Strict-Transport-Security`.

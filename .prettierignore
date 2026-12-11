@@ -1,0 +1,12 @@
+pnpm-lock.yaml
+.next
+.turbo
+coverage
+playwright-report
+test-results
+.specify/
+.claude/
+.agents/
+# Cópia literal dos tokens do Figma Make, que não deve ser reformatada (FR-036)
+docs/design/figma-tokens.css
+docs/design/references/

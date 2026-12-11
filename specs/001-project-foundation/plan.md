@@ -60,20 +60,20 @@ Nenhuma rota de API, Route Handler ou Server Action (FR-025). Nenhum diretório 
 
 ## Constitution Check
 
-*GATE: avaliado antes da Phase 0 e reavaliado após a Phase 1.*
+_GATE: avaliado antes da Phase 0 e reavaliado após a Phase 1._
 
-| Princípio | Verificação | Pré-Phase 0 | Pós-Phase 1 |
-|---|---|---|---|
-| **I. Simplicidade (NN)** | Sem pacotes ou diretórios vazios. Remove `apps/docs` e `packages/ui`. Cada dependência é justificada (tabela abaixo). Sem jsdom, sem plugin de ciclo de imports, sem `tw-animate-css` | ✅ | ✅ Desvios em *Complexity Tracking* |
-| **II. Domínio independente** | Nenhuma regra de domínio nesta spec. A store e o schema de diagnóstico são isolados em `features/diagnostic`, marcados como temporários e não reutilizáveis (FR-042, FR-052). A câmera fica fora da store (FR-043) | ✅ | ✅ (data-model §4, R-17) |
-| **III. Precisão** | Nenhuma medida de domínio, então nenhuma unidade de domínio é assumida. A ADR da unidade canônica não é exigida aqui: pela Constitution 1.0.1 ela cabe à primeira spec com medidas (C-1). O schema rejeita `NaN`/`Infinity` | ✅ | ✅ |
-| **IV. IA** | Não há IA nesta spec. Nenhuma chave criada (SEC-022) | ✅ N/A | ✅ N/A |
-| **V. Security by Design (NN)** | CSP com nonce e cabeçalhos com teste automatizado. Audit, licenças e gitleaks na CI. Ações fixadas por SHA. `pull_request` sem segredos. `SECURITY.md` completo. Exceções com data de revisão | ✅ | ✅ (R-09–R-13, contracts/security-headers.md) |
-| **VI. Privacidade / LGPD** | Zero coleta, analytics, cookies e requisições a terceiros (SEC-050, testado por E2E). Não declara conformidade (SEC-062) | ✅ | ✅ |
-| **VII. UX / A11y / Estética** | Controles fora do canvas, WCAG 2.2 AA validado por axe, contrastes calculados, teclado, `prefers-reduced-motion`. Estética Minimalist 3D. Identidade visual própria (design Reforma3D) aplicada como tokens substituíveis. O design não prevalece sobre a acessibilidade (FR-035) | ✅ | ✅ (data-model § Design tokens, contracts/ui) |
-| **VIII. Código e contratos tipados** | `strict` em todos os pacotes. `no-explicit-any` como erro (possível só com TS 6, ver R-03). Tipos derivados de Zod. Entradas de controles tratadas como `unknown` e validadas | ✅ | ✅ |
-| **IX. Testabilidade** | Schema e store testados sem navegador. E2E caixa-preta. Evidência visual manual exigida (FR-102). Nenhum teste desabilitado | ✅ | ✅ (quickstart V2–V6) |
-| **X. SDD (NN)** | Spec → plan → tasks → analyze → implement. ADRs 0001–0003 em `docs/adr/` (R-14). Conventional Commits | ✅ | ✅ |
+| Princípio                            | Verificação                                                                                                                                                                                                                                                                       | Pré-Phase 0 | Pós-Phase 1                                   |
+| ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- | --------------------------------------------- |
+| **I. Simplicidade (NN)**             | Sem pacotes ou diretórios vazios. Remove `apps/docs` e `packages/ui`. Cada dependência é justificada (tabela abaixo). Sem jsdom, sem plugin de ciclo de imports, sem `tw-animate-css`                                                                                             | ✅          | ✅ Desvios em _Complexity Tracking_           |
+| **II. Domínio independente**         | Nenhuma regra de domínio nesta spec. A store e o schema de diagnóstico são isolados em `features/diagnostic`, marcados como temporários e não reutilizáveis (FR-042, FR-052). A câmera fica fora da store (FR-043)                                                                | ✅          | ✅ (data-model §4, R-17)                      |
+| **III. Precisão**                    | Nenhuma medida de domínio, então nenhuma unidade de domínio é assumida. A ADR da unidade canônica não é exigida aqui: pela Constitution 1.0.1 ela cabe à primeira spec com medidas (C-1). O schema rejeita `NaN`/`Infinity`                                                       | ✅          | ✅                                            |
+| **IV. IA**                           | Não há IA nesta spec. Nenhuma chave criada (SEC-022)                                                                                                                                                                                                                              | ✅ N/A      | ✅ N/A                                        |
+| **V. Security by Design (NN)**       | CSP com nonce e cabeçalhos com teste automatizado. Audit, licenças e gitleaks na CI. Ações fixadas por SHA. `pull_request` sem segredos. `SECURITY.md` completo. Exceções com data de revisão                                                                                     | ✅          | ✅ (R-09–R-13, contracts/security-headers.md) |
+| **VI. Privacidade / LGPD**           | Zero coleta, analytics, cookies e requisições a terceiros (SEC-050, testado por E2E). Não declara conformidade (SEC-062)                                                                                                                                                          | ✅          | ✅                                            |
+| **VII. UX / A11y / Estética**        | Controles fora do canvas, WCAG 2.2 AA validado por axe, contrastes calculados, teclado, `prefers-reduced-motion`. Estética Minimalist 3D. Identidade visual própria (design Reforma3D) aplicada como tokens substituíveis. O design não prevalece sobre a acessibilidade (FR-035) | ✅          | ✅ (data-model § Design tokens, contracts/ui) |
+| **VIII. Código e contratos tipados** | `strict` em todos os pacotes. `no-explicit-any` como erro (possível só com TS 6, ver R-03). Tipos derivados de Zod. Entradas de controles tratadas como `unknown` e validadas                                                                                                     | ✅          | ✅                                            |
+| **IX. Testabilidade**                | Schema e store testados sem navegador. E2E caixa-preta. Evidência visual manual exigida (FR-102). Nenhum teste desabilitado                                                                                                                                                       | ✅          | ✅ (quickstart V2–V6)                         |
+| **X. SDD (NN)**                      | Spec → plan → tasks → analyze → implement. ADRs 0001–0003 em `docs/adr/` (R-14). Conventional Commits                                                                                                                                                                             | ✅          | ✅                                            |
 
 **Stack oficial**: todas as tecnologias impostas pela spec foram adotadas. Nenhuma tecnologia
 "condicional" (NestJS, PostgreSQL, IndexedDB, GLTF) foi introduzida.
@@ -82,7 +82,7 @@ cabeçalhos de apresentação (CSP/nonce), que é necessidade legítima do Next.
 negócio.
 
 **Resultado do gate**: **APROVADO** contra a Constitution **1.0.1**. Os desvios de complexidade
-estão justificados em *Complexity Tracking*.
+estão justificados em _Complexity Tracking_.
 
 ### Divergências com a Constitution registradas (Governance → "Conflitos")
 
@@ -197,64 +197,64 @@ Fluxo de imports unidirecional: `app → features → components/ui → lib`.
 
 ### Fronteiras cliente/servidor (FR-023)
 
-| Arquivo | Execução | Motivo |
-|---|---|---|
-| `layout.tsx`, `page.tsx`, `not-found.tsx` | Servidor | Sem APIs de navegador |
-| `error.tsx`, `global-error.tsx` | Cliente | Exigência do Next (boundary) |
-| `diagnostic-store-provider.tsx`, `diagnostic-panel.tsx` | Cliente | Estado interativo e eventos |
-| `scene-slot.tsx` e `scene/*` | Cliente; cena com `ssr: false` | WebGL só existe no navegador. Evita mismatch de hidratação (FR-024) |
-| `proxy.ts` | Servidor (proxy) | Apenas cabeçalhos |
+| Arquivo                                                 | Execução                       | Motivo                                                              |
+| ------------------------------------------------------- | ------------------------------ | ------------------------------------------------------------------- |
+| `layout.tsx`, `page.tsx`, `not-found.tsx`               | Servidor                       | Sem APIs de navegador                                               |
+| `error.tsx`, `global-error.tsx`                         | Cliente                        | Exigência do Next (boundary)                                        |
+| `diagnostic-store-provider.tsx`, `diagnostic-panel.tsx` | Cliente                        | Estado interativo e eventos                                         |
+| `scene-slot.tsx` e `scene/*`                            | Cliente; cena com `ssr: false` | WebGL só existe no navegador. Evita mismatch de hidratação (FR-024) |
+| `proxy.ts`                                              | Servidor (proxy)               | Apenas cabeçalhos                                                   |
 
 ## Justificativa de dependências diretas (FR-004, SEC-031, SEC-033)
 
 Todas as versões são exatas. "Mantida" significa release nos últimos 6 meses (verificado no npm em
 2026-12-11). As licenças ficam registradas em `SECURITY.md` pelo `licenses:check`.
 
-| Pacote | Onde | Responsabilidade concreta nesta spec |
-|---|---|---|
-| next, react, react-dom | web | Framework imposto (App Router) |
-| three, @react-three/fiber, @react-three/drei | web | Cena de diagnóstico. Drei fornece `OrbitControls` e `RoundedBox` (procedural) |
-| zustand | web | Store de diagnóstico (FR-040) |
-| zod | web | Schemas de diagnóstico (FR-050) |
-| tailwindcss, @tailwindcss/postcss | web (dev) | Estilos e tokens (FR-030) |
-| radix-ui | web | Primitivas acessíveis dos componentes shadcn (RadioGroup, Switch, Label, Slot) |
-| class-variance-authority, clsx, tailwind-merge | web | Variantes e `cn()` exigidos pelos componentes shadcn |
-| lucide-react | web | Ícones (botão restaurar, alertas) |
-| @types/three, @types/react, @types/react-dom, @types/node (26.x) | web (dev) | Tipagem |
-| typescript 6.0.3 | raiz, web, config (dev) | Typecheck (R-03) |
-| eslint, typescript-eslint, @eslint/js, eslint-config-prettier | config (+ eslint na raiz e web) | Lint (R-06) |
-| @next/eslint-plugin-next, eslint-plugin-react-hooks | config | Regras de Next e Hooks |
-| eslint-plugin-turbo | config | Variáveis de ambiente declaradas no turbo (FR-014) |
-| @eslint-community/eslint-plugin-eslint-comments | config | Supressões com justificativa obrigatória (FR-092) |
-| globals | config | Globals de browser/node no flat config |
-| prettier | raiz | Formatação (FR-091) |
-| turbo | raiz | Orquestração de tarefas |
-| vitest, vite | web (dev) | Testes unitários. `vite` é peer obrigatório do Vitest 5 |
-| @playwright/test | web (dev) | Testes E2E |
-| @axe-core/playwright | web (dev) | Verificação automática de WCAG (SC-009) |
+| Pacote                                                           | Onde                            | Responsabilidade concreta nesta spec                                           |
+| ---------------------------------------------------------------- | ------------------------------- | ------------------------------------------------------------------------------ |
+| next, react, react-dom                                           | web                             | Framework imposto (App Router)                                                 |
+| three, @react-three/fiber, @react-three/drei                     | web                             | Cena de diagnóstico. Drei fornece `OrbitControls` e `RoundedBox` (procedural)  |
+| zustand                                                          | web                             | Store de diagnóstico (FR-040)                                                  |
+| zod                                                              | web                             | Schemas de diagnóstico (FR-050)                                                |
+| tailwindcss, @tailwindcss/postcss                                | web (dev)                       | Estilos e tokens (FR-030)                                                      |
+| radix-ui                                                         | web                             | Primitivas acessíveis dos componentes shadcn (RadioGroup, Switch, Label, Slot) |
+| class-variance-authority, clsx, tailwind-merge                   | web                             | Variantes e `cn()` exigidos pelos componentes shadcn                           |
+| lucide-react                                                     | web                             | Ícones (botão restaurar, alertas)                                              |
+| @types/three, @types/react, @types/react-dom, @types/node (26.x) | web (dev)                       | Tipagem                                                                        |
+| typescript 6.0.3                                                 | raiz, web, config (dev)         | Typecheck (R-03)                                                               |
+| eslint, typescript-eslint, @eslint/js, eslint-config-prettier    | config (+ eslint na raiz e web) | Lint (R-06)                                                                    |
+| @next/eslint-plugin-next, eslint-plugin-react-hooks              | config                          | Regras de Next e Hooks                                                         |
+| eslint-plugin-turbo                                              | config                          | Variáveis de ambiente declaradas no turbo (FR-014)                             |
+| @eslint-community/eslint-plugin-eslint-comments                  | config                          | Supressões com justificativa obrigatória (FR-092)                              |
+| globals                                                          | config                          | Globals de browser/node no flat config                                         |
+| prettier                                                         | raiz                            | Formatação (FR-091)                                                            |
+| turbo                                                            | raiz                            | Orquestração de tarefas                                                        |
+| vitest, vite                                                     | web (dev)                       | Testes unitários. `vite` é peer obrigatório do Vitest 5                        |
+| @playwright/test                                                 | web (dev)                       | Testes E2E                                                                     |
+| @axe-core/playwright                                             | web (dev)                       | Verificação automática de WCAG (SC-009)                                        |
 
 **Usados sem instalar**: `shadcn@4.24.1` via `pnpm dlx` (geração única dos componentes, versão
 fixa) e a imagem do gitleaks fixada por digest (CI).
 
 ## Riscos e mitigações
 
-| Risco | Mitigação |
-|---|---|
-| Radix emite `style` inline no SSR, bloqueado pela CSP | O teste de violações de CSP detecta. A correção mínima é a EXC-002 (`style-src-attr` apenas) (R-09) |
-| WebGL via SwiftShader instável na CI | Asserções caixa-preta, sem screenshot. Evidência visual manual (FR-102) |
-| Nonce força renderização dinâmica | Aceito e registrado na ADR-0003. Sem deploy nesta spec |
-| R3F limita React a `<19.4` | Registrado em R-04. Atualizar o React exige antes atualizar o R3F |
-| TS 7 adiado | README → "Limitações conhecidas". Reavaliar quando o `typescript-eslint` suportar |
-| pnpm 12 não adotado | Reavaliar numa spec de manutenção (R-02) |
-| Máquina local em Node 22 | `engineStrict` falha com mensagem clara. O README orienta `nvm use` |
-| Valores do design reprovam em contraste | Menor ajuste AA, com original × ajustado documentado (FR-035). Aplicado: `--warning` ajustado, `--input` derivado e `--primary-text` = `--primary-hover` do Figma. Regras de uso em `docs/design/README.md` |
-| SVG do logo com conteúdo ativo | Componente estático revisado: sem `<script>`, handlers, `xlink:href` externo nem `<foreignObject>` (SEC-011) |
+| Risco                                                 | Mitigação                                                                                                                                                                                                   |
+| ----------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Radix emite `style` inline no SSR, bloqueado pela CSP | O teste de violações de CSP detecta. A correção mínima é a EXC-002 (`style-src-attr` apenas) (R-09)                                                                                                         |
+| WebGL via SwiftShader instável na CI                  | Asserções caixa-preta, sem screenshot. Evidência visual manual (FR-102)                                                                                                                                     |
+| Nonce força renderização dinâmica                     | Aceito e registrado na ADR-0003. Sem deploy nesta spec                                                                                                                                                      |
+| R3F limita React a `<19.4`                            | Registrado em R-04. Atualizar o React exige antes atualizar o R3F                                                                                                                                           |
+| TS 7 adiado                                           | README → "Limitações conhecidas". Reavaliar quando o `typescript-eslint` suportar                                                                                                                           |
+| pnpm 12 não adotado                                   | Reavaliar numa spec de manutenção (R-02)                                                                                                                                                                    |
+| Máquina local em Node 22                              | `engineStrict` falha com mensagem clara. O README orienta `nvm use`                                                                                                                                         |
+| Valores do design reprovam em contraste               | Menor ajuste AA, com original × ajustado documentado (FR-035). Aplicado: `--warning` ajustado, `--input` derivado e `--primary-text` = `--primary-hover` do Figma. Regras de uso em `docs/design/README.md` |
+| SVG do logo com conteúdo ativo                        | Componente estático revisado: sem `<script>`, handlers, `xlink:href` externo nem `<foreignObject>` (SEC-011)                                                                                                |
 
 ## Complexity Tracking
 
-| Desvio | Por que é necessário | Alternativa mais simples rejeitada porque |
-|---|---|---|
-| `packages/config` com um único app consumidor | Lint e formatação de **todo** o monorepo, incluindo `scripts/` da raiz (FR-091). Base estrita para pacotes futuros (FR-015) | Configuração inline: duplica regras entre raiz e app |
-| CSP com nonce → todas as páginas dinâmicas | SEC-003 proíbe `unsafe-inline` em produção. Nonce é o mecanismo estável oficial do Next | CSP estática: exige `unsafe-inline`. Hash/SRI: experimental |
-| Script próprio `check-licenses.mjs` | SEC-031 na CI sem dependência adicional | Pacote de terceiros: mais uma dependência com pior suporte ao pnpm |
-| `@eslint-community/eslint-plugin-eslint-comments` | FR-092 exige detectar supressões sem justificativa, e o ESLint core não o faz | Revisão manual: não é automática |
+| Desvio                                            | Por que é necessário                                                                                                        | Alternativa mais simples rejeitada porque                          |
+| ------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| `packages/config` com um único app consumidor     | Lint e formatação de **todo** o monorepo, incluindo `scripts/` da raiz (FR-091). Base estrita para pacotes futuros (FR-015) | Configuração inline: duplica regras entre raiz e app               |
+| CSP com nonce → todas as páginas dinâmicas        | SEC-003 proíbe `unsafe-inline` em produção. Nonce é o mecanismo estável oficial do Next                                     | CSP estática: exige `unsafe-inline`. Hash/SRI: experimental        |
+| Script próprio `check-licenses.mjs`               | SEC-031 na CI sem dependência adicional                                                                                     | Pacote de terceiros: mais uma dependência com pior suporte ao pnpm |
+| `@eslint-community/eslint-plugin-eslint-comments` | FR-092 exige detectar supressões sem justificativa, e o ESLint core não o faz                                               | Revisão manual: não é automática                                   |
