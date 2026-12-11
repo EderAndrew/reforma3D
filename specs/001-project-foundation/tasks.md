@@ -75,14 +75,14 @@ todas as histórias usam.
 
 ### Validation for User Story 1
 
-- [ ] T022 [US1] Provar EC-01: com Node 22 ou 24 ativo, executar `pnpm install` e confirmar a falha citando a faixa `>=26 <27`. Provar EC-02: com outra versão de pnpm, confirmar que a versão de `packageManager` é adotada. Registrar em `specs/001-project-foundation/validation/us1-environment.md`
+- [x] T022 [US1] Provar EC-01: com Node 22 ou 24 ativo, executar `pnpm install` e confirmar a falha citando a faixa `>=26 <27`. Provar EC-02: com outra versão de pnpm, confirmar que a versão de `packageManager` é adotada. Registrar em `specs/001-project-foundation/validation/us1-environment.md`
 
 ### Implementation for User Story 1
 
-- [ ] T023 [P] [US1] Criar `apps/web/.env.example` sem nenhuma variável, com comentários que expliquem a classificação pública/privada (data-model.md `Variável de ambiente.nome`), a obrigação de documentar toda variável sem valor real (data-model.md `Variável de ambiente.documentação`) e a declaração no turbo (data-model.md `Variável de ambiente.turbo`) (SEC-020, SEC-021, research R-18)
-- [ ] T024 [P] [US1] Atualizar `.gitignore` da raiz: ignorar `.env*` com exceção `!.env.example`, `playwright-report/`, `test-results/` e `.turbo/`. Remover a seção "Vercel"
-- [ ] T025 [US1] Reescrever `README.md` (seções de ambiente): visão geral do Reforma3D, objetivo da fundação, stack, requisitos (Node 26 via `.nvmrc`, pnpm), instalação, execução local, tabela de comandos de `contracts/commands.md`, variáveis de ambiente públicas e privadas com o alerta sobre `NEXT_PUBLIC_` (SEC-021) e estrutura do monorepo (FR-120 parcial)
-- [ ] T026 [US1] Validar a reprodutibilidade: duas instalações limpas (`rm -rf node_modules && pnpm install --frozen-lockfile`) sem alteração do lockfile, e `pnpm dev` respondendo em `http://localhost:3000` sem `.env` (SC-002, US-001 cenários 1–3 e 5). Acrescentar o registro em `validation/us1-environment.md`
+- [x] T023 [P] [US1] Criar `apps/web/.env.example` sem nenhuma variável, com comentários que expliquem a classificação pública/privada (data-model.md `Variável de ambiente.nome`), a obrigação de documentar toda variável sem valor real (data-model.md `Variável de ambiente.documentação`) e a declaração no turbo (data-model.md `Variável de ambiente.turbo`) (SEC-020, SEC-021, research R-18)
+- [x] T024 [P] [US1] Atualizar `.gitignore` da raiz: ignorar `.env*` com exceção `!.env.example`, `playwright-report/`, `test-results/` e `.turbo/`. Remover a seção "Vercel"
+- [x] T025 [US1] Reescrever `README.md` (seções de ambiente): visão geral do Reforma3D, objetivo da fundação, stack, requisitos (Node 26 via `.nvmrc`, pnpm), instalação, execução local, tabela de comandos de `contracts/commands.md`, variáveis de ambiente públicas e privadas com o alerta sobre `NEXT_PUBLIC_` (SEC-021) e estrutura do monorepo (FR-120 parcial)
+- [x] T026 [US1] Validar a reprodutibilidade: duas instalações limpas (`rm -rf node_modules && pnpm install --frozen-lockfile`) sem alteração do lockfile, e `pnpm dev` respondendo em `http://localhost:3000` sem `.env` (SC-002, US-001 cenários 1–3 e 5). Acrescentar o registro em `validation/us1-environment.md`
 
 **Checkpoint**: US1 está concluída e demonstrável sozinha.
 

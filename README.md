@@ -1,159 +1,134 @@
-# Turborepo starter
+# Reforma3D
 
-This Turborepo starter is maintained by the Turborepo core team.
+O Reforma3D (NativCode) é uma aplicação web para quem vai reformar a casa sem ser especialista.
+A ideia é transformar a planta do imóvel num modelo 3D interativo, testar acabamentos e móveis,
+conferir medidas e estimar o custo dos materiais. O custo de mão de obra fica de fora.
 
-## Using this example
+## Objetivo da fundação
 
-Run the following command:
+Este repositório está na etapa de **fundação** ([SPEC-001](specs/001-project-foundation/spec.md)).
+Ainda não há funcionalidade de produto. A entrega é uma base reproduzível, segura e testável: uma
+aplicação Next.js cuja página inicial é uma **página de diagnóstico**, que comprova que a stack
+(tipagem, estilos, componentes, estado, cena 3D) está integrada, mais o pipeline de qualidade e os
+controles de segurança. O código de diagnóstico é temporário e não é domínio do produto.
 
-```sh
-npx create-turbo@latest
-```
+O trabalho segue o fluxo Spec Kit. A [constituição](.specify/memory/constitution.md) do projeto
+prevalece sobre specs, planos e tarefas.
 
-## What's inside?
+## Stack
 
-This Turborepo includes the following packages/apps:
+| Área      | Tecnologia                                                              |
+| --------- | ----------------------------------------------------------------------- |
+| Runtime   | Node.js 26 LTS, pnpm 11.29.1                                            |
+| Monorepo  | pnpm workspaces + Turborepo                                             |
+| Linguagem | TypeScript 6.0.3 (`strict`, `noUncheckedIndexedAccess`)                 |
+| Web       | Next.js 16 (App Router), React 19                                       |
+| 3D        | Three.js, React Three Fiber, Drei                                       |
+| Estado    | Zustand, com schemas Zod                                                |
+| Interface | Tailwind CSS 4, shadcn/ui (Radix), lucide-react, fonte Inter (local)    |
+| Qualidade | ESLint (typescript-eslint com tipos), Prettier                          |
+| Testes    | Vitest (unitários), Playwright + axe-core (end-to-end e acessibilidade) |
 
-### Apps and Packages
+As versões exatas e o motivo de cada dependência estão no
+[plan.md](specs/001-project-foundation/plan.md#justificativa-de-dependências-diretas-fr-004-sec-031-sec-033).
 
-- `docs`: a [Next.js](https://nextjs.org/) app
-- `web`: another [Next.js](https://nextjs.org/) app
-- `@repo/ui`: a stub React component library shared by both `web` and `docs` applications
-- `@repo/eslint-config`: `eslint` configurations (includes `@next/eslint-plugin-next` and `eslint-config-prettier`)
-- `@repo/typescript-config`: `tsconfig.json`s used throughout the monorepo
+## Requisitos
 
-Each package/app is 100% [TypeScript](https://www.typescriptlang.org/).
+- **Node.js 26** (faixa aceita: `>=26 <27`). A versão está em `.nvmrc`.
+- **pnpm**: qualquer instalação do pnpm 10+ ou o Corepack serve. Dentro do repositório o pnpm adota
+  sozinho a versão fixada em `packageManager` (`pnpm@11.29.1`).
+- Git.
 
-### Utilities
+Não é preciso banco de dados, contêiner, serviço externo nem credencial.
 
-This Turborepo has some additional tools already setup for you:
+Com outra versão do Node, `pnpm install` para logo no início com `ERR_PNPM_UNSUPPORTED_ENGINE` e a
+mensagem `Expected version: >=26 <27`. Nesse caso, ative o Node 26 e repita.
 
-- [TypeScript](https://www.typescriptlang.org/) for static type checking
-- [ESLint](https://eslint.org/) for code linting
-- [Prettier](https://prettier.io) for code formatting
-
-### Build
-
-To build all apps and packages, run the following command:
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended):
-
-```sh
-cd my-turborepo
-turbo build
-```
-
-Without global `turbo`, use your package manager:
-
-```sh
-cd my-turborepo
-npx turbo build
-pnpm exec turbo build
-pnpm exec turbo build
-```
-
-You can build a specific package by using a [filter](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters):
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed:
+## Instalação
 
 ```sh
-turbo build --filter=docs
+git clone <url-do-repositório> reforma3D
+cd reforma3D
+nvm install   # ou: nvm use (lê o .nvmrc). Com fnm: fnm use
+pnpm install
 ```
 
-Without global `turbo`:
+A instalação não deve alterar o `pnpm-lock.yaml`. A CI usa `pnpm install --frozen-lockfile`, que
+falha se o lockfile estiver desatualizado.
+
+## Execução local
 
 ```sh
-npx turbo build --filter=docs
-pnpm exec turbo build --filter=docs
-pnpm exec turbo build --filter=docs
+pnpm dev
 ```
 
-### Develop
+Abra <http://localhost:3000>. Não é preciso nenhum arquivo `.env`.
 
-To develop all apps and packages, run the following command:
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended):
+Para rodar o build de produção localmente:
 
 ```sh
-cd my-turborepo
-turbo dev
+pnpm build
+pnpm start   # http://localhost:3000
 ```
 
-Without global `turbo`, use your package manager:
+## Comandos
 
-```sh
-cd my-turborepo
-npx turbo dev
-pnpm exec turbo dev
-pnpm exec turbo dev
+Todos rodam na raiz com `pnpm <script>` e saem com código diferente de zero em qualquer falha.
+Avisos de lint também são falhas. Só `format` altera arquivos. Contrato completo em
+[contracts/commands.md](specs/001-project-foundation/contracts/commands.md).
+
+| Script           | O que faz                                                                  |
+| ---------------- | -------------------------------------------------------------------------- |
+| `dev`            | Servidor de desenvolvimento do `apps/web` na porta 3000                    |
+| `build`          | Build de produção (`next build`)                                           |
+| `start`          | Serve o build de produção na porta 3000                                    |
+| `lint`           | ESLint com `--max-warnings 0` em cada workspace e nos scripts da raiz      |
+| `check-types`    | `next typegen && tsc --noEmit` no app e `tsc --noEmit` no pacote de config |
+| `format`         | Formata o repositório com o Prettier                                       |
+| `format:check`   | Confere a formatação sem alterar arquivos                                  |
+| `test`           | Testes unitários (Vitest, ambiente Node, sem navegador)                    |
+| `test:e2e`       | Testes end-to-end (Playwright): faz o build e sobe `next start` sozinho    |
+| `audit`          | `pnpm audit --audit-level high`                                            |
+| `licenses:check` | Confere as licenças das dependências (`scripts/check-licenses.mjs`)        |
+
+Para rodar uma tarefa num único workspace: `pnpm exec turbo <tarefa> --filter=web`.
+
+> O script `scripts/check-licenses.mjs` ainda está em construção nesta spec. Até ele existir,
+> `pnpm licenses:check` falha.
+
+## Variáveis de ambiente
+
+Hoje a aplicação **não usa nenhuma variável de ambiente**. O arquivo
+[`apps/web/.env.example`](apps/web/.env.example) documenta as regras para quando surgir a primeira:
+
+- **Públicas**: nomes com prefixo `NEXT_PUBLIC_`.
+- **Privadas**: qualquer outro nome. Ficam só no servidor e no build.
+
+> ⚠️ Variáveis `NEXT_PUBLIC_*` são **embutidas no JavaScript enviado ao navegador**. Qualquer
+> visitante consegue ler o valor. Nunca use esse prefixo para segredos, chaves de API ou
+> credenciais.
+
+Para criar valores locais, copie o exemplo para `apps/web/.env.local`. Os arquivos `.env*` são
+ignorados pelo git, exceto o `.env.example`, que nunca deve conter um valor real. Toda variável nova
+precisa ser documentada no `.env.example` e declarada no `turbo.json`. O lint reprova variáveis não
+declaradas.
+
+## Estrutura do monorepo
+
+```text
+apps/
+  web/                 aplicação Next.js (página de diagnóstico)
+    app/               rotas do App Router, estilos globais, fonte Inter
+    components/ui/     componentes shadcn/ui
+    lib/               utilitários (cn)
+    e2e/               testes Playwright
+packages/
+  config/              @repo/config: tsconfigs e configs do ESLint compartilhados
+docs/
+  design/              referências e tokens do design Reforma3D (Figma)
+specs/                 especificações, planos, tarefas e evidências (Spec Kit)
+.specify/              constituição e templates do Spec Kit
 ```
 
-You can develop a specific package by using a [filter](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters):
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed:
-
-```sh
-turbo dev --filter=web
-```
-
-Without global `turbo`:
-
-```sh
-npx turbo dev --filter=web
-pnpm exec turbo dev --filter=web
-pnpm exec turbo dev --filter=web
-```
-
-### Remote Caching
-
-> [!TIP]
-> Vercel Remote Cache is free for all plans. Get started today at [vercel.com](https://vercel.com/signup?utm_source=remote-cache-sdk&utm_campaign=free_remote_cache).
-
-Turborepo can use a technique known as [Remote Caching](https://turborepo.dev/docs/core-concepts/remote-caching) to share cache artifacts across machines, enabling you to share build caches with your team and CI/CD pipelines.
-
-By default, Turborepo will cache locally. To enable Remote Caching you will need an account with Vercel. If you don't have an account you can [create one](https://vercel.com/signup?utm_source=turborepo-examples), then enter the following commands:
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended):
-
-```sh
-cd my-turborepo
-turbo login
-```
-
-Without global `turbo`, use your package manager:
-
-```sh
-cd my-turborepo
-npx turbo login
-pnpm exec turbo login
-pnpm exec turbo login
-```
-
-This will authenticate the Turborepo CLI with your [Vercel account](https://vercel.com/docs/concepts/personal-accounts/overview).
-
-Next, you can link your Turborepo to your Remote Cache by running the following command from the root of your Turborepo:
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed:
-
-```sh
-turbo link
-```
-
-Without global `turbo`:
-
-```sh
-npx turbo link
-pnpm exec turbo link
-pnpm exec turbo link
-```
-
-## Useful Links
-
-Learn more about the power of Turborepo:
-
-- [Tasks](https://turborepo.dev/docs/crafting-your-repository/running-tasks)
-- [Caching](https://turborepo.dev/docs/crafting-your-repository/caching)
-- [Remote Caching](https://turborepo.dev/docs/core-concepts/remote-caching)
-- [Filtering](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters)
-- [Configuration Options](https://turborepo.dev/docs/reference/configuration)
-- [CLI Usage](https://turborepo.dev/docs/reference/command-line-reference)
+Pacotes de domínio, geometria ou renderização ainda não existem. Eles só serão criados quando uma
+spec trouxer a primeira necessidade concreta.
