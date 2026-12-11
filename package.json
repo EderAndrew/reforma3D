@@ -2,19 +2,28 @@
   "name": "reforma3D",
   "private": true,
   "scripts": {
-    "build": "turbo run build",
     "dev": "turbo run dev",
-    "lint": "turbo run lint",
-    "format": "prettier --write \"**/*.{ts,tsx,md}\"",
-    "check-types": "turbo run check-types"
+    "build": "turbo run build",
+    "start": "pnpm --filter web start",
+    "lint": "turbo run lint lint:root",
+    "lint:root": "eslint --max-warnings 0 --no-error-on-unmatched-pattern scripts",
+    "check-types": "turbo run check-types",
+    "test": "turbo run test",
+    "test:e2e": "turbo run test:e2e",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "audit": "pnpm audit --audit-level high",
+    "licenses:check": "node scripts/check-licenses.mjs"
   },
   "devDependencies": {
-    "prettier": "3.9.6",
-    "turbo": "^2.11.14",
-    "typescript": "7.0.2"
+    "@repo/config": "workspace:*",
+    "eslint": "10.17.0",
+    "prettier": "3.10.2",
+    "turbo": "2.11.14",
+    "typescript": "6.0.3"
   },
-  "packageManager": "pnpm@11.25.0",
+  "packageManager": "pnpm@11.29.1",
   "engines": {
-    "node": ">=24"
+    "node": ">=26 <27"
   }
 }
