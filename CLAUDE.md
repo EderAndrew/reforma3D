@@ -55,3 +55,13 @@ Constitution → `/speckit-specify` → `/speckit-clarify` (if needed) → `/spe
 - **3D:** Three.js + React Three Fiber + Drei. Use procedural geometry derived from dimensional parameters, avoid continuous render loops, dispose of GPU resources, and handle WebGL context loss.
 - **Frontend stack:** Next.js, React, Tailwind CSS, shadcn/ui, Zustand, Lucide, Zod.
 - Floor plans are private data (LGPD). Security follows OWASP, including the API and LLM Top 10.
+
+## Design and front-end verification (mandatory)
+
+Whenever you create or change design, fonts or images (UI components, styles, tokens, typography, icons, logos, raster or SVG assets), verify them against best practices with all three of these before calling the work done:
+
+1. The `gemini-frontend-design` skill (a.k.a. "demolab"): check layout, color, typography and imagery against the design brief.
+2. The `modern-web-guidance` skill: check the HTML/CSS/client-side patterns you used, including accessibility, font loading, image optimization and Core Web Vitals.
+3. The Chrome DevTools MCP (`mcp__chrome-devtools__*`): open the running app and check the rendered result, console, network requests (fonts and images served from our own origin, correct formats and sizes) and a Lighthouse audit.
+
+Record what you checked and the findings in the feature's `specs/NNN-*/validation/` evidence. If one of these tools is unavailable in the session, say so instead of skipping it silently.
