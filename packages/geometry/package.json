@@ -1,0 +1,31 @@
+{
+  "name": "@repo/geometry",
+  "version": "0.0.0",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "lint": "eslint --max-warnings 0",
+    "check-types": "tsc --noEmit && tsc --noEmit -p src",
+    "test": "vitest run",
+    "bench": "vitest bench --run"
+  },
+  "exports": {
+    "./issues": "./src/issues.ts",
+    "./limits": "./src/limits.ts",
+    "./primitives": "./src/math/primitives.ts",
+    "./relations": "./src/math/relations.ts",
+    "./shapes": "./src/math/shapes.ts",
+    "./units": "./src/units.ts"
+  },
+  "dependencies": {
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@repo/config": "workspace:*",
+    "@types/node": "26.6.12",
+    "eslint": "10.17.0",
+    "fast-check": "4.11.0",
+    "typescript": "6.0.3",
+    "vitest": "5.1.2"
+  }
+}

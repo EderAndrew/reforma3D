@@ -9,8 +9,10 @@
   },
   "exports": {
     "./tsconfig/base.json": "./tsconfig/base.json",
+    "./tsconfig/library.json": "./tsconfig/library.json",
     "./tsconfig/nextjs.json": "./tsconfig/nextjs.json",
     "./eslint/base": "./eslint/base.js",
+    "./eslint/geometry": "./eslint/geometry.js",
     "./eslint/next": "./eslint/next.js"
   },
   "devDependencies": {
@@ -20,6 +22,7 @@
     "@types/node": "26.6.12",
     "eslint": "10.17.0",
     "eslint-config-prettier": "10.2.0",
+    "eslint-plugin-import-x": "4.18.1",
     "eslint-plugin-react-hooks": "7.1.1",
     "eslint-plugin-turbo": "2.11.14",
     "globals": "17.15.0",
