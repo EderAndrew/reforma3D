@@ -84,7 +84,7 @@ description: "Task list for SPEC-002 — Geometry Core"
 - [x] T019 [P] Atualizar `docs/architecture.md`: novo pacote, camadas, subcaminhos públicos e detecção automática de ciclos (FR-162)
 - [x] T020 [P] Atualizar `SECURITY.md`: nova fronteira de dados, limites, dependências novas e controles futuros da R-14, separando o que existe do que falta (FR-162, SEC-001, SEC-008, SEC-009)
 - [x] T021 Executar V1, V2, V3, V8 e V9 de `quickstart.md`, revisar a segurança do PR e registrar comandos, saídas e casos em `specs/002-geometry-core/validation/stage-1.md` (FR-143, FR-171, NFR-002, SC-012, SC-013)
-- [ ] T022 Com autorização do responsável, abrir o PR 1 e só propor o merge com `quality`, `e2e` e `security` verdes. Registrar o link em `specs/002-geometry-core/validation/stage-1.md` (FR-170, FR-171, SC-022)
+- [x] T022 Com autorização do responsável, abrir o PR 1 e só propor o merge com `quality`, `e2e` e `security` verdes. Registrar o link em `specs/002-geometry-core/validation/stage-1.md` (FR-170, FR-171, SC-022)
 
 **Checkpoint**: PR 1 integrado. A matemática está comprovada sem modelo residencial.
 

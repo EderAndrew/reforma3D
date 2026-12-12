@@ -1,6 +1,6 @@
 # Evidência: etapa 002.1
 
-**Status**: T001 a T021 concluídas. Falta a T022, que abre o PR 1 e depende de autorização. Tudo foi executado em 2026-12-12, com Node.js 26.15.0 e
+**Status**: T001 a T022 concluídas. O merge do PR 1 depende do responsável. Tudo foi executado em 2026-12-12, com Node.js 26.15.0 e
 pnpm 11.29.1, em macOS.
 
 ## T001 — Dependências novas
@@ -134,4 +134,10 @@ públicos e devolveu 20 m². O `CLAUDE.md` também deixou de dizer que não há 
 conferidas antes dos cálculos, e a quantidade de vértices, antes das comparações. Os erros não trazem stack. `apps/`,
 `turbo.json` e a CI não mudaram.
 
-**Não executado**: a CI, que só roda com o PR aberto, e a execução em navegador (NFR-002), prevista para a T101.
+**Não executado**: a execução em navegador (NFR-002), prevista para a T101.
+
+## T022 — PR 1
+
+[PR #6](https://github.com/EderAndrew/reforma3D/pull/6), aberto em 2026-12-12 com autorização do responsável, que também
+aprovou a tolerância `MIN_SHARED_STRETCH_MM`. No commit `18b247b`, `quality`, `e2e` e `security` passaram
+([execução](https://github.com/EderAndrew/reforma3D/actions/runs/49040208252)).
