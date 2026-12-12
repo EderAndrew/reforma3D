@@ -96,6 +96,43 @@ Avisos de lint também são falhas. Só `format` altera arquivos. Contrato compl
 
 Para rodar uma tarefa num único workspace: `pnpm exec turbo <tarefa> --filter=web`.
 
+## Testes
+
+```sh
+pnpm test        # unitários: schema e estado, sem navegador
+pnpm test:e2e    # end-to-end no Chromium, contra o build de produção
+```
+
+Antes da primeira execução dos testes end-to-end, baixe o navegador do Playwright:
+
+```sh
+pnpm --filter web exec playwright install chromium
+```
+
+No Linux, acrescente `--with-deps` para instalar também as bibliotecas do sistema. Os testes usam a porta 3000. Se já houver um servidor nela, ele é reaproveitado, então encerre o `pnpm dev` antes. O relatório
+fica em `apps/web/playwright-report/`.
+
+Os testes end-to-end também conferem acessibilidade (axe), cabeçalhos de segurança, erros de console e
+requisições a outras origens. Eles usam WebGL por software: provam o comportamento da cena, não a
+aparência. Mudança visual no 3D precisa de conferência em um navegador com GPU.
+
+## Verificações de qualidade
+
+Para rodar tudo o que a CI roda, exceto a varredura de segredos:
+
+```sh
+pnpm format:check && pnpm lint && pnpm check-types && pnpm test && pnpm build && pnpm test:e2e && pnpm run audit && pnpm licenses:check
+```
+
+A [CI](.github/workflows/ci.yml) executa três jobs em cada pull request: `quality`, `e2e` e `security`. Os
+três precisam passar para o merge na `main`.
+
+A varredura de segredos (gitleaks) roda na CI. Localmente ela é opcional e exige Docker:
+
+```sh
+docker run --rm -v "$PWD:/repo:ro" ghcr.io/gitleaks/gitleaks:v8.30.1 git --redact /repo
+```
+
 ## Variáveis de ambiente
 
 Hoje a aplicação **não usa nenhuma variável de ambiente**. O arquivo
@@ -119,16 +156,76 @@ declaradas.
 apps/
   web/                 aplicação Next.js (página de diagnóstico)
     app/               rotas do App Router, estilos globais, fonte Inter
-    components/ui/     componentes shadcn/ui
+    components/        shadcn/ui, logo e telas de erro
+    features/          funcionalidades (hoje, só o diagnóstico temporário)
     lib/               utilitários (cn)
     e2e/               testes Playwright
 packages/
   config/              @repo/config: tsconfigs e configs do ESLint compartilhados
+scripts/               verificações da raiz (licenças)
 docs/
+  architecture.md      organização, fronteiras, imports e convenções de código
+  design-system.md     guia de uso do tema
   design/              referências e tokens do design Reforma3D (Figma)
+  adr/                 decisões de arquitetura
 specs/                 especificações, planos, tarefas e evidências (Spec Kit)
 .specify/              constituição e templates do Spec Kit
 ```
 
 Pacotes de domínio, geometria ou renderização ainda não existem. Eles só serão criados quando uma
 spec trouxer a primeira necessidade concreta.
+
+## Documentação
+
+- [Arquitetura e convenções de código](docs/architecture.md)
+- [Design system](docs/design-system.md)
+- Decisões: [monorepo](docs/adr/0001-organizacao-do-monorepo.md),
+  [stack 3D](docs/adr/0002-integracao-da-stack-3d.md) e [CSP com nonce](docs/adr/0003-csp-com-nonce.md)
+- [Segurança](SECURITY.md)
+
+## Como contribuir
+
+1. **Comece por uma spec.** Nenhuma funcionalidade relevante é implementada sem ela. O fluxo do Spec Kit é:
+   constituição → specify → clarify (se preciso) → plan → tasks → analyze → implement → validação. Os
+   artefatos ficam em `specs/NNN-nome-curto/`.
+2. **Crie uma branch** ligada à spec, como `001-project-foundation`. A `main` só recebe mudanças por pull
+   request.
+3. **Use [Conventional Commits](https://www.conventionalcommits.org/pt-br/)**: `feat`, `fix`, `docs`, `test`,
+   `build`, `chore`. Exemplo: `feat(us4): add diagnostic store`. Prefira mudanças pequenas.
+4. **Registre decisões de arquitetura** em `docs/adr/`, com a próxima numeração.
+5. **Rode as verificações** antes de abrir o pull request. Não desative teste nem regra para conseguir
+   aprovação. Toda supressão de lint precisa de justificativa.
+6. **Justifique dependências novas** no plano da spec.
+
+## Navegadores suportados
+
+A cena 3D exige **WebGL 2**. O alvo são navegadores de desktop:
+
+| Navegador | Versões            | Como é verificado                                |
+| --------- | ------------------ | ------------------------------------------------ |
+| Chrome    | 2 últimas estáveis | Chromium na CI e conferência manual com GPU      |
+| Firefox   | 2 últimas estáveis | Conferência manual com GPU                       |
+| Edge      | 2 últimas estáveis | Ainda não conferido. Usa o mesmo motor do Chrome |
+| Safari    | 17 ou mais recente | Ainda não conferido                              |
+
+Sem WebGL 2, uma mensagem substitui a cena e os controles continuam funcionando. Em telas pequenas a página
+é legível e utilizável, mas não é otimizada. Outros navegadores podem funcionar, sem garantia.
+
+## Limitações conhecidas
+
+- **TypeScript 6, não 7**: o `typescript-eslint` ainda não aceita a versão 7.
+- **pnpm 11, não 12**: a migração ainda não foi avaliada.
+- **React abaixo da 19.4**: limite do React Three Fiber 9. Atualize os dois juntos.
+- **Acessibilidade da cena 3D**: o canvas não é operável por teclado nem descrito em detalhe para leitores
+  de tela. Cor, visibilidade e restauração têm controles acessíveis fora dele, mas girar e aproximar a
+  câmera exige mouse ou toque.
+- **Validação gráfica manual**: a CI não tem GPU e não prova a aparência da cena.
+- **Páginas sempre dinâmicas**: consequência da CSP com nonce. O HTML não pode ficar em cache compartilhado.
+
+## Segurança
+
+- Encontrou uma vulnerabilidade? Use o reporte privado do GitHub, como descreve o
+  [SECURITY.md](SECURITY.md). Não abra issue pública.
+- Nunca versione segredos. Se um vazar, **revogue e troque** antes de qualquer outra coisa.
+- Não relaxe a CSP sem registrar uma exceção em `SECURITY.md`.
+- Plantas de imóveis são dados privados. Não use plantas reais em testes, issues ou exemplos.

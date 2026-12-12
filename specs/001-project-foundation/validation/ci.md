@@ -26,6 +26,11 @@ Depois do revert, o conteúdo da branch é idêntico ao de `14c90af`.
 
 - **O envio do relatório do Playwright não foi comprovado.** A falha aconteceu no build, antes de existir
   um relatório, e por isso nenhum artefato foi gerado.
-- **A CI reprova, mas não impede o merge.** A `main` não tem proteção de branch nem ruleset. Exigir os 3
-  jobs é uma configuração do repositório, que depende do responsável.
 - O gatilho de `push` na `main` só roda depois do merge.
+
+## Proteção da `main`
+
+Ativada em 2026-12-12, com autorização do responsável, e conferida pela API. O merge exige `quality`,
+`e2e` e `security` verdes, vindos do GitHub Actions, e a regra vale também para administradores. Force
+push e exclusão da branch estão bloqueados. Não há exigência de revisão nem de branch atualizada com a
+`main`. O bloqueio de um merge reprovado não foi testado na prática.

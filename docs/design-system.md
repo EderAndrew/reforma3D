@@ -1,0 +1,107 @@
+# Design system
+
+Guia de uso do tema do Reforma3D. Os valores dos tokens, a comparação entre original e ajustado e as
+regras de uso das cores têm **uma única fonte**: [design/README.md](design/README.md). Este guia não os
+repete.
+
+- Implementação: `apps/web/app/globals.css` (variáveis CSS e `@theme` do Tailwind 4).
+- Componentes: shadcn/ui, em `apps/web/components/ui/`.
+- Só existe tema claro.
+
+## Princípios
+
+1. O design entra **só como tokens**. Componentes usam nomes semânticos (`bg-card`,
+   `text-muted-foreground`), nunca cor literal.
+2. A acessibilidade prevalece sobre o design. Um valor que reprova no WCAG 2.2 AA recebe o menor ajuste
+   possível, registrado na [tabela de mapeamento](design/README.md#mapeamento-para-o-tema-shadcnui).
+3. Nenhuma informação depende só da cor. Status combina ícone e texto.
+
+## Tipografia
+
+Fonte **Inter** variável, servida pela própria aplicação (`apps/web/app/fonts/`) e exposta em
+`--font-sans`. Uma única família para toda a interface.
+
+| Uso                     | Classes                                                  |
+| ----------------------- | -------------------------------------------------------- |
+| Título da página (`h1`) | `text-3xl sm:text-4xl font-semibold tracking-[-0.04em]`  |
+| Título de tela de erro  | `text-3xl font-semibold tracking-tight`                  |
+| Título de painel (`h2`) | `text-base font-semibold`                                |
+| Corpo                   | `text-base` (16 px), peso 400                            |
+| Apoio, rótulos e botões | `text-sm` (14 px), pesos 400 a 600                       |
+| Sobretítulo             | `text-[0.8125rem] font-bold tracking-[0.08em] uppercase` |
+
+- **Pesos**: de 400 a 700. O arquivo variável cobre a faixa inteira, inclusive o 650 do protótipo.
+- **Tracking negativo** só em títulos. Texto corrido usa o espaçamento normal.
+- Nada abaixo de 13 px.
+- Use `text-balance` em títulos e `text-pretty` em parágrafos. Limite parágrafos com `max-w-2xl`.
+
+## Espaçamento
+
+Escala padrão do Tailwind (múltiplos de 4 px), sem valores próprios.
+
+| Contexto                 | Valor                                   |
+| ------------------------ | --------------------------------------- |
+| Margem lateral da página | `px-6`, conteúdo em `max-w-6xl`         |
+| Entre regiões            | `gap-6`                                 |
+| Dentro de um painel      | `p-6`, com grupos separados por `gap-6` |
+| Entre ícone e texto      | `gap-2` ou `gap-3`                      |
+
+## Bordas, raios e sombra
+
+- **Borda**: `border-border` é decorativa. Contorno de controle usa `border-input`, que tem contraste
+  mínimo de 3:1.
+- **Raios**: derivam de `--radius`. Mudar esse token muda todos.
+
+| Classe       | Cálculo           | Uso                      |
+| ------------ | ----------------- | ------------------------ |
+| `rounded-sm` | `--radius` − 4 px | Elementos pequenos       |
+| `rounded-md` | `--radius` − 2 px | Botões e linha de status |
+| `rounded-lg` | `--radius`        | Disponível, sem uso hoje |
+| `rounded-xl` | `--radius` + 4 px | Cards e painéis          |
+
+- **Sombra**: `shadow-card` em cards e painéis. É a única sombra de superfície do tema.
+
+## Estados de interação
+
+| Estado       | Convenção                                                                                   |
+| ------------ | ------------------------------------------------------------------------------------------- |
+| Hover        | Botão primário: `--primary-text`. Contorno e ghost: `--accent`. Link: sublinhado            |
+| Ativo        | Sem estilo próprio. A resposta vem do resultado da ação (cor, status)                       |
+| Selecionado  | Controles usam `--primary`, sempre com mudança de forma (ponto no rádio, posição no switch) |
+| Desabilitado | Opacidade de 50%, sem eventos de ponteiro. Use o atributo `disabled`, nunca só a aparência  |
+| Inválido     | `aria-invalid` ativa a borda `--destructive`. Acompanhe de uma mensagem em texto            |
+
+Não clareie um preenchimento com opacidade no hover. `bg-primary/90` derruba o contraste do texto branco
+para cerca de 4:1 e reprova no AA. Um teste E2E confere o hover do botão primário.
+
+**Pendência**: a variante `destructive` do botão ainda usa `hover:bg-destructive/90` (4,3:1). Ela não é
+usada em nenhuma tela, e o design não define uma cor de hover para erro. Defina essa cor antes do primeiro
+uso.
+
+## Foco
+
+Um anel global em `:focus-visible`: 2 px em `--ring`, afastado 2 px, com contraste mínimo de 3:1. Não
+remova o `outline` em um componente sem oferecer um indicador equivalente. Todo controle funciona só com o
+teclado.
+
+## Movimento
+
+- Nada se anima sozinho.
+- Transições curtas, com propriedades explícitas (`transition-colors`). Evite `transition-all`.
+- Com `prefers-reduced-motion: reduce`, uma regra global zera a duração de animações e transições.
+
+## Ícones
+
+`lucide-react`. O ícone que acompanha texto leva `aria-hidden="true"`. Um botão só com ícone precisa de
+nome acessível.
+
+## Como atualizar o design
+
+1. Extraia os novos tokens do Figma para `docs/design/figma-tokens.css`, como cópia literal, e registre a
+   data em [design/README.md](design/README.md#procedência). Não versione código gerado pela ferramenta.
+2. Recalcule os contrastes de cada par de texto e fundo (mínimo 4,5:1) e de controles e foco (mínimo 3:1),
+   **inclusive no hover**. Ajuste o que reprovar.
+3. Atualize a tabela de mapeamento em `docs/design/README.md`, com original e ajustado lado a lado.
+4. Troque os valores em `apps/web/app/globals.css`. Os componentes não devem precisar de mudança.
+5. Rode `pnpm test:e2e`, que inclui o axe, e confira o resultado no navegador. O axe só avalia o estado
+   exibido, então hover e outros estados precisam de teste ou cálculo próprios.

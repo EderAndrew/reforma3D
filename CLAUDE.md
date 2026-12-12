@@ -6,30 +6,42 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Reforma3D (by NativCode) is a web app for home-renovation planning by non-experts: turn floor plans into interactive 3D, try finishes/furniture, check dimensions, estimate material costs (never labor). Project docs and the constitution are written in Brazilian Portuguese.
 
-**Current state:** the repo is still the unmodified `create-turbo` starter (`apps/web`, `apps/docs`, `packages/ui`, `packages/eslint-config`, `packages/typescript-config`). The constitution notes that `apps/docs`, `eslint-config` and `typescript-config` diverge from the target structure and are to be addressed in the "Fundação" plan. Don't assume the target architecture below already exists.
+**Current state:** the technical foundation (SPEC-001) is implemented. `apps/web` serves a temporary diagnostic page that proves the stack works together. There is no product feature, domain model, API, persistence or AI yet. Don't assume the target architecture below already exists.
+
+Read before changing code: `docs/architecture.md` (boundaries, import direction, code conventions), `docs/design-system.md` (tokens and states), `docs/adr/` (decisions) and `SECURITY.md` (controls and CSP exceptions).
 
 ## Commands
 
-pnpm workspaces + Turborepo (pnpm 11, Node ≥ 24, TypeScript 7). Run from the repo root:
+pnpm workspaces + Turborepo (pnpm 11.29.1, Node 26 as in `.nvmrc`, TypeScript 6.0.3). `pnpm install` fails on any other Node major. Run from the repo root:
 
 ```sh
 pnpm install
-pnpm dev                       # all apps (web :3000, docs :3001)
-pnpm build | pnpm lint | pnpm check-types
-pnpm format                    # prettier on ts/tsx/md
-pnpm exec turbo <task> --filter=web   # one workspace
+pnpm dev                       # web on :3000
+pnpm build | pnpm start
+pnpm format:check | pnpm lint | pnpm check-types
+pnpm test                      # Vitest (unit, node environment)
+pnpm test:e2e                  # Playwright against the production build, needs port 3000 free
+pnpm run audit                 # not `pnpm audit`, which runs the built-in and ignores the severity threshold
+pnpm licenses:check
+pnpm format                    # the only command that changes files
+pnpm exec turbo <task> --filter=web                       # one workspace
+pnpm --filter web exec vitest run <file>                  # one unit test file
+pnpm --filter web exec playwright test <file> -g "<name>" # one E2E test
 ```
 
-- `lint` runs ESLint with `--max-warnings 0`, so any warning fails.
-- `check-types` in the Next apps runs `next typegen && tsc --noEmit`.
-- No test runner is set up yet. The constitution specifies **Vitest** (unit/domain) and **Playwright** (e2e).
-- Turborepo's behavior may differ from your training data. Read `docs/` inside the installed `turbo` package before changing `turbo.json` or turbo commands (see AGENTS.md). Keep the turbo-managed block in AGENTS.md committed.
+- `lint` runs ESLint with type information and `--max-warnings 0`, so any warning fails. `any`, unjustified `eslint-disable` and undeclared env vars are errors.
+- `check-types` in `apps/web` runs `next typegen && tsc --noEmit`.
+- CI (`.github/workflows/ci.yml`) runs `quality`, `e2e` and `security`. All three are required to merge into `main`. Pin actions by commit SHA.
+- Don't upgrade TypeScript to 7 (`typescript-eslint` limit) or React to 19.4+ (React Three Fiber 9 limit). See ADR-0001 and ADR-0002.
+- Turborepo's and Next.js's behavior may differ from your training data. Read the `docs/` inside the installed `turbo` package and `next/dist/docs/` before changing their configuration (see `AGENTS.md` and `apps/web/AGENTS.md`). Keep their managed blocks committed.
 
 ## Workspace layout
 
-- `packages/ui` exports raw source (`"./*": "./src/*.tsx"`) and has no build step; apps consume it via `@repo/ui/<name>`. Generate a component with `pnpm --filter @repo/ui generate:component`.
-- Shared ESLint configs are `@repo/eslint-config/{base,next-js,react-internal}`. Shared tsconfigs are in `@repo/typescript-config` (`base`, `nextjs`, `react-library`).
-- `turbo.json`: `build`/`lint`/`check-types` depend on dependencies' tasks (`^`). Build outputs are `.next/**`, and `.env*` files are build inputs.
+- `apps/web`: `app/` (routes), `features/<name>/`, `components/` (`ui/` is shadcn/ui), `lib/`, `e2e/`, `proxy.ts` (nonce CSP). Imports go one way: `app → features → components → lib`. `@/` maps to `apps/web`.
+- `packages/config` (`@repo/config`): shared `tsconfig/{base,nextjs}.json` and `eslint/{base,next}`. No build step.
+- `features/diagnostic/` is temporary and is not a domain contract. Reuse its patterns, not its schema or store.
+- `turbo.json`: `build`/`lint`/`check-types` depend on dependencies' tasks (`^`), and `test:e2e` depends on `build`. Env vars that affect the build must be declared there.
+- The CSP blocks `eval` and unknown inline scripts. Client modules that use Zod need `z.config({ jitless: true })`, currently set in `diagnostic-config.ts`.
 
 ## Spec-driven workflow (mandatory)
 
@@ -38,7 +50,7 @@ The project constitution at `.specify/memory/constitution.md` overrides specs, p
 Constitution → `/speckit-specify` → `/speckit-clarify` (if needed) → `/speckit-plan` → `/speckit-tasks` → `/speckit-analyze` (required before implement) → `/speckit-implement` → validate (quality gates + `/speckit-converge`).
 
 - No relevant feature is implemented without a spec. Significant architecture decisions go in ADRs under `docs/adr/`: DB/backend, AI provider, geometry model, canonical unit, persistence, auth, queues, payments.
-- Feature artifacts live in `specs/NNN-short-name/` (`spec.md`, then `plan.md`, `tasks.md`, `checklists/`). The active feature is the one named in `.specify/feature.json`, which currently points to `specs/001-project-foundation` (SPEC-001, which has a spec but no plan yet). The skills drive helper scripts in `.specify/scripts/bash/` and templates in `.specify/templates/`. `docs/adr/` does not exist yet.
+- Feature artifacts live in `specs/NNN-short-name/` (`spec.md`, then `plan.md`, `tasks.md`, `checklists/`). The active feature is the one named in `.specify/feature.json`, which currently points to `specs/001-project-foundation` (SPEC-001). The skills drive helper scripts in `.specify/scripts/bash/` and templates in `.specify/templates/`. ADRs so far: 0001 (monorepo), 0002 (3D stack), 0003 (nonce CSP).
 - Plans run a "Constitution Check" against Principles I–X before Phase 0 and after Phase 1.
 - When the tasks template marks tests as "OPTIONAL", the constitution still requires tests for critical domain rules. Specs must record their security/privacy controls under Requirements/Edge Cases, because the spec template has no dedicated section for them.
 - Done means acceptance criteria met, tests passing, and lint + typecheck + build passing. Never claim tests pass without running them. Never add dependencies without justification.

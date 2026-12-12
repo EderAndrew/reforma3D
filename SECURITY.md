@@ -86,7 +86,8 @@ CI em PRs de forks continua sendo uma configuração do repositório, fora deste
 - **TypeScript 7 adiado**: o projeto usa a versão 6.0.3 porque o `typescript-eslint` ainda não suporta
   a 7. O risco é de manutenção. Reavaliar quando houver suporte.
 - **Nonce exige renderização dinâmica**: cada página é gerada por requisição e não pode ficar em cache
-  compartilhado. Um CDN que guarde o HTML reutilizaria o nonce e anularia a proteção.
+  compartilhado. Um CDN que guarde o HTML reutilizaria o nonce e anularia a proteção
+  ([ADR-0003](docs/adr/0003-csp-com-nonce.md)).
 - **Prefetches sem CSP**: o `proxy.ts` ignora requisições com `next-router-prefetch` ou
   `purpose: prefetch`, como recomenda o guia do Next. Os demais cabeçalhos continuam presentes.
 - **Atributos `style` do Radix**: exigem `style-src-attr 'unsafe-inline'` (EXC-002). Uma injeção de HTML
