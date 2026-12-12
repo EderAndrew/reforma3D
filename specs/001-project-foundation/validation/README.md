@@ -19,19 +19,20 @@ história.
 | [us5-fallback.md](us5-fallback.md)       | Sem WebGL, erro na cena, perda de contexto                   |
 | [us7-security.md](us7-security.md)       | CSP, cabeçalhos, vulnerabilidades, licenças, segredos        |
 | [quality-gates.md](quality-gates.md)     | Workflow da CI e prova de falha das 6 verificações           |
+| [convergence.md](convergence.md)         | Fase 11: correções após o `/speckit-converge`                |
 | [ci.md](ci.md)                           | Execuções no GitHub e proteção da `main`                     |
 
 ## Comandos executados
 
-Comando único de `contracts/commands.md`, na árvore final desta fase:
+Comando único de `contracts/commands.md`, na árvore final da fase 11:
 
 ```sh
 pnpm format:check && pnpm lint && pnpm check-types && pnpm test && pnpm build && pnpm test:e2e && pnpm run audit && pnpm licenses:check
 ```
 
 Código de saída **0**: formatação, lint e tipos sem avisos, 69 testes unitários, build com `/` e
-`/_not-found` dinâmicas, **25** testes E2E, nenhuma vulnerabilidade conhecida, 343 pacotes com licença
-permitida e 5 sinalizados. `gitleaks git` local: nenhum vazamento.
+`/_not-found` dinâmicas, **37** testes E2E, nenhuma vulnerabilidade conhecida, 343 pacotes com licença
+permitida e 5 sinalizados. `gitleaks git` local, na fase 10: nenhum vazamento.
 
 ## Quickstart
 
@@ -97,13 +98,12 @@ deploy. Nenhum diretório vazio.
 | SC-007          | Atendido     | `us5-fallback.md`, E2E                                                         |
 | SC-008 e SC-009 | Atendido     | E2E (fixture e axe)                                                            |
 | SC-010 e SC-011 | Atendido     | `us3-scene.md`, E2E                                                            |
-| SC-012 e SC-013 | Atendido     | E2E, tabela da CSP acima                                                       |
+| SC-012 e SC-013 | Atendido     | E2E, tabela da CSP acima. SC-013 só ficou completo na T076 (`convergence.md`)  |
 | SC-014          | Atendido     | `us7-security.md`, `ci.md`                                                     |
 | SC-015          | Atendido     | V9                                                                             |
 
 ## Pendências
 
 - **SC-001**: pedir a alguém de fora que siga só o README, do clone à página aberta, em até 15 minutos.
-- **Safari e Edge** (FR-073): são alvos declarados, mas ainda **não foram conferidos**. O README informa isso.
-- **Hover da variante `destructive`**: 4,3:1. Não é usada em nenhuma tela, e falta o design definir a cor.
-  Registrada em `docs/design-system.md`.
+- **Edge** (FR-073): alvo declarado, ainda **não conferido**. O README informa isso. O Safari foi aprovado
+  pelo responsável na T078 (`convergence.md`).

@@ -56,6 +56,7 @@ O registro completo de EXC-001 fica em `SECURITY.md` (data-model §6).
 
 ## Escopo do `proxy.ts`
 
-O matcher exclui `_next/static`, `_next/image`, `icon.svg` e prefetches (cabeçalhos
+O matcher exclui `_next/static/…`, `_next/image` e `icon.svg` (caminhos exatos: `/icon.svgabc` é uma página
+404 e recebe a CSP) e prefetches (cabeçalhos
 `next-router-prefetch` / `purpose: prefetch`), conforme o guia oficial. Os assets estáticos recebem
 os cabeçalhos estáticos de `next.config.ts` → `headers()`, mas não a CSP.

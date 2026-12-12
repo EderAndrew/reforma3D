@@ -48,7 +48,9 @@ export function proxy(request: NextRequest): NextResponse {
 export const config = {
   matcher: [
     {
-      source: "/((?!_next/static|_next/image|icon.svg).*)",
+      // Só os assets reais ficam de fora. Um caminho parecido (/icon.svgabc) é uma página 404 e
+      // precisa da CSP, por isso a `/` final, o `$` e o ponto escapado.
+      source: "/((?!_next/static/|_next/image$|icon\\.svg$).*)",
       missing: [
         { type: "header", key: "next-router-prefetch" },
         { type: "header", key: "purpose", value: "prefetch" },

@@ -5,6 +5,10 @@ import { expect, test } from "./fixtures";
 // contracts/ui-diagnostic-page.md § Estados da região "Cena 3D" (US-005, SC-007, EC-04, EC-05).
 const FALLBACK_TEXT =
   "Seu navegador ou dispositivo não suporta a visualização 3D. Os controles continuam disponíveis.";
+// Sem cena, o resumo da região não descreve o objeto nem ensina a mover a câmera.
+const FALLBACK_DESCRIPTION =
+  "Cor e visibilidade ficam no painel Controles de diagnóstico.";
+const CAMERA_HELP = /Arraste para girar a câmera/;
 const INTERNAL_TERMS = /webgl|three|gpu|driver/i;
 
 type GetContext = (
@@ -56,6 +60,8 @@ async function expectFallback(scene: Locator) {
     timeout: 15_000,
   });
   await expect(scene.locator("canvas")).toHaveCount(0);
+  await expect(scene).toHaveAccessibleDescription(FALLBACK_DESCRIPTION);
+  await expect(scene.getByText(CAMERA_HELP)).toBeHidden();
 }
 
 async function expectPanelWorks(page: Page) {
@@ -117,6 +123,9 @@ test.describe("erro na cena", () => {
     await retry.click();
     await expect(scene.locator("canvas")).toBeVisible({ timeout: 15_000 });
     await expect(scene.getByRole("alert")).toHaveCount(0);
+    await expect(scene).toHaveAccessibleDescription(
+      /Arraste para girar a câmera.* aproximar\. Cor e visibilidade/,
+    );
 
     // O three e o React registram no console a falha simulada. Nenhum `pageerror` é tolerado.
     expect(problems.consoleErrors.length).toBeGreaterThan(0);

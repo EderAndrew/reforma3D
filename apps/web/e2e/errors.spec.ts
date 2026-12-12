@@ -36,7 +36,7 @@ test.describe("página não encontrada", () => {
   });
 
   // O axe só vê o estado atual da página, então o hover precisa de uma análise própria.
-  test("o botão primário mantém o contraste AA no hover (FR-034)", async ({
+  test("o botão primário mantém o contraste AA no hover e ao ser pressionado (FR-034)", async ({
     page,
     problems,
   }) => {
@@ -45,10 +45,15 @@ test.describe("página não encontrada", () => {
     await page.goto("/nao-existe");
     await page.getByRole("link", { name: "Voltar ao início" }).hover();
 
-    const results = await new AxeBuilder({ page })
-      .withRules(["color-contrast"])
-      .analyze();
-    expect(results.violations).toEqual([]);
+    const contrastViolations = async () =>
+      (await new AxeBuilder({ page }).withRules(["color-contrast"]).analyze())
+        .violations;
+    expect(await contrastViolations()).toEqual([]);
+
+    await page.mouse.down();
+    expect(await contrastViolations()).toEqual([]);
+    await page.mouse.move(0, 0);
+    await page.mouse.up();
 
     discardExpected404(problems);
   });

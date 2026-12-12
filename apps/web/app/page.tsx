@@ -34,7 +34,7 @@ export default function DiagnosticPage() {
             <section
               aria-labelledby="scene-title"
               aria-describedby="scene-description"
-              className="flex flex-col overflow-hidden rounded-xl border border-border bg-card shadow-card"
+              className="group/scene flex flex-col overflow-hidden rounded-xl border border-border bg-card shadow-card"
             >
               <h2 id="scene-title" className="sr-only">
                 Cena 3D
@@ -44,10 +44,13 @@ export default function DiagnosticPage() {
                 id="scene-description"
                 className="border-t border-border px-5 py-3 text-sm text-muted-foreground"
               >
-                Um objeto de cantos arredondados sobre um piso. Arraste para
-                girar a câmera e use a roda do mouse ou o gesto de pinça para
-                aproximar. Cor e visibilidade ficam no painel Controles de
-                diagnóstico.
+                {/* Some, inclusive da descrição acessível, quando a alternativa visual substitui a cena. */}
+                <span className="group-has-[[role=alert]]/scene:hidden">
+                  Um objeto de cantos arredondados sobre um piso. Arraste para
+                  girar a câmera e use a roda do mouse ou o gesto de pinça para
+                  aproximar.
+                </span>{" "}
+                Cor e visibilidade ficam no painel Controles de diagnóstico.
               </p>
             </section>
 

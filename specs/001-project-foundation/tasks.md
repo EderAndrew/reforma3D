@@ -327,3 +327,15 @@ Princípio I). Cada fase termina com as verificações locais verdes e um commit
   acompanhamento constitucional pendente para esta spec.
 - O design já foi importado: tokens, fonte e logo estão em `docs/design/`. A T016 só confirma as
   capturas em `references/` e revisa o README.
+
+---
+
+## Phase 11: Convergence
+
+- [x] T076 Restringir o matcher de `apps/web/proxy.ts` para excluir só os assets reais (`_next/static/…`, `_next/image` e `/icon.svg` exatos, com o `.` escapado), de modo que toda página HTML receba a CSP. Cobrir antes, em `apps/web/e2e/security-headers.spec.ts`, `/icon.svgabc`, `/icon.svg/x`, `/iconXsvg`, `/_next/staticabc` e `/_next/imagex`, que hoje devolvem a 404 sem CSP per SC-013, SEC-001 (partial)
+- [x] T077 Definir o estado ativo dos controles e o hover do rádio e do switch em `apps/web/components/ui/`, só com tokens existentes e contraste AA. Cobrir com teste E2E e atualizar `docs/design-system.md`, que hoje registra a ausência do estado ativo per US2/AC2 (partial)
+- [x] T078 Validar a página de diagnóstico no Safari 17+ e no Edge (cena, controles, teclado, CSP e console), registrar a evidência em `specs/001-project-foundation/validation/` e atualizar a tabela de navegadores do `README.md` per NFR-003, FR-073, plan: research R-08 (partial)
+- [x] T079 Remover `minimumReleaseAgeExclude` de `pnpm-workspace.yaml` quando `pnpm install --frozen-lockfile` passar sem ele, ou registrar em `SECURITY.md` por que `eslint-scope`, `eslint` e `lucide-react` dispensam a espera mínima após a publicação per Constitution V, FR-004 (unrequested)
+- [x] T080 Corrigir o hover da variante `destructive` em `apps/web/components/ui/button.tsx`, que deixa o texto branco em 4,3:1, para no mínimo 4,5:1, e retirar a pendência de `docs/design-system.md` per FR-034 (partial)
+- [x] T081 Ajustar o resumo textual da região "Cena 3D" para não instruir a girar e aproximar a câmera quando a alternativa visual estiver no lugar da cena, com verificação em `apps/web/e2e/scene-fallback.spec.ts` per US5/AC1 (partial)
+- [x] T082 Usar `--input` no contorno da variante `outline` de `apps/web/components/ui/button.tsx`, que hoje usa `--border` (1,2:1), conforme a convenção de contorno de controles de `docs/design-system.md` per FR-031 (partial)

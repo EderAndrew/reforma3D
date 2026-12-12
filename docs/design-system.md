@@ -63,20 +63,21 @@ Escala padrão do Tailwind (múltiplos de 4 px), sem valores próprios.
 
 ## Estados de interação
 
-| Estado       | Convenção                                                                                   |
-| ------------ | ------------------------------------------------------------------------------------------- |
-| Hover        | Botão primário: `--primary-text`. Contorno e ghost: `--accent`. Link: sublinhado            |
-| Ativo        | Sem estilo próprio. A resposta vem do resultado da ação (cor, status)                       |
-| Selecionado  | Controles usam `--primary`, sempre com mudança de forma (ponto no rádio, posição no switch) |
-| Desabilitado | Opacidade de 50%, sem eventos de ponteiro. Use o atributo `disabled`, nunca só a aparência  |
-| Inválido     | `aria-invalid` ativa a borda `--destructive`. Acompanhe de uma mensagem em texto            |
+| Estado       | Convenção                                                                                                                                                                                                  |
+| ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Hover        | Botão primário e switch ligado: `--primary-text`. Switch desligado: `--muted-foreground`. Contorno e ghost: `--accent`. Rádio: `--accent` com borda `--primary-text`. Link: sublinhado                     |
+| Ativo        | Um passo mais escuro que o hover. Fundos claros (contorno, ghost, secundário, rádio): `--border`. Preenchimentos (primário, erro, switch): a cor misturada com 30% de `--foreground`. Link: `--foreground` |
+| Selecionado  | Controles usam `--primary`, sempre com mudança de forma (ponto no rádio, posição no switch)                                                                                                                |
+| Desabilitado | Opacidade de 50%, sem resposta a hover nem a pressionar. Use o atributo `disabled`, nunca só a aparência                                                                                                   |
+| Inválido     | `aria-invalid` ativa a borda `--destructive`. Acompanhe de uma mensagem em texto                                                                                                                           |
 
 Não clareie um preenchimento com opacidade no hover. `bg-primary/90` derruba o contraste do texto branco
-para cerca de 4:1 e reprova no AA. Um teste E2E confere o hover do botão primário.
+para cerca de 4:1 e reprova no AA. Para escurecer uma cor sem token próprio, misture-a com `--foreground`
+usando `color-mix`: o botão de erro usa 15% no hover (6,1:1) e 30% ao ser pressionado (7,3:1).
 
-**Pendência**: a variante `destructive` do botão ainda usa `hover:bg-destructive/90` (4,3:1). Ela não é
-usada em nenhuma tela, e o design não define uma cor de hover para erro. Defina essa cor antes do primeiro
-uso.
+Os testes E2E conferem que repouso, hover e ativo são distintos nos controles da página e que o texto mantém
+o contraste AA. As variantes sem uso em tela (erro, secundário, ghost e link) não têm teste: confira-as no
+primeiro uso.
 
 ## Foco
 

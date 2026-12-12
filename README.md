@@ -206,7 +206,7 @@ A cena 3D exige **WebGL 2**. O alvo são navegadores de desktop:
 | Chrome    | 2 últimas estáveis | Chromium na CI e conferência manual com GPU      |
 | Firefox   | 2 últimas estáveis | Conferência manual com GPU                       |
 | Edge      | 2 últimas estáveis | Ainda não conferido. Usa o mesmo motor do Chrome |
-| Safari    | 17 ou mais recente | Ainda não conferido                              |
+| Safari    | 17 ou mais recente | Conferência manual                               |
 
 Sem WebGL 2, uma mensagem substitui a cena e os controles continuam funcionando. Em telas pequenas a página
 é legível e utilizável, mas não é otimizada. Outros navegadores podem funcionar, sem garantia.

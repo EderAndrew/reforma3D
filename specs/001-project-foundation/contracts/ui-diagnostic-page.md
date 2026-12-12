@@ -19,12 +19,12 @@ os testes sobrevivam à troca do design (FR-032). Todos os textos estão em pt-B
 
 ## Regiões
 
-| Papel / nome acessível              | Conteúdo                                                                                                                                                                  |
-| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `banner`                            | Cabeçalho com o logo Reforma3D (`img` com nome acessível `Reforma3D`, SVG estático)                                                                                       |
-| `main`                              | Conteúdo da página de diagnóstico                                                                                                                                         |
-| `region` "Cena 3D"                  | Canvas **ou** placeholder **ou** fallback. A cena tem `aria-describedby` apontando para um texto que resume o que está na cena e informa que os controles estão no painel |
-| `region` "Controles de diagnóstico" | Painel convencional, fora do canvas (FR-065)                                                                                                                              |
+| Papel / nome acessível              | Conteúdo                                                                                                                                                                                                                                                  |
+| ----------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `banner`                            | Cabeçalho com o logo Reforma3D (`img` com nome acessível `Reforma3D`, SVG estático)                                                                                                                                                                       |
+| `main`                              | Conteúdo da página de diagnóstico                                                                                                                                                                                                                         |
+| `region` "Cena 3D"                  | Canvas **ou** placeholder **ou** fallback. A cena tem `aria-describedby` apontando para um texto que resume o que está na cena e informa que os controles estão no painel. Com a alternativa visual no lugar da cena, só a referência ao painel permanece |
+| `region` "Controles de diagnóstico" | Painel convencional, fora do canvas (FR-065)                                                                                                                                                                                                              |
 
 ## Controles (painel "Controles de diagnóstico")
 

@@ -92,6 +92,35 @@ for (const { path, status } of ROUTES) {
   });
 }
 
+// Páginas HTML cujo caminho só se parece com o de um asset: não podem escapar do matcher do proxy.
+for (const path of [
+  "/icon.svgabc",
+  "/icon.svg/x",
+  "/iconXsvg",
+  "/_next/staticabc",
+  "/_next/imagex",
+]) {
+  test(`a 404 em ${path} também recebe a CSP (SC-013)`, async ({ request }) => {
+    const response = await request.get(path);
+    const csp = cspOf(response);
+
+    expect(response.status()).toBe(404);
+    expect(response.headers()["content-type"]).toContain("text/html");
+    expect(nonceOf(csp)).not.toBe("");
+    expect(csp).toBe(expectedCsp(nonceOf(csp)));
+  });
+}
+
+test("o ícone continua servido como asset, fora do proxy", async ({
+  request,
+}) => {
+  const response = await request.get("/icon.svg");
+
+  expect(response.status()).toBe(200);
+  expect(response.headers()["content-type"]).toContain("image/svg+xml");
+  expect(cspOf(response)).toBe("");
+});
+
 test("a cena 3D renderiza sob a CSP sem nenhuma violação", async ({
   page,
   problems,
