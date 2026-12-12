@@ -166,16 +166,16 @@ todas as histórias usam.
 
 ### Tests for User Story 5 ⚠️ (escrever primeiro e verificar que falham)
 
-- [ ] T049 [P] [US5] Criar `apps/web/e2e/scene-fallback.spec.ts`. Com `addInitScript` fazendo `getContext("webgl2")` retornar `null`, e em outro caso lançar exceção, ele verifica: o `alert` com o texto do contrato; nenhum `canvas`; os controles do painel continuam operáveis e atualizam o status; e o texto não contém "WebGL", "three", "GPU" nem "driver" (contracts/ui-diagnostic-page.md § Estados, SC-007, US-005 cenários 1, 2 e 4)
-- [ ] T050 [P] [US5] Acrescentar a `apps/web/e2e/scene.spec.ts` o bloco "perda de contexto": `WEBGL_lose_context.loseContext()` exibe o status `A visualização 3D foi interrompida. Tentando recuperar…`, e `restoreContext()` remove a mensagem e volta a desenhar. Sem `restore`, após 5 s aparece a alternativa visual (EC-06, US-005 cenário 3)
+- [x] T049 [P] [US5] Criar `apps/web/e2e/scene-fallback.spec.ts`. Com `addInitScript` fazendo `getContext("webgl2")` retornar `null`, e em outro caso lançar exceção, ele verifica: o `alert` com o texto do contrato; nenhum `canvas`; os controles do painel continuam operáveis e atualizam o status; e o texto não contém "WebGL", "three", "GPU" nem "driver" (contracts/ui-diagnostic-page.md § Estados, SC-007, US-005 cenários 1, 2 e 4)
+- [x] T050 [P] [US5] Acrescentar a `apps/web/e2e/scene.spec.ts` o bloco "perda de contexto": `WEBGL_lose_context.loseContext()` exibe o status `A visualização 3D foi interrompida. Tentando recuperar…`, e `restoreContext()` remove a mensagem e volta a desenhar. Sem `restore`, após 5 s aparece a alternativa visual (EC-06, US-005 cenário 3)
 
 ### Implementation for User Story 5
 
-- [ ] T051 [P] [US5] Criar `apps/web/features/diagnostic/scene/scene-fallback.tsx`: `role="alert"`, ícone Lucide decorativo e o texto exato do contrato, com o botão opcional `Tentar novamente` quando receber `onRetry` (FR-070, SEC-012)
-- [ ] T052 [P] [US5] Criar `apps/web/features/diagnostic/scene/scene-error-boundary.tsx`: um class component mínimo que captura erros de render da cena, mostra `SceneFallback` com `onRetry` (remonta por `key`) e não registra detalhes na UI (FR-071)
-- [ ] T053 [US5] Acrescentar o tratamento de perda de contexto a `apps/web/features/diagnostic/scene/diagnostic-scene.tsx`. No `onCreated`, ouvir `webglcontextlost` (`preventDefault`, status de interrupção) e `webglcontextrestored` (limpar o status e `invalidate()`), com timeout de 5 s que sinaliza ao slot a passagem para o fallback. Remover os listeners na desmontagem (FR-072, EC-09)
-- [ ] T054 [US5] Atualizar `apps/web/features/diagnostic/scene/scene-slot.tsx` para usar `SceneFallback` no estado sem suporte e após a perda não recuperada, e para envolver a cena com `SceneErrorBoundary`
-- [ ] T055 [US5] Executar `pnpm test:e2e` (T049–T050 verdes). Validar manualmente com a aceleração gráfica desativada no Chrome e com `webgl.disabled` no Firefox, com captura em `specs/001-project-foundation/validation/us5-fallback.md`
+- [x] T051 [P] [US5] Criar `apps/web/features/diagnostic/scene/scene-fallback.tsx`: `role="alert"`, ícone Lucide decorativo e o texto exato do contrato, com o botão opcional `Tentar novamente` quando receber `onRetry` (FR-070, SEC-012)
+- [x] T052 [P] [US5] Criar `apps/web/features/diagnostic/scene/scene-error-boundary.tsx`: um class component mínimo que captura erros de render da cena, mostra `SceneFallback` com `onRetry` (remonta por `key`) e não registra detalhes na UI (FR-071)
+- [x] T053 [US5] Acrescentar o tratamento de perda de contexto a `apps/web/features/diagnostic/scene/diagnostic-scene.tsx`. No `onCreated`, ouvir `webglcontextlost` (`preventDefault`, status de interrupção) e `webglcontextrestored` (limpar o status e `invalidate()`), com timeout de 5 s que sinaliza ao slot a passagem para o fallback. Remover os listeners na desmontagem (FR-072, EC-09)
+- [x] T054 [US5] Atualizar `apps/web/features/diagnostic/scene/scene-slot.tsx` para usar `SceneFallback` no estado sem suporte e após a perda não recuperada, e para envolver a cena com `SceneErrorBoundary`
+- [x] T055 [US5] Executar `pnpm test:e2e` (T049–T050 verdes). Validar manualmente com a aceleração gráfica desativada no Chrome e com `webgl.disabled` no Firefox, com captura em `specs/001-project-foundation/validation/us5-fallback.md`
 
 **Checkpoint**: nenhuma falha gráfica derruba a interface.
 

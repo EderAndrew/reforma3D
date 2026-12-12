@@ -227,3 +227,75 @@ test.describe("cena 3D", () => {
     );
   });
 });
+
+// Perda de contexto simulada com `WEBGL_lose_context` (EC-06, FR-072, US-005 cenário 3).
+test.describe("perda de contexto", () => {
+  const INTERRUPTED = "A visualização 3D foi interrompida. Tentando recuperar…";
+
+  /** Guarda a extensão antes da perda: num contexto perdido `getExtension` retorna `null`. */
+  const loseContext = (page: Page) =>
+    page.evaluate(() => {
+      const state = window as unknown as {
+        __webglProbe: { contexts: WebGL2RenderingContext[] };
+        __loseExtension?: WEBGL_lose_context | null;
+      };
+      const alive = state.__webglProbe.contexts.find((c) => !c.isContextLost());
+      state.__loseExtension = alive?.getExtension("WEBGL_lose_context");
+      if (!state.__loseExtension) throw new Error("sem contexto vivo");
+      state.__loseExtension.loseContext();
+    });
+
+  const restoreContext = (page: Page) =>
+    page.evaluate(() => {
+      (
+        window as unknown as { __loseExtension: WEBGL_lose_context }
+      ).__loseExtension.restoreContext();
+    });
+
+  test("informa a interrupção e volta a desenhar quando o contexto é restaurado", async ({
+    page,
+  }) => {
+    const canvas = await openScene(page);
+    const scene = page.getByRole("region", { name: "Cena 3D" });
+
+    await loseContext(page);
+    await expect(scene.getByRole("status")).toHaveText(INTERRUPTED);
+    await expect(scene.getByRole("alert")).toHaveCount(0);
+
+    const before = await draws(page);
+    await restoreContext(page);
+    await expect(page.getByText(INTERRUPTED)).toHaveCount(0);
+    await expect.poll(() => draws(page)).toBeGreaterThan(before);
+
+    // A recuperação cancela o prazo de 5 s: a alternativa visual não aparece depois.
+    await page.waitForTimeout(5_500);
+    await expect(canvas).toBeVisible();
+    await expect(scene.getByRole("alert")).toHaveCount(0);
+  });
+
+  test("sem recuperação em 5 s, mostra a alternativa visual", async ({
+    page,
+  }) => {
+    await openScene(page);
+    const scene = page.getByRole("region", { name: "Cena 3D" });
+
+    await loseContext(page);
+    await expect(scene.getByRole("status")).toHaveText(INTERRUPTED);
+    await page.waitForTimeout(3_000);
+    await expect(scene.getByRole("alert")).toHaveCount(0);
+
+    await expect(scene.getByRole("alert")).toHaveText(
+      "Seu navegador ou dispositivo não suporta a visualização 3D. Os controles continuam disponíveis.",
+      { timeout: 5_000 },
+    );
+    await expect(scene.locator("canvas")).toHaveCount(0);
+    await expect(page.getByText(INTERRUPTED)).toHaveCount(0);
+
+    await page.getByRole("radio", { name: "Madeira" }).click();
+    await expect(
+      page
+        .getByRole("region", { name: "Controles de diagnóstico" })
+        .getByRole("status"),
+    ).toContainText("Cor atual: Madeira");
+  });
+});
