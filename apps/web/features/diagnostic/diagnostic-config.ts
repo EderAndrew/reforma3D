@@ -198,6 +198,3 @@ export const DIAGNOSTIC_CONFIG: DiagnosticConfig = DiagnosticConfig.parse({
     maxPolarAngle: 1.45,
   },
 });
-
-// Violação proposital da T067, revertida no commit seguinte.
-export const t067: number = "erro de tipo proposital";
