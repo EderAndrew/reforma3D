@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
+import { connection } from "next/server";
 import type { ReactNode } from "react";
 
 import "./globals.css";
@@ -18,9 +19,12 @@ export const metadata: Metadata = {
     "Página de diagnóstico da fundação técnica do Reforma3D: interface, cena 3D, estado e validação.",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{ children: ReactNode }>) {
+  // O nonce da CSP só existe por requisição, então nenhuma página pode ser estática (ADR-0003).
+  await connection();
+
   return (
     <html lang="pt-BR" className={inter.variable}>
       <body>{children}</body>

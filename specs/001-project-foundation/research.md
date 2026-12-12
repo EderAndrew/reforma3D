@@ -273,7 +273,9 @@ dependência adicional. As exceções vão para a tabela de exceções de `SECUR
 consome `pnpm licenses list --json` e falha em licenças fora de uma allowlist compatível com uso
 comercial: MIT, ISC, Apache-2.0, BSD-2-Clause, BSD-3-Clause, 0BSD, BlueOak-1.0.0, CC0-1.0,
 CC-BY-4.0, Python-2.0 e Unlicense. As licenças copyleft fracas (MPL-2.0) e as desconhecidas são
-**sinalizadas** para revisão manual registrada em `SECURITY.md`. A fonte Inter (SIL OFL-1.1), versionada em
+**sinalizadas** para revisão manual registrada em `SECURITY.md`. A LGPL-3.0-or-later só é sinalizada nos
+binários `@img/sharp-*` (dependência opcional do Next, achada na implementação); em qualquer outro
+pacote, reprova. O comando precisa de `pnpm -r`, porque sem ele só a raiz é listada. A fonte Inter (SIL OFL-1.1), versionada em
 `apps/web/app/fonts/` e fora do `pnpm licenses`, é avaliada e registrada manualmente.
 
 **Justificativa**: o `pnpm licenses` é nativo, e o script é a menor lógica que transforma a lista em

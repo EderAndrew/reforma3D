@@ -93,9 +93,6 @@ Avisos de lint também são falhas. Só `format` altera arquivos. Contrato compl
 
 Para rodar uma tarefa num único workspace: `pnpm exec turbo <tarefa> --filter=web`.
 
-> O script `scripts/check-licenses.mjs` ainda está em construção nesta spec. Até ele existir,
-> `pnpm licenses:check` falha.
-
 ## Variáveis de ambiente
 
 Hoje a aplicação **não usa nenhuma variável de ambiente**. O arquivo

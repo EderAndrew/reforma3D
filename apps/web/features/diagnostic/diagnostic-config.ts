@@ -8,6 +8,9 @@
  */
 import { z } from "zod";
 
+// Sem isto o Zod testa `Function("")` para decidir se gera código, e a CSP registra a violação (SEC-003).
+z.config({ jitless: true });
+
 /** Erro exposto a testes e à UI: `field` = `path.join(".")`, mensagem em pt-BR (SEC-012). */
 export interface DiagnosticValidationIssue {
   field: string;

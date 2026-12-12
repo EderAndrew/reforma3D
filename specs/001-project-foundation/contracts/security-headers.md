@@ -23,6 +23,7 @@ e ADR-0003.
 default-src 'self';
 script-src 'self' 'nonce-{NONCE}' 'strict-dynamic';
 style-src 'self' 'nonce-{NONCE}';
+style-src-attr 'unsafe-inline';
 img-src 'self' data:;
 font-src 'self';
 connect-src 'self';
@@ -31,6 +32,8 @@ base-uri 'self';
 form-action 'self';
 frame-ancestors 'none'
 ```
+
+`style-src-attr 'unsafe-inline'` é a exceção EXC-002 (atributos `style` do Radix no HTML do servidor).
 
 Asserções do teste:
 
@@ -45,7 +48,8 @@ Asserções do teste:
 Igual à produção, exceto:
 
 - `script-src` acrescenta `'unsafe-eval'` (exigido pelo React em dev).
-- `style-src` acrescenta `'unsafe-inline'` (injeção de estilos do HMR).
+- `style-src` usa `'unsafe-inline'` **no lugar do nonce** (injeção de estilos do HMR). Com os dois na
+  mesma diretiva, o navegador ignora `'unsafe-inline'`.
 - **Sem** `Strict-Transport-Security`.
 
 O registro completo de EXC-001 fica em `SECURITY.md` (data-model §6).
