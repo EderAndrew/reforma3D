@@ -118,7 +118,9 @@ Nada abaixo está implementado. Cada item exigirá **threat modeling próprio** 
   [plan.md](specs/001-project-foundation/plan.md#justificativa-de-dependências-diretas-fr-004-sec-031-sec-033).
 - `pnpm run audit` reprova em vulnerabilidade alta ou crítica. A primeira resposta é atualizar. Se não
   houver correção aplicável, registra-se uma exceção na tabela abaixo.
-- O Dependabot abre atualizações semanais para npm e GitHub Actions.
+- O Dependabot abre atualizações semanais para npm e GitHub Actions. O TypeScript 7 ou mais recente é
+  ignorado até o `typescript-eslint` aceitá-lo. A regra também vale para correções de segurança que só
+  existam na 7.
 - Dependência abandonada só entra com justificativa registrada.
 
 ## Gestão de segredos
