@@ -1,28 +1,30 @@
 # Arquitetura
 
-Estado atual do Reforma3D na etapa de fundação ([SPEC-001](../specs/001-project-foundation/spec.md)).
+Estado atual do Reforma3D: a fundação ([SPEC-001](../specs/001-project-foundation/spec.md)) e a base matemática do
+Geometry Core ([SPEC-002](../specs/002-geometry-core/spec.md), em andamento).
 Este documento descreve o que existe. As decisões e seus motivos estão nas [ADRs](adr/).
 
 ## Organização do monorepo
 
-pnpm workspaces com Turborepo: uma aplicação e um pacote de configuração
+pnpm workspaces com Turborepo: uma aplicação, um pacote de geometria e um de configuração
 ([ADR-0001](adr/0001-organizacao-do-monorepo.md)).
 
-| Caminho                             | Responsabilidade                                                                 |
-| ----------------------------------- | -------------------------------------------------------------------------------- |
-| `apps/web/`                         | Aplicação Next.js (App Router)                                                   |
-| `apps/web/app/`                     | Rotas, layout raiz, páginas de erro, estilos globais, fonte e ícone              |
-| `apps/web/components/ui/`           | Componentes do shadcn/ui, copiados pela CLI. Não conhecem as features            |
-| `apps/web/components/brand/`        | Logo                                                                             |
-| `apps/web/components/errors/`       | Conteúdo comum das páginas de erro                                               |
-| `apps/web/features/<nome>/`         | Código de uma funcionalidade: estado, schemas, componentes e testes unitários    |
-| `apps/web/lib/`                     | Utilitários sem regra de negócio (`cn`)                                          |
-| `apps/web/e2e/`                     | Testes Playwright e a fixture que reprova erros de console, CSP e origem externa |
-| `apps/web/proxy.ts`                 | CSP com nonce por requisição                                                     |
-| `packages/config/` (`@repo/config`) | `tsconfig` e regras de ESLint compartilhadas entre a raiz e os workspaces        |
-| `scripts/`                          | Verificações da raiz (licenças)                                                  |
-| `docs/`                             | Arquitetura, design system, referências de design e ADRs                         |
-| `specs/`                            | Specs, planos, tarefas e evidências (Spec Kit)                                   |
+| Caminho                                 | Responsabilidade                                                                 |
+| --------------------------------------- | -------------------------------------------------------------------------------- |
+| `apps/web/`                             | Aplicação Next.js (App Router)                                                   |
+| `apps/web/app/`                         | Rotas, layout raiz, páginas de erro, estilos globais, fonte e ícone              |
+| `apps/web/components/ui/`               | Componentes do shadcn/ui, copiados pela CLI. Não conhecem as features            |
+| `apps/web/components/brand/`            | Logo                                                                             |
+| `apps/web/components/errors/`           | Conteúdo comum das páginas de erro                                               |
+| `apps/web/features/<nome>/`             | Código de uma funcionalidade: estado, schemas, componentes e testes unitários    |
+| `apps/web/lib/`                         | Utilitários sem regra de negócio (`cn`)                                          |
+| `apps/web/e2e/`                         | Testes Playwright e a fixture que reprova erros de console, CSP e origem externa |
+| `apps/web/proxy.ts`                     | CSP com nonce por requisição                                                     |
+| `packages/config/` (`@repo/config`)     | `tsconfig` e regras de ESLint compartilhadas entre a raiz e os workspaces        |
+| `packages/geometry/` (`@repo/geometry`) | Domínio geométrico, sem framework. Veja [Geometry Core](#geometry-core)          |
+| `scripts/`                              | Verificações da raiz (licenças)                                                  |
+| `docs/`                                 | Arquitetura, design system, referências de design e ADRs                         |
+| `specs/`                                | Specs, planos, tarefas e evidências (Spec Kit)                                   |
 
 Um pacote novo só é criado quando uma spec traz a primeira necessidade concreta. A direção prevista na
 [constituição](../.specify/memory/constitution.md) (`domain`, `geometry`, `renderer`, `schemas`, `ui` e
@@ -53,8 +55,8 @@ pertencerá a uma API em NestJS, quando uma spec exigir.
 **temporária**:
 
 - O schema e a store não são contrato de domínio e não devem ser reaproveitados para plantas ou projetos.
-- As distâncias da câmera são unidades de cena, sem significado métrico. A unidade canônica será decidida
-  por ADR na primeira spec com medidas.
+- As distâncias da câmera são unidades de cena, sem significado métrico. A unidade do domínio é o
+  milímetro ([ADR-0004](adr/0004-coordenadas-unidade-e-precisao.md)).
 - Para descartá-la, apague o diretório, troque `app/page.tsx` e remova os testes E2E correspondentes.
 
 O que as próximas specs devem reaproveitar é o padrão, descrito na
@@ -72,6 +74,28 @@ painel (controles) ── unknown ──► ação da store ── Zod ──►
 - A câmera fica fora da store: o `OrbitControls` a move sem re-renderizar a interface. O pedido de
   restauração chega à cena pelo contador `cameraResetRequest`.
 
+## Geometry Core
+
+`packages/geometry` é a única fonte das medidas. Não conhece React, Three.js, navegador nem Node, e `apps/web` ainda não
+o usa. O uso e as convenções estão no [README do pacote](../packages/geometry/README.md), e as decisões, nas ADRs
+[0004](adr/0004-coordenadas-unidade-e-precisao.md), [0005](adr/0005-paredes-juncoes-e-ambientes.md) e
+[0006](adr/0006-schema-rascunho-e-cotas.md).
+
+Camadas em `src/`, da base para o topo. Cada uma só importa a si mesma, as anteriores e os módulos da base (`limits.ts`,
+`issues.ts` e `units.ts`):
+
+```text
+math → project → geometry → measurement → serialization → fixtures
+```
+
+Hoje só existe `math`. As demais entram com as próximas etapas da SPEC-002.
+
+- **Sem build**: o pacote expõe o TypeScript. O `tsconfig` de quem o consumir precisa de `allowImportingTsExtensions`.
+- **Interface pública**: só os subcaminhos de `exports`, como `@repo/geometry/primitives`. Cada um aponta para o arquivo
+  que define os símbolos.
+- **Barreiras automáticas**: o lint tem uma lista de permissão de imports, impõe a ordem das camadas e reprova ciclos.
+  O `tsconfig` não inclui tipos do navegador nem do Node. Um teste comprova que cada barreira funciona.
+
 ## Fluxo de imports
 
 Os imports seguem uma única direção:
@@ -87,8 +111,8 @@ Para evitar ciclos:
 - Não há arquivos `index.ts` que reexportam módulos. Importe do arquivo que define o símbolo.
 - `packages/*` nunca importa de `apps/*`.
 
-Isso é uma convenção conferida na revisão: nenhum plugin detecta ciclos hoje. A detecção automática está
-prevista para quando existirem pacotes de domínio e de geometria.
+Em `packages/geometry`, o lint verifica tudo isso, inclusive ciclos. Em `apps/web`, continua sendo uma convenção
+conferida na revisão.
 
 ## Convenções de código
 

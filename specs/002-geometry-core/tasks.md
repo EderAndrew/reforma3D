@@ -67,23 +67,23 @@ description: "Task list for SPEC-002 — Geometry Core"
 
 ### Tests
 
-- [ ] T011 [P] [US2] Escrever testes de conversão em `packages/geometry/src/units.test.ts`: 2,70 m = 270 cm = 2700 mm, ida e volta em toda a faixa aceita, mm² para m², valores não finitos rejeitados (FR-011 a FR-013, FR-023, SC-004)
-- [ ] T012 [P] [US2] Escrever testes em `packages/geometry/src/math/primitives.test.ts`: distância 3-4-5, ponto médio, direção, normalização, ângulos e sinais, projeção, perímetro, área e orientação. Incluir EC-01 a EC-05, EC-17 e EC-18 (FR-010, FR-030, FR-031, FR-034)
-- [ ] T013 [P] [US2] Escrever testes em `packages/geometry/src/math/relations.test.ts` para as sete relações entre segmentos e as três entre ponto e polígono, com os polígonos das Fixtures C e D escritos no próprio teste. Incluir EC-06 a EC-08 e a troca da ordem das entradas (FR-032, FR-033)
-- [ ] T014 [P] [US2] Escrever propriedades com semente fixa em `packages/geometry/src/math/properties.test.ts`: simetria da distância, invariância por translação e rotação, independência da orientação, entradas congeladas não alteradas (FR-120, FR-121, FR-142)
+- [x] T011 [P] [US2] Escrever testes de conversão em `packages/geometry/src/units.test.ts`: 2,70 m = 270 cm = 2700 mm, ida e volta em toda a faixa aceita, mm² para m², valores não finitos rejeitados (FR-011 a FR-013, FR-023, SC-004)
+- [x] T012 [P] [US2] Escrever testes em `packages/geometry/src/math/primitives.test.ts`: distância 3-4-5, ponto médio, direção, normalização, ângulos e sinais, projeção, perímetro, área e orientação. Incluir EC-01 a EC-05, EC-17 e EC-18 (FR-010, FR-030, FR-031, FR-034)
+- [x] T013 [P] [US2] Escrever testes em `packages/geometry/src/math/relations.test.ts` para as sete relações entre segmentos e as três entre ponto e polígono, com os polígonos das Fixtures C e D escritos no próprio teste. Incluir EC-06 a EC-08 e a troca da ordem das entradas (FR-032, FR-033)
+- [x] T014 [P] [US2] Escrever propriedades com semente fixa em `packages/geometry/src/math/properties.test.ts`: simetria da distância, invariância por translação e rotação, independência da orientação, entradas congeladas não alteradas (FR-120, FR-121, FR-142)
 
 ### Implementation
 
-- [ ] T015 [P] [US2] Implementar `packages/geometry/src/units.ts`: `toMillimeters`, `fromMillimeters` e `toSquareMeters`, sem arredondamento (FR-011 a FR-013, D-02)
-- [ ] T016 [P] [US2] Implementar `packages/geometry/src/math/primitives.ts`: ponto, vetor, segmento, polígono, limites espaciais e operações de `contracts/public-api.md`, devolvendo erro quando o resultado não é definido (FR-010, FR-030, FR-031, FR-034, D-01)
-- [ ] T017 [US2] Implementar `packages/geometry/src/math/relations.ts`: `classifySegments` e `classifyPointInPolygon`, com as tolerâncias da R-03 (FR-032, FR-033)
-- [ ] T018 [US2] Escrever `packages/geometry/README.md` com propósito, responsabilidades, limitações, coordenadas, ângulos, unidade, conversões, tolerâncias e custo das operações (FR-160, NFR-003)
+- [x] T015 [P] [US2] Implementar `packages/geometry/src/units.ts`: `toMillimeters`, `fromMillimeters` e `toSquareMeters`, sem arredondamento (FR-011 a FR-013, D-02)
+- [x] T016 [P] [US2] Implementar `packages/geometry/src/math/primitives.ts`: ponto, vetor, segmento, polígono, limites espaciais e operações de `contracts/public-api.md`, devolvendo erro quando o resultado não é definido (FR-010, FR-030, FR-031, FR-034, D-01)
+- [x] T017 [US2] Implementar `packages/geometry/src/math/relations.ts`: `classifySegments` e `classifyPointInPolygon`, com as tolerâncias da R-03 (FR-032, FR-033)
+- [x] T018 [US2] Escrever `packages/geometry/README.md` com propósito, responsabilidades, limitações, coordenadas, ângulos, unidade, conversões, tolerâncias e custo das operações (FR-160, NFR-003)
 
 ### Encerramento da etapa 002.1 e do PR 1
 
-- [ ] T019 [P] Atualizar `docs/architecture.md`: novo pacote, camadas, subcaminhos públicos e detecção automática de ciclos (FR-162)
-- [ ] T020 [P] Atualizar `SECURITY.md`: nova fronteira de dados, limites, dependências novas e controles futuros da R-14, separando o que existe do que falta (FR-162, SEC-001, SEC-008, SEC-009)
-- [ ] T021 Executar V1, V2, V3, V8 e V9 de `quickstart.md`, revisar a segurança do PR e registrar comandos, saídas e casos em `specs/002-geometry-core/validation/stage-1.md` (FR-143, FR-171, NFR-002, SC-012, SC-013)
+- [x] T019 [P] Atualizar `docs/architecture.md`: novo pacote, camadas, subcaminhos públicos e detecção automática de ciclos (FR-162)
+- [x] T020 [P] Atualizar `SECURITY.md`: nova fronteira de dados, limites, dependências novas e controles futuros da R-14, separando o que existe do que falta (FR-162, SEC-001, SEC-008, SEC-009)
+- [x] T021 Executar V1, V2, V3, V8 e V9 de `quickstart.md`, revisar a segurança do PR e registrar comandos, saídas e casos em `specs/002-geometry-core/validation/stage-1.md` (FR-143, FR-171, NFR-002, SC-012, SC-013)
 - [ ] T022 Com autorização do responsável, abrir o PR 1 e só propor o merge com `quality`, `e2e` e `security` verdes. Registrar o link em `specs/002-geometry-core/validation/stage-1.md` (FR-170, FR-171, SC-022)
 
 **Checkpoint**: PR 1 integrado. A matemática está comprovada sem modelo residencial.

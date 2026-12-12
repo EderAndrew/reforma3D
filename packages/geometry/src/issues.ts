@@ -209,6 +209,12 @@ export function collectIssues(issues: readonly Issue[]): IssueList {
   };
 }
 
+export function failure(
+  issues: readonly Issue[],
+): { readonly ok: false } & IssueList {
+  return { ok: false, ...collectIssues(issues) };
+}
+
 function compareIssues(a: Issue, b: Issue): number {
   return (
     CATEGORIES.indexOf(a.category) - CATEGORIES.indexOf(b.category) ||

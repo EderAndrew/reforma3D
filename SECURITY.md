@@ -1,7 +1,7 @@
 # Segurança
 
-Estado da segurança do Reforma3D na etapa de fundação
-([SPEC-001](specs/001-project-foundation/spec.md)). Este documento descreve os controles que existem
+Estado da segurança do Reforma3D: a fundação ([SPEC-001](specs/001-project-foundation/spec.md)) e a base do
+Geometry Core ([SPEC-002](specs/002-geometry-core/spec.md), em andamento). Códigos `SEC` sem indicação são da SPEC-001. Este documento descreve os controles que existem
 hoje e os riscos conhecidos. Ele **não declara conformidade** com OWASP, LGPD ou qualquer outra norma.
 
 ## Como reportar uma vulnerabilidade
@@ -25,13 +25,14 @@ aplicação não coleta dados pessoais, não usa cookies nem analytics e não fa
 
 ## Fronteiras de confiança
 
-| Fronteira                       | O que a atravessa                           | Tratamento                                                                    |
-| ------------------------------- | ------------------------------------------- | ----------------------------------------------------------------------------- |
-| Navegador → servidor Next.js    | URL e cabeçalhos da requisição              | Nenhum valor é usado em lógica. `proxy.ts` sobrescreve `x-nonce` e a CSP      |
-| Controles da página → store     | Cor, visibilidade e interação               | Tratados como `unknown` e validados com Zod antes de alterar o estado         |
-| Registro npm → máquina de build | Código de dependências                      | Lockfile com integridade, versões exatas, auditoria e conferência de licenças |
-| Pull request → CI               | Código de terceiros, inclusive de forks     | Evento `pull_request`, token somente leitura e nenhum segredo no workflow     |
-| Ambiente → build                | Variáveis de ambiente (nenhuma em uso hoje) | Declaração obrigatória no `turbo.json`. Prefixo público documentado           |
+| Fronteira                       | O que a atravessa                           | Tratamento                                                                         |
+| ------------------------------- | ------------------------------------------- | ---------------------------------------------------------------------------------- |
+| Navegador → servidor Next.js    | URL e cabeçalhos da requisição              | Nenhum valor é usado em lógica. `proxy.ts` sobrescreve `x-nonce` e a CSP           |
+| Controles da página → store     | Cor, visibilidade e interação               | Tratados como `unknown` e validados com Zod antes de alterar o estado              |
+| Chamador → `@repo/geometry`     | Pontos, segmentos e polígonos               | Números finitos, limites de coordenada e de vértices conferidos antes dos cálculos |
+| Registro npm → máquina de build | Código de dependências                      | Lockfile com integridade, versões exatas, auditoria e conferência de licenças      |
+| Pull request → CI               | Código de terceiros, inclusive de forks     | Evento `pull_request`, token somente leitura e nenhum segredo no workflow          |
+| Ambiente → build                | Variáveis de ambiente (nenhuma em uso hoje) | Declaração obrigatória no `turbo.json`. Prefixo público documentado                |
 
 ## Controles implementados
 
@@ -54,6 +55,32 @@ aplicação não coleta dados pessoais, não usa cookies nem analytics e não fa
 | Workflow com `contents: read`, sem segredos, sem `pull_request_target` e sem deploy            | SEC-040, SEC-041, SEC-043 | `.github/workflows/ci.yml`                         |
 | Ações fixadas por SHA e imagem por digest                                                      | SEC-042                   | `.github/workflows/ci.yml`                         |
 | Zero requisições a outras origens, verificado em todo teste E2E                                | SEC-050                   | `apps/web/e2e/fixtures.ts`                         |
+
+## Geometry Core
+
+Plantas são informação privada, e dados malformados podem travar a página ou gerar medidas erradas. A análise de ameaças
+completa está na [R-14](specs/002-geometry-core/research.md#r-14--análise-de-ameaças-sec-009). O pacote ainda **não lê
+projetos nem JSON**, e nenhuma parte do produto o usa.
+
+**Já existem** (códigos da SPEC-002):
+
+| Controle                                                                               | Requisito        | Onde                                 |
+| -------------------------------------------------------------------------------------- | ---------------- | ------------------------------------ |
+| Valores não finitos e coordenadas fora do limite são recusados, sem exceção nem `NaN`  | SEC-001, SEC-002 | `src/units.ts`, `src/math/`          |
+| Quantidade de vértices conferida antes das comparações entre lados                     | SEC-003          | `src/math/checks.ts`                 |
+| Erros sem stack, com textos de até 64 caracteres e no máximo 100 itens                 | SEC-006          | `src/issues.ts`                      |
+| Sem rede, log, relógio, aleatoriedade ou APIs do navegador e do Node, por lint e tipos | SEC-005, SEC-007 | `packages/config/eslint/geometry.js` |
+
+**Ainda faltam**, previstos para as próximas etapas:
+
+| Controle                                                                              | Requisito         | Etapa         |
+| ------------------------------------------------------------------------------------- | ----------------- | ------------- |
+| Schema estrito, sem campos inesperados nem `__proto__`, com Zod sem geração de código | SEC-004, SEC-005  | 002.2         |
+| Limites de paredes, ambientes, aberturas e junções                                    | SEC-002, SEC-003  | 002.2 a 002.4 |
+| Tamanho do texto, profundidade e total de valores antes do schema                     | SEC-001 a SEC-003 | 002.7         |
+
+Os limites são de segurança e **não** representam capacidade comprovada (SEC-008). O principal risco residual é o uso de
+funções internas sem validação por quem importar o arquivo por fora de `exports`.
 
 ## Integração contínua
 
@@ -116,6 +143,9 @@ Nada abaixo está implementado. Cada item exigirá **threat modeling próprio** 
 
 - Versões exatas nos manifestos e lockfile versionado. Cada dependência direta tem justificativa no
   [plan.md](specs/001-project-foundation/plan.md#justificativa-de-dependências-diretas-fr-004-sec-031-sec-033).
+- As dependências da SPEC-002 estão justificadas na
+  [R-10](specs/002-geometry-core/research.md#r-10--dependências-d-10): `zod` no pacote, e `fast-check` e
+  `eslint-plugin-import-x` só no desenvolvimento.
 - `pnpm run audit` reprova em vulnerabilidade alta ou crítica. A primeira resposta é atualizar. Se não
   houver correção aplicável, registra-se uma exceção na tabela abaixo.
 - O Dependabot abre atualizações semanais para npm e GitHub Actions. O TypeScript 7 ou mais recente é

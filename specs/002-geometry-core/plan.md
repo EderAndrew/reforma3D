@@ -38,7 +38,7 @@ fixa. Medições com o `bench` do Vitest
 **Constraints**: erro de até 0,001 m e 0,001 m² nas fixtures. Resultado independente da ordem da entrada. Sem geração de
 código. Sem mutação
 
-**Scale/Scope**: 1 pacote, 11 subcaminhos públicos, mais um por arquivo de fixture, até 200 paredes e 50 ambientes por projeto
+**Scale/Scope**: 1 pacote, 12 subcaminhos públicos, mais um por arquivo de fixture, até 200 paredes e 50 ambientes por projeto
 
 ## Constitution Check
 

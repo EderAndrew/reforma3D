@@ -1,6 +1,6 @@
 # Evidência: etapa 002.1
 
-**Status**: em andamento. As Phases 1 e 2 (T001 a T010) foram executadas em 2026-12-12, com Node.js 26.15.0 e
+**Status**: T001 a T021 concluídas. Falta a T022, que abre o PR 1 e depende de autorização. Tudo foi executado em 2026-12-12, com Node.js 26.15.0 e
 pnpm 11.29.1, em macOS.
 
 ## T001 — Dependências novas
@@ -85,3 +85,53 @@ Cada regra abaixo foi quebrada de propósito, e os testes reprovaram. Depois, os
 
 Os comandos da raiz foram repetidos ao fim da Phase 2: `format:check`, `lint`, `check-types`, `test` (33 no pacote e 69 em
 `web`) e `build` aprovados.
+
+## T011 a T017 — Conversões, primitivas e relações
+
+Os testes foram escritos antes e falharam por falta dos módulos. Ao final, o pacote tem **128 de 128** aprovados, 95 a
+mais que na Phase 2.
+
+| Caso                                                                      | Onde                 | Resultado                                            |
+| ------------------------------------------------------------------------- | -------------------- | ---------------------------------------------------- |
+| 2,70 m = 270 cm = 2700 mm, ida e volta até 300 m (SC-004)                 | `units.test.ts`      | Erro menor que 10⁻⁶ mm                               |
+| EC-01 a EC-05, EC-17 e EC-18                                              | `primitives.test.ts` | Aprovados                                            |
+| Polígonos das Fixtures C e D, com 16 e 24 m², 18 e 20 m                   | `primitives.test.ts` | Exatos                                               |
+| EC-06 a EC-08, e o erro binário em exatos 1 mm (EC-09, só nas relações)   | `relations.test.ts`  | Aprovados                                            |
+| Sete relações entre segmentos, em seis ordens e sentidos                  | `relations.test.ts`  | Idênticas                                            |
+| Propriedades com semente fixa: 500 casos cada, e 5.000 pares de segmentos | `properties.test.ts` | Aprovadas, com as sete relações presentes na amostra |
+
+**Regras quebradas de propósito**: nove. Sete foram percebidas de início. Duas escaparam, a precisão da área longe da
+origem e a folga de cálculo em 1 mm. Os testes foram reforçados e passaram a reprovar as duas. Os arquivos foram
+restaurados.
+
+**Decisões tomadas na implementação**, registradas nos contratos e na R-03:
+
+- **Tolerância nova, `MIN_SHARED_STRETCH_MM` (10 mm)**. Só com 0,001 rad, a sobreposição de paredes curtas com pontas
+  arredondadas pareceria um toque. Em 200.000 cantos aleatórios de 15° a 165°, com pontas passando até 1 mm, nenhum foi
+  lido como sobreposição.
+- **Subcaminho `/shapes`**, só com tipos, para as primitivas e as relações não importarem uma à outra.
+- **`boundsOf`**, para os limites espaciais da FR-030.
+
+**Medição exploratória** da área com 1.000 vértices, o máximo: mediana de 15 ms em um círculo e de 46 ms em uma estrela,
+em uma só máquina. Não é promessa de desempenho (SEC-008).
+
+## T018 a T020 — Documentação
+
+README do pacote, `docs/architecture.md` e `SECURITY.md` atualizados. O exemplo do README foi executado pelos subcaminhos
+públicos e devolveu 20 m². O `CLAUDE.md` também deixou de dizer que não há código.
+
+## T021 — Roteiro da etapa 002.1
+
+| #   | Resultado                                                                                       |
+| --- | ----------------------------------------------------------------------------------------------- |
+| V1  | `format:check`, `lint`, `check-types`, `test` (128 no pacote e 69 em `web`) e `build` aprovados |
+| V2  | 128 de 128                                                                                      |
+| V3  | Com um import de `react` e um ciclo temporários, o lint reprovou os dois. Arquivos removidos    |
+| V8  | `pnpm test:e2e`: 38 de 38, sem alteração nos testes                                             |
+| V9  | Nenhuma vulnerabilidade conhecida. Licenças aprovadas                                           |
+
+**Revisão de segurança do PR**: nenhum uso de `console`, `eval`, `Function`, rede ou `process` em `src`. Entradas são
+conferidas antes dos cálculos, e a quantidade de vértices, antes das comparações. Os erros não trazem stack. `apps/`,
+`turbo.json` e a CI não mudaram.
+
+**Não executado**: a CI, que só roda com o PR aberto, e a execução em navegador (NFR-002), prevista para a T101.

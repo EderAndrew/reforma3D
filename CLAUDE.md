@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Reforma3D (by NativCode) is a web app for home-renovation planning by non-experts: turn floor plans into interactive 3D, try finishes/furniture, check dimensions, estimate material costs (never labor). Project docs and the constitution are written in Brazilian Portuguese.
 
-**Current state:** the technical foundation (SPEC-001) is implemented. `apps/web` serves a temporary diagnostic page that proves the stack works together. There is no product feature, domain model, API, persistence or AI yet. SPEC-002 (Geometry Core, `packages/geometry`) is specified and planned in `specs/002-geometry-core`, but none of its code exists. Don't assume the target architecture below already exists.
+**Current state:** the technical foundation (SPEC-001) is implemented. `apps/web` serves a temporary diagnostic page that proves the stack works together. There is no product feature, domain model, API, persistence or AI yet. SPEC-002 (Geometry Core, `packages/geometry`) is in progress (see `specs/002-geometry-core/tasks.md`): only its math foundation exists (units, primitives, segment/polygon relations), and nothing consumes it yet. Don't assume the target architecture below already exists.
 
 Read before changing code: `docs/architecture.md` (boundaries, import direction, code conventions), `docs/design-system.md` (tokens and states), `docs/adr/` (decisions) and `SECURITY.md` (controls and CSP exceptions).
 

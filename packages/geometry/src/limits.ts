@@ -17,6 +17,12 @@ export const COINCIDENCE_TOLERANCE_MM = 1;
 /** Paralelismo, sempre junto com a distância. Equivale a 1 mm de desvio em 1 m. */
 export const PARALLEL_TOLERANCE_RAD = 0.001;
 
+/**
+ * A partir deste trecho comum, dois segmentos não paralelos se sobrepõem. Em um canto de 15° ou mais,
+ * pontas que passam 1 mm geram menos de 8 mm em comum.
+ */
+export const MIN_SHARED_STRETCH_MM = 10;
+
 /** Até esta área, um ambiente é nulo. É um quadrado de 10 cm. */
 export const MIN_ROOM_AREA_MM2 = 10_000;
 
