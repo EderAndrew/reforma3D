@@ -164,6 +164,40 @@ test.describe("cena 3D", () => {
     await expect.poll(() => draws(page)).toBeGreaterThan(before);
   });
 
+  test("restaurar devolve a imagem inicial da cena, com e sem mover a câmera (SC-006)", async ({
+    page,
+  }) => {
+    const canvas = await openScene(page);
+    const reset = page.getByRole("button", {
+      name: "Restaurar configuração inicial",
+    });
+    const initial = await canvas.screenshot();
+    // Compara sem imprimir os bytes da imagem quando falha.
+    const looksInitial = async () =>
+      (await canvas.screenshot()).equals(initial);
+
+    await reset.click();
+    await waitForIdle(page);
+    expect(await looksInitial(), "sem mover a câmera").toBe(true);
+
+    const box = await canvas.boundingBox();
+    if (!box) throw new Error("canvas sem caixa");
+    const x = box.x + box.width / 2;
+    const y = box.y + box.height / 2;
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x + 120, y + 40, { steps: 8 });
+    await page.mouse.up();
+    await page.mouse.wheel(0, 300);
+    await page.getByRole("radio", { name: "Madeira" }).click();
+    await waitForIdle(page);
+    expect(await looksInitial(), "câmera e cor alteradas").toBe(false);
+
+    await reset.click();
+    await waitForIdle(page);
+    expect(await looksInitial(), "depois de mover a câmera").toBe(true);
+  });
+
   test("redimensionar mantém a proporção do canvas igual à do contêiner (EC-07)", async ({
     page,
   }) => {

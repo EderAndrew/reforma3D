@@ -55,3 +55,27 @@ instalação em um clone passa (`Lockfile passes supply-chain policies`).
   propriedades explícitas e movimento reduzido respeitado.
 
 Capturas: `converge-states.png` (três controles em repouso, hover e ativo) e `converge-fallback.png`.
+
+## Fase 12: restauração da câmera (T083 e T084)
+
+Executado em 2026-12-12. A segunda execução do `/speckit-converge` mostrou que "Restaurar configuração inicial"
+não devolvia o enquadramento inicial (FR-063, SC-006): o objeto subia cerca de 40 px, mesmo sem a câmera ter
+sido movida.
+
+**Causa**: o `OrbitControls` guarda o estado inicial ao ser criado, quando o alvo ainda é `[0, 0, 0]`. O alvo
+da cena, `[0, 0.5, 0]`, só é aplicado depois, e `reset()` voltava ao alvo antigo. **Correção**: a cena chama
+`saveState()` na montagem, com o alvo já aplicado.
+
+Pixels diferentes em relação à imagem inicial da cena, no build de produção:
+
+| Situação                     | Antes (SwiftShader) | Depois (Chrome 157, GPU) | Depois (Firefox 162, GPU) |
+| ---------------------------- | ------------------- | ------------------------ | ------------------------- |
+| Restaurar sem mover a câmera | 17,16%              | 0,00%                    | 0,00%                     |
+| Depois de orbitar e afastar  | 30,23%              | 29,80%                   | 29,75%                    |
+| Restaurar depois disso       | 17,16%              | 0,00%                    | 0,00%                     |
+
+Nenhum erro no console nos dois navegadores. O teste novo em `scene.spec.ts` compara a imagem da cena antes e
+depois de restaurar. Ele falhou antes da correção e passou em 10 de 10 execuções depois. O defeito tinha
+passado porque os testes anteriores só conferiam cor, visibilidade e status.
+
+O Safari não foi conferido de novo depois desta correção.

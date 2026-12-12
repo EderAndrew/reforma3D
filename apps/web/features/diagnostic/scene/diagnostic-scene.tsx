@@ -48,6 +48,12 @@ function CameraReset({
   const request = useDiagnosticStore((state) => state.cameraResetRequest);
   const invalidate = useThree((state) => state.invalidate);
 
+  // Os controles guardam o estado inicial ao serem criados, antes de receber o `target`. Sem salvar de
+  // novo aqui, `reset()` voltaria a mirar a origem e deslocaria o objeto na tela.
+  useEffect(() => {
+    controls.current?.saveState();
+  }, [controls]);
+
   useEffect(() => {
     if (request === 0) return;
     controls.current?.reset();

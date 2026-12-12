@@ -42,8 +42,10 @@ Conferido nas capturas das duas gravações:
    `minDistance` (não atravessa o objeto) e o afastamento para em `maxDistance`.
 3. "Madeira" muda a cor de imediato.
 4. "Mostrar objeto" desligado oculta o objeto, e religado o mostra.
-5. "Restaurar configuração inicial" volta a Sálvia, a visibilidade e o enquadramento. Status final:
-   "Cor atual: Sálvia · Objeto visível · Câmera parada".
+5. "Restaurar configuração inicial" volta a Sálvia e a visibilidade. Status final: "Cor atual: Sálvia ·
+   Objeto visível · Câmera parada". **Correção de 2026-12-12**: este item dizia que o enquadramento também
+   voltava, e não era verdade. As gravações mostram o comportamento com defeito, corrigido na T083. A medição
+   está em [convergence.md](convergence.md#fase-12-restauração-da-câmera-t083-e-t084).
 6. Depois de redimensionar (1280 → 900 → 1280 px), a proporção do buffer é igual à da caixa CSS
    (1,5407 = 1,5407) nos dois navegadores.
 
