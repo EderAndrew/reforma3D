@@ -40,6 +40,9 @@ continua informando que o Edge não foi conferido.
 Sem a lista de exceções, `pnpm install --frozen-lockfile` falha em um clone com
 `ERR_PNPM_MINIMUM_RELEASE_AGE_VIOLATION`, citando só `eslint-scope@9.1.3` e `eslint@10.17.0`.
 
+**Atualização, 2026-12-12 às 20:37 UTC**: a espera venceu, a lista e a EXC-003 foram removidas, e a mesma
+instalação em um clone passa (`Lockfile passes supply-chain policies`).
+
 ## Verificação de design
 
 - **Chrome DevTools MCP** (build de produção): Lighthouse com 100 em Accessibility, Best Practices, SEO e

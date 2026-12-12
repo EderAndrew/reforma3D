@@ -4,9 +4,5 @@ packages:
 
 # Instalação falha se o Node não satisfizer engines.node (EC-01, research R-02)
 engineStrict: true
-# Exceção temporária à espera de 24 h após a publicação. Motivo e prazo: SECURITY.md, EXC-003
-minimumReleaseAgeExclude:
-  - eslint-scope@9.1.3
-  - eslint@10.17.0
 # Versões exatas nos manifestos, sem ^ ou ~ (research R-04)
 saveExact: true
