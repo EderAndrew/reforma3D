@@ -35,12 +35,12 @@ description: "Task list for SPEC-002 — Geometry Core"
 
 **Purpose**: criar o pacote e as barreiras automáticas antes de qualquer matemática.
 
-- [ ] T001 Escolher a versão de `eslint-plugin-import-x` com ao menos 7 dias de publicação, conferir licença e peer dependencies e registrar a avaliação dela e de `fast-check` 4.11.0 em `specs/002-geometry-core/validation/stage-1.md` (SEC-010, D-10, R-10)
-- [ ] T002 Criar `packages/config/tsconfig/library.json` (só a biblioteca da linguagem, `types: []`, `noEmit`, `allowImportingTsExtensions`, `erasableSyntaxOnly`) e expô-lo em `packages/config/package.json` (FR-001, R-11)
-- [ ] T003 Criar `packages/geometry/package.json` (`@repo/geometry`, privado, scripts `lint`, `check-types`, `test` e `bench`, `exports` por subcaminho sem `index.ts`, versões exatas), `packages/geometry/tsconfig.json` e `packages/geometry/vitest.config.ts`, e instalar as dependências na raiz (FR-140, FR-150, FR-152, R-11)
-- [ ] T004 Criar `packages/config/eslint/geometry.js` e `packages/geometry/eslint.config.js`: só `zod` e caminhos relativos, `zod` restrito a `project/` e `serialization/`, ordem das camadas, `import-x/no-cycle`, proibição de `Date` e `Math.random`. Liberar o Vitest e o fast-check nos testes, e o ESLint e `node:*` só em `packages/geometry/tests/boundaries.test.ts` (FR-001, FR-120, D-11)
-- [ ] T005 Criar `packages/geometry/tests/boundaries.test.ts`, que roda o ESLint sobre trechos de exemplo e comprova a reprovação de `react`, `three`, `node:fs`, ciclo, camada invertida e `Math.random`. Conferir também que `console` e `window` não compilam. Os tipos do Node ficam só no `tsconfig` desses testes (SC-001, SEC-005, SEC-007)
-- [ ] T006 Confirmar que `pnpm format:check`, `pnpm lint`, `pnpm check-types` e `pnpm test` da raiz incluem o pacote e que `pnpm build` continua aprovado, sem mudar `turbo.json` nem `.github/workflows/ci.yml`, e registrar em `specs/002-geometry-core/validation/stage-1.md` (FR-151)
+- [x] T001 Escolher a versão de `eslint-plugin-import-x` com ao menos 7 dias de publicação, conferir licença e peer dependencies e registrar a avaliação dela e de `fast-check` 4.11.0 em `specs/002-geometry-core/validation/stage-1.md` (SEC-010, D-10, R-10)
+- [x] T002 Criar `packages/config/tsconfig/library.json` (só a biblioteca da linguagem, `types: []`, `noEmit`, `allowImportingTsExtensions`, `erasableSyntaxOnly`) e expô-lo em `packages/config/package.json` (FR-001, R-11)
+- [x] T003 Criar `packages/geometry/package.json` (`@repo/geometry`, privado, scripts `lint`, `check-types`, `test` e `bench`, `exports` por subcaminho sem `index.ts`, versões exatas), `packages/geometry/tsconfig.json` e `packages/geometry/vitest.config.ts`, e instalar as dependências na raiz (FR-140, FR-150, FR-152, R-11)
+- [x] T004 Criar `packages/config/eslint/geometry.js` e `packages/geometry/eslint.config.js`: só `zod` e caminhos relativos, `zod` restrito a `project/` e `serialization/`, ordem das camadas, `import-x/no-cycle`, proibição de `Date` e `Math.random`. Liberar o Vitest e o fast-check nos testes, e o ESLint e `node:*` só em `packages/geometry/tests/boundaries.test.ts` (FR-001, FR-120, D-11)
+- [x] T005 Criar `packages/geometry/tests/boundaries.test.ts`, que roda o ESLint sobre trechos de exemplo e comprova a reprovação de `react`, `three`, `node:fs`, ciclo, camada invertida e `Math.random`. Conferir também que `console` e `window` não compilam. Os tipos do Node ficam só no `tsconfig` desses testes (SC-001, SEC-005, SEC-007)
+- [x] T006 Confirmar que `pnpm format:check`, `pnpm lint`, `pnpm check-types` e `pnpm test` da raiz incluem o pacote e que `pnpm build` continua aprovado, sem mudar `turbo.json` nem `.github/workflows/ci.yml`, e registrar em `specs/002-geometry-core/validation/stage-1.md` (FR-151)
 
 **Checkpoint**: pacote vazio de domínio, verificado pelos comandos da raiz.
 
@@ -52,7 +52,7 @@ description: "Task list for SPEC-002 — Geometry Core"
 
 - [ ] T007 [P] Escrever testes em `packages/geometry/src/issues.test.ts`: forma do `Issue`, ordem fixa, corte em 64 caracteres, máximo de 100 erros com `truncated` e ausência de stack (FR-110 a FR-113, SEC-006)
 - [ ] T008 [P] Escrever testes em `packages/geometry/src/limits.test.ts`: os valores coincidem com `data-model.md § Limites` e com R-03, e cada tolerância tem nome próprio (FR-014, FR-020, FR-021, FR-024)
-- [ ] T009 Implementar `packages/geometry/src/issues.ts` com `Result`, `Issue`, `IssueCode`, mensagens fixas em pt-BR e o agrupador de erros, conforme `contracts/errors.md` (FR-110 a FR-113, SEC-006)
+- [ ] T009 Criar `packages/geometry/src/tsconfig.json` (estende `library.json`, sem os testes) e incluí-lo no script `check-types` de `packages/geometry/package.json`, para que o código real não receba os tipos do Node trazidos pelos testes. Implementar `packages/geometry/src/issues.ts` com `Result`, `Issue`, `IssueCode`, mensagens fixas em pt-BR e o agrupador de erros, conforme `contracts/errors.md` (FR-110 a FR-113, SEC-006)
 - [ ] T010 Implementar `packages/geometry/src/limits.ts` com os limites e as tolerâncias nomeadas, cada um com unidade e justificativa curta (FR-014, FR-020, FR-021, FR-024, SEC-002, D-03, D-09)
 
 **Checkpoint**: contrato de resultado e limites prontos.
