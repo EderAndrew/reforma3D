@@ -17,7 +17,7 @@ conceito sem dados de terceiros.
 
 - Uma aplicação Next.js com a página de diagnóstico (`/`), a página 404 e as páginas de erro.
 - Assets estáticos servidos pela própria origem (JavaScript, CSS, fonte Inter, ícone).
-- A cadeia de suprimentos: dependências npm, ferramentas de build e, futuramente, ações da CI.
+- A cadeia de suprimentos: dependências npm, ferramentas de build e ações da CI.
 
 Não há API, Route Handler, Server Action, banco de dados, autenticação, upload nem persistência. A
 aplicação não coleta dados pessoais, não usa cookies nem analytics e não faz requisições a terceiros
@@ -30,29 +30,45 @@ aplicação não coleta dados pessoais, não usa cookies nem analytics e não fa
 | Navegador → servidor Next.js    | URL e cabeçalhos da requisição              | Nenhum valor é usado em lógica. `proxy.ts` sobrescreve `x-nonce` e a CSP      |
 | Controles da página → store     | Cor, visibilidade e interação               | Tratados como `unknown` e validados com Zod antes de alterar o estado         |
 | Registro npm → máquina de build | Código de dependências                      | Lockfile com integridade, versões exatas, auditoria e conferência de licenças |
+| Pull request → CI               | Código de terceiros, inclusive de forks     | Evento `pull_request`, token somente leitura e nenhum segredo no workflow     |
 | Ambiente → build                | Variáveis de ambiente (nenhuma em uso hoje) | Declaração obrigatória no `turbo.json`. Prefixo público documentado           |
 
 ## Controles implementados
 
-| Controle                                                                                       | Requisito        | Onde                                               |
-| ---------------------------------------------------------------------------------------------- | ---------------- | -------------------------------------------------- |
-| CSP com nonce aleatório de 128 bits por requisição, sem `unsafe-eval` nem curingas em produção | SEC-001, SEC-003 | `apps/web/proxy.ts`                                |
-| `nosniff`, `Referrer-Policy`, `Permissions-Policy`, `X-Frame-Options`, COOP                    | SEC-001          | `apps/web/next.config.ts`                          |
-| HSTS somente em produção                                                                       | SEC-002          | `apps/web/next.config.ts`                          |
-| Teste automatizado dos cabeçalhos e de violações de CSP com a cena 3D ativa                    | SEC-004          | `apps/web/e2e/security-headers.spec.ts`            |
-| Validação das entradas dos controles                                                           | SEC-010          | `apps/web/features/diagnostic/`                    |
-| `eval`, `new Function`, `javascript:` e `dangerouslySetInnerHTML` reprovados pelo lint         | SEC-011          | `packages/config/eslint/base.js`                   |
-| Mensagens de erro sem stack, `digest` ou detalhe interno                                       | SEC-012          | `apps/web/app/error.tsx`, `global-error.tsx`       |
-| `.env*` ignorados, exemplo sem valores, regras de variáveis públicas e privadas                | SEC-020, SEC-021 | `.gitignore`, `apps/web/.env.example`, `README.md` |
-| Nenhuma credencial no repositório                                                              | SEC-022          | todo o repositório                                 |
-| Auditoria de vulnerabilidades diretas e transitivas                                            | SEC-030          | `pnpm audit`                                       |
-| Conferência de licenças com allowlist                                                          | SEC-031          | `scripts/check-licenses.mjs`                       |
-| Lockfile versionado e verificável com `--frozen-lockfile`                                      | SEC-032          | `pnpm-lock.yaml`                                   |
-| Atualizações semanais de dependências                                                          | SEC-033          | `.github/dependabot.yml`                           |
-| Zero requisições a outras origens, verificado em todo teste E2E                                | SEC-050          | `apps/web/e2e/fixtures.ts`                         |
+| Controle                                                                                       | Requisito                 | Onde                                               |
+| ---------------------------------------------------------------------------------------------- | ------------------------- | -------------------------------------------------- |
+| CSP com nonce aleatório de 128 bits por requisição, sem `unsafe-eval` nem curingas em produção | SEC-001, SEC-003          | `apps/web/proxy.ts`                                |
+| `nosniff`, `Referrer-Policy`, `Permissions-Policy`, `X-Frame-Options`, COOP                    | SEC-001                   | `apps/web/next.config.ts`                          |
+| HSTS somente em produção                                                                       | SEC-002                   | `apps/web/next.config.ts`                          |
+| Teste automatizado dos cabeçalhos e de violações de CSP com a cena 3D ativa                    | SEC-004                   | `apps/web/e2e/security-headers.spec.ts`            |
+| Validação das entradas dos controles                                                           | SEC-010                   | `apps/web/features/diagnostic/`                    |
+| `eval`, `new Function`, `javascript:` e `dangerouslySetInnerHTML` reprovados pelo lint         | SEC-011                   | `packages/config/eslint/base.js`                   |
+| Mensagens de erro sem stack, `digest` ou detalhe interno                                       | SEC-012                   | `apps/web/app/error.tsx`, `global-error.tsx`       |
+| `.env*` ignorados, exemplo sem valores, regras de variáveis públicas e privadas                | SEC-020, SEC-021          | `.gitignore`, `apps/web/.env.example`, `README.md` |
+| Nenhuma credencial no repositório                                                              | SEC-022                   | todo o repositório                                 |
+| Auditoria de vulnerabilidades diretas e transitivas                                            | SEC-030                   | `pnpm run audit`                                   |
+| Conferência de licenças com allowlist                                                          | SEC-031                   | `scripts/check-licenses.mjs`                       |
+| Lockfile versionado e verificável com `--frozen-lockfile`                                      | SEC-032                   | `pnpm-lock.yaml`                                   |
+| Atualizações semanais de dependências                                                          | SEC-033                   | `.github/dependabot.yml`                           |
+| Varredura de segredos em todo o histórico do git                                               | SEC-023                   | `.github/workflows/ci.yml` (gitleaks)              |
+| Workflow com `contents: read`, sem segredos, sem `pull_request_target` e sem deploy            | SEC-040, SEC-041, SEC-043 | `.github/workflows/ci.yml`                         |
+| Ações fixadas por SHA e imagem por digest                                                      | SEC-042                   | `.github/workflows/ci.yml`                         |
+| Zero requisições a outras origens, verificado em todo teste E2E                                | SEC-050                   | `apps/web/e2e/fixtures.ts`                         |
 
-Ainda **não implementados**: a varredura de segredos automatizada (SEC-023) e as garantias da CI
-(SEC-040 a SEC-043). Eles entram com o workflow da CI, na próxima fase da SPEC-001.
+## Integração contínua
+
+O workflow [`ci.yml`](.github/workflows/ci.yml) roda em todo pull request e em todo push para `main`.
+
+**Decisão de fixação (SEC-042)**: toda ação externa é fixada pelo **SHA completo do commit**, com a tag
+em comentário, e a imagem do gitleaks é fixada por **digest**. Uma tag pode ser movida para outro código
+e um SHA não. O custo é precisar atualizar as referências:
+
+- Ações: o Dependabot abre o PR semanal com o novo SHA. Confira a tag antes de aceitar.
+- Imagem do gitleaks: o Dependabot **não** a acompanha, porque ela está em um comando `docker run`. A
+  atualização é manual, conferindo o digest da nova tag em `ghcr.io/gitleaks/gitleaks`.
+
+São usadas apenas ações do GitHub (`actions/*`) e do pnpm (`pnpm/action-setup`). Aprovar a execução da
+CI em PRs de forks continua sendo uma configuração do repositório, fora deste arquivo.
 
 ## Controles não aplicáveis nesta etapa
 
@@ -99,7 +115,7 @@ Nada abaixo está implementado. Cada item exigirá **threat modeling próprio** 
 
 - Versões exatas nos manifestos e lockfile versionado. Cada dependência direta tem justificativa no
   [plan.md](specs/001-project-foundation/plan.md#justificativa-de-dependências-diretas-fr-004-sec-031-sec-033).
-- `pnpm audit` reprova em vulnerabilidade alta ou crítica. A primeira resposta é atualizar. Se não
+- `pnpm run audit` reprova em vulnerabilidade alta ou crítica. A primeira resposta é atualizar. Se não
   houver correção aplicável, registra-se uma exceção na tabela abaixo.
 - O Dependabot abre atualizações semanais para npm e GitHub Actions.
 - Dependência abandonada só entra com justificativa registrada.

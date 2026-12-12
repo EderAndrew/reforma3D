@@ -122,8 +122,11 @@ test.describe("controles", () => {
 
     await page.keyboard.press("Tab");
     await expectFocusVisible("Sálvia");
-    await page.keyboard.press("ArrowDown");
+    // O Radix só seleciona se a seta ainda estiver pressionada quando o foco chega, num setTimeout.
+    // `press` solta a tecla no mesmo instante e às vezes perde essa corrida.
+    await page.keyboard.down("ArrowDown");
     await expectFocusVisible("Madeira");
+    await page.keyboard.up("ArrowDown");
     await expect(panel.getByRole("radio", { name: "Madeira" })).toBeChecked();
     await expect(status).toContainText("Cor atual: Madeira");
 

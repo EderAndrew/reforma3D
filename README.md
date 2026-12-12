@@ -91,6 +91,9 @@ Avisos de lint também são falhas. Só `format` altera arquivos. Contrato compl
 | `audit`          | `pnpm audit --audit-level high`                                            |
 | `licenses:check` | Confere as licenças das dependências (`scripts/check-licenses.mjs`)        |
 
+> Use `pnpm run audit`, com `run`. `pnpm audit` chama o comando nativo do pnpm, que ignora o script da
+> raiz e reprova em qualquer severidade.
+
 Para rodar uma tarefa num único workspace: `pnpm exec turbo <tarefa> --filter=web`.
 
 ## Variáveis de ambiente

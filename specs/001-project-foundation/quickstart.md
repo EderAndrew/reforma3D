@@ -108,7 +108,7 @@ navegador.
 ```sh
 pnpm build && pnpm start &
 curl -sI http://localhost:3000/ | grep -iE 'content-security|x-content-type|referrer|permissions|x-frame|strict-transport|x-powered'
-pnpm audit && pnpm licenses:check
+pnpm run audit && pnpm licenses:check
 docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:<versão> git /repo   # opcional
 ```
 

@@ -18,6 +18,9 @@ tolerados (FR-091).
 | `audit`          | `pnpm audit --audit-level high`                                     | raiz, sem turbo                                                                                      | security    |
 | `licenses:check` | `node scripts/check-licenses.mjs`                                   | raiz, sem turbo                                                                                      | security    |
 
+> Use `pnpm run audit`, com `run`. `pnpm audit` chama o comando nativo do pnpm, que ignora o script da
+> raiz e reprova em qualquer severidade.
+
 **Não scriptado na raiz**: a varredura de segredos (gitleaks), que roda em contêiner na CI. A
 execução local opcional é `docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:<versão> git
 /repo`, documentada no README.
@@ -29,5 +32,5 @@ o Node estiver fora de `>=26 <27` (`engineStrict`, EC-01). O pnpm adota automati
 **Comando único de validação** (documentado no README, mesma ordem da CI):
 
 ```sh
-pnpm format:check && pnpm lint && pnpm check-types && pnpm test && pnpm build && pnpm test:e2e && pnpm audit && pnpm licenses:check
+pnpm format:check && pnpm lint && pnpm check-types && pnpm test && pnpm build && pnpm test:e2e && pnpm run audit && pnpm licenses:check
 ```
