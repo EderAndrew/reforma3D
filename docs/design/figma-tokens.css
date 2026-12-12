@@ -1,0 +1,39 @@
+/*
+ * Tokens do design Reforma3D, extraídos LITERALMENTE de src/index.css do Figma Make
+ * "Planejamento Residencial 3D" (export de 2026-12-11). Ver docs/design/README.md.
+ * Arquivo de referência: NÃO é importado pela aplicação. Os tokens efetivos estão em
+ * apps/web/app/globals.css, com os ajustes de acessibilidade documentados no README.
+ * Só as regras base foram mantidas (sem as variações de media queries e de contexto).
+ */
+
+/* Fonte (no Make, carregada do Google em runtime; no Reforma3D, auto-hospedada via next/font) */
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;650;700&display=swap");
+
+/* Tokens */
+:root {
+  --primary:#52796f; --primary-hover:#41645c; --bg:#f7f8f6; --surface:#fff; --secondary:#eef1ed;
+  --text:#202823; --muted:#68736d; --border:#dde3dd; --wood:#c6a98b; --success:#2e7d55;
+  --warning:#b7791f; --error:#c24141; --shadow:0 12px 32px rgba(38,53,45,.08); --radius:12px;
+}
+
+/* Foco (regra base do Make) */
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible { outline:2px solid var(--primary); outline-offset:2px; }
+
+/* Logo (desenhado em CSS no Make; recriado como SVG em docs/design/reforma3d-logo.svg) */
+.logo{display:flex;align-items:center;gap:9px;white-space:nowrap}
+.logo strong{font-size:20px;letter-spacing:-.6px}
+.logo strong span{color:var(--primary)}
+.logo-mark{width:29px;height:29px;position:relative;display:block;border:2px solid var(--primary);transform:rotate(30deg);border-radius:5px}
+.logo-mark:before,.logo-mark:after,.logo-mark span{content:"";position:absolute;background:var(--bg);border:2px solid var(--primary);border-radius:2px}
+.logo-mark:before{width:9px;height:9px;left:3px;top:3px}
+.logo-mark:after{width:7px;height:14px;right:2px;bottom:2px}
+.logo-mark span{width:7px;height:7px;left:3px;bottom:2px}
+
+/* Referências de tipografia e botões (direção visual, não normativo) */
+.btn{height:42px;border-radius:9px;border:1px solid transparent;padding:0 17px;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-size:14px;font-weight:600;cursor:pointer;transition:.18s ease;white-space:nowrap}
+.btn-primary{background:var(--primary);color:#fff}
+.btn-primary:hover{background:var(--primary-hover);transform:translateY(-1px)}
+.btn-secondary{background:#fff;border-color:var(--border)}
+.btn-secondary:hover{background:var(--secondary);border-color:#ccd5cd}
+.eyebrow,.step-label{font-size:12px;color:var(--primary);font-weight:700;letter-spacing:.08em;text-transform:uppercase;display:flex;align-items:center;gap:7px}
+.hero h1{font-size:60px;line-height:1.04;letter-spacing:-3.6px;margin:20px 0 24px;font-weight:650}

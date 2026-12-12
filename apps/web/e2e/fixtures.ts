@@ -1,0 +1,68 @@
+import { test as base, expect } from "@playwright/test";
+
+/** Problemas observados durante um teste. Ao final, todas as listas precisam estar vazias. */
+export interface PageProblems {
+  consoleErrors: string[];
+  pageErrors: string[];
+  crossOriginRequests: string[];
+  cspViolations: string[];
+}
+
+const IGNORED_PROTOCOLS = new Set(["data:", "blob:", "about:"]);
+
+/**
+ * Fixture automática usada por todos os specs E2E (SC-008, SC-012, SC-013).
+ * Coleta `console.error`, `pageerror`, requisições a outra origem e violações de CSP.
+ */
+export const test = base.extend<{ problems: PageProblems }>({
+  problems: [
+    async ({ page, baseURL }, use) => {
+      const problems: PageProblems = {
+        consoleErrors: [],
+        pageErrors: [],
+        crossOriginRequests: [],
+        cspViolations: [],
+      };
+      const appOrigin = new URL(baseURL ?? "http://localhost:3000").origin;
+
+      // A ponte do Playwright não passa pela CSP da página, então continua valendo entre navegações.
+      await page.exposeFunction("__reportCspViolation", (violation: string) => {
+        problems.cspViolations.push(violation);
+      });
+      await page.addInitScript(() => {
+        document.addEventListener("securitypolicyviolation", (event) => {
+          const report = (
+            window as unknown as { __reportCspViolation?: (v: string) => void }
+          ).__reportCspViolation;
+          report?.(`${event.violatedDirective} ${event.blockedURI}`);
+        });
+      });
+
+      page.on("console", (message) => {
+        if (message.type() === "error")
+          problems.consoleErrors.push(message.text());
+      });
+      page.on("pageerror", (error) => {
+        problems.pageErrors.push(error.message);
+      });
+      page.on("request", (request) => {
+        const url = new URL(request.url());
+        if (IGNORED_PROTOCOLS.has(url.protocol)) return;
+        if (url.origin !== appOrigin)
+          problems.crossOriginRequests.push(request.url());
+      });
+
+      await use(problems);
+
+      expect.soft(problems.consoleErrors, "console.error").toEqual([]);
+      expect.soft(problems.pageErrors, "pageerror").toEqual([]);
+      expect
+        .soft(problems.crossOriginRequests, "requisições a outra origem")
+        .toEqual([]);
+      expect.soft(problems.cspViolations, "violações de CSP").toEqual([]);
+    },
+    { auto: true },
+  ],
+});
+
+export { expect };

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-6 -6 41 41" width="41" height="41" role="img" aria-label="Reforma3D">
+  <!-- Recriação do .logo-mark do Figma Make (docs/design/figma-tokens.css): caixa 29×29, borda 2px,
+       raio 5px, girada 30°; três retângulos internos com borda 2px e raio 2px. Traço centralizado:
+       cada retângulo é recuado 1px da sua border-box. Estático: sem scripts nem referências externas. -->
+  <g transform="rotate(30 14.5 14.5)" fill="#f7f8f6" stroke="#52796f" stroke-width="2">
+    <rect x="1" y="1" width="27" height="27" rx="4" />
+    <rect x="6" y="6" width="7" height="7" rx="1" />
+    <rect x="19" y="12" width="5" height="12" rx="1" />
+    <rect x="6" y="19" width="5" height="5" rx="1" />
+  </g>
+</svg>

@@ -5,21 +5,17 @@ node_modules
 .pnp
 .pnp.js
 
-# Local env files
-.env
-.env.local
-.env.development.local
-.env.test.local
-.env.production.local
+# Local env files (SEC-020): só o exemplo documentado é versionado
+.env*
+!.env.example
 
 # Testing
 coverage
+playwright-report/
+test-results/
 
 # Turbo
-.turbo
-
-# Vercel
-.vercel
+.turbo/
 
 # Build Outputs
 .next/

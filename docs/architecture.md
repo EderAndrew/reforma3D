@@ -1,0 +1,140 @@
+# Arquitetura
+
+Estado atual do Reforma3D na etapa de fundação ([SPEC-001](../specs/001-project-foundation/spec.md)).
+Este documento descreve o que existe. As decisões e seus motivos estão nas [ADRs](adr/).
+
+## Organização do monorepo
+
+pnpm workspaces com Turborepo: uma aplicação e um pacote de configuração
+([ADR-0001](adr/0001-organizacao-do-monorepo.md)).
+
+| Caminho                             | Responsabilidade                                                                 |
+| ----------------------------------- | -------------------------------------------------------------------------------- |
+| `apps/web/`                         | Aplicação Next.js (App Router)                                                   |
+| `apps/web/app/`                     | Rotas, layout raiz, páginas de erro, estilos globais, fonte e ícone              |
+| `apps/web/components/ui/`           | Componentes do shadcn/ui, copiados pela CLI. Não conhecem as features            |
+| `apps/web/components/brand/`        | Logo                                                                             |
+| `apps/web/components/errors/`       | Conteúdo comum das páginas de erro                                               |
+| `apps/web/features/<nome>/`         | Código de uma funcionalidade: estado, schemas, componentes e testes unitários    |
+| `apps/web/lib/`                     | Utilitários sem regra de negócio (`cn`)                                          |
+| `apps/web/e2e/`                     | Testes Playwright e a fixture que reprova erros de console, CSP e origem externa |
+| `apps/web/proxy.ts`                 | CSP com nonce por requisição                                                     |
+| `packages/config/` (`@repo/config`) | `tsconfig` e regras de ESLint compartilhadas entre a raiz e os workspaces        |
+| `scripts/`                          | Verificações da raiz (licenças)                                                  |
+| `docs/`                             | Arquitetura, design system, referências de design e ADRs                         |
+| `specs/`                            | Specs, planos, tarefas e evidências (Spec Kit)                                   |
+
+Um pacote novo só é criado quando uma spec traz a primeira necessidade concreta. A direção prevista na
+[constituição](../.specify/memory/constitution.md) (`domain`, `geometry`, `renderer`, `schemas`, `ui` e
+uma API em NestJS) não é um conjunto de pastas a preencher.
+
+## Fronteiras cliente/servidor
+
+Componentes são de servidor por padrão. `"use client"` aparece só onde há estado interativo, evento ou
+API do navegador.
+
+| Arquivo                                                 | Execução                         | Motivo                                                        |
+| ------------------------------------------------------- | -------------------------------- | ------------------------------------------------------------- |
+| `app/layout.tsx`, `app/page.tsx`, `app/not-found.tsx`   | Servidor                         | Sem APIs de navegador                                         |
+| `app/error.tsx`, `app/global-error.tsx`                 | Cliente                          | Exigência do Next para boundaries de erro                     |
+| `diagnostic-store-provider.tsx`, `diagnostic-panel.tsx` | Cliente                          | Estado interativo e eventos                                   |
+| `scene/scene-slot.tsx` e o restante de `scene/`         | Cliente. A cena usa `ssr: false` | WebGL só existe no navegador. Evita divergência de hidratação |
+| `proxy.ts`                                              | Servidor                         | Só define cabeçalhos                                          |
+
+Todas as páginas são renderizadas por requisição, porque o nonce da CSP muda a cada resposta
+([ADR-0003](adr/0003-csp-com-nonce.md)).
+
+Route Handlers, API Routes e Server Actions **não** são usados como backend. Regra de negócio no servidor
+pertencerá a uma API em NestJS, quando uma spec exigir.
+
+## A feature de diagnóstico
+
+`features/diagnostic/` prova que tipagem, estado, validação, interface e 3D funcionam juntos. Ela é
+**temporária**:
+
+- O schema e a store não são contrato de domínio e não devem ser reaproveitados para plantas ou projetos.
+- As distâncias da câmera são unidades de cena, sem significado métrico. A unidade canônica será decidida
+  por ADR na primeira spec com medidas.
+- Para descartá-la, apague o diretório, troque `app/page.tsx` e remova os testes E2E correspondentes.
+
+O que as próximas specs devem reaproveitar é o padrão, descrito na
+[ADR-0002](adr/0002-integracao-da-stack-3d.md): cena só no cliente, baixada sob demanda, renderizada sob
+demanda e com alternativa visual.
+
+### Fluxo do estado
+
+```text
+painel (controles) ── unknown ──► ação da store ── Zod ──► estado ──► seletores ──► painel e cena
+                                        └─ inválido: { ok: false, issues }, estado intacto
+```
+
+- Há uma store Zustand por instância do Provider. Nada é compartilhado entre requisições no servidor.
+- A câmera fica fora da store: o `OrbitControls` a move sem re-renderizar a interface. O pedido de
+  restauração chega à cena pelo contador `cameraResetRequest`.
+
+## Fluxo de imports
+
+Os imports seguem uma única direção:
+
+```text
+app → features → components → lib
+```
+
+Para evitar ciclos:
+
+- Uma camada nunca importa de outra à sua esquerda. `components/ui` não conhece features nem rotas.
+- Uma feature não importa de outra. O que for comum desce para `components` ou `lib`, ou vira pacote.
+- Não há arquivos `index.ts` que reexportam módulos. Importe do arquivo que define o símbolo.
+- `packages/*` nunca importa de `apps/*`.
+
+Isso é uma convenção conferida na revisão: nenhum plugin detecta ciclos hoje. A detecção automática está
+prevista para quando existirem pacotes de domínio e de geometria.
+
+## Convenções de código
+
+| Tema        | Convenção                                                                                                                                                                                |
+| ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Arquivos    | `kebab-case`. Teste unitário ao lado do código (`*.test.ts`). E2E em `e2e/*.spec.ts`                                                                                                     |
+| Nomes       | Código em inglês: `PascalCase` para componentes, tipos e schemas, `camelCase` para funções, `UPPER_SNAKE_CASE` para constantes de módulo. Interface, comentários e documentação em pt-BR |
+| Imports     | `@/` para atravessar diretórios do app e caminho relativo dentro da mesma feature                                                                                                        |
+| Componentes | Função nomeada com `export`. `export default` só onde o Next exige                                                                                                                       |
+| Funções     | Pequenas, com uma responsabilidade. Lógica determinística fica fora de componentes, para ser testada sem navegador                                                                       |
+| Tipos       | Derivados do schema Zod com `z.infer`, sem duplicar à mão. Entrada externa é `unknown` até ser validada. `any` é erro de lint                                                            |
+| Comentários | Explicam o motivo e citam o requisito quando ajuda. Supressão de lint exige justificativa                                                                                                |
+| Estilos     | Tokens semânticos ([design-system.md](design-system.md)), nunca cor literal em componente de interface                                                                                   |
+
+### Tratamento de erros
+
+- **Entrada inválida** é um resultado esperado: a função devolve `{ ok: false, issues }`, com o campo e
+  uma mensagem em pt-BR. Não lança exceção.
+- **Erro de programação ou configuração inconsistente** lança exceção.
+- **Na interface**, a falha é contida no menor espaço possível: `SceneErrorBoundary` na região da cena,
+  `error.tsx` na rota e `global-error.tsx` no documento. Todos oferecem "Tentar novamente".
+- Mensagens ao usuário têm texto fixo. Nunca exibem stack, `digest`, caminho nem nome de biblioteca.
+
+### Zod no navegador
+
+A CSP proíbe gerar código dinamicamente, e o Zod testa esse recurso por padrão. `diagnostic-config.ts`
+chama `z.config({ jitless: true })` para evitá-lo. Um módulo de cliente que use Zod sem passar por esse
+arquivo precisa da mesma configuração, inclusive depois que a feature de diagnóstico sair.
+
+## Primeira variável de ambiente
+
+A aplicação não usa nenhuma hoje, e por isso não existe módulo de configuração. Ao introduzir a primeira:
+
+1. Documente-a em `apps/web/.env.example`, com descrição e classificação, **sem valor real**.
+2. Classifique-a: `NEXT_PUBLIC_*` é pública e vai para o navegador. Qualquer outro nome é privado.
+3. Se influenciar o build, declare-a em `env` no `turbo.json`. O lint reprova a omissão.
+4. Valide com um schema Zod, lido **uma única vez**, em um módulo próprio. O erro nomeia a variável e
+   **não expõe o valor**:
+
+```ts
+const result = EnvSchema.safeParse({ API_URL: process.env.API_URL });
+if (!result.success) {
+  const names = result.error.issues.map((issue) => issue.path.join("."));
+  throw new Error(`Variáveis de ambiente inválidas: ${names.join(", ")}`);
+}
+export const env = result.data;
+```
+
+Um módulo com variáveis privadas não pode ser importado por componente de cliente.

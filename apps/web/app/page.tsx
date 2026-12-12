@@ -1,102 +1,75 @@
-import Image, { type ImageProps } from "next/image";
-import { Button } from "@repo/ui/button";
-import styles from "./page.module.css";
+import { Reforma3DLogo } from "@/components/brand/reforma3d-logo";
+import { DiagnosticPanel } from "@/features/diagnostic/diagnostic-panel";
+import { DiagnosticStoreProvider } from "@/features/diagnostic/diagnostic-store-provider";
+import { SceneSlot } from "@/features/diagnostic/scene/scene-slot";
 
-type Props = Omit<ImageProps, "src"> & {
-  srcLight: string;
-  srcDark: string;
-};
-
-const ThemeImage = (props: Props) => {
-  const { srcLight, srcDark, ...rest } = props;
-
+/**
+ * Página de diagnóstico (contracts/ui-diagnostic-page.md). Desktop-first: cena e painel lado a
+ * lado em telas largas, empilhados em telas estreitas (NFR-007). Continua Server Component: só a
+ * cena, o painel e o Provider da store de diagnóstico são componentes de cliente.
+ */
+export default function DiagnosticPage() {
   return (
     <>
-      <Image {...rest} src={srcLight} className="imgLight" />
-      <Image {...rest} src={srcDark} className="imgDark" />
-    </>
-  );
-};
-
-export default function Home() {
-  return (
-    <div className={styles.page}>
-      <main className={styles.main}>
-        <ThemeImage
-          className={styles.logo}
-          srcLight="turborepo-dark.svg"
-          srcDark="turborepo-light.svg"
-          alt="Turborepo logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol>
-          <li>
-            Get started by editing <code>apps/web/app/page.tsx</code>
-          </li>
-          <li>Save and see your changes instantly.</li>
-        </ol>
-
-        <div className={styles.ctas}>
-          <a
-            className={styles.primary}
-            href="https://vercel.com/new/clone?demo-description=Learn+to+implement+a+monorepo+with+a+two+Next.js+sites+that+has+installed+three+local+packages.&demo-image=%2F%2Fimages.ctfassets.net%2Fe5382hct74si%2F4K8ZISWAzJ8X1504ca0zmC%2F0b21a1c6246add355e55816278ef54bc%2FBasic.png&demo-title=Monorepo+with+Turborepo&demo-url=https%3A%2F%2Fexamples-basic-web.vercel.sh%2F&from=templates&project-name=Monorepo+with+Turborepo&repository-name=monorepo-turborepo&repository-url=https%3A%2F%2Fgithub.com%2Fvercel%2Fturborepo%2Ftree%2Fmain%2Fexamples%2Fbasic&root-directory=apps%2Fdocs&skippable-integrations=1&teamSlug=vercel&utm_source=create-turbo"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className={styles.logo}
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            href="https://turborepo.dev/docs?utm_source"
-            target="_blank"
-            rel="noopener noreferrer"
-            className={styles.secondary}
-          >
-            Read our docs
-          </a>
+      <header className="border-b border-border bg-card">
+        <div className="mx-auto flex h-16 max-w-6xl items-center px-6">
+          <Reforma3DLogo />
         </div>
-        <Button appName="web" className={styles.secondary}>
-          Open alert
-        </Button>
+      </header>
+
+      <main className="mx-auto max-w-6xl px-6 py-10 lg:py-14">
+        <p className="text-[0.8125rem] font-bold tracking-[0.08em] text-primary-text uppercase">
+          Fundação técnica
+        </p>
+        <h1 className="mt-3 text-3xl font-semibold tracking-[-0.04em] text-balance sm:text-4xl">
+          Diagnóstico da fundação
+        </h1>
+        <p className="mt-3 max-w-2xl text-pretty text-muted-foreground">
+          Esta página confirma que interface, cena 3D, estado e validação
+          funcionam juntos antes do desenvolvimento do produto.
+        </p>
+
+        <DiagnosticStoreProvider>
+          <div className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+            <section
+              aria-labelledby="scene-title"
+              aria-describedby="scene-description"
+              className="group/scene flex flex-col overflow-hidden rounded-xl border border-border bg-card shadow-card"
+            >
+              <h2 id="scene-title" className="sr-only">
+                Cena 3D
+              </h2>
+              <SceneSlot />
+              <p
+                id="scene-description"
+                className="border-t border-border px-5 py-3 text-sm text-muted-foreground"
+              >
+                {/* Some, inclusive da descrição acessível, quando a alternativa visual substitui a cena. */}
+                <span className="group-has-[[role=alert]]/scene:hidden">
+                  Um objeto de cantos arredondados sobre um piso. Arraste para
+                  girar a câmera e use a roda do mouse ou o gesto de pinça para
+                  aproximar.
+                </span>{" "}
+                Cor e visibilidade ficam no painel Controles de diagnóstico.
+              </p>
+            </section>
+
+            <section
+              aria-labelledby="controls-title"
+              className="rounded-xl border border-border bg-card p-6 shadow-card"
+            >
+              <h2 id="controls-title" className="text-base font-semibold">
+                Controles de diagnóstico
+              </h2>
+              <p className="mt-2 text-sm text-muted-foreground">
+                Cor do objeto, visibilidade e restauração da configuração
+                inicial.
+              </p>
+              <DiagnosticPanel />
+            </section>
+          </div>
+        </DiagnosticStoreProvider>
       </main>
-      <footer className={styles.footer}>
-        <a
-          href="https://vercel.com/templates?search=turborepo&utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          href="https://turborepo.dev?utm_source=create-turbo"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to turborepo.dev →
-        </a>
-      </footer>
-    </div>
+    </>
   );
 }
