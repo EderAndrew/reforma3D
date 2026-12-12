@@ -1,9 +1,17 @@
-import { expect, test } from "./fixtures";
+import AxeBuilder from "@axe-core/playwright";
+
+import { expect, test, type PageProblems } from "./fixtures";
 
 // O Chrome registra a resposta 404 do próprio documento como console.error. É o resultado
 // esperado deste teste, não um erro da aplicação; qualquer outra mensagem continua reprovando.
 const EXPECTED_404_LOG =
   "Failed to load resource: the server responded with a status of 404 (Not Found)";
+
+function discardExpected404(problems: PageProblems) {
+  const index = problems.consoleErrors.indexOf(EXPECTED_404_LOG);
+  expect(index).toBeGreaterThanOrEqual(0);
+  problems.consoleErrors.splice(index, 1);
+}
 
 // contracts/ui-diagnostic-page.md § Páginas de erro (US-002 cenário 4, FR-022).
 test.describe("página não encontrada", () => {
@@ -18,14 +26,30 @@ test.describe("página não encontrada", () => {
       page.getByRole("heading", { level: 1, name: "Página não encontrada" }),
     ).toBeVisible();
 
-    const expected404 = problems.consoleErrors.indexOf(EXPECTED_404_LOG);
-    expect(expected404).toBeGreaterThanOrEqual(0);
-    problems.consoleErrors.splice(expected404, 1);
+    discardExpected404(problems);
 
     await page.getByRole("link", { name: "Voltar ao início" }).click();
     await expect(page).toHaveURL("/");
     await expect(
       page.getByRole("heading", { level: 1, name: "Diagnóstico da fundação" }),
     ).toBeVisible();
+  });
+
+  // O axe só vê o estado atual da página, então o hover precisa de uma análise própria.
+  test("o botão primário mantém o contraste AA no hover (FR-034)", async ({
+    page,
+    problems,
+  }) => {
+    // Sem transição, a cor final vale de imediato.
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/nao-existe");
+    await page.getByRole("link", { name: "Voltar ao início" }).hover();
+
+    const results = await new AxeBuilder({ page })
+      .withRules(["color-contrast"])
+      .analyze();
+    expect(results.violations).toEqual([]);
+
+    discardExpected404(problems);
   });
 });
