@@ -339,3 +339,10 @@ Princípio I). Cada fase termina com as verificações locais verdes e um commit
 - [x] T080 Corrigir o hover da variante `destructive` em `apps/web/components/ui/button.tsx`, que deixa o texto branco em 4,3:1, para no mínimo 4,5:1, e retirar a pendência de `docs/design-system.md` per FR-034 (partial)
 - [x] T081 Ajustar o resumo textual da região "Cena 3D" para não instruir a girar e aproximar a câmera quando a alternativa visual estiver no lugar da cena, com verificação em `apps/web/e2e/scene-fallback.spec.ts` per US5/AC1 (partial)
 - [x] T082 Usar `--input` no contorno da variante `outline` de `apps/web/components/ui/button.tsx`, que hoje usa `--border` (1,2:1), conforme a convenção de contorno de controles de `docs/design-system.md` per FR-031 (partial)
+
+---
+
+## Phase 12: Convergence
+
+- [x] T083 Corrigir a restauração da câmera em `apps/web/features/diagnostic/scene/diagnostic-scene.tsx`: `controls.reset()` volta ao alvo `[0, 0, 0]`, guardado na criação dos controles, e não ao alvo inicial `SCENE.target`, e assim o objeto muda de lugar na tela. Cobrir antes, em `apps/web/e2e/scene.spec.ts`, que a imagem da cena após "Restaurar configuração inicial" é igual à inicial, com e sem mover a câmera per FR-063, SC-006, US3/AC5 (partial)
+- [x] T084 Corrigir `specs/001-project-foundation/validation/us3-scene.md` (item 5) e a linha SC-006 de `specs/001-project-foundation/validation/README.md`, que afirmam que o enquadramento volta ao inicial, e registrar a medição feita depois da T083 per FR-124, Constitution IX (contradicts)

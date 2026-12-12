@@ -19,19 +19,19 @@ história.
 | [us5-fallback.md](us5-fallback.md)       | Sem WebGL, erro na cena, perda de contexto                   |
 | [us7-security.md](us7-security.md)       | CSP, cabeçalhos, vulnerabilidades, licenças, segredos        |
 | [quality-gates.md](quality-gates.md)     | Workflow da CI e prova de falha das 6 verificações           |
-| [convergence.md](convergence.md)         | Fase 11: correções após o `/speckit-converge`                |
+| [convergence.md](convergence.md)         | Fases 11 e 12: correções após o `/speckit-converge`          |
 | [ci.md](ci.md)                           | Execuções no GitHub e proteção da `main`                     |
 
 ## Comandos executados
 
-Comando único de `contracts/commands.md`, na árvore final da fase 11:
+Comando único de `contracts/commands.md`, na árvore final da fase 12:
 
 ```sh
 pnpm format:check && pnpm lint && pnpm check-types && pnpm test && pnpm build && pnpm test:e2e && pnpm run audit && pnpm licenses:check
 ```
 
 Código de saída **0**: formatação, lint e tipos sem avisos, 69 testes unitários, build com `/` e
-`/_not-found` dinâmicas, **37** testes E2E, nenhuma vulnerabilidade conhecida, 343 pacotes com licença
+`/_not-found` dinâmicas, **38** testes E2E, nenhuma vulnerabilidade conhecida, 343 pacotes com licença
 permitida e 5 sinalizados. `gitleaks git` local, na fase 10: nenhum vazamento.
 
 ## Quickstart
@@ -88,19 +88,20 @@ deploy. Nenhum diretório vazio.
 
 ## Critérios de sucesso
 
-| Critério        | Situação     | Evidência                                                                      |
-| --------------- | ------------ | ------------------------------------------------------------------------------ |
-| SC-001          | **Pendente** | Precisa de alguém que não conheça o projeto. O roteiro do README funciona (V1) |
-| SC-002          | Atendido     | `us1-environment.md`, `ci.md` (`--frozen-lockfile`)                            |
-| SC-003          | Atendido     | Comandos acima e `ci.md`                                                       |
-| SC-004          | Atendido     | `quality-gates.md`                                                             |
-| SC-005 e SC-006 | Atendido     | `us3-scene.md`, E2E                                                            |
-| SC-007          | Atendido     | `us5-fallback.md`, E2E                                                         |
-| SC-008 e SC-009 | Atendido     | E2E (fixture e axe)                                                            |
-| SC-010 e SC-011 | Atendido     | `us3-scene.md`, E2E                                                            |
-| SC-012 e SC-013 | Atendido     | E2E, tabela da CSP acima. SC-013 só ficou completo na T076 (`convergence.md`)  |
-| SC-014          | Atendido     | `us7-security.md`, `ci.md`                                                     |
-| SC-015          | Atendido     | V9                                                                             |
+| Critério        | Situação     | Evidência                                                                                    |
+| --------------- | ------------ | -------------------------------------------------------------------------------------------- |
+| SC-001          | **Pendente** | Precisa de alguém que não conheça o projeto. O roteiro do README funciona (V1)               |
+| SC-002          | Atendido     | `us1-environment.md`, `ci.md` (`--frozen-lockfile`)                                          |
+| SC-003          | Atendido     | Comandos acima e `ci.md`                                                                     |
+| SC-004          | Atendido     | `quality-gates.md`                                                                           |
+| SC-005          | Atendido     | `us3-scene.md`, E2E                                                                          |
+| SC-006          | Atendido     | Só a partir da T083. Antes, a câmera não voltava ao enquadramento inicial (`convergence.md`) |
+| SC-007          | Atendido     | `us5-fallback.md`, E2E                                                                       |
+| SC-008 e SC-009 | Atendido     | E2E (fixture e axe)                                                                          |
+| SC-010 e SC-011 | Atendido     | `us3-scene.md`, E2E                                                                          |
+| SC-012 e SC-013 | Atendido     | E2E, tabela da CSP acima. SC-013 só ficou completo na T076 (`convergence.md`)                |
+| SC-014          | Atendido     | `us7-security.md`, `ci.md`                                                                   |
+| SC-015          | Atendido     | V9                                                                                           |
 
 ## Pendências
 
