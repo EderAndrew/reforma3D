@@ -50,10 +50,10 @@ description: "Task list for SPEC-002 — Geometry Core"
 
 **Purpose**: resultado, erros e limites, usados por todas as histórias.
 
-- [ ] T007 [P] Escrever testes em `packages/geometry/src/issues.test.ts`: forma do `Issue`, ordem fixa, corte em 64 caracteres, máximo de 100 erros com `truncated` e ausência de stack (FR-110 a FR-113, SEC-006)
-- [ ] T008 [P] Escrever testes em `packages/geometry/src/limits.test.ts`: os valores coincidem com `data-model.md § Limites` e com R-03, e cada tolerância tem nome próprio (FR-014, FR-020, FR-021, FR-024)
-- [ ] T009 Criar `packages/geometry/src/tsconfig.json` (estende `library.json`, sem os testes) e incluí-lo no script `check-types` de `packages/geometry/package.json`, para que o código real não receba os tipos do Node trazidos pelos testes. Implementar `packages/geometry/src/issues.ts` com `Result`, `Issue`, `IssueCode`, mensagens fixas em pt-BR e o agrupador de erros, conforme `contracts/errors.md` (FR-110 a FR-113, SEC-006)
-- [ ] T010 Implementar `packages/geometry/src/limits.ts` com os limites e as tolerâncias nomeadas, cada um com unidade e justificativa curta (FR-014, FR-020, FR-021, FR-024, SEC-002, D-03, D-09)
+- [x] T007 [P] Escrever testes em `packages/geometry/src/issues.test.ts`: forma do `Issue`, ordem fixa, corte em 64 caracteres, máximo de 100 erros com `truncated` e ausência de stack (FR-110 a FR-113, SEC-006)
+- [x] T008 [P] Escrever testes em `packages/geometry/src/limits.test.ts`: os valores coincidem com `data-model.md § Limites` e com R-03, e cada tolerância tem nome próprio (FR-014, FR-020, FR-021, FR-024)
+- [x] T009 Criar `packages/geometry/src/tsconfig.json` (estende `library.json`, sem os testes) e incluí-lo no script `check-types` de `packages/geometry/package.json`, para que o código real não receba os tipos do Node trazidos pelos testes. Implementar `packages/geometry/src/issues.ts` com `Result`, `Issue`, `IssueCode`, mensagens fixas em pt-BR e o agrupador de erros, conforme `contracts/errors.md` (FR-110 a FR-113, SEC-006)
+- [x] T010 Implementar `packages/geometry/src/limits.ts` com os limites e as tolerâncias nomeadas, cada um com unidade e justificativa curta (FR-014, FR-020, FR-021, FR-024, SEC-002, D-03, D-09)
 
 **Checkpoint**: contrato de resultado e limites prontos.
 

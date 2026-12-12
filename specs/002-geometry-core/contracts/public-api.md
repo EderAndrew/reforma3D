@@ -20,6 +20,9 @@ implementação, registrados aqui no mesmo commit. As responsabilidades não mud
 
 Cada subcaminho aponta para **um só arquivo**, que define todos os seus símbolos. Nenhum arquivo reexporta outro.
 
+`/issues` também traz `IssueCategory`, `IssueEntity`, `IssueList` e `ISSUE_CODES`, úteis para traduzir mensagens.
+`createIssue` e `collectIssues` ficam no mesmo arquivo, mas são de uso interno do pacote.
+
 ## Como criar e confirmar
 
 - **Criar**: não há construtores. O consumidor monta um objeto com a forma do schema, inclusive os identificadores, e

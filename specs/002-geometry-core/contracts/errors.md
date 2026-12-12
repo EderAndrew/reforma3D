@@ -47,7 +47,10 @@ interface Issue {
   `distanceMm`.
 - Textos vindos da entrada são cortados em 64 caracteres.
 - São devolvidos até 100 erros. Se houver mais, `truncated` é `true`.
-- A ordem é fixa: nível de validação, tipo de entidade, identificador, código. Não depende da ordem da entrada.
+- A ordem é fixa: categoria, tipo de entidade, identificador, código e, no empate, campo e detalhes. Não depende da
+  ordem da entrada.
+- As categorias seguem os níveis de validação: `syntax`, `limit`, `structural`, `semantic`, `referential`, `geometric`,
+  `unsupported` e `dimensional`. As entidades seguem a ordem do tipo `entity`. `null` vem antes de um identificador.
 
 ## Códigos
 

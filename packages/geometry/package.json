@@ -5,11 +5,14 @@
   "private": true,
   "scripts": {
     "lint": "eslint --max-warnings 0",
-    "check-types": "tsc --noEmit",
+    "check-types": "tsc --noEmit && tsc --noEmit -p src",
     "test": "vitest run",
     "bench": "vitest bench --run"
   },
-  "exports": {},
+  "exports": {
+    "./issues": "./src/issues.ts",
+    "./limits": "./src/limits.ts"
+  },
   "dependencies": {
     "zod": "4.6.7"
   },

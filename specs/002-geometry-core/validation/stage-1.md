@@ -1,7 +1,7 @@
 # Evidência: etapa 002.1
 
-**Status**: em andamento. Só a Phase 1 (T001 a T006) foi executada, em 2026-12-12, com Node.js 26.15.0 e pnpm 11.29.1,
-em macOS.
+**Status**: em andamento. As Phases 1 e 2 (T001 a T010) foram executadas em 2026-12-12, com Node.js 26.15.0 e
+pnpm 11.29.1, em macOS.
 
 ## T001 — Dependências novas
 
@@ -61,3 +61,27 @@ Cada barreira foi removida por vez, para confirmar que o teste percebe. Depois, 
 pacote, conferido com `turbo run --dry`.
 
 **Não executado nesta fase**: `pnpm test:e2e` e a CI. Estão previstos para a T021 e a T022.
+
+## T007 a T010 — Erros, limites e tolerâncias
+
+Os testes foram escritos antes e falharam por falta dos módulos. Depois da implementação, `pnpm --filter @repo/geometry test`
+aprovou **33 de 33**: 19 das barreiras, 12 de `issues.test.ts` e 2 de `limits.test.ts`.
+
+- Códigos, categorias e valores dos limites foram copiados à mão dos contratos para os testes.
+- A ordem dos erros ganhou desempate por campo e detalhes, e a posição de `limit` e `unsupported` foi definida. As duas
+  regras estão em `contracts/errors.md`.
+- O código de `src` tem um `tsconfig` próprio. Um arquivo temporário que usava `process` e `console` foi reprovado pelo
+  `check-types`.
+
+Cada regra abaixo foi quebrada de propósito, e os testes reprovaram. Depois, os arquivos foram restaurados.
+
+| Alteração                                | Testes reprovados |
+| ---------------------------------------- | ----------------- |
+| Corte de texto em 64 caracteres removido | 2                 |
+| `truncated` verdadeiro já com 100 erros  | 1                 |
+| Desempate por campo removido             | 2                 |
+| Ordem de duas categorias trocada         | 2                 |
+| Limite de paredes alterado para 201      | 1                 |
+
+Os comandos da raiz foram repetidos ao fim da Phase 2: `format:check`, `lint`, `check-types`, `test` (33 no pacote e 69 em
+`web`) e `build` aprovados.
