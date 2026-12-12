@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Reforma3D (by NativCode) is a web app for home-renovation planning by non-experts: turn floor plans into interactive 3D, try finishes/furniture, check dimensions, estimate material costs (never labor). Project docs and the constitution are written in Brazilian Portuguese.
 
-**Current state:** the technical foundation (SPEC-001) is implemented. `apps/web` serves a temporary diagnostic page that proves the stack works together. There is no product feature, domain model, API, persistence or AI yet. Don't assume the target architecture below already exists.
+**Current state:** the technical foundation (SPEC-001) is implemented. `apps/web` serves a temporary diagnostic page that proves the stack works together. There is no product feature, domain model, API, persistence or AI yet. SPEC-002 (Geometry Core, `packages/geometry`) is specified and planned in `specs/002-geometry-core`, but none of its code exists. Don't assume the target architecture below already exists.
 
 Read before changing code: `docs/architecture.md` (boundaries, import direction, code conventions), `docs/design-system.md` (tokens and states), `docs/adr/` (decisions) and `SECURITY.md` (controls and CSP exceptions).
 
@@ -50,7 +50,8 @@ The project constitution at `.specify/memory/constitution.md` overrides specs, p
 Constitution → `/speckit-specify` → `/speckit-clarify` (if needed) → `/speckit-plan` → `/speckit-tasks` → `/speckit-analyze` (required before implement) → `/speckit-implement` → validate (quality gates + `/speckit-converge`).
 
 - No relevant feature is implemented without a spec. Significant architecture decisions go in ADRs under `docs/adr/`: DB/backend, AI provider, geometry model, canonical unit, persistence, auth, queues, payments.
-- Feature artifacts live in `specs/NNN-short-name/` (`spec.md`, then `plan.md`, `tasks.md`, `checklists/`). The active feature is the one named in `.specify/feature.json`, which currently points to `specs/001-project-foundation` (SPEC-001). The skills drive helper scripts in `.specify/scripts/bash/` and templates in `.specify/templates/`. ADRs so far: 0001 (monorepo), 0002 (3D stack), 0003 (nonce CSP).
+- Feature artifacts live in `specs/NNN-short-name/` (`spec.md`, then `plan.md`, `tasks.md`, `checklists/`). The active feature is the one named in `.specify/feature.json`, which currently points to `specs/002-geometry-core` (SPEC-002). That file is git-ignored, so check it in a fresh clone. The skills drive helper scripts in `.specify/scripts/bash/` and templates in `.specify/templates/`. ADRs so far: 0001 (monorepo), 0002 (3D stack), 0003 (nonce CSP), 0004 (coordinates, millimeters, tolerances), 0005 (walls, junctions, rooms), 0006 (schema, drafts, dimensions).
+- SPEC-002 ships as one spec in three PRs and nine stages (`specs/002-geometry-core/delivery-stages.md`). Expected fixture values in its `contracts/fixtures.md` are hand-computed: never change them to match code output. SPEC-003 starts only after SPEC-002 is formally approved.
 - Plans run a "Constitution Check" against Principles I–X before Phase 0 and after Phase 1.
 - When the tasks template marks tests as "OPTIONAL", the constitution still requires tests for critical domain rules. Specs must record their security/privacy controls under Requirements/Edge Cases, because the spec template has no dedicated section for them.
 - Done means acceptance criteria met, tests passing, and lint + typecheck + build passing. Never claim tests pass without running them. Never add dependencies without justification.
@@ -60,7 +61,7 @@ Constitution → `/speckit-specify` → `/speckit-clarify` (if needed) → `/spe
 
 - **Simplicity first (KISS/YAGNI):** add packages, services and tech only on demonstrated need. Target structure (direction, not obligation): `apps/web`, `apps/api` (only when server processing is needed), `packages/{domain,geometry,renderer,schemas,ui,config}`, `docs/adr`, `specs`.
 - **Framework-free domain:** business rules must not depend on React, Next.js, Three.js/R3F or AI SDKs. A versioned, structured project model is the single source of truth, and 2D, 3D, budget and validations derive from it. Keep persistent project state separate from UI/camera/selection/async state. Camera updates must not re-render the UI. Design history for undo/redo.
-- **Deterministic precision:** metric units with a documented canonical internal unit (ADR pending) and explicit conversions. Money must not use floating point (ADR pending). Unknown prices are never zero, and budgets distinguish known, estimated and incomplete values.
+- **Deterministic precision:** metric units with a documented canonical internal unit (fractional millimeters, ADR-0004) and explicit conversions. Money must not use floating point (ADR pending). Unknown prices are never zero, and budgets distinguish known, estimated and incomplete values.
 - **AI is an untrusted interpreter:** outputs follow versioned schemas (Zod) and are validated deterministically. AI output is never executed as code. AI never computes final areas or budgets. Track the provenance of each measurement (confirmed vs. inferred). Credentials stay server-side.
 - **Backend is NestJS only** (modular monolith). Next.js Route Handlers, API Routes and Server Actions must not stand in for a domain backend.
 - **Local-first:** IndexedDB persistence with versioned, validated-on-read data and migrations. Invalid imports never silently overwrite projects.

@@ -1,0 +1,76 @@
+# Contrato: interface pública
+
+Pacote `@repo/geometry`. Só os subcaminhos abaixo podem ser importados. Os nomes podem receber ajustes na
+implementação, registrados aqui no mesmo commit. As responsabilidades não mudam sem rever o plano.
+
+| Subcaminho                                                                                             | Responsabilidade                                                                | Símbolos                                                                                                                                                                              | Etapa         |
+| ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- |
+| `/units`                                                                                               | Conversões                                                                      | `toMillimeters`, `fromMillimeters`, `toSquareMeters`                                                                                                                                  | 002.1         |
+| `/primitives`                                                                                          | Ponto, vetor, segmento, polígono e limites                                      | `distance`, `midpoint`, `direction`, `normalize`, `angleBetween`, `projectPointOnSegment`, `areCollinear`, `polygonArea`, `polygonPerimeter`, `polygonOrientation`, `validatePolygon` | 002.1         |
+| `/relations`                                                                                           | Relações classificadas                                                          | `classifySegments`, `classifyPointInPolygon`                                                                                                                                          | 002.1         |
+| `/issues`                                                                                              | Tipos de resultado e erro                                                       | `Result`, `Issue`, `IssueCode`                                                                                                                                                        | 002.1         |
+| `/limits`                                                                                              | Limites e tolerâncias                                                           | Constantes                                                                                                                                                                            | 002.1         |
+| `/project`                                                                                             | Tipos do modelo                                                                 | `Project`, `Draft`, `Wall`, `Room`, `Opening`, `VirtualBoundary`, `Dimension`, `Measurement`                                                                                          | 002.2         |
+| `/reverse-wall`                                                                                        | Inversão de parede                                                              | `reverseWall`                                                                                                                                                                         | 002.3 a 002.6 |
+| `/analysis`                                                                                            | Geometria derivada e medidas                                                    | `analyzeProject`                                                                                                                                                                      | 002.3 a 002.6 |
+| `/validation`                                                                                          | Validação completa                                                              | `validateProject`, `validateDraft`                                                                                                                                                    | 002.7         |
+| `/serialization`                                                                                       | Gravação e leitura                                                              | `serializeProject`, `deserializeProject`, `serializeDraft`, `deserializeDraft`                                                                                                        | 002.7         |
+| `/equivalence`                                                                                         | Comparação semântica                                                            | `areEquivalent`                                                                                                                                                                       | 002.7         |
+| `/fixtures/rooms`, `/integrated`, `/openings`, `/dimensions`, `/draft`, `/reference-house`, `/invalid` | Fixtures e valores esperados, um subcaminho por arquivo, todos sob `/fixtures/` | `referenceHouse` e demais                                                                                                                                                             | 002.2 a 002.8 |
+
+Cada subcaminho aponta para **um só arquivo**, que define todos os seus símbolos. Nenhum arquivo reexporta outro.
+
+## Como criar e confirmar
+
+- **Criar**: não há construtores. O consumidor monta um objeto com a forma do schema, inclusive os identificadores, e
+  `validateProject` devolve a entidade válida.
+- **Confirmar**: o consumidor cria uma cópia da medida ou da cota com `status: "confirmed"`. Valor e origem não mudam.
+  Nenhuma função do pacote confirma medidas.
+
+## Garantias
+
+- Funções síncronas e puras. Nenhuma altera a entrada, lê relógio ou gera identificadores.
+- Todo campo numérico devolvido é finito. Uma medida que não pode ser calculada é
+  `{ available: false, causes }`, nunca zero.
+- Única configuração global: `z.config({ jitless: true })`, ao carregar `/validation` ou `/serialization` (R-11).
+
+## `analyzeProject(document: Project | Draft)`
+
+Faz o percurso uma só vez e devolve tudo o que é derivado:
+
+| Campo                    | Conteúdo                                                                                                            |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------- |
+| `issues`, `truncated`    | Inconsistências semânticas, referenciais, geométricas e dimensionais                                                |
+| `bounds`                 | Retângulo envolvente, alturas mínima e máxima. `null` sem paredes                                                   |
+| `walls[]`                | `referenceLengthMm`, trechos de face, extremidades livres e junções                                                 |
+| `surfaces[]`             | Trecho ou extremidade: parede, lado, ambiente ou exterior, comprimento efetivo, áreas bruta, de aberturas e líquida |
+| `rooms[]`                | Polígono, `usableAreaMm2`, perímetro total, com parede e virtual, e confirmação                                     |
+| `virtualBoundaries[]`    | Comprimento entre as faces                                                                                          |
+| `openings[]`             | Tipo, parede, posição e as superfícies que desconta                                                                 |
+| `totalUsableArea`        | Valor, `complete` e ambientes que ficaram de fora                                                                   |
+| `dimensions[]`           | Declarada, calculada, divergência com sinal e absoluta, classificação, confirmação e conflito                       |
+| `dimensionallyConfirmed` | `true` só com todas as entradas e cotas confirmadas, sem divergência nem conflito                                   |
+
+Em um rascunho, só os ambientes sem inconsistência têm medidas. Nenhum campo se chama "área construída".
+
+## `validateProject(input: unknown): ProjectResult`
+
+- Único caminho de dados desconhecidos, ou de um rascunho, para `Project`. Roda os cinco níveis.
+- Um rascunho só vira projeto quando o consumidor troca `kind` e chama esta função. Não há promoção automática.
+- Quando só faltam medidas, `outcome` é `"incomplete"`. Nos demais casos, é `"invalid"`.
+- `validateDraft(input: unknown): Result<Draft>` confere a estrutura mínima e os limites.
+
+## Serialização
+
+- `serializeProject` e `deserializeProject` **sempre validam de novo**. O tipo TypeScript não é prova de validade.
+- `serializeDraft` e `deserializeDraft` conferem só a estrutura mínima. O retorno continua sendo `Draft`.
+- `deserializeProject` rejeita `kind: "draft"`, e `deserializeDraft` rejeita `kind: "project"`.
+- Dados derivados nunca são gravados.
+- `areEquivalent` ignora a ordem dos campos, das coleções e das faces do ambiente, além da ordem de `from` e `to`.
+  **Não** considera iguais paredes em sentidos opostos: elas têm as mesmas medidas, mas são dados diferentes.
+
+## Contrato para a SPEC-003
+
+Com `analyzeProject(referenceHouse)`, a renderização obtém polígonos de piso, trechos de face com início e fim,
+alturas, aberturas e limites do enquadramento, sem recalcular junções. A transformação de eixos está em R-01 e será
+implementada na SPEC-003.
