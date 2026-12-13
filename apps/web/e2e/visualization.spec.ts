@@ -4,7 +4,7 @@ import { expect, test } from "./fixtures";
 import { draws, instrumentWebGL, readProbe, waitForIdle } from "./webgl-probe";
 
 /**
- * Cena mínima de `/visualizacao` (SPEC-003, etapa 003.2, FR-175, SEC-006, SEC-007). A fixture `problems` reprova,
+ * Casa de referência em `/visualizacao` (SPEC-003, etapa 003.5, FR-175, SEC-006, SEC-007). A fixture `problems` reprova,
  * em todos os testes, violação de CSP, requisição a outra origem e erro no console.
  */
 const house = (page: Page) => page.getByRole("region", { name: "Casa em 3D" });
@@ -29,10 +29,10 @@ test.describe("visualização da casa", () => {
     await expect(
       page.getByRole("heading", { level: 1, name: "Visualização da casa" }),
     ).toBeVisible();
-    await expect(house(page)).toHaveAccessibleDescription(/4,00 por 5,00/);
+    await expect(house(page)).toHaveAccessibleDescription(/cinco ambientes/);
   });
 
-  test("desenha o piso, e não só o fundo", async ({ page }) => {
+  test("desenha a casa, e não só o fundo", async ({ page }) => {
     const { canvas } = await openHouse(page);
     expect((await readProbe(page)).alive).toBe(1);
 

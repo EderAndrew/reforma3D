@@ -96,7 +96,8 @@ exceção nova. Os limites são de segurança e **não** representam capacidade 
 **Riscos residuais**:
 
 - **Chamada síncrona**: um projeto no limite ocupa a thread por dezenas de milissegundos, e um feito para ser lento levou 161 ms na mesma
-  máquina ([medições](specs/002-geometry-core/validation/performance.md)). Quem usar o pacote no navegador com projetos grandes deve medir antes.
+  máquina ([medições](specs/002-geometry-core/validation/performance.md)). Uma grade válida com 1.000 junções é pior: cerca de 0,5 s no navegador, do projeto à cena
+  ([medições da SPEC-003](specs/003-procedural-3d-rendering/validation/performance.md)). Quem usar o pacote no navegador com projetos grandes deve medir antes.
 - **Funções que esperam dados validados**: `analyzeProject`, `reverseWall` e `areEquivalent` confiam no tipo. Um dado externo precisa passar antes
   por `validateProject` ou `validateDraft`. O mesmo vale para funções internas importadas por fora de `exports`.
 - **Chave repetida no JSON**: `JSON.parse` mantém a última, sem aviso.

@@ -7,6 +7,9 @@ import type { Triangle } from "./part-mesh.ts";
  * Retângulos verticais de uma parede, com ou sem vãos (R-03, FR-065). A face é cortada em faixas nas bordas dos
  * vãos, e cada faixa perde os intervalos ocupados. Faixas vizinhas com o mesmo intervalo livre viram um só
  * retângulo, para a quantidade crescer com a de vãos, e não com o quadrado dela (SEC-003).
+ *
+ * Um retângulo alto encosta em outros mais baixos. Os cantos deles são repetidos na borda dele: sem isso, a precisão
+ * da GPU abre pontos claros de um pixel entre as faixas, o que apareceu em GPU real na etapa 003.5.
  */
 
 /** Elevações em mm, a partir do piso, e não da base da parede. */
@@ -36,6 +39,11 @@ interface Cut {
 interface Interval {
   readonly bottomMm: number;
   readonly topMm: number;
+}
+
+interface Rectangle extends Interval {
+  readonly from: Cut;
+  readonly to: Cut;
 }
 
 export function wallFaceTriangles(
@@ -72,17 +80,9 @@ export function wallFaceTriangles(
     last,
   ]);
 
-  const triangles: Triangle[] = [];
+  const rectangles: Rectangle[] = [];
   /** Retângulos que ainda podem seguir pela próxima faixa, pelo intervalo livre. */
   let growing = new Map<string, Interval & { readonly from: Cut }>();
-  const close = (
-    { from, bottomMm, topMm: upperMm }: Interval & { readonly from: Cut },
-    to: Cut,
-  ) => {
-    triangles.push(
-      ...verticalQuad(from.point, to.point, bottomMm, upperMm, origin),
-    );
-  };
   cuts.forEach((from, index) => {
     const to = cuts[index + 1];
     const next: typeof growing = new Map();
@@ -93,14 +93,83 @@ export function wallFaceTriangles(
       );
       for (const interval of freeIntervals(baseMm, topMm, taken)) {
         const key = `${String(interval.bottomMm)}:${String(interval.topMm)}`;
-        next.set(key, growing.get(key) ?? { ...interval, from });
+        // Na base e no topo há um vértice em cada borda de vão, onde o piso e o topo da parede também têm.
+        const isRim = interval.bottomMm === baseMm || interval.topMm === topMm;
+        const started = isRim ? undefined : growing.get(key);
+        next.set(key, started ?? { ...interval, from });
       }
     }
     for (const [key, rectangle] of growing)
-      if (!next.has(key)) close(rectangle, from);
+      if (next.get(key)?.from !== rectangle.from)
+        rectangles.push({ ...rectangle, to: from });
     growing = next;
   });
-  return triangles;
+
+  /** Elevações dos cantos em cada corte, de baixo para cima. */
+  const corners = new Map<Cut, number[]>(cuts.map((cut) => [cut, []]));
+  for (const { from, to, ...interval } of rectangles)
+    for (const cut of [from, to])
+      corners.get(cut)?.push(interval.bottomMm, interval.topMm);
+  for (const elevations of corners.values()) elevations.sort((a, b) => a - b);
+
+  return rectangles.flatMap(({ from, to, ...interval }) =>
+    quadWithCorners(
+      { point: from.point, elevationsMm: within(interval, corners.get(from)) },
+      { point: to.point, elevationsMm: within(interval, corners.get(to)) },
+      origin,
+    ),
+  );
+}
+
+/** O intervalo com os cantos alheios que caem dentro dele, sem repetir nenhum. Espera a lista em ordem. */
+function within(
+  { bottomMm, topMm }: Interval,
+  elevationsMm: readonly number[] = [],
+): number[] {
+  const side = [bottomMm];
+  for (const elevationMm of elevationsMm)
+    if (
+      elevationMm - (side.at(-1) ?? bottomMm) > COMPUTATION_EPSILON_MM &&
+      topMm - elevationMm > COMPUTATION_EPSILON_MM
+    )
+      side.push(elevationMm);
+  return [...side, topMm];
+}
+
+/** Um lado vertical, com as elevações de baixo para cima. */
+interface Side {
+  readonly point: Point;
+  readonly elevationsMm: readonly number[];
+}
+
+/** Retângulo visto pelo lado direito de quem vai de `from` a `to`, com vértices a mais nos lados. */
+function quadWithCorners(
+  from: Side,
+  to: Side,
+  origin: SceneOrigin,
+): Triangle[] {
+  const at = ({ point, elevationsMm }: Side) =>
+    elevationsMm.map((z) => toScene({ ...point, z }, origin));
+  const [left, right] = [at(from), at(to)];
+  const triangles: Triangle[] = [];
+  let [i, j] = [0, 0];
+  for (;;) {
+    const [a, b, above, across] = [
+      left[i],
+      right[j],
+      left[i + 1],
+      right[j + 1],
+    ];
+    if (!a || !b || (!above && !across)) return triangles;
+    // Sobe primeiro o lado que está mais baixo, para nenhum triângulo ficar sem área.
+    const isRight =
+      across !== undefined && (above === undefined || across[1] <= above[1]);
+    const next = isRight ? across : above;
+    if (!next) return triangles;
+    triangles.push([a, b, next]);
+    if (isRight) j += 1;
+    else i += 1;
+  }
 }
 
 /** O que sobra de `[bottomMm, topMm]` fora dos intervalos ocupados, de baixo para cima. */

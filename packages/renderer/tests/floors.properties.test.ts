@@ -39,7 +39,7 @@ const roomOf = (id: string, polygon: Polygon): Analysis["rooms"][number] => ({
 });
 
 const floorOf = (rooms: readonly Analysis["rooms"][number][]) => {
-  const result = buildFloorMesh({ rooms }, ORIGIN, 10_000);
+  const result = buildFloorMesh({ rooms, openings: [] }, ORIGIN, 10_000);
   if (!result.ok) throw new Error(result.reason);
   return result.mesh;
 };

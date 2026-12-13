@@ -69,24 +69,27 @@ describe("face de parede", () => {
     );
   });
 
-  it.each<[string, FaceOpening[], number, number]>([
+  // Área, retângulos e cantos de um retângulo repetidos na borda do vizinho: um triângulo a mais por canto.
+  it.each<[string, FaceOpening[], number, number, number]>([
     // 10,80 − 0,90 × 2,10. Esquerda, verga e direita.
-    ["porta na base", [opening(1000, 900, 0, 2100)], 8.91, 3],
+    ["porta na base", [opening(1000, 900, 0, 2100)], 8.91, 3, 2],
     // 10,80 − 1,20 × 1,00. Esquerda, peitoril, verga e direita.
-    ["janela no meio", [opening(1000, 1200, 1000, 1000)], 9.6, 4],
+    ["janela no meio", [opening(1000, 1200, 1000, 1000)], 9.6, 4, 4],
     // 10,80 − 0,80 − 0,60. Entre as duas sobra a faixa de 1,00 a 1,60 m.
     [
       "duas empilhadas",
       [opening(1000, 1000, 200, 800), opening(1000, 1000, 1600, 600)],
       9.4,
       5,
+      8,
     ],
-    // 10,80 − 2 × 0,80 × 2,10. A verga é uma só.
+    // 10,80 − 2 × 0,80 × 2,10. A verga é dividida na borda comum, como o topo da parede.
     [
       "duas encostadas lado a lado",
       [opening(1000, 800, 0, 2100), opening(1800, 800, 0, 2100)],
       7.44,
-      3,
+      4,
+      2,
     ],
     // 10,80 − 1,00 × 2,00: nenhuma lâmina entre elas.
     [
@@ -94,18 +97,48 @@ describe("face de parede", () => {
       [opening(1000, 1000, 200, 800), opening(1000, 1000, 1000, 1200)],
       8.8,
       4,
+      4,
     ],
     // 10,80 − 0,80 × 2,70.
-    ["altura total", [opening(2500, 800, 0, 2700)], 8.64, 2],
+    ["altura total", [opening(2500, 800, 0, 2700)], 8.64, 2, 0],
     // 10,80 − 0,90 × 2,10. Sem faixa à esquerda.
-    ["na extremidade da face", [opening(0, 900, 0, 2100)], 8.91, 2],
-    ["parede inteira ocupada", [opening(0, 4000, 0, 2700)], 0, 0],
-  ])("%s: área líquida e número de retângulos", (_, openings, area, quads) => {
-    const { triangles } = face(openings);
+    ["na extremidade da face", [opening(0, 900, 0, 2100)], 8.91, 2, 1],
+    ["parede inteira ocupada", [opening(0, 4000, 0, 2700)], 0, 0, 0],
+  ])(
+    "%s: área líquida e número de retângulos",
+    (_, openings, area, quads, repeated) => {
+      const { triangles } = face(openings);
 
-    expect(areaOf(triangles)).toBeCloseTo(area, 5);
-    expect(triangles).toHaveLength(quads * 2);
-    expect(coplanarOverlaps(triangles)).toEqual([]);
+      expect(areaOf(triangles)).toBeCloseTo(area, 5);
+      expect(triangles).toHaveLength(quads * 2 + repeated);
+      expect(coplanarOverlaps(triangles)).toEqual([]);
+    },
+  );
+
+  it("nenhum vértice fica no meio da borda de outro triângulo", () => {
+    const { triangles } = face([
+      opening(0, 700, 900, 1200),
+      opening(1000, 1000, 200, 800),
+      opening(1000, 1000, 1600, 600),
+      opening(2000, 500, 0, 2100),
+      opening(3000, 1000, 0, 2100),
+    ]);
+    const inside = triangles.flatMap((triangle) =>
+      triangle.flatMap((start, index) => {
+        const end = triangle[(index + 1) % 3] ?? start;
+        const [dx, dy] = [end[0] - start[0], end[1] - start[1]];
+        const length = Math.hypot(dx, dy);
+        return triangles.flat().filter((vertex) => {
+          const [vx, vy] = [vertex[0] - start[0], vertex[1] - start[1]];
+          const along = (vx * dx + vy * dy) / length;
+          const away = Math.abs(vx * dy - vy * dx) / length;
+          return away < 1e-6 && along > 1e-6 && along < length - 1e-6;
+        });
+      }),
+    );
+
+    expect(triangles.length).toBeGreaterThan(10);
+    expect(inside).toEqual([]);
   });
 
   it("os cantos do vão são exatos", () => {

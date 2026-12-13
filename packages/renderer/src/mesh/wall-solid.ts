@@ -2,7 +2,7 @@ import type { Analysis } from "@repo/geometry/analysis";
 import { COMPUTATION_EPSILON_MM } from "@repo/geometry/limits";
 import type { Project, Wall } from "@repo/geometry/project";
 import type { Point, Segment } from "@repo/geometry/shapes";
-import type { SceneOrigin } from "../coordinates.ts";
+import { type SceneOrigin, type ScenePoint, toScene } from "../coordinates.ts";
 import { joineryParts } from "./joinery.ts";
 import {
   hasThreshold,
@@ -14,6 +14,8 @@ import {
   reachesTop,
   type WallOpening,
 } from "./opening.ts";
+import { skippedVertices, splitAtPoints } from "./seams.ts";
+import { type Outward, outwardOf } from "./outward.ts";
 import {
   buildPartMesh,
   countTriangles,
@@ -43,6 +45,10 @@ export interface ContactMesh extends PartMesh {
 /** data-model.md `WallMesh`. */
 export interface WallMesh {
   readonly wallId: string;
+  /** Delimita a casa, e por isso pode ser ocultada (R-06). */
+  readonly isExternal: boolean;
+  /** Só nas externas. */
+  readonly outward: Outward | null;
   /**
    * Faces, extremidades livres, topo, superfícies dos vãos, partes expostas dos contatos e, com base acima de zero,
    * a de baixo.
@@ -78,6 +84,7 @@ interface WallInput {
 
 interface WallParts {
   readonly wallId: string;
+  readonly outward: Outward | null;
   readonly solid: readonly PartSource[];
   readonly contacts: ReadonlyMap<string, readonly PartSource[]>;
   readonly footprint: readonly PartSource[];
@@ -102,11 +109,15 @@ export function buildWallMeshes(
     inputs.set(wall.id, { wall, openings });
   }
   const bodiesByWall = Map.groupBy(analysis.wallBodies, ({ wallId }) => wallId);
+  const surfacesByWall = Map.groupBy(analysis.surfaces, ({ wallId }) => wallId);
   const allParts: WallParts[] = [];
   for (const [id, input] of [...inputs].sort(([a], [b]) => (a < b ? -1 : 1))) {
     const parts = partsOf(input, bodiesByWall.get(id) ?? [], inputs, origin);
     if (!parts) return { ok: false, reason: "generation-failed" };
-    allParts.push(parts);
+    allParts.push({
+      ...parts,
+      outward: outwardOf(input.wall, surfacesByWall.get(id) ?? [], origin),
+    });
   }
 
   const triangleCount = allParts.reduce(
@@ -140,6 +151,8 @@ export function buildWallMeshes(
     }
     meshes.push({
       wallId: parts.wallId,
+      isExternal: parts.outward !== null,
+      outward: parts.outward,
       solid: solid.mesh,
       contacts,
       footprint: footprint.mesh,
@@ -156,7 +169,7 @@ function partsOf(
   bodies: readonly Body[],
   inputs: ReadonlyMap<string, WallInput>,
   origin: SceneOrigin,
-): WallParts | null {
+): Omit<WallParts, "outward"> | null {
   if (bodies.length === 0) return null;
   const { bottomMm, topMm } = elevationsOf(wall);
   const own = { wallId: wall.id };
@@ -165,6 +178,7 @@ function partsOf(
   const contacts = new Map<string, PartSource[]>();
 
   for (const { outline } of bodies) {
+    const firstPart = solid.length;
     for (const edge of outline) {
       if (edge.kind === "surface") {
         const part = surfacePart(edge, { wall, openings }, origin);
@@ -192,6 +206,10 @@ function partsOf(
         ]);
     }
 
+    // Cantos das faces, pontas e contatos deste corpo, para o topo e o baixo encontrarem neles.
+    const rim = solid
+      .slice(firstPart)
+      .flatMap(({ triangles }) => triangles.flat());
     const level = (
       role: "top" | "bottom" | "footprint",
       elevationMm: number,
@@ -205,10 +223,19 @@ function partsOf(
         const plan = triangulate(piece, origin);
         if (!plan) return null;
         const facing = role === "bottom" ? "down" : "up";
+        const seams: ScenePoint[] = [
+          ...skippedVertices(piece, plan).map((point) =>
+            toScene({ ...point, z: elevationMm }, origin),
+          ),
+          ...rimAt(elevationMm, rim, origin),
+        ];
         parts.push({
           role,
           origin: own,
-          triangles: horizontal(plan, elevationMm, facing, origin),
+          triangles: splitAtPoints(
+            horizontal(plan, elevationMm, facing, origin),
+            seams,
+          ),
         });
       }
       return parts;
@@ -221,6 +248,10 @@ function partsOf(
     footprint.push(...mark);
   }
 
+  // Uma vizinha mais baixa, ou com um vão, deixa cantos no meio da aresta vertical das faces daqui.
+  const joints = solid.flatMap(({ role, triangles }) =>
+    role === "contact" ? triangles.flat() : [],
+  );
   const outlines = bodies.map(({ outline }) => outline);
   for (const opening of openings)
     solid.push(...openingParts(wall, opening, openings, outlines, origin));
@@ -229,7 +260,10 @@ function partsOf(
   );
   return {
     wallId: wall.id,
-    solid,
+    solid: solid.map((part) => ({
+      ...part,
+      triangles: splitAtPoints(part.triangles, joints),
+    })),
     contacts,
     footprint,
     frames: joinery.flatMap(({ frame }) => (frame ? [frame] : [])),
@@ -314,6 +348,22 @@ function contactTriangles(
     exposed: pieces.flatMap(({ exposed }) => exposed),
     hidden: pieces.flatMap(({ hidden }) => hidden),
   };
+}
+
+/** Pontos de uma elevação, sem repetir. */
+function rimAt(
+  elevationMm: number,
+  points: readonly ScenePoint[],
+  origin: SceneOrigin,
+): ScenePoint[] {
+  const [, height] = toScene({ x: 0, y: 0, z: elevationMm }, origin);
+  return [
+    ...new Map(
+      points
+        .filter(([, y]) => y === height)
+        .map((point) => [`${String(point[0])}:${String(point[2])}`, point]),
+    ).values(),
+  ];
 }
 
 /** Pedaços do segmento entre os pontos dados, que estão sobre ele. */

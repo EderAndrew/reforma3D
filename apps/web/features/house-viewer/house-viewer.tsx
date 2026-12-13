@@ -1,6 +1,6 @@
 "use client";
 
-import { rectangularRoom } from "@repo/geometry/fixtures/rooms";
+import { referenceHouse } from "@repo/geometry/fixtures/reference-house";
 import { openProject, type OpenedProject } from "@repo/renderer/open-project";
 import { useState } from "react";
 
@@ -26,11 +26,11 @@ const NOT_SHOWN_TITLE: typeof NOT_SHOWN = {
 };
 
 /**
- * Abre a Fixture A, provisória até a etapa 003.8, e só carrega o código 3D quando há o que desenhar
+ * Abre a casa de referência (Fixture F), provisória até a etapa 003.8, e só carrega o código 3D quando há o que desenhar
  * (FR-013). As demais situações viram texto.
  */
 export function HouseViewer() {
-  const [opened] = useState(() => openProject(rectangularRoom.project));
+  const [opened] = useState(() => openProject(referenceHouse.project));
 
   if (opened.kind !== "ready")
     return (
@@ -47,11 +47,13 @@ export function HouseViewer() {
       />
     );
 
-  const { analysis } = opened;
+  const { project, analysis } = opened;
   const loadScene: SceneLoader = async () => {
     const { HouseCanvas } = await import("./scene/house-canvas");
     return function LoadedHouse(contextLoss) {
-      return <HouseCanvas analysis={analysis} {...contextLoss} />;
+      return (
+        <HouseCanvas project={project} analysis={analysis} {...contextLoss} />
+      );
     };
   };
   return (

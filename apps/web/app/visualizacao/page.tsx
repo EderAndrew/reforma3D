@@ -9,8 +9,8 @@ export const metadata: Metadata = {
 };
 
 /**
- * Página de visualização (SPEC-003, contracts/ui-visualization.md). Nesta etapa, só a região da cena, com o
- * piso de um ambiente. Painel, informações e avisos chegam nas etapas 003.7 e 003.8.
+ * Página de visualização (SPEC-003, contracts/ui-visualization.md). Nesta etapa, só a região da cena, com a
+ * casa de referência. Painel, informações e avisos chegam nas etapas 003.7 e 003.8.
  */
 export default function VisualizationPage() {
   return (
@@ -39,8 +39,8 @@ export default function VisualizationPage() {
             id="house-description"
             className="border-t border-border px-5 py-3 text-sm text-muted-foreground group-has-[[role=alert]]/scene:hidden"
           >
-            Piso de um ambiente de 4,00 por 5,00 metros, visto de cima e de
-            lado.
+            Casa de exemplo com cinco ambientes, vista de cima e de lado, com
+            paredes, pisos, portas e janelas.
           </p>
         </section>
       </main>
