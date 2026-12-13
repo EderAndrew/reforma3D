@@ -3,6 +3,7 @@ import type {
   DraftOpening,
   DraftWall,
   Opening,
+  Wall,
   WallPlan,
 } from "../project/types.ts";
 
@@ -38,6 +39,9 @@ export const findUnknown = (
 /** Posição em planta conhecida. A altura e a base podem faltar. */
 export const hasKnownPlan = (wall: DraftWall): wall is DraftWall & WallPlan =>
   [wall.start, wall.end, wall.thickness].every(isKnown);
+
+export const isKnownWall = (wall: DraftWall): wall is Wall =>
+  hasKnownPlan(wall) && isKnown(wall.height) && isKnown(wall.baseElevation);
 
 export const isKnownOpening = (opening: DraftOpening): opening is Opening =>
   [opening.offset, opening.width, opening.height, opening.elevation].every(

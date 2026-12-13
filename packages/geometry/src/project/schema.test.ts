@@ -10,7 +10,7 @@ import {
   MAX_ROOMS,
   MAX_VIRTUAL_BOUNDARIES,
 } from "../limits.ts";
-import { parseProjectDocument } from "./schema.ts";
+import { parseDraftDocument, parseProjectDocument } from "./schema.ts";
 import type { Draft, Project } from "./types.ts";
 
 const measurement = (value: unknown, changes: object = {}) => ({
@@ -610,6 +610,90 @@ describe("erros", () => {
         },
       ],
     });
+  });
+});
+
+describe("rascunhos (FR-094, FR-106, D-08)", () => {
+  const unknown = measurement(null, { source: null, status: "unknown" });
+  const draft = (changes: object = {}) =>
+    project({ kind: "draft", ...changes });
+  const draftProblems = (input: unknown): [IssueCode, string | null][] => {
+    const result = parseDraftDocument(input);
+    return result.ok
+      ? []
+      : result.issues.map(({ code, field }) => [code, field]);
+  };
+
+  it("tem a mesma forma do projeto, e só a marca muda", () => {
+    const complete = {
+      walls: [wall()],
+      rooms: [room()],
+      openings: [opening()],
+      virtualBoundaries: [boundary()],
+      dimensions: [dimension()],
+    };
+    expect(parseDraftDocument(draft(complete))).toEqual({
+      ok: true,
+      value: draft(complete),
+    });
+    expect(parseProjectDocument(project(complete)).ok).toBe(true);
+  });
+
+  it("as duas marcas não se misturam", () => {
+    expect(draftProblems(project())).toEqual([
+      ["schema.invalid_value", "kind"],
+    ]);
+    expect(problems(draft())).toEqual([["schema.invalid_value", "kind"]]);
+    expect(draftProblems(draft({ kind: undefined }))).toEqual([
+      ["schema.missing_field", "kind"],
+    ]);
+  });
+
+  it.each([0, -1, -4000, 1e300])("preserva a cota de valor %d", (value) => {
+    const input = draft({ dimensions: [dimension({ value })] });
+    expect(parseDraftDocument(input)).toEqual({ ok: true, value: input });
+  });
+
+  it("uma cota continua exigindo um valor finito (FR-091)", () => {
+    expect(
+      draftProblems(draft({ dimensions: [dimension({ value: null })] })),
+    ).toEqual([["schema.invalid_type", "dimensions[0].value"]]);
+    expect(
+      draftProblems(draft({ dimensions: [dimension({ value: Infinity })] })),
+    ).toEqual([["number.not_finite", "dimensions[0].value"]]);
+    expect(
+      draftProblems(draft({ dimensions: [dimension({ status: "unknown" })] })),
+    ).toEqual([["schema.invalid_value", "dimensions[0].status"]]);
+  });
+
+  it("preserva medida desconhecida, valor fora da faixa e referência inexistente", () => {
+    const input = draft({
+      walls: [wall({ start: unknown, thickness: measurement(-5) })],
+      rooms: [room({ walls: [{ wallId: "fantasma", side: "right" }] })],
+      openings: [opening({ width: unknown, elevation: measurement(-1) })],
+      virtualBoundaries: [boundary({ end: unknown, roomIds: ["x", "x"] })],
+    });
+    expect(parseDraftDocument(input)).toEqual({ ok: true, value: input });
+  });
+
+  it("identificador repetido e campo inesperado reprovam tudo", () => {
+    expect(
+      parseDraftDocument(
+        draft({ walls: [wall(), wall({ id: "w2" }), wall()] }),
+      ),
+    ).toMatchObject({
+      ok: false,
+      issues: [
+        {
+          code: "entity.duplicate_id",
+          entityId: "w1",
+          details: { fields: ["walls[0].id", "walls[2].id"] },
+        },
+      ],
+    });
+    expect(draftProblems(draft({ areaMm2: 1 }))).toEqual([
+      ["schema.unexpected_field", "areaMm2"],
+    ]);
   });
 });
 

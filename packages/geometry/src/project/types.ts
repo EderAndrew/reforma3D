@@ -1,4 +1,4 @@
-import type { ProjectDocument } from "./schema.ts";
+import type { DraftDocument, ProjectDocument } from "./schema.ts";
 
 /**
  * Tipos do modelo, derivados do schema. Só leitura: nenhuma operação altera os dados (FR-121).
@@ -18,9 +18,8 @@ type Known<T> = T extends { status: "unknown" }
 
 export type Project = DeepReadonly<Known<ProjectDocument>>;
 
-export type Draft = DeepReadonly<
-  Omit<ProjectDocument, "kind"> & { kind: "draft" }
->;
+/** Pode estar incompleto ou inconsistente, e nunca vale como projeto (FR-094, FR-108). */
+export type Draft = DeepReadonly<DraftDocument>;
 
 export type Wall = Project["walls"][number];
 

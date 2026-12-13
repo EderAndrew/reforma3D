@@ -145,7 +145,7 @@ demais dimensões são regras semânticas: no rascunho, o valor é preservado e 
 
 O limite de **junções** é o único verificado dentro do nível 5, durante a busca. Ao ser ultrapassado, o cálculo para com
 `limit.exceeded`. Um projeto é rejeitado. Um rascunho ainda pode ser gravado e lido, mas a análise traz esse erro e todas
-as medidas ficam indisponíveis.
+as medidas ficam indisponíveis. Só o comprimento de referência das paredes continua, porque não depende das junções.
 
 ## Incompleto ou inválido
 

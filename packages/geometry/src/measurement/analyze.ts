@@ -1,4 +1,5 @@
 import type { Junction } from "../geometry/contours.ts";
+import { isKnownWall } from "../geometry/known.ts";
 import type { BoundaryMeasures, RoomMeasures } from "../geometry/rooms.ts";
 import {
   boundsOfWalls,
@@ -9,7 +10,7 @@ import {
   type WallFaces,
 } from "../geometry/walls.ts";
 import { collectIssues, type Issue, type IssueList } from "../issues.ts";
-import type { Project } from "../project/types.ts";
+import type { Draft, DraftWall, Project } from "../project/types.ts";
 import { checkDocument } from "./check.ts";
 import {
   areInputsConfirmed,
@@ -22,19 +23,24 @@ import {
   type SurfaceAnalysis,
 } from "./surfaces.ts";
 
-/** Geometria derivada e medidas do projeto. Contrato: specs/002-geometry-core/contracts/public-api.md. */
+/** Geometria derivada e medidas de um projeto ou rascunho. Contrato: specs/002-geometry-core/contracts/public-api.md. */
 
 export type WallAnalysis = {
   readonly id: string;
-  /** Comprimento do eixo. O de cada face está em `faces`. */
-  readonly referenceLengthMm: number;
   readonly isReferenceLengthConfirmed: boolean;
 } & (
   | ({
       readonly available: true;
+      /** Comprimento do eixo. O de cada face está em `faces`. */
+      readonly referenceLengthMm: number;
       readonly junctions: readonly Junction[];
     } & WallFaces)
-  | { readonly available: false; readonly causes: readonly Issue[] }
+  | {
+      readonly available: false;
+      readonly causes: readonly Issue[];
+      /** Só depende dos dois pontos da parede. `null` quando um deles é desconhecido. */
+      readonly referenceLengthMm: number | null;
+    }
 );
 
 /** Acrescenta a confirmação só quando há medida. */
@@ -84,9 +90,12 @@ export interface Analysis extends IssueList {
  * Percorre as paredes uma só vez, corta os contornos pelos limites virtuais e devolve tudo o que é
  * derivado. Não grava nada no projeto (FR-002). Custo: O(n²) no número de paredes, dentro dos limites
  * de `limits.ts`.
+ *
+ * Um rascunho já precisa ter passado por `validateDraft`. O que falta ou está errado aparece em `issues`, e
+ * cada medida que depende disso vem sem número e com as causas, nunca como zero (FR-064, FR-091).
  */
-export function analyzeProject(project: Project): Analysis {
-  const { walls, openings } = project;
+export function analyzeProject(document: Project | Draft): Analysis {
+  const { walls, openings }: Omit<Draft, "kind"> = document;
   const {
     issues,
     wallIssues,
@@ -96,7 +105,7 @@ export function analyzeProject(project: Project): Analysis {
     measured,
     confirmation,
     dimensions,
-  } = checkDocument(project);
+  } = checkDocument(document);
   const facesByWall = linkFaces(
     geometry.contours,
     measured.rooms,
@@ -128,18 +137,26 @@ export function analyzeProject(project: Project): Analysis {
   return {
     ...list,
     bounds:
-      wallIssues.length > 0 ? null : boundsOfWalls(walls, geometry.contours),
+      wallIssues.length === 0 && walls.every(isKnownWall)
+        ? boundsOfWalls(walls, geometry.contours)
+        : null,
     walls: walls.map((wall): WallAnalysis => {
       const summary = {
         id: wall.id,
-        referenceLengthMm: referenceLengthMm(wall),
         isReferenceLengthConfirmed: isReferenceLengthConfirmed(wall),
       };
-      if (!geometry.isComplete)
-        return { ...summary, available: false, causes: geometry.issues };
+      const lengthMm = knownLengthMm(wall);
+      if (!geometry.isComplete || lengthMm === null)
+        return {
+          ...summary,
+          available: false,
+          causes: geometry.issues,
+          referenceLengthMm: lengthMm,
+        };
       return {
         ...summary,
         available: true,
+        referenceLengthMm: lengthMm,
         junctions: geometry.junctions.filter(({ wallIds }) =>
           wallIds.includes(wall.id),
         ),
@@ -165,9 +182,14 @@ export function analyzeProject(project: Project): Analysis {
     totalUsableArea: sumUsableAreas(roomAnalyses),
     dimensions,
     dimensionallyConfirmed:
-      list.issues.length === 0 && areInputsConfirmed(project),
+      list.issues.length === 0 && areInputsConfirmed(document),
   };
 }
+
+const knownLengthMm = ({ start, end }: DraftWall): number | null =>
+  start.value === null || end.value === null
+    ? null
+    : referenceLengthMm({ start, end });
 
 function sumUsableAreas(rooms: readonly RoomAnalysis[]): TotalUsableArea {
   const areas = rooms.flatMap((room) =>

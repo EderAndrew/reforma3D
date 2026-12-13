@@ -297,20 +297,20 @@ description: "Task list for SPEC-002 — Geometry Core"
 
 ### Modelo e dados
 
-- [ ] T088 [US8] Escrever o teste em `packages/geometry/src/project/schema.test.ts` e depois acrescentar `kind: "draft"` a `packages/geometry/src/project/schema.ts`, com a mesma forma do projeto e cotas de valor finito não positivo preservadas, conforme `contracts/project-schema.md` e `data-model.md` (FR-094, FR-106, D-08)
-- [ ] T089 [US8] Criar a Fixture L em `packages/geometry/src/fixtures/draft.ts` (FR-134)
+- [x] T088 [US8] Escrever o teste em `packages/geometry/src/project/schema.test.ts` e depois acrescentar `kind: "draft"` a `packages/geometry/src/project/schema.ts`, com a mesma forma do projeto e cotas de valor finito não positivo preservadas, conforme `contracts/project-schema.md` e `data-model.md` (FR-094, FR-106, D-08)
+- [x] T089 [US8] Criar a Fixture L em `packages/geometry/src/fixtures/draft.ts` (FR-134)
 
 ### Tests
 
-- [ ] T090 [P] [US8] Escrever testes em `packages/geometry/src/serialization/draft.test.ts` com a Fixture L, EC-56, EC-57, EC-58, EC-28 e identificadores repetidos com todas as ocorrências. Conferir que `deserializeProject` rejeita rascunho e que o inverso também é rejeitado (FR-094, FR-106 a FR-108, SC-019)
-- [ ] T091 [P] [US9] Escrever testes em `packages/geometry/src/measurement/analyze-draft.test.ts`: todas as inconsistências informadas, medidas só nos ambientes não afetados, total parcial identificado e, acima de 1.000 junções, `limit.exceeded` com todas as medidas indisponíveis (FR-064, FR-083, FR-094, FR-134)
-- [ ] T092 [US8] Acrescentar a `packages/geometry/src/serialization/draft.test.ts` a propriedade de ida e volta de rascunhos gerados, com semente fixa (FR-107, FR-142)
+- [x] T090 [P] [US8] Escrever testes em `packages/geometry/src/serialization/draft.test.ts` com a Fixture L, EC-56, EC-57, EC-58, EC-28 e identificadores repetidos com todas as ocorrências. Conferir que `deserializeProject` rejeita rascunho e que o inverso também é rejeitado (FR-094, FR-106 a FR-108, SC-019)
+- [x] T091 [P] [US9] Escrever testes em `packages/geometry/src/measurement/analyze-draft.test.ts`: todas as inconsistências informadas, medidas só nos ambientes não afetados, total parcial identificado e, acima de 1.000 junções, `limit.exceeded` com todas as medidas indisponíveis (FR-064, FR-083, FR-094, FR-134)
+- [x] T092 [US8] Acrescentar a `packages/geometry/src/serialization/draft.test.ts` a propriedade de ida e volta de rascunhos gerados, com semente fixa (FR-107, FR-142)
 
 ### Implementation
 
-- [ ] T093 [US8] Implementar `validateDraft` em `packages/geometry/src/serialization/validate.ts` e `serializeDraft` e `deserializeDraft` em `packages/geometry/src/serialization/serialize.ts` (FR-106 a FR-108)
-- [ ] T094 [US9] Estender `packages/geometry/src/measurement/analyze.ts` para aceitar rascunho, com medida indisponível e causas, nunca zero (EC-58, FR-064, FR-091)
-- [ ] T095 [US8] Documentar validação, schema, erros e rascunhos em `packages/geometry/README.md`, atualizar `SECURITY.md` com os controles existentes e registrar a etapa 002.7 em `specs/002-geometry-core/validation/stage-7.md` (FR-100, FR-160, FR-162, FR-171)
+- [x] T093 [US8] Implementar `validateDraft` em `packages/geometry/src/serialization/validate.ts` e `serializeDraft` e `deserializeDraft` em `packages/geometry/src/serialization/serialize.ts` (FR-106 a FR-108)
+- [x] T094 [US9] Estender `packages/geometry/src/measurement/analyze.ts` para aceitar rascunho, com medida indisponível e causas, nunca zero (EC-58, FR-064, FR-091)
+- [x] T095 [US8] Documentar validação, schema, erros e rascunhos em `packages/geometry/README.md`, atualizar `SECURITY.md` com os controles existentes e registrar a etapa 002.7 em `specs/002-geometry-core/validation/stage-7.md` (FR-100, FR-160, FR-162, FR-171)
 
 **Checkpoint 7b**: nenhum rascunho é aceito como projeto sem validação completa.
 

@@ -20,7 +20,7 @@ import {
 } from "../limits.ts";
 
 /**
- * Formato do projeto. Contrato: specs/002-geometry-core/contracts/project-schema.md.
+ * Formato do projeto e do rascunho. Contrato: specs/002-geometry-core/contracts/project-schema.md.
  *
  * Aqui ficam só as regras estruturais e os limites, que valem também para rascunhos. Medidas
  * desconhecidas e fora da faixa passam por este schema e são recusadas no nível semântico.
@@ -118,12 +118,26 @@ const ProjectSchema = z.strictObject({
   dimensions: z.array(DimensionSchema).max(MAX_DIMENSIONS),
 });
 
+/** A mesma forma, para as duas evoluírem juntas (ADR-0006). Só a marca muda. */
+const DraftSchema = ProjectSchema.extend({ kind: z.literal("draft") });
+
 /** Projeto com a forma certa, mas ainda não validado. */
 export type ProjectDocument = z.infer<typeof ProjectSchema>;
+export type DraftDocument = z.infer<typeof DraftSchema>;
+
+export const parseProjectDocument = (input: unknown): Result<ProjectDocument> =>
+  parseDocument(ProjectSchema, input);
+
+/** Um rascunho só passa por este nível. Os demais erros aparecem na análise (FR-106). */
+export const parseDraftDocument = (input: unknown): Result<DraftDocument> =>
+  parseDocument(DraftSchema, input);
 
 /** Nível estrutural: forma, tipos, valores finitos, limites e identificadores únicos. */
-export function parseProjectDocument(input: unknown): Result<ProjectDocument> {
-  const result = ProjectSchema.safeParse(input);
+function parseDocument<Document extends ProjectDocument | DraftDocument>(
+  schema: z.ZodType<Document>,
+  input: unknown,
+): Result<Document> {
+  const result = schema.safeParse(input);
   if (!result.success)
     return failure(
       result.error.issues.flatMap((issue) => toIssues(issue, input)),

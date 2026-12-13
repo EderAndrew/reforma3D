@@ -71,9 +71,11 @@ export function checkOpenings(
 
   openings.forEach((opening, index) => {
     const wall = wallsById.get(opening.wallId);
-    const own = wall
-      ? checkMeasures(opening, index)
-      : [missingWall(opening, index, virtualBoundaryIds)];
+    // As medidas não dependem da parede: os dois problemas são informados.
+    const own = [
+      ...checkMeasures(opening, index),
+      ...(wall ? [] : [missingWall(opening, index, virtualBoundaryIds)]),
+    ];
     issues.push(...own);
     if (!wall || own.length > 0 || !isKnownOpening(opening)) return;
     placed.push(opening);

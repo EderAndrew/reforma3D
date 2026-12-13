@@ -5,12 +5,19 @@ import {
   type Interval,
   spanAlong,
 } from "../geometry/openings.ts";
+import { hasKnownPlan, isKnownOpening } from "../geometry/known.ts";
 import { explainedIssues, type RoomsGeometry } from "../geometry/rooms.ts";
 import type { Space } from "../geometry/walls.ts";
 import type { Issue } from "../issues.ts";
 import { COMPUTATION_EPSILON_MM } from "../limits.ts";
 import type { Point } from "../math/shapes.ts";
-import type { Opening, OpeningType, Wall, WallSide } from "../project/types.ts";
+import type {
+  DraftOpening,
+  DraftWall,
+  Opening,
+  OpeningType,
+  WallSide,
+} from "../project/types.ts";
 import type { Confirmation, SurfaceConfirmation } from "./confirmation.ts";
 
 /**
@@ -74,13 +81,13 @@ export type OpeningAnalysis = {
 );
 
 interface SurfacesInput {
-  readonly walls: readonly Wall[];
-  readonly openings: readonly Opening[];
+  readonly walls: readonly DraftWall[];
+  readonly openings: readonly DraftOpening[];
   /** Já cortada pelos limites virtuais. */
   readonly geometry: WallGeometry;
   readonly spaces: ReadonlyMap<Contour, Space>;
   readonly rooms: RoomsGeometry;
-  /** Altura ou base de uma parede. */
+  /** Altura ou base de uma parede, errada ou desconhecida. */
   readonly elevationIssues: readonly Issue[];
   readonly openingIssues: readonly Issue[];
   readonly confirmation: Confirmation;
@@ -111,7 +118,7 @@ export function measureSurfaces({
   const piecesByWall = piecesOf(walls, geometry);
   const openingsByWall = Map.groupBy(openings, ({ wallId }) => wallId);
   const issuesByOpening = groupByOpening(openings, openingIssues);
-  const deductions = new Map<Opening, OpeningDeduction[]>();
+  const deductions = new Map<DraftOpening, OpeningDeduction[]>();
   // Nas paredes com erro, as aberturas não foram conferidas (`checkOpenings`).
   const causesByWall = new Map(
     walls.map(({ id }) => [
@@ -130,9 +137,10 @@ export function measureSurfaces({
       (opening) => issuesByOpening.get(opening) ?? [],
     );
     // Aberturas demais têm todas o mesmo erro, e nenhuma chega às comparações (SEC-003).
-    const checked = onWall.filter(
-      (opening) => !issuesByOpening.get(opening)?.length,
-    );
+    const checked = onWall
+      .filter((opening) => !issuesByOpening.get(opening)?.length)
+      .filter(isKnownOpening);
+    const heightMm = wall.height.value;
 
     return (piecesByWall.get(wall.id) ?? []).map(
       ({ edge, contour, span }): SurfaceAnalysis => {
@@ -147,12 +155,6 @@ export function measureSurfaces({
           ...(causesByWall.get(wall.id) ?? []),
           ...(kind === "face" ? openingCauses : []),
         ]);
-        const grossAreaMm2 = lengthMm * wall.height.value;
-        // A folga aceita na altura e entre aberturas que se tocam não pode passar da bruta.
-        const openingAreaMm2 = Math.min(
-          grossAreaMm2,
-          parts.reduce((sum, { areaMm2 }) => sum + areaMm2, 0),
-        );
         const surface: SurfaceAnalysis = {
           wallId,
           kind,
@@ -160,14 +162,16 @@ export function measureSurfaces({
           space: spaces.get(contour) ?? { kind: "unassigned" },
           start,
           end,
-          ...(causes.size > 0
+          // Uma altura desconhecida já está entre as causas.
+          ...(causes.size > 0 || heightMm === null
             ? { available: false, causes: [...causes] }
             : {
                 available: true,
                 lengthMm,
-                grossAreaMm2,
-                openingAreaMm2,
-                netAreaMm2: grossAreaMm2 - openingAreaMm2,
+                ...areasOf(
+                  lengthMm * heightMm,
+                  parts.map(({ areaMm2 }) => areaMm2),
+                ),
                 confirmed: confirmation.ofSurface(edge, contour),
               }),
         };
@@ -184,7 +188,7 @@ export function measureSurfaces({
   return {
     surfaces,
     openings: openings.map((opening): OpeningAnalysis => {
-      const { id, type, wallId, offset, width, height, elevation } = opening;
+      const { id, type, wallId } = opening;
       const own = issuesByOpening.get(opening) ?? [];
       const items = deductions.get(opening) ?? [];
       const causes = new Set(
@@ -200,8 +204,9 @@ export function measureSurfaces({
             : geometry.issues,
       );
       const summary = { id, type, wallId };
-      if (causes.size > 0)
+      if (causes.size > 0 || !isKnownOpening(opening))
         return { ...summary, available: false, causes: [...causes] };
+      const { offset, width, height, elevation } = opening;
       return {
         ...summary,
         available: true,
@@ -213,6 +218,22 @@ export function measureSurfaces({
         deductions: items,
       };
     }),
+  };
+}
+
+/** A folga aceita na altura e entre aberturas que se tocam não pode passar da bruta. */
+function areasOf(
+  grossAreaMm2: number,
+  openingAreas: readonly number[],
+): Pick<SurfaceMeasures, "grossAreaMm2" | "openingAreaMm2" | "netAreaMm2"> {
+  const openingAreaMm2 = Math.min(
+    grossAreaMm2,
+    openingAreas.reduce((sum, areaMm2) => sum + areaMm2, 0),
+  );
+  return {
+    grossAreaMm2,
+    openingAreaMm2,
+    netAreaMm2: grossAreaMm2 - openingAreaMm2,
   };
 }
 
@@ -246,10 +267,12 @@ function causesOfContours(
  * posição no eixo. Assim, a ordem não depende da ordem dos limites virtuais (FR-120).
  */
 function piecesOf(
-  walls: readonly Wall[],
+  walls: readonly DraftWall[],
   { contours }: WallGeometry,
 ): ReadonlyMap<string, readonly Piece[]> {
-  const axes = new Map(walls.map((wall) => [wall.id, alongAxisOf(wall)]));
+  const axes = new Map(
+    walls.filter(hasKnownPlan).map((wall) => [wall.id, alongAxisOf(wall)]),
+  );
   const pieces = new Map<string, Piece[]>(walls.map(({ id }) => [id, []]));
   for (const contour of contours)
     for (const edge of contour.edges) {
@@ -279,9 +302,9 @@ const rankOf = ({ side }: WallEdge): number =>
  * sobreposição fica só na primeira: a outra herda a causa das faces que as duas dividem.
  */
 function groupByOpening(
-  openings: readonly Opening[],
+  openings: readonly DraftOpening[],
   issues: readonly Issue[],
-): ReadonlyMap<Opening, readonly Issue[]> {
+): ReadonlyMap<DraftOpening, readonly Issue[]> {
   const general = issues.filter(({ entity }) => entity !== "opening");
   const byId = Map.groupBy(issues, ({ entityId }) => entityId);
   return new Map(

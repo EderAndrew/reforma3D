@@ -2,14 +2,16 @@ import {
   collectIssues,
   createIssue,
   type Issue,
+  failure,
   type IssueList,
+  type Result,
 } from "../issues.ts";
 import { checkDocument } from "../measurement/check.ts";
-import { parseProjectDocument } from "../project/schema.ts";
-import type { Project } from "../project/types.ts";
+import { parseDraftDocument, parseProjectDocument } from "../project/schema.ts";
+import type { Draft, Project } from "../project/types.ts";
 import { checkCollections, checkStructure, isRecord } from "./input-guard.ts";
 
-/** Validação completa. Contrato: specs/002-geometry-core/contracts/errors.md. */
+/** Validação de projetos e de rascunhos. Contrato: specs/002-geometry-core/contracts/errors.md. */
 
 export type ProjectResult =
   | { readonly ok: true; readonly value: Project }
@@ -28,10 +30,8 @@ const SUPPORTED_VERSION = 1;
  * Devolve uma cópia.
  */
 export function validateProject(input: unknown): ProjectResult {
-  for (const check of [checkStructure, checkVersion, checkCollections]) {
-    const issues = check(input);
-    if (issues.length > 0) return rejectProject(issues);
-  }
+  const barred = checkBarriers(input);
+  if (barred.length > 0) return rejectProject(barred);
   const document = parseProjectDocument(input);
   if (!document.ok) return { ...document, outcome: "invalid" };
 
@@ -42,6 +42,25 @@ export function validateProject(input: unknown): ProjectResult {
   if (issues.length > 0) return rejectProject(issues);
   // Uma medida desconhecida teria erro próprio: aqui, todas têm valor.
   return { ok: true, value: document.value as Project };
+}
+
+/**
+ * Confere só a estrutura mínima e os limites (FR-106). Um rascunho aceito **não** foi validado: pode ter
+ * medidas desconhecidas, valores fora da faixa, referências inexistentes e geometria impossível, que aparecem
+ * em `analyzeProject`. Devolve uma cópia, sem corrigir nem descartar nada (FR-107).
+ */
+export function validateDraft(input: unknown): Result<Draft> {
+  const barred = checkBarriers(input);
+  return barred.length > 0 ? failure(barred) : parseDraftDocument(input);
+}
+
+/** O que precisa passar antes do schema. Devolve os erros da primeira barreira que falhar. */
+function checkBarriers(input: unknown): Issue[] {
+  for (const check of [checkStructure, checkVersion, checkCollections]) {
+    const issues = check(input);
+    if (issues.length > 0) return issues;
+  }
+  return [];
 }
 
 /** A classificação usa todos os erros, e não só os que cabem na lista devolvida. */

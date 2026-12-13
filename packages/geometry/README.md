@@ -6,8 +6,7 @@ navegador ou servidor. É a única fonte das medidas do produto
 
 **Estado atual**: base matemática (etapa 002.1), paredes e junções (002.2), ambientes, limites virtuais e divisórias (002.3),
 portas, janelas e passagens (002.4), superfícies e totais (002.5), cotas e confirmação de medidas (002.6), e validação, gravação e leitura
-de projetos (002.7, parte 7a). A análise do projeto, `analyzeProject`, é pública em
-`/analysis`. Rascunhos ainda não podem ser validados nem gravados.
+de projetos e rascunhos (002.7). A análise, `analyzeProject`, é pública em `/analysis` e aceita os dois.
 
 ## Responsabilidades
 
@@ -43,24 +42,25 @@ if (area.ok) {
 }
 ```
 
-| Subcaminho             | Conteúdo                                                                              |
-| ---------------------- | ------------------------------------------------------------------------------------- |
-| `/units`               | Conversão entre mm, cm e m, e de mm² para m²                                          |
-| `/shapes`              | Tipos: ponto, vetor, segmento, polígono, limites e relações                           |
-| `/primitives`          | Distância, ponto médio, direção, ângulo, projeção, colinearidade, polígonos e limites |
-| `/relations`           | Relação entre dois segmentos e entre ponto e polígono                                 |
-| `/issues`              | `Result`, `Issue` e os códigos de erro                                                |
-| `/limits`              | Limites de segurança e tolerâncias                                                    |
-| `/project`             | Tipos do modelo: `Project`, `Draft`, `Wall`, `Room`, `Opening`, `WallFace`, etc.      |
-| `/reverse-wall`        | Inverter o sentido de uma parede sem mudar a casa, inclusive nas cotas                |
-| `/analysis`            | `analyzeProject`: paredes, ambientes, aberturas, superfícies, totais, cotas e limites |
-| `/validation`          | `validateProject`: dados desconhecidos viram projeto, ou uma lista de erros           |
-| `/serialization`       | `serializeProject` e `deserializeProject`, em JSON                                    |
-| `/equivalence`         | `areEquivalent`: os mesmos dados, em qualquer ordem                                   |
-| `/fixtures/rooms`      | Ambientes fictícios de referência, com resultados calculados à mão                    |
-| `/fixtures/dimensions` | Fixture I (cotas), com resultados feitos à mão                                        |
-| `/fixtures/integrated` | Fixtures H (ambientes integrados) e J (divisória), com resultados feitos à mão        |
-| `/fixtures/openings`   | Fixtures E (porta e janela) e K (passagem), com resultados feitos à mão               |
+| Subcaminho             | Conteúdo                                                                                              |
+| ---------------------- | ----------------------------------------------------------------------------------------------------- |
+| `/units`               | Conversão entre mm, cm e m, e de mm² para m²                                                          |
+| `/shapes`              | Tipos: ponto, vetor, segmento, polígono, limites e relações                                           |
+| `/primitives`          | Distância, ponto médio, direção, ângulo, projeção, colinearidade, polígonos e limites                 |
+| `/relations`           | Relação entre dois segmentos e entre ponto e polígono                                                 |
+| `/issues`              | `Result`, `Issue` e os códigos de erro                                                                |
+| `/limits`              | Limites de segurança e tolerâncias                                                                    |
+| `/project`             | Tipos do modelo: `Project`, `Draft`, `Wall`, `Room`, `Opening`, `WallFace`, etc.                      |
+| `/reverse-wall`        | Inverter o sentido de uma parede sem mudar a casa, inclusive nas cotas                                |
+| `/analysis`            | `analyzeProject`: paredes, ambientes, aberturas, superfícies, totais, cotas e limites                 |
+| `/validation`          | `validateProject`: validação completa. `validateDraft`: só a estrutura mínima                         |
+| `/serialization`       | Gravar e ler em JSON: `serializeProject`, `deserializeProject`, `serializeDraft` e `deserializeDraft` |
+| `/equivalence`         | `areEquivalent`: os mesmos dados, em qualquer ordem                                                   |
+| `/fixtures/rooms`      | Ambientes fictícios de referência, com resultados calculados à mão                                    |
+| `/fixtures/dimensions` | Fixture I (cotas), com resultados feitos à mão                                                        |
+| `/fixtures/draft`      | Fixture L (rascunho com problemas), com os erros e medidas esperados                                  |
+| `/fixtures/integrated` | Fixtures H (ambientes integrados) e J (divisória), com resultados feitos à mão                        |
+| `/fixtures/openings`   | Fixtures E (porta e janela) e K (passagem), com resultados feitos à mão                               |
 
 Toda função confere a entrada e devolve `Result`: `{ ok: true, value }` ou `{ ok: false, issues, truncated }`. Nenhuma
 altera a entrada nem lança exceção por dado inválido. O [contrato completo](../../specs/002-geometry-core/contracts/)
@@ -263,13 +263,15 @@ if (inner?.available) {
 
 Um item com `available: false` traz `causes` no lugar dos números. Não some os demais como se o total fosse completo.
 
-| Problema                                                           | Ficam sem medida                                                                |
-| ------------------------------------------------------------------ | ------------------------------------------------------------------------------- |
-| Ambiente com erro no contorno reconhecido                          | As superfícies voltadas para ele                                                |
-| Parede em conflito com outra                                       | Todas as superfícies dos contornos que passam por ela                           |
-| Altura ou base inválida                                            | As superfícies e as aberturas da parede. As áreas úteis continuam               |
-| Abertura com erro                                                  | As faces da parede dela e as outras aberturas dessas faces                      |
-| Espessura ou comprimento inválido, ou limite de paredes ou junções | Tudo. `surfaces` fica vazio, e as causas estão em `walls`, `rooms` e `openings` |
+| Problema                                                                                  | Ficam sem medida                                                                |
+| ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| Ambiente com erro no contorno reconhecido                                                 | As superfícies voltadas para ele                                                |
+| Parede em conflito com outra                                                              | Todas as superfícies dos contornos que passam por ela                           |
+| Altura ou base inválida ou desconhecida                                                   | As superfícies e as aberturas da parede. As áreas úteis continuam               |
+| Abertura com erro ou medida desconhecida                                                  | As faces da parede dela e as outras aberturas dessas faces                      |
+| Ponto, espessura ou comprimento inválido ou desconhecido, ou limite de paredes ou junções | Tudo. `surfaces` fica vazio, e as causas estão em `walls`, `rooms` e `openings` |
+
+Na última linha, `walls[].referenceLengthMm` continua, porque só depende dos dois pontos da parede. É `null` quando um deles é desconhecido.
 
 Uma abertura em parede inexistente não muda nenhuma superfície: só ela fica sem medida.
 
@@ -368,6 +370,33 @@ if (result.ok) {
 - **`areEquivalent`**: compara os dados de dois projetos ou rascunhos, sem tolerância. Todas as listas do formato são conjuntos, e a ordem
   delas não conta. Paredes em sentidos opostos são dados diferentes.
 
+### Rascunhos
+
+Um trabalho inacabado é salvo como **rascunho**, com `kind: "draft"`. Ele tem os mesmos campos do projeto e aceita o que o projeto recusa:
+medida desconhecida, valor fora da faixa, referência inexistente e geometria impossível. Nada é corrigido, renomeado nem descartado.
+
+```ts
+import { analyzeProject } from "@repo/geometry/analysis";
+import { deserializeDraft } from "@repo/geometry/serialization";
+import { validateProject } from "@repo/geometry/validation";
+
+const result = deserializeDraft(text);
+if (result.ok) {
+  const draft = result.value; // Draft: lido, mas não validado
+  analyzeProject(draft).issues; // tudo o que falta ou está errado
+  validateProject({ ...draft, kind: "project" }); // único caminho para Project
+}
+```
+
+- **Medida desconhecida**: `{ value: null, source: null, status: "unknown" }`. Nunca use zero no lugar. Uma cota sempre tem valor, que no
+  rascunho pode ser zero ou negativo, com o erro na análise.
+- **Estrutura mínima**: as ordens 1 a 5 da tabela acima valem também para rascunhos, e uma falha reprova o documento inteiro, ao gravar e
+  ao ler. Identificador repetido, campo inesperado, número não finito e limite excedido não são salvos.
+- **Marcas separadas**: `deserializeProject` recusa um rascunho, e `deserializeDraft`, um projeto. Não há promoção automática.
+- **Análise**: só o que não depende de um problema tem medida. O total de áreas vem como parcial, com os ambientes que ficaram de fora.
+  Sem um ponto ou a espessura de uma parede, nenhum ambiente é medido: não há como saber onde ela interfere.
+- **Junções demais**: acima de 1.000, o rascunho é salvo e lido, mas a análise traz só `limit.exceeded` e nenhuma área.
+
 O formato está no [contrato do schema](../../specs/002-geometry-core/contracts/project-schema.md).
 
 ## Tolerâncias
@@ -412,7 +441,7 @@ abusivas e **não** prometem desempenho. A primeira medição, com máquina e m�
 ## Limitações
 
 - Um texto JSON com o mesmo campo repetido vale pelo último, como em `JSON.parse`, sem aviso.
-- `validateProject` recusa _getters_, mas não reconhece um `Proxy`, que executa código de quem o criou. Dados lidos de texto nunca têm um.
+- `validateProject` e `validateDraft` recusam _getters_, mas não reconhecem um `Proxy`, que executa código de quem o criou. Dados lidos de texto nunca têm um.
 - Ambientes com vazio interno não são aceitos (FR-058).
 - Onde paredes de alturas ou bases diferentes se encontram, a parte da mais alta que sobra acima do contato não entra nas áreas.
 - Uma cota só mede a distância entre duas faces do mesmo ambiente. Não declara o comprimento de uma divisória nem a largura total de
@@ -444,12 +473,12 @@ measurement/surfaces           áreas dos trechos e das extremidades livres, e d
 measurement/confirmation       quais medidas derivadas dependem só de entradas confirmadas
 measurement/dimensions         cotas comparadas com a geometria, divergência e conflito
 measurement/check              todas as regras em uma passada, para a análise e a validação
-measurement/analyze            tudo o que é derivado do projeto, inclusive a área útil total
+measurement/analyze            tudo o que é derivado do projeto ou rascunho, inclusive a área útil total
 serialization/input-guard      barreiras antes do schema: tamanho, profundidade, ciclos e quantidades
-serialization/validate         validação completa
+serialization/validate         validação completa do projeto e estrutura mínima do rascunho
 serialization/serialize        gravação e leitura em JSON
 serialization/equivalence      comparação sem depender da ordem
-fixtures/                      ambientes de referência
+fixtures/                      ambientes e rascunho de referência
 ```
 
 O lint só permite imports das camadas abaixo e reprova ciclos, React, Three.js, APIs do Node, `Date` e `Math.random`.

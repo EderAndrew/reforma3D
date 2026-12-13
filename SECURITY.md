@@ -60,7 +60,7 @@ aplicação não coleta dados pessoais, não usa cookies nem analytics e não fa
 
 Plantas são informação privada, e dados malformados podem travar a página ou gerar medidas erradas. A análise de ameaças
 completa está na [R-14](specs/002-geometry-core/research.md#r-14--análise-de-ameaças-sec-009). O pacote já valida,
-grava e lê projetos em JSON, mas nenhuma parte do produto o usa.
+grava e lê projetos e rascunhos em JSON, mas nenhuma parte do produto o usa.
 
 **Já existem** (códigos da SPEC-002):
 
@@ -80,10 +80,12 @@ grava e lê projetos em JSON, mas nenhuma parte do produto o usa.
 | Até 10 níveis e 50.000 valores, em varredura sem recursão, antes do schema                             | SEC-002, SEC-003 | `src/serialization/input-guard.ts`                            |
 | Referência circular, _getter_, classe própria e lista com buracos são recusados, sem executar código   | SEC-001, SEC-004 | `src/serialization/input-guard.ts`                            |
 | Gravar e ler sempre validam tudo de novo: o tipo e a marca de projeto não são prova                    | SEC-001          | `src/serialization/`                                          |
+| Rascunhos passam pelas mesmas barreiras e limites, e só viram projeto pela validação completa          | SEC-001, SEC-002 | `src/serialization/validate.ts`                               |
 | Erros sem stack, com textos de até 64 caracteres e no máximo 100 itens                                 | SEC-006          | `src/issues.ts`                                               |
 | Sem rede, log, relógio, aleatoriedade ou APIs do navegador e do Node, por lint e tipos                 | SEC-005, SEC-007 | `packages/config/eslint/geometry.js`                          |
 
-**Ainda falta**: validar, gravar e ler rascunhos, na parte 7b da etapa 002.7.
+Um rascunho lido **não** é um dado validado: pode ter valores absurdos e referências inexistentes. Quem o usar deve passar por
+`analyzeProject`, que não apresenta medida afetada, ou por `validateProject`.
 
 Os limites são de segurança e **não** representam capacidade comprovada (SEC-008). A chamada é síncrona: quem a usar no navegador
 com projetos no limite deve medir antes ([primeira medição](specs/002-geometry-core/validation/performance.md)). O principal risco residual é o uso de

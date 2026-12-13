@@ -13,6 +13,7 @@
     "./analysis": "./src/measurement/analyze.ts",
     "./equivalence": "./src/serialization/equivalence.ts",
     "./fixtures/dimensions": "./src/fixtures/dimensions.ts",
+    "./fixtures/draft": "./src/fixtures/draft.ts",
     "./fixtures/integrated": "./src/fixtures/integrated.ts",
     "./fixtures/openings": "./src/fixtures/openings.ts",
     "./fixtures/rooms": "./src/fixtures/rooms.ts",

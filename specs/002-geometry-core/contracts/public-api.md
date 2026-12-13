@@ -34,7 +34,8 @@ etapas. `Room`, `WallFace` e `VirtualBoundary` entraram na 002.3. `/fixtures/int
 `/fixtures/dimensions`, com `dimensionedRoom` (I).
 
 A parte 7a da 002.7 abriu `/validation` (`validateProject`), `/serialization` (`serializeProject` e `deserializeProject`) e
-`/equivalence`. As funções de rascunho entram na parte 7b.
+`/equivalence`. A parte 7b acrescentou `validateDraft`, `serializeDraft`, `deserializeDraft`, a análise de rascunhos e `/fixtures/draft`, com
+`unfinishedHouse` (L), que tem `draft` e `expected`.
 
 `reverseWall(project, wallId)` devolve `Result<Project>`.
 
@@ -90,7 +91,9 @@ A confirmação está em `walls[].isReferenceLengthConfirmed`, `rooms[].isConfir
 `surfaces[].confirmed`, com `length`, `gross` e `net`. Exceto na parede, só existe quando há medida. As regras estão em
 [data-model.md](../data-model.md#confirmação-das-medidas-derivadas).
 
-Em um rascunho, só os ambientes sem inconsistência têm medidas. Nenhum campo se chama "área construída".
+Em um rascunho, só os ambientes sem inconsistência têm medidas. Sem um ponto ou a espessura de uma parede, nenhum é medido, porque não dá para
+saber onde ela interfere. `walls[].referenceLengthMm` só depende dos dois pontos: existe mesmo com `available: false`, e é `null` quando um ponto
+é desconhecido. O rascunho já precisa ter passado por `validateDraft`. Nenhum campo se chama "área construída".
 
 ## `validateProject(input: unknown): ProjectResult`
 
@@ -100,7 +103,7 @@ Em um rascunho, só os ambientes sem inconsistência têm medidas. Nenhum campo 
   só aparecem com as medidas: sem a espessura de uma parede, por exemplo, nenhum ambiente é conferido.
 - Devolve uma cópia. Aceita divergência e conflito entre cotas, que só aparecem na análise.
 - O tipo `ProjectResult` fica em `/validation`.
-- `validateDraft(input: unknown): Result<Draft>` confere a estrutura mínima e os limites.
+- `validateDraft(input: unknown): Result<Draft>` confere a estrutura mínima e os limites. Devolve uma cópia. Aceitar não é validar.
 
 ## Serialização
 
@@ -108,7 +111,8 @@ Em um rascunho, só os ambientes sem inconsistência têm medidas. Nenhum campo 
 - `serializeDraft` e `deserializeDraft` conferem só a estrutura mínima. O retorno continua sendo `Draft`.
 - `deserializeProject` rejeita `kind: "draft"`, e `deserializeDraft` rejeita `kind: "project"`.
 - Dados derivados nunca são gravados. Um campo a mais reprova a gravação, em vez de ser descartado.
-- `serializeProject` devolve `Result<string>`, sem `outcome`. Um texto acima do limite de leitura não é gravado.
+- `serializeProject` devolve `Result<string>`, sem `outcome`. Um texto acima do limite de leitura não é gravado, nem como
+  rascunho.
 - `areEquivalent` ignora a ordem dos campos, das coleções e das faces do ambiente, além da ordem de `from` e `to` e
   dos dois ambientes de um limite virtual. A comparação é exata, sem tolerância.
   **Não** considera iguais paredes em sentidos opostos: elas têm as mesmas medidas, mas são dados diferentes.
