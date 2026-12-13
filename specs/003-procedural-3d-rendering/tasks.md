@@ -249,9 +249,9 @@ depende da página, que é da 003.8. A proteção da US9 (nunca desenhar projeto
 
 **Independent Test**: abrir F, I e P e comparar os avisos.
 
-- [ ] T081 [US8] Escrever testes em `apps/web/features/house-viewer/measurement-notices.test.ts` e implementar `apps/web/features/house-viewer/measurement-notices.ts`: de `data-model.md` `OpenedProject.hasInconsistency`, `OpenedProject.hasUnconfirmed` e `OpenedProject.isEmpty` e das cotas para textos e valores em metros, inclusive conflito e divergência não confirmada (FR-010, FR-012, P-08)
-- [ ] T082 [US8] Implementar `apps/web/features/house-viewer/measurement-panel.tsx`: resumo com ícone e texto sempre visível e detalhe por cota que abre e fecha (US-008, NFR-003)
-- [ ] T083 [US8] Escrever em `apps/web/e2e/visualization-notices.spec.ts` os textos de F, I e P e de uma casa com os dois problemas, com os dois avisos, a casa desenhada em todos os casos, e a ausência de "inválido" nos avisos (SC-024)
+- [x] T081 [US8] Escrever testes em `apps/web/features/house-viewer/measurement-notices.test.ts` e implementar `apps/web/features/house-viewer/measurement-notices.ts`: de `data-model.md` `OpenedProject.hasInconsistency`, `OpenedProject.hasUnconfirmed` e `OpenedProject.isEmpty` e das cotas para textos e valores em metros, inclusive conflito e divergência não confirmada (FR-010, FR-012, P-08)
+- [x] T082 [US8] Implementar `apps/web/features/house-viewer/measurement-panel.tsx`: resumo com ícone e texto sempre visível e detalhe por cota que abre e fecha (US-008, NFR-003)
+- [x] T083 [US8] Escrever em `apps/web/e2e/visualization-notices.spec.ts` os textos de F, I e P e de uma casa com os dois problemas, com os dois avisos, a casa desenhada em todos os casos, e a ausência de "inválido" nos avisos (SC-024)
 
 **Checkpoint**: avisos corretos fora da cena.
 
@@ -263,11 +263,11 @@ depende da página, que é da 003.8. A proteção da US9 (nunca desenhar projeto
 
 **Independent Test**: abrir G, L, projeto vazio e um navegador sem 3D.
 
-- [ ] T084 [US9] Implementar `apps/web/features/house-viewer/project-status.tsx` com os textos do contrato da página para cada `data-model.md` `OpenedProject.kind`, até 10 mensagens e a quantidade restante, sem baixar o código 3D (FR-010, FR-013, NFR-008, SEC-008, EC-01)
-- [ ] T085 [US9] Implementar em `apps/web/features/house-viewer/verification/` a região temporária "Verificação" (`fixture-picker.tsx`) e a carga fixa da Fixture F (`default-project.ts`), isoladas do restante da feature, com as fixtures da SPEC-002 e as novas, e a troca de projeto que volta tudo ao início (FR-162, FR-165, P-07, EC-37)
-- [ ] T086 [US9] Completar `apps/web/app/visualizacao/page.tsx` e `apps/web/features/house-viewer/house-viewer.tsx` com todas as regiões, título próprio e disposição do contrato da página (FR-160, FR-161, FR-164)
-- [ ] T087 [US9] Escrever em `apps/web/e2e/visualization-failures.spec.ts`: um caso de cada situação, casa anterior removida ao abrir um projeto não apresentável, sem WebGL 2, erro na cena com nova tentativa, contexto perdido e recuperado com modo e ocultação preservados, e nenhum detalhe interno na tela ou no console (SC-015, EC-40, EC-41)
-- [ ] T088 [US9] Conferir as 20 entradas de projeto da Fixture G e a L na página e registrar em `specs/003-procedural-3d-rendering/validation/stage-8.md` (V9)
+- [x] T084 [US9] Implementar `apps/web/features/house-viewer/project-status.tsx` com os textos do contrato da página para cada `data-model.md` `OpenedProject.kind`, até 10 mensagens e a quantidade restante, sem baixar o código 3D (FR-010, FR-013, NFR-008, SEC-008, EC-01)
+- [x] T085 [US9] Implementar em `apps/web/features/house-viewer/verification/` a região temporária "Verificação" (`fixture-picker.tsx`) e a carga fixa da Fixture F (`default-project.ts`), isoladas do restante da feature, com as fixtures da SPEC-002 e as novas, e a troca de projeto que volta tudo ao início (FR-162, FR-165, P-07, EC-37)
+- [x] T086 [US9] Completar `apps/web/app/visualizacao/page.tsx` e `apps/web/features/house-viewer/house-viewer.tsx` com todas as regiões, título próprio e disposição do contrato da página (FR-160, FR-161, FR-164)
+- [x] T087 [US9] Escrever em `apps/web/e2e/visualization-failures.spec.ts`: um caso de cada situação, casa anterior removida ao abrir um projeto não apresentável, sem WebGL 2, erro na cena com nova tentativa, contexto perdido e recuperado com modo e ocultação preservados, e nenhum detalhe interno na tela ou no console (SC-015, EC-40, EC-41)
+- [x] T088 [US9] Conferir as 20 entradas de projeto da Fixture G e a L na página e registrar em `specs/003-procedural-3d-rendering/validation/stage-8.md` (V9)
 
 **Checkpoint**: toda entrada tem uma resposta clara.
 
@@ -279,11 +279,11 @@ depende da página, que é da 003.8. A proteção da US9 (nunca desenhar projeto
 
 **Independent Test**: dez trocas e dez remontagens.
 
-- [ ] T089 [US11] Escrever em `apps/web/e2e/visualization-lifecycle.spec.ts`, com a sonda ampliada em `apps/web/e2e/webgl-probe.ts` para contar buffers, texturas e programas criados e apagados: 10 trocas e 10 remontagens sem crescimento, nenhum buffer novo ao trocar modo, ocultação, sombras ou câmera, zero quadros em 5 s parada em cada modo, trocas rápidas com a última valendo e redimensionamento sem distorção (FR-132, FR-133, FR-134, FR-150, FR-174, NFR-006, SC-016, SC-025, EC-38, EC-42)
-- [ ] T090 [US11] Corrigir o que a tarefa anterior revelar em `apps/web/features/house-viewer/scene/` e documentar a responsabilidade por cada recurso em `packages/renderer/README.md` (FR-135, EC-43)
-- [ ] T091 [P] [US11] Escrever em `apps/web/e2e/visualization-a11y.spec.ts`: axe em cada modo e situação, todas as ações só com teclado, foco visível, movimento reduzido e tela estreita (NFR-003, NFR-004, EC-39, SC-019)
-- [ ] T092 [P] [US11] Ampliar `apps/web/e2e/security-headers.spec.ts` com a nova página, sem mudar os casos atuais (SEC-006, SC-018)
-- [ ] T093 [US11] Repetir na página completa a verificação de design com as três ferramentas do projeto, encerrar a etapa 003.8 com V1, V5, V6, V8, V9, V10 e V13 e registrar em `specs/003-procedural-3d-rendering/validation/stage-8.md`
+- [x] T089 [US11] Escrever em `apps/web/e2e/visualization-lifecycle.spec.ts`, com a sonda ampliada em `apps/web/e2e/webgl-probe.ts` para contar buffers, texturas e programas criados e apagados: 10 trocas e 10 remontagens sem crescimento, nenhum buffer novo ao trocar modo, ocultação, sombras ou câmera, zero quadros em 5 s parada em cada modo, trocas rápidas com a última valendo e redimensionamento sem distorção (FR-132, FR-133, FR-134, FR-150, FR-174, NFR-006, SC-016, SC-025, EC-38, EC-42)
+- [x] T090 [US11] Corrigir o que a tarefa anterior revelar em `apps/web/features/house-viewer/scene/` e documentar a responsabilidade por cada recurso em `packages/renderer/README.md` (FR-135, EC-43)
+- [x] T091 [P] [US11] Escrever em `apps/web/e2e/visualization-a11y.spec.ts`: axe em cada modo e situação, todas as ações só com teclado, foco visível, movimento reduzido e tela estreita (NFR-003, NFR-004, EC-39, SC-019)
+- [x] T092 [P] [US11] Ampliar `apps/web/e2e/security-headers.spec.ts` com a nova página, sem mudar os casos atuais (SEC-006, SC-018)
+- [x] T093 [US11] Repetir na página completa a verificação de design com as três ferramentas do projeto, encerrar a etapa 003.8 com V1, V5, V6, V8, V9, V10 e V13 e registrar em `specs/003-procedural-3d-rendering/validation/stage-8.md`
 
 **Checkpoint**: página completa e estável.
 
@@ -295,8 +295,8 @@ depende da página, que é da 003.8. A proteção da US9 (nunca desenhar projeto
 
 **Independent Test**: gerar a Fixture A só com o README.
 
-- [ ] T094 [US12] Escrever `packages/renderer/tests/public-contract.test.ts`: lista exata de símbolos por subcaminho de `specs/003-procedural-3d-rendering/contracts/renderer-api.md`, origem igual após refazer a cena e troca de cor de uma face sem refazer a geometria (FR-072, FR-081, SC-013)
-- [ ] T095 [US12] Completar `packages/renderer/README.md` com todos os itens do FR-180 e um exemplo executado e conferido pelos tipos
+- [x] T094 [US12] Escrever `packages/renderer/tests/public-contract.test.ts`: lista exata de símbolos por subcaminho de `specs/003-procedural-3d-rendering/contracts/renderer-api.md`, origem igual após refazer a cena e troca de cor de uma face sem refazer a geometria (FR-072, FR-081, SC-013)
+- [x] T095 [US12] Completar `packages/renderer/README.md` com todos os itens do FR-180 e um exemplo executado e conferido pelos tipos
 
 **Checkpoint**: camada gráfica documentada.
 
@@ -306,15 +306,15 @@ depende da página, que é da 003.8. A proteção da US9 (nunca desenhar projeto
 
 **Purpose**: revisão consolidada. Nenhum controle começa aqui (FR-192).
 
-- [ ] T096 Repetir todas as medições em condições finais e completar `specs/003-procedural-3d-rendering/validation/performance.md` com os dados do FR-152 (SC-017, V11)
-- [ ] T097 Conferir Chrome, Edge, Firefox e Safari, um registro por navegador em `specs/003-procedural-3d-rendering/validation/browsers.md`, e atualizar a tabela de `README.md`. Sem acesso a um deles, registrar como não verificado (FR-140, SC-027, V12)
-- [ ] T098 [P] Rever cada ameaça da R-14 e cada SEC no código e nos testes, com entrada hostil por `openProject` e `buildHouseScene`, e atualizar `SECURITY.md` com controles e riscos residuais (SEC-009, SC-018)
-- [ ] T099 [P] Atualizar `docs/architecture.md`, `README.md` e `CLAUDE.md` com o estado final (FR-181, FR-182, SC-022)
-- [ ] T100 Escrever `specs/003-procedural-3d-rendering/validation/traceability.md`, de cada FR, SEC, NFR, SC e EC para o teste ou a evidência
-- [ ] T101 Conferir "Fora do Escopo", simplicidade e símbolos sem uso, a ausência de seleção e edição, e os testes anteriores sem enfraquecimento, e registrar em `specs/003-procedural-3d-rendering/validation/stage-9.md` (FR-073, FR-136, FR-177, SC-023, NFR-007)
-- [ ] T102 Pedir ao responsável uma pessoa de fora para o V14. Sem ela, registrar o SC-026 como pendente em `specs/003-procedural-3d-rendering/validation/stage-9.md`
-- [ ] T103 Executar o roteiro V1 a V14 de `specs/003-procedural-3d-rendering/quickstart.md` por inteiro, conferir os critérios de cada etapa do `delivery-stages.md` e a CI verde dos PRs anteriores, e registrar em `specs/003-procedural-3d-rendering/validation/stage-9.md` (FR-191, FR-192, SC-021)
-- [ ] T104 Executar `/speckit-converge`, concluir os achados e registrar em `specs/003-procedural-3d-rendering/validation/stage-9.md`
+- [x] T096 Repetir todas as medições em condições finais e completar `specs/003-procedural-3d-rendering/validation/performance.md` com os dados do FR-152 (SC-017, V11)
+- [x] T097 Conferir Chrome, Edge, Firefox e Safari, um registro por navegador em `specs/003-procedural-3d-rendering/validation/browsers.md`, e atualizar a tabela de `README.md`. Sem acesso a um deles, registrar como não verificado (FR-140, SC-027, V12)
+- [x] T098 [P] Rever cada ameaça da R-14 e cada SEC no código e nos testes, com entrada hostil por `openProject` e `buildHouseScene`, e atualizar `SECURITY.md` com controles e riscos residuais (SEC-009, SC-018)
+- [x] T099 [P] Atualizar `docs/architecture.md`, `README.md` e `CLAUDE.md` com o estado final (FR-181, FR-182, SC-022)
+- [x] T100 Escrever `specs/003-procedural-3d-rendering/validation/traceability.md`, de cada FR, SEC, NFR, SC e EC para o teste ou a evidência
+- [x] T101 Conferir "Fora do Escopo", simplicidade e símbolos sem uso, a ausência de seleção e edição, e os testes anteriores sem enfraquecimento, e registrar em `specs/003-procedural-3d-rendering/validation/stage-9.md` (FR-073, FR-136, FR-177, SC-023, NFR-007)
+- [x] T102 Pedir ao responsável uma pessoa de fora para o V14. Sem ela, registrar o SC-026 como pendente em `specs/003-procedural-3d-rendering/validation/stage-9.md`
+- [x] T103 Executar o roteiro V1 a V14 de `specs/003-procedural-3d-rendering/quickstart.md` por inteiro, conferir os critérios de cada etapa do `delivery-stages.md` e a CI verde dos PRs anteriores, e registrar em `specs/003-procedural-3d-rendering/validation/stage-9.md` (FR-191, FR-192, SC-021)
+- [x] T104 Executar `/speckit-converge`, concluir os achados e registrar em `specs/003-procedural-3d-rendering/validation/stage-9.md`
 - [ ] T105 Com autorização, abrir o PR 4 e registrar a CI em `specs/003-procedural-3d-rendering/validation/stage-9.md`. Depois do merge, apresentar pendências e pedir a aprovação formal, sem a qual a SPEC-004 não começa (FR-193)
 
 ---
@@ -353,3 +353,9 @@ Phase 8:      palette.ts  |  scene-materials.ts  |  scene-lights.tsx  |  room-la
 - **Incrementos**: cada PR deixa a `main` funcional. No PR 1 ao PR 3, `/visualizacao` existe, mas é declarada provisória e não é ligada a partir da página inicial.
 - **Riscos primeiro**: extensão do Geometry Core isolada no PR 0, consumo pelo Next.js na primeira tarefa do PR 1 e desempenho na Phase 7.
 - **Pontos de parada**: falha da prova de consumo pelo Next.js, aumento acima de 25% no `bench`, PR 2 grande demais e meta de desempenho não atingida voltam ao responsável.
+
+## Phase 17: Convergence
+
+- [x] T106 Testar em `apps/web/features/house-viewer/mode-controls.test.ts` as três explicações da visão interna indisponível, associadas ao item desabilitado, com os outros ambientes e modos disponíveis per FR-119, EC-52, US5/AC6 (partial)
+- [x] T107 Provar em `apps/web/e2e/visualization-glass.spec.ts` que o que está atrás do vidro continua visível de vários ângulos, e conferir em GPU o caso de dois vidros, que nenhuma casa da página tem, per EC-47, US4/AC7 (partial)
+- [x] T108 Testar em `apps/web/e2e/visualization-touch.spec.ts` o arraste e a pinça por toque emulado, e registrar que nenhum aparelho real foi usado per NFR-004, US6/AC1 (partial)

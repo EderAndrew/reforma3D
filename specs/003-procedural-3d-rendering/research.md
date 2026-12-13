@@ -170,6 +170,9 @@ Conferido no código instalado do R3F 9.8.2: ao sair da árvore, ele descarta o 
 **Decisão**: geometrias declaradas como filhas do objeto, descartadas pelo R3F. Os dois materiais são criados uma vez por cena, passados por propriedade e descartados pela cena ao
 desmontar. Trocar de projeto troca a chave da casa e refaz só as geometrias.
 
+**Correção em 2026-12-13 (T090)**: os atributos são passados à geometria por propriedade, e não como filhos. O R3F solta os filhos antes de descartar a geometria, e o Three.js
+só apaga os buffers dos atributos que ainda estão nela. Com os atributos declarados, cada troca de projeto deixava os buffers da casa anterior na GPU.
+
 ## R-11 — Consumo do pacote pelo Next.js (D-11)
 
 A documentação do Next 16.5.1 instalado diz que o Turbopack transpila os pacotes do workspace sem configuração. **Decisão**: não usar `transpilePackages`. Acrescentar

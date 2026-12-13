@@ -1,7 +1,12 @@
 import type { Page } from "@playwright/test";
 
 import { expect, test } from "./fixtures";
-import { draws, instrumentWebGL, waitForIdle } from "./webgl-probe";
+import {
+  draws,
+  instrumentWebGL,
+  waitForIdle,
+  imageOfScene,
+} from "./webgl-probe";
 
 /**
  * Modos de visualização em `/visualizacao` (SPEC-003, US-005, SC-010). As imagens são comparadas só com outras da mesma
@@ -27,7 +32,7 @@ const arrow = (page: Page, key: "ArrowDown" | "ArrowUp") =>
 
 async function imageOf(page: Page) {
   await waitForIdle(page);
-  return scene(page).locator("canvas").screenshot();
+  return imageOfScene(scene(page).locator("canvas"));
 }
 
 /** Arrasta a partir do centro da cena. */

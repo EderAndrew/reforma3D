@@ -1,15 +1,18 @@
 "use client";
 
-import { openProject, type OpenedProject } from "@repo/renderer/open-project";
+import { openProject } from "@repo/renderer/open-project";
 import { useId, useMemo, useReducer, useRef, useState } from "react";
 
 import { SceneSlot, type SceneLoader } from "@/components/scene/scene-slot";
+import { cn } from "@/lib/utils";
 
 import { CameraControls } from "./camera-controls";
 import { DisplayControls } from "./display-controls";
 import { formatRoomCount } from "./format";
 import { HouseSummary } from "./house-summary";
+import { MeasurementPanel } from "./measurement-panel";
 import { ModeControls } from "./mode-controls";
+import { ProjectStatus } from "./project-status";
 import type { CommandCamera } from "./scene/camera-commands";
 import { HouseContext, type ReadyHouse } from "./scene/house-context";
 import {
@@ -20,31 +23,17 @@ import {
   type ViewState,
 } from "./view-state";
 
-/** Textos de contracts/ui-visualization.md (SPEC-003). */
+/** Texto de contracts/ui-visualization.md (SPEC-003). */
 const UNSUPPORTED_BROWSER =
   "Seu navegador ou dispositivo não suporta a visualização 3D. As informações da casa continuam disponíveis.";
-
-const NOT_SHOWN: Record<Exclude<OpenedProject["kind"], "ready">, string> = {
-  incomplete:
-    "Não é possível mostrar a casa sem todas as medidas das paredes e aberturas.",
-  unsupported: "O projeto usa um recurso que a visualização ainda não aceita.",
-  draft: "Ele precisa ser concluído e validado antes de aparecer em 3D.",
-  invalid: "Não é possível mostrar a casa até que eles sejam corrigidos.",
-};
-
-const NOT_SHOWN_TITLE: typeof NOT_SHOWN = {
-  incomplete: "Faltam medidas",
-  unsupported: "Ainda não conseguimos mostrar esta casa",
-  draft: "Este projeto é um rascunho",
-  invalid: "Este projeto tem problemas",
-};
 
 const loadHouse: SceneLoader = () =>
   import("./scene/house-canvas").then((module) => module.HouseCanvas);
 
 /**
  * Visualização de uma casa: cena à esquerda, controles e informações à direita, ou empilhados em telas estreitas.
- * Recebe qualquer dado como projeto, e só o que passa na validação é desenhado (FR-011, FR-165).
+ * Recebe qualquer dado como projeto, e só o que passa na validação é desenhado (FR-011, FR-165). Sem um projeto válido
+ * não há o que controlar nem descrever, e a situação ocupa a largura toda.
  */
 export function HouseViewer({ project }: { project: unknown }) {
   const opened = useMemo(() => openProject(project), [project]);
@@ -53,6 +42,7 @@ export function HouseViewer({ project }: { project: unknown }) {
   const controlsId = `${id}-controls`;
   const descriptionId = `${id}-description`;
   const summaryId = `${id}-summary`;
+  const measurementsId = `${id}-measurements`;
   const house = opened.kind === "ready" ? opened : null;
   const drawable = house?.isEmpty ? null : house;
 
@@ -76,16 +66,21 @@ export function HouseViewer({ project }: { project: unknown }) {
   }
 
   return (
-    <div className="mt-8 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+    <div
+      className={cn(
+        "mt-8 grid items-start gap-6",
+        house && "lg:grid-cols-[minmax(0,1fr)_20rem]",
+      )}
+    >
       <section
         aria-labelledby={titleId}
-        aria-describedby={drawable ? descriptionId : undefined}
+        aria-describedby={hasScene ? descriptionId : undefined}
         className="group/scene flex flex-col overflow-hidden rounded-xl border border-border bg-card shadow-card lg:sticky lg:top-6 lg:min-h-[36rem]"
       >
         <h2 id={titleId} className="sr-only">
           Casa em 3D
         </h2>
-        {drawable ? (
+        {drawable && (
           <>
             <HouseContext
               value={{
@@ -108,9 +103,14 @@ export function HouseViewer({ project }: { project: unknown }) {
               {descriptionOf(drawable, view)}
             </p>
           </>
-        ) : (
-          <NotShown opened={opened} />
         )}
+        {/* Existe antes do aviso, para que leitores de tela anunciem a troca por um projeto que não aparece. */}
+        <div
+          role="status"
+          className={drawable ? undefined : "flex flex-1 flex-col"}
+        >
+          {!drawable && <ProjectStatus opened={opened} />}
+        </div>
       </section>
 
       {house && (
@@ -144,6 +144,14 @@ export function HouseViewer({ project }: { project: unknown }) {
             </h2>
             <HouseSummary {...house} />
           </section>
+
+          <section aria-labelledby={measurementsId} className={PANEL}>
+            <h2 id={measurementsId} className="text-base font-semibold">
+              Medidas
+            </h2>
+            {/* A chave fecha o detalhe ao abrir outra casa (EC-37). */}
+            <MeasurementPanel key={house.project.id} house={house} />
+          </section>
         </div>
       )}
     </div>
@@ -173,20 +181,4 @@ function descriptionOf(
       return `${room}, por dentro, na altura dos olhos. Arraste para olhar em volta.`;
     }
   }
-}
-
-function NotShown({ opened }: { opened: OpenedProject }) {
-  const [title, text] =
-    opened.kind === "ready"
-      ? [
-          "Casa sem paredes",
-          "Este projeto ainda não tem paredes nem ambientes.",
-        ]
-      : [NOT_SHOWN_TITLE[opened.kind], NOT_SHOWN[opened.kind]];
-  return (
-    <div className="flex min-h-[26rem] flex-1 flex-col items-center justify-center gap-2 bg-secondary px-6 text-center">
-      <h3 className="font-semibold">{title}</h3>
-      <p className="max-w-prose text-pretty text-muted-foreground">{text}</p>
-    </div>
-  );
 }

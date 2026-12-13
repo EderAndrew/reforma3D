@@ -15,6 +15,12 @@ export function HouseSummary({ project, analysis }: ReadyHouse) {
       room.available ? room.usableAreaMm2 : null,
     ]),
   );
+  // Uma área que depende de medida não confirmada nunca aparece como confirmada (US-008).
+  const unconfirmed = new Set(
+    analysis.rooms.flatMap((room) =>
+      room.available && !room.isConfirmed ? [room.id] : [],
+    ),
+  );
   const { totalUsableArea } = analysis;
 
   return (
@@ -23,14 +29,26 @@ export function HouseSummary({ project, analysis }: ReadyHouse) {
         {project.name}
       </p>
 
-      <dl className="mt-5 flex items-baseline justify-between gap-4 border-t border-border pt-5">
-        <dt>Área útil</dt>
-        <dd className="font-semibold tabular-nums">
-          {formatArea(
-            totalUsableArea.complete ? totalUsableArea.usableAreaMm2 : null,
-          )}
-        </dd>
+      <dl className="mt-5 flex flex-col gap-2 border-t border-border pt-5">
+        <div className="flex items-baseline justify-between gap-4">
+          <dt>Situação</dt>
+          {/* Só um projeto aprovado na validação chega aqui (FR-161). As medidas têm a própria região. */}
+          <dd className="font-semibold">Projeto válido</dd>
+        </div>
+        <div className="flex items-baseline justify-between gap-4">
+          <dt>Área útil</dt>
+          <dd className="font-semibold tabular-nums">
+            {formatArea(
+              totalUsableArea.complete ? totalUsableArea.usableAreaMm2 : null,
+            )}
+          </dd>
+        </div>
       </dl>
+      {unconfirmed.size > 0 && (
+        <p className="mt-1 text-sm text-pretty text-muted-foreground">
+          Calculada com medidas ainda não confirmadas.
+        </p>
+      )}
 
       <h3 className="mt-5 border-t border-border pt-5 font-semibold">
         {formatRoomCount(project.rooms.length)}
@@ -54,7 +72,14 @@ export function HouseSummary({ project, analysis }: ReadyHouse) {
                   stroke="var(--input)"
                 />
               </svg>
-              <span className="min-w-0 flex-1 wrap-anywhere">{name}</span>
+              <span className="min-w-0 flex-1 wrap-anywhere">
+                {name}
+                {unconfirmed.has(id) && (
+                  <span className="block text-sm text-muted-foreground">
+                    Área não confirmada
+                  </span>
+                )}
+              </span>
               <span className="text-muted-foreground tabular-nums">
                 {formatArea(areas.get(id) ?? null)}
               </span>

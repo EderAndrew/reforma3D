@@ -54,9 +54,11 @@ No ponteiro: arrastar gira (na vista superior, move) e a roda ou a pinça aproxi
 
 `confirmed`, `unconfirmed`, `inconsistent` e `empty` são só os nomes dos textos. Eles vêm de `isEmpty`, `hasInconsistency` e `hasUnconfirmed`, e os textos de `unconfirmed` e `inconsistent` aparecem **juntos** quando a casa tem os dois problemas.
 
-Nas situações com `issues`, a lista mostra as mensagens do Geometry Core, até 10, com a quantidade restante. Cada cota divergente mostra a medida informada, a do desenho e a diferença, em metros.
+Nas situações com `issues`, a lista mostra as mensagens do Geometry Core, até 10, com a quantidade restante. A mesma mensagem aparece uma vez, com a quantidade: "(4 vezes)". Cada cota divergente mostra a medida informada, a do desenho e a diferença, em metros.
 
 Sem 3D no navegador, a região da cena mostra "Seu navegador ou dispositivo não suporta a visualização 3D. As informações da casa continuam disponíveis." As demais regiões continuam iguais.
+
+Quando o projeto não pode ser mostrado, a situação ocupa a largura toda da região "Casa em 3D", e "Controles de visualização", "Sobre a casa" e "Medidas" não aparecem, porque não há dados validados para elas. A casa vazia é um projeto válido e mantém todas as regiões.
 
 ## Nomes na cena
 

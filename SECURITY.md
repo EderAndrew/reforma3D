@@ -1,7 +1,7 @@
 # Segurança
 
 Estado da segurança do Reforma3D: a fundação ([SPEC-001](specs/001-project-foundation/spec.md)), o
-Geometry Core ([SPEC-002](specs/002-geometry-core/spec.md)) e o começo do renderer ([SPEC-003](specs/003-procedural-3d-rendering/spec.md)). Códigos `SEC` sem indicação são da SPEC-001. Este documento descreve os controles que existem
+Geometry Core ([SPEC-002](specs/002-geometry-core/spec.md)) e o renderer ([SPEC-003](specs/003-procedural-3d-rendering/spec.md)). Códigos `SEC` sem indicação são da SPEC-001. Este documento descreve os controles que existem
 hoje e os riscos conhecidos. Ele **não declara conformidade** com OWASP, LGPD ou qualquer outra norma.
 
 ## Como reportar uma vulnerabilidade
@@ -62,7 +62,7 @@ aplicação não coleta dados pessoais, não usa cookies nem analytics e não fa
 
 Plantas são informação privada, e dados malformados podem travar a página ou gerar medidas erradas. A análise de ameaças
 completa está na [R-14](specs/002-geometry-core/research.md#r-14--análise-de-ameaças-sec-009). O pacote já valida,
-grava e lê projetos e rascunhos em JSON. A página de visualização o usa, por enquanto só com uma planta fictícia fixa.
+grava e lê projetos e rascunhos em JSON. A página de visualização o usa, só com plantas fictícias do repositório.
 
 **Já existem** (códigos da SPEC-002):
 
@@ -110,15 +110,28 @@ A análise de ameaças está na [R-14](specs/003-procedural-3d-rendering/researc
 
 **Já existem** (códigos da SPEC-003):
 
-| Controle                                                                                   | Requisito        | Onde                                      |
-| ------------------------------------------------------------------------------------------ | ---------------- | ----------------------------------------- |
-| Todo projeto é validado de novo. O tipo e a marca dos dados não são prova                  | SEC-001          | `packages/renderer/src/open-project.ts`   |
-| Montador de malhas confere até 100.000 triângulos antes de alocar                          | SEC-002          | `packages/renderer/src/mesh/part-mesh.ts` |
-| Número não finito ou triângulo sem área faz a geração falhar inteira, sem malha parcial    | SEC-004          | `packages/renderer/src/mesh/part-mesh.ts` |
-| Sem rede, console, relógio, aleatoriedade ou APIs do navegador e do Node, por lint e tipos | SEC-007, SEC-008 | `packages/config/eslint/renderer.js`      |
-| CSP sem exceção, zero origem externa e zero erro no console com a cena ativa               | SEC-006, SEC-007 | `apps/web/e2e/visualization.spec.ts`      |
+| Controle                                                                                                                  | Requisito | Onde                                                                                                  |
+| ------------------------------------------------------------------------------------------------------------------------- | --------- | ----------------------------------------------------------------------------------------------------- |
+| Todo projeto é validado de novo. O tipo e a marca dos dados não são prova, e nenhum código do objeto recebido é executado | SEC-001   | `packages/renderer/src/open-project.ts`, `tests/hostile-input.test.ts`                                |
+| Até 100.000 triângulos na casa inteira, contados antes de alocar cada malha                                               | SEC-002   | `src/house-scene.ts`, `src/mesh/part-mesh.ts`, `tests/limits.test.ts`                                 |
+| Geração proporcional ao tamanho do projeto, com o pior caso aceito medido                                                 | SEC-003   | `src/mesh/wall-face.test.ts`, [medições](specs/003-procedural-3d-rendering/validation/performance.md) |
+| Número não finito ou triângulo sem área faz a geração falhar inteira. Testado em cada número do projeto e da análise      | SEC-004   | `src/mesh/part-mesh.ts`, `src/house-scene.ts`, `tests/hostile-input.test.ts`                          |
+| Nomes do projeto aparecem só como texto do React, também na cena. Nada é montado como HTML, shader ou endereço            | SEC-005   | `apps/web/features/house-viewer/`, `packages/config/eslint/base.js`                                   |
+| CSP sem exceção nova, com a página em uso                                                                                 | SEC-006   | `apps/web/e2e/security-headers.spec.ts`                                                               |
+| Zero origem externa, e nenhuma gravação ou captura da casa                                                                | SEC-007   | `apps/web/e2e/fixtures.ts`, `packages/config/eslint/renderer.js`                                      |
+| Mensagens sem código, campo ou identificador, e nada da planta no console                                                 | SEC-008   | `apps/web/features/house-viewer/project-status.tsx`, `apps/web/e2e/fixtures.ts`                       |
+| Teto de 2 pixels por ponto, sombra desligável e descarte dos recursos ao trocar de casa                                   | SEC-002   | `apps/web/features/house-viewer/scene/`, `apps/web/e2e/visualization-lifecycle.spec.ts`               |
+| Nenhuma dependência nova no repositório, e nenhum recurso do Drei que baixe arquivos                                      | SEC-010   | [R-15](specs/003-procedural-3d-rendering/research.md#r-15--dependências)                              |
 
-O montador de malhas ainda não é usado pela página: o piso provisório tem dois triângulos fixos. Ele entra com as paredes e os pisos, nas etapas 003.3 e 003.4.
+A [revisão consolidada](specs/003-procedural-3d-rendering/validation/stage-9.md#revisão-de-segurança-t098) conferiu cada ameaça da R-14.
+
+**Riscos residuais**:
+
+- **Geração síncrona**: uma grade válida de 1.000 junções para a página por cerca de 0,5 s. O responsável aceitou, para uma correção separada no Geometry Core.
+- **Dispositivo fraco**: só um Apple M4 foi medido. Um aparelho com pouca GPU pode ficar lento dentro dos limites. A pessoa pode desligar as sombras.
+- **`buildHouseScene` confia no tipo**: deve receber só o que `openProject` aprovou. Com dados forjados, ela falha ou gera só números finitos, mas a casa pode estar errada.
+- **`Proxy` em memória**: o mesmo risco do Geometry Core.
+- **Captura de tela**: quem vê a tela vê a planta, e uma captura só da cena perde os avisos sobre as medidas.
 
 ## Integração contínua
 

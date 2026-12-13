@@ -10,6 +10,7 @@ import {
   type ContextLossHandlers,
 } from "@/components/scene/context-loss-watcher";
 
+import { StatusMessage } from "../project-status";
 import type { Viewpoints } from "../view-state";
 
 import { useShownHouse, type ReadyHouse } from "./house-context";
@@ -25,17 +26,36 @@ import { useSceneMaterials } from "./scene-materials";
 import { TopCamera } from "./top-camera";
 import type { RestartHiding } from "./wall-hiding";
 
+/** A geração acontece uma vez por casa, antes de existir um canvas (FR-134). */
+export function HouseCanvas(contextLoss: ContextLossHandlers) {
+  const { house, viewpoints } = useShownHouse();
+  const drawing = useMemo(
+    () => drawingOf(house, viewpoints),
+    [house, viewpoints],
+  );
+  // O `alert` esconde a descrição da cena, que ensina a mover a câmera.
+  return drawing ? (
+    <DrawnHouse drawing={drawing} contextLoss={contextLoss} />
+  ) : (
+    <div role="alert" className="flex h-full flex-col">
+      <StatusMessage kind="too-complex" />
+    </div>
+  );
+}
+
 /**
  * A casa no modo escolhido, desenhada sob demanda (FR-150). `flat` desliga o tone mapping, para as cores saírem como na
  * paleta, e o teto de 2 pixels por ponto limita o custo em telas densas (FR-151). Cada modo tem a sua câmera, que nasce
  * no início dele: a troca é imediata e não refaz a geometria (FR-117, FR-134).
  */
-export function HouseCanvas(contextLoss: ContextLossHandlers) {
-  const { house, viewpoints, view, camera, onSceneChange } = useShownHouse();
-  const { scene, labels, openingMarks, floorColors, key } = useMemo(
-    () => drawingOf(house, viewpoints),
-    [house, viewpoints],
-  );
+function DrawnHouse({
+  drawing: { scene, labels, openingMarks, floorColors, key },
+  contextLoss,
+}: {
+  drawing: Drawing;
+  contextLoss: ContextLossHandlers;
+}) {
+  const { viewpoints, view, camera, onSceneChange } = useShownHouse();
   const viewpoint = view.roomId ? viewpoints.get(view.roomId) : undefined;
   const materials = useSceneMaterials();
   const labelLayer = useRef<HTMLDivElement>(null);
@@ -96,13 +116,19 @@ export function HouseCanvas(contextLoss: ContextLossHandlers) {
   );
 }
 
+type Drawing = NonNullable<ReturnType<typeof drawingOf>>;
+
 /**
- * Tudo o que a cena mostra de uma casa. Uma falha na geração sobe para o `SceneErrorBoundary`: nunca aparece só parte
+ * Tudo o que a cena mostra de uma casa, ou `null` se ela passa do limite de triângulos, o que não se resolve tentando
+ * de novo (SEC-002). Outra falha na geração sobe para o `SceneErrorBoundary`: nunca aparece só parte
  * da casa (EC-26). A chave nova faz o R3F descartar as geometrias da casa anterior (R-10).
  */
 function drawingOf({ project, analysis }: ReadyHouse, viewpoints: Viewpoints) {
   const result = buildHouseScene(project, analysis);
-  if (!result.ok) throw new Error(result.reason);
+  if (!result.ok) {
+    if (result.reason === "too-complex") return null;
+    throw new Error(result.reason);
+  }
   return {
     scene: result.scene,
     labels: labelPointsOf(project, viewpoints, result.scene),

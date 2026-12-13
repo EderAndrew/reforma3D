@@ -1,6 +1,7 @@
 import type { APIResponse } from "@playwright/test";
 
 import { expect, test } from "./fixtures";
+import { openFixture } from "./verification";
 
 // contracts/security-headers.md (SEC-001–SEC-004, SC-013).
 const STATIC_HEADERS = {
@@ -15,6 +16,7 @@ const STATIC_HEADERS = {
 
 const ROUTES = [
   { path: "/", status: 200 },
+  { path: "/visualizacao", status: 200 },
   { path: "/nao-existe", status: 404 },
 ];
 
@@ -137,4 +139,33 @@ test("a cena 3D renderiza sob a CSP sem nenhuma violação", async ({
 
   // A fixture repete esta verificação ao final, junto com console e rede.
   expect(problems.cspViolations).toEqual([]);
+});
+
+test("a visualização da casa funciona por inteiro sob a CSP, sem nenhuma violação (SPEC-003, SEC-006)", async ({
+  page,
+  problems,
+}) => {
+  const response = await page.goto("/visualizacao");
+  const csp = response?.headers()["content-security-policy"] ?? "";
+  expect(csp).toBe(expectedCsp(nonceOf(csp)));
+
+  const canvas = page
+    .getByRole("region", { name: "Casa em 3D" })
+    .locator("canvas");
+  const mode = (name: string) => page.getByRole("radio", { name });
+  await expect(canvas).toBeVisible({ timeout: 15_000 });
+  for (const name of ["Vista superior", "Visão interna", "Visão 3D"]) {
+    await mode(name).click();
+    await expect(mode(name)).toBeChecked();
+  }
+  await page.getByRole("switch", { name: "Sombras" }).click();
+  await page.getByRole("button", { name: "Restaurar câmera" }).click();
+  await openFixture(page, "G1: parede de comprimento zero");
+  await expect(canvas).toHaveCount(0);
+  await openFixture(page, "I: Medida diferente do desenho");
+  await expect(canvas).toBeVisible();
+
+  // A fixture repete esta verificação ao final, junto com console e rede.
+  expect(problems.cspViolations).toEqual([]);
+  expect(problems.crossOriginRequests).toEqual([]);
 });

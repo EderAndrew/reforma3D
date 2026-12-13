@@ -1,6 +1,6 @@
 # Quickstart: validação da SPEC-003
 
-Roteiro para comprovar a entrega. Detalhes nos [contratos](contracts/) e no [modelo de dados](data-model.md). Nada foi executado ainda: o resultado de cada item vai para `validation/`.
+Roteiro para comprovar a entrega. Detalhes nos [contratos](contracts/) e no [modelo de dados](data-model.md). O resultado de cada item está em [`validation/stage-9.md`](validation/stage-9.md).
 
 **Pré-requisitos**: Node 26 (`nvm use`), `pnpm install`, porta 3000 livre e um navegador com GPU para V6 a V9.
 

@@ -1,7 +1,13 @@
 import type { Page } from "@playwright/test";
 
 import { expect, test } from "./fixtures";
-import { draws, instrumentWebGL, readProbe, waitForIdle } from "./webgl-probe";
+import {
+  draws,
+  instrumentWebGL,
+  readProbe,
+  waitForIdle,
+  imageOfScene,
+} from "./webgl-probe";
 
 /**
  * Casa de referência em `/visualizacao` (SPEC-003, etapa 003.6, FR-175, SEC-006, SEC-007). A fixture `problems` reprova,
@@ -139,7 +145,7 @@ test.describe("visualização da casa", () => {
     page,
   }) => {
     const { canvas } = await openHouse(page);
-    const before = await canvas.screenshot();
+    const before = await imageOfScene(canvas);
     const restored = await page.evaluate(async () => {
       const gl = document.querySelector("canvas")?.getContext("webgl2");
       const extension = gl?.getExtension("WEBGL_lose_context");
@@ -152,7 +158,7 @@ test.describe("visualização da casa", () => {
     });
     expect(restored).toBe(true);
     await waitForIdle(page);
-    expect((await canvas.screenshot()).equals(before)).toBe(true);
+    expect((await imageOfScene(canvas)).equals(before)).toBe(true);
   });
 
   test("a CSP de produção vale sem exceção nova", async ({ page }) => {

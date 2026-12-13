@@ -1,7 +1,12 @@
 import type { Page } from "@playwright/test";
 
 import { expect, test } from "./fixtures";
-import { draws, instrumentWebGL, waitForIdle } from "./webgl-probe";
+import {
+  draws,
+  instrumentWebGL,
+  waitForIdle,
+  imageOfScene,
+} from "./webgl-probe";
 
 /**
  * Ocultação das paredes da frente e sombras em `/visualizacao` (SPEC-003, US-007, SC-012). Que paredes somem em cada
@@ -24,7 +29,7 @@ const press = (page: Page, name: string) =>
 
 async function imageOf(page: Page) {
   await waitForIdle(page);
-  return canvas(page).screenshot();
+  return imageOfScene(canvas(page));
 }
 
 /** Quantos pixels da cena têm a cor da moldura, que só portas e janelas têm. */

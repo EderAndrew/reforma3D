@@ -1,8 +1,7 @@
-import { referenceHouse } from "@repo/geometry/fixtures/reference-house";
 import type { Metadata } from "next";
 
 import { Reforma3DLogo } from "@/components/brand/reforma3d-logo";
-import { HouseViewer } from "@/features/house-viewer/house-viewer";
+import { VerificationViewer } from "@/features/house-viewer/verification/verification-viewer";
 
 export const metadata: Metadata = {
   title: "Visualização da casa · Reforma3D",
@@ -10,8 +9,8 @@ export const metadata: Metadata = {
 };
 
 /**
- * Página de visualização (SPEC-003, contracts/ui-visualization.md). Continua Server Component: só `HouseViewer`, que
- * recebe o projeto por propriedade, é de cliente (FR-165). Os avisos chegam na etapa 003.8.
+ * Página de visualização (SPEC-003, contracts/ui-visualization.md). Continua Server Component: só a visualização é de
+ * cliente.
  */
 export default function VisualizationPage() {
   return (
@@ -27,8 +26,8 @@ export default function VisualizationPage() {
           Visualização da casa
         </h1>
 
-        {/* Casa fixa, temporária: a escolha de projeto chega na etapa 003.8. */}
-        <HouseViewer project={referenceHouse.project} />
+        {/* Temporário: escolhe uma das casas de teste e a entrega a `HouseViewer` por propriedade (FR-165). */}
+        <VerificationViewer />
       </main>
     </>
   );
