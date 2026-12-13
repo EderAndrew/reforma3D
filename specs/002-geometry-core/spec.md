@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-12
 
-**Status**: Draft
+**Status**: Aprovada e concluída em 2026-12-13
 
 **Input**: User description: "SPEC-002 — Geometry Core: criar um núcleo geométrico independente, determinístico, seguro e testável, capaz de representar uma residência de um pavimento por dados estruturados, calcular comprimentos, perímetros, áreas e superfícies de paredes, identificar inconsistências e serializar projetos. O resultado é uma biblioteca de domínio com testes e plantas de referência, sem editor visual nem renderização." (descrição completa, seções 1–42, fornecida via `/speckit-specify`)
 
