@@ -177,6 +177,18 @@ vetada para antecipar cálculos (FR-085).
 | Todas as faces do contorno consumidas pela espessura, ou área até o mínimo | `room.degenerate`, sem repetir `wall.body_overlap` para as mesmas paredes                 |
 | Contorno que se cruza                                                      | `wall.body_overlap`, e o ambiente fica sem medida                                         |
 
+**Aberto ou com diferença**: nos dois casos falta ou sobra alguma face. É `room.boundary_mismatch` quando todas as paredes de
+um contorno foram citadas, mesmo com lados trocados, ou quando todas as faces citadas já dão para espaços fechados. Nos
+demais casos, é `room.boundary_open`. Também é aberto o ambiente em que só faltam faces que outro ambiente declara: os dois
+estão ligados, sem limite entre eles.
+
+**Erros das paredes**: um ambiente que cita uma parede com erro fica sem medida e aponta a causa, sem erro próprio. Por isso,
+a ponta que para dentro do corpo de outra parede gera só `junction.misaligned`, que já traz a distância (EC-13). Um erro de
+comprimento ou de espessura impede a planta inteira. Um erro de altura não altera áreas.
+
+**Sem espaço**: o contorno continua reconhecido pelos eixos, mesmo quando a espessura consome as faces. Ele é
+`room.degenerate` também quando só parte delas some, mas não sobra área.
+
 **Divisória**: não precisa de regra própria. O contorno passa pelas duas faces e pela ponta. O ambiente declara
 `left` e `right` da mesma parede.
 

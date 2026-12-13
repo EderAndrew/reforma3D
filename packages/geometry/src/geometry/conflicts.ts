@@ -1,5 +1,13 @@
 import { createIssue, type Issue, type IssueCode } from "../issues.ts";
 
+/** Paredes citadas em um erro registrado por `WallConflicts`. */
+export function wallsIn({ entityId, details }: Issue): string[] {
+  const { wallIds = [], otherWallId } = details;
+  return [entityId, otherWallId, wallIds]
+    .flat()
+    .filter((id) => typeof id === "string");
+}
+
 /**
  * Problemas entre paredes. Duas paredes têm só um erro entre si, o primeiro registrado: os seguintes
  * seriam consequência dele. Uso interno.

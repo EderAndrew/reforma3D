@@ -131,22 +131,22 @@ description: "Task list for SPEC-002 — Geometry Core"
 
 ### Modelo e dados
 
-- [ ] T035 [US3] Escrever o teste em `packages/geometry/src/project/schema.test.ts` e depois acrescentar a `packages/geometry/src/project/schema.ts` o ambiente, citando `data-model.md`: `Ambiente.id`, `Ambiente.name` e `Ambiente.walls` (FR-060, D-06)
-- [ ] T036 [US3] Acrescentar os ambientes às Fixtures A a D em `packages/geometry/src/fixtures/rooms.ts`, com as faces que limitam cada um (FR-060, FR-130)
+- [x] T035 [US3] Escrever o teste em `packages/geometry/src/project/schema.test.ts` e depois acrescentar a `packages/geometry/src/project/schema.ts` o ambiente, citando `data-model.md`: `Ambiente.id`, `Ambiente.name` e `Ambiente.walls` (FR-060, D-06)
+- [x] T036 [US3] Acrescentar os ambientes às Fixtures A a D em `packages/geometry/src/fixtures/rooms.ts`, com as faces que limitam cada um (FR-060, FR-130)
 
 ### Tests
 
-- [ ] T037 [P] [US3] Escrever testes em `packages/geometry/src/geometry/rooms.test.ts` com as Fixtures A, C e D: área, perímetro, polígono anti-horário, pontos internos, externos e no limite (FR-060 a FR-062, FR-081)
-- [ ] T038 [P] [US4] Escrever testes em `packages/geometry/src/geometry/shared-walls.test.ts` com a Fixture B: identidade única, um ambiente em cada lado, um lado com vários ambientes e inversão da parede compartilhada (FR-052, EC-14, SC-005)
-- [ ] T039 [P] [US4] Escrever testes em `packages/geometry/src/project/reverse-wall.test.ts`: troca de pontos e lados sem alterar a entrada nem as medidas (EC-14, FR-121)
-- [ ] T040 [P] [US3] Escrever testes em `packages/geometry/src/geometry/rooms-invalid.test.ts`: ambiente aberto com distância, referências que faltam ou sobram, contorno ambíguo, sobreposição, área nula, EC-13, EC-19 e EC-22, com `room.degenerate`. Nenhum pode devolver área (FR-063, FR-064, FR-069)
+- [x] T037 [P] [US3] Escrever testes em `packages/geometry/src/geometry/rooms.test.ts` com as Fixtures A, C e D: área, perímetro, polígono anti-horário, pontos internos, externos e no limite (FR-060 a FR-062, FR-081)
+- [x] T038 [P] [US4] Escrever testes em `packages/geometry/src/geometry/shared-walls.test.ts` com a Fixture B: identidade única, um ambiente em cada lado, um lado com vários ambientes e inversão da parede compartilhada (FR-052, EC-14, SC-005)
+- [x] T039 [P] [US4] Escrever testes em `packages/geometry/src/project/reverse-wall.test.ts`: troca de pontos e lados sem alterar a entrada nem as medidas (EC-14, FR-121)
+- [x] T040 [P] [US3] Escrever testes em `packages/geometry/src/geometry/rooms-invalid.test.ts`: ambiente aberto com distância, referências que faltam ou sobram, contorno ambíguo, sobreposição, área nula, EC-13, EC-19 e EC-22, com `room.degenerate`. Nenhum pode devolver área (FR-063, FR-064, FR-069)
 
 ### Implementation
 
-- [ ] T041 [US3] Implementar `packages/geometry/src/geometry/rooms.ts`: correspondência entre faces declaradas e contornos, com os erros da R-06 (FR-060 a FR-065)
-- [ ] T042 [US4] Implementar em `packages/geometry/src/geometry/walls.ts` a ligação de cada trecho de face com o ambiente ou o exterior (FR-052)
-- [ ] T043 [US4] Implementar `packages/geometry/src/project/reverse-wall.ts`: troca de pontos e lados (EC-14, FR-121)
-- [ ] T044 [US3] Criar `packages/geometry/src/measurement/analyze.ts` com a primeira versão de `analyzeProject`: paredes, ambientes e limites espaciais, em um só percurso (FR-002, FR-044, FR-064)
+- [x] T041 [US3] Implementar `packages/geometry/src/geometry/rooms.ts`: correspondência entre faces declaradas e contornos, com os erros da R-06 (FR-060 a FR-065)
+- [x] T042 [US4] Implementar em `packages/geometry/src/geometry/walls.ts` a ligação de cada trecho de face com o ambiente ou o exterior (FR-052)
+- [x] T043 [US4] Implementar `packages/geometry/src/project/reverse-wall.ts`: troca de pontos e lados (EC-14, FR-121)
+- [x] T044 [US3] Criar `packages/geometry/src/measurement/analyze.ts` com a primeira versão de `analyzeProject`: paredes, ambientes e limites espaciais, em um só percurso (FR-002, FR-044, FR-064)
 
 **Checkpoint 3a**: Fixtures A a D aprovadas. A parte 3b só começa depois disso.
 

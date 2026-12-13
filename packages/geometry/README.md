@@ -4,9 +4,9 @@ Núcleo geométrico do Reforma3D. Calcula comprimentos, áreas e relações a pa
 navegador ou servidor. É a única fonte das medidas do produto
 ([SPEC-002](../../specs/002-geometry-core/spec.md)).
 
-**Estado atual**: base matemática (etapa 002.1) e modelo de paredes e junções (etapa 002.2). O cálculo das paredes ainda é
-interno. Ele será público com a análise do projeto. Ambientes, aberturas, cotas, validação completa e leitura de projetos
-ainda não existem.
+**Estado atual**: base matemática (etapa 002.1), paredes e junções (002.2) e ambientes delimitados só por paredes (002.3, parte
+3a). A análise do projeto, `analyzeProject`, ainda é interna. Ela será pública quando recusar paredes isoladas dentro de um
+ambiente (parte 3b). Limites virtuais, aberturas, cotas, validação completa e leitura de projetos ainda não existem.
 
 ## Responsabilidades
 
@@ -50,7 +50,8 @@ if (area.ok) {
 | `/relations`      | Relação entre dois segmentos e entre ponto e polígono                                 |
 | `/issues`         | `Result`, `Issue` e os códigos de erro                                                |
 | `/limits`         | Limites de segurança e tolerâncias                                                    |
-| `/project`        | Tipos do modelo: `Project`, `Draft`, `Wall`, `Measurement`                            |
+| `/project`        | Tipos do modelo: `Project`, `Draft`, `Wall`, `Room`, `WallFace`, `Measurement`        |
+| `/reverse-wall`   | Inverter o sentido de uma parede sem mudar a casa                                     |
 | `/fixtures/rooms` | Ambientes fictícios de referência, com resultados calculados à mão                    |
 
 Toda função confere a entrada e devolve `Result`: `{ ok: true, value }` ou `{ ok: false, issues, truncated }`. Nenhuma
@@ -95,6 +96,32 @@ Decisões na [ADR-0005](../../docs/adr/0005-paredes-juncoes-e-ambientes.md).
 
 Paredes que só se encostam são aceitas. Nada é corrigido em silêncio: as coordenadas informadas não mudam.
 
+## Modelo de ambientes
+
+O ambiente guarda só o nome e o **conjunto de faces** que o limitam, em qualquer ordem. Não guarda polígono nem área: eles são
+derivados das paredes, e mover uma parede atualiza o ambiente ou gera erro.
+
+```ts
+{ id: "bedroom", name: "Quarto", walls: [{ wallId: "south", side: "left" } /* … */] }
+```
+
+- **Válido**: exatamente um contorno fechado tem essas faces. Uma face a menos ou a mais é erro.
+- **Parede compartilhada**: existe uma vez. Um ambiente cita `left`, e o outro, `right`. O mesmo lado pode dar para vários
+  ambientes.
+- **Inverter uma parede**: use `reverseWall`, que troca os pontos e também os lados citados.
+- **Nada é criado sozinho**: um espaço fechado sem ambiente declarado fica marcado como não atribuído.
+
+| Situação                                              | Erro                                                            |
+| ----------------------------------------------------- | --------------------------------------------------------------- |
+| As faces não fecham um espaço                         | `room.boundary_open`, com a distância da ponta solta, quando há |
+| Faltam ou sobram faces, ou há lados trocados          | `room.boundary_mismatch`, com as duas listas, como `left:west`  |
+| Mais de um contorno com as mesmas faces               | `room.boundary_ambiguous`                                       |
+| Dois ambientes no mesmo contorno                      | `room.overlap`                                                  |
+| Área de até 100 cm², ou paredes que consomem o espaço | `room.degenerate`                                               |
+| Parede inexistente                                    | `reference.not_found`                                           |
+
+Um ambiente com erro não tem área nem perímetro: traz as causas, inclusive quando o erro é de uma parede.
+
 ## Tolerâncias
 
 Cada uma tem um só uso. Não reaproveite em outra finalidade.
@@ -107,8 +134,8 @@ Cada uma tem um só uso. Não reaproveite em outra finalidade.
 | `MIN_SHARED_STRETCH_MM`             | 10 mm      | Separar sobreposição de canto, quando não há paralelismo |
 | `MIN_JUNCTION_ANGLE_RAD`            | 15°        | Menor ângulo entre paredes vizinhas                      |
 | `MAX_CORNER_DISTANCE_RATIO`         | 4          | Distância do canto, em espessuras da parede mais grossa  |
-| `MIN_ROOM_AREA_MM2`                 | 10.000 mm² | Ambiente sem área. Ainda sem uso                         |
-| `AREA_EPSILON_MM2`                  | 1 mm²      | Comparar áreas. Ainda sem uso                            |
+| `MIN_ROOM_AREA_MM2`                 | 10.000 mm² | Ambiente sem área                                        |
+| `AREA_EPSILON_MM2`                  | 1 mm²      | Comparar áreas                                           |
 | `DIMENSION_DIVERGENCE_TOLERANCE_MM` | 10 mm      | Classificar cotas. Não vale para móveis. Ainda sem uso   |
 
 Dois pontos a até 1 mm são o mesmo ponto. Um segmento desse tamanho não tem direção, e a operação devolve
@@ -122,12 +149,14 @@ Dois pontos a até 1 mm são o mesmo ponto. Um segmento desse tamanho não tem d
 | `boundsOf`                                                     | O(n)                                   |
 | Polígonos e `classifyPointInPolygon`, com a validação incluída | O(n²), até 1.000 vértices              |
 | Faces e junções de todas as paredes                            | O(n²), até 200 paredes e 1.000 junções |
+| Ambientes                                                      | O(ambientes × faces dos contornos)     |
 
 Cada função de polígono valida de novo, porque pode receber qualquer dado. Os limites protegem contra entradas
 abusivas e **não** prometem desempenho. As medições formais entram nas etapas 002.5 e 002.9.
 
 ## Limitações
 
+- Uma parede isolada dentro de um ambiente ainda não é recusada, e a área não a desconta. Entra na parte 3b da 002.3.
 - Só polígonos simples, com lados retos e sem vazios.
 - Coordenadas de até 100 m da origem, em cada eixo.
 - Duas paredes seguidas, de espessuras diferentes, só se alinham pelo eixo, e não por uma das faces.
@@ -142,7 +171,10 @@ math/planar, math/checks       fórmulas e verificações internas, fora da inte
 math/primitives, math/relations
 project/schema, project/types  formato do projeto, com Zod, e os tipos derivados dele
 geometry/junctions, contours   encontros e percurso das faces
-geometry/walls, conflicts      regras de cada parede e erros entre paredes
+geometry/walls, conflicts      regras de cada parede, ligação das faces com os ambientes e erros entre paredes
+geometry/rooms                 correspondência entre ambientes e contornos
+project/reverse-wall           inversão de uma parede
+measurement/analyze            tudo o que é derivado do projeto
 fixtures/                      ambientes de referência
 ```
 

@@ -16,6 +16,7 @@
     "./primitives": "./src/math/primitives.ts",
     "./project": "./src/project/types.ts",
     "./relations": "./src/math/relations.ts",
+    "./reverse-wall": "./src/project/reverse-wall.ts",
     "./shapes": "./src/math/shapes.ts",
     "./units": "./src/units.ts"
   },

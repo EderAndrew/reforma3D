@@ -24,8 +24,13 @@ export type Draft = DeepReadonly<
 
 export type Wall = Project["walls"][number];
 
+export type Room = Project["rooms"][number];
+
 /** Medida de entrada com valor, origem e confirmação. Comprimentos em milímetros. */
 export type Measurement = Wall["thickness"];
 
 /** Olhando do início para o fim da parede (ADR-0005). */
 export type WallSide = "left" | "right";
+
+/** Um lado de uma parede, como o ambiente o cita. */
+export type WallFace = Room["walls"][number];

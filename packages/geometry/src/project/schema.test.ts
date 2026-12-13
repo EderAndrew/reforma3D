@@ -2,8 +2,10 @@ import { describe, expect, expectTypeOf, it } from "vitest";
 import type { IssueCode } from "../issues.ts";
 import {
   MAX_COORDINATE_MM,
+  MAX_FACES_PER_ROOM,
   MAX_ID_LENGTH,
   MAX_NAME_LENGTH,
+  MAX_ROOMS,
 } from "../limits.ts";
 import { parseProjectDocument } from "./schema.ts";
 import type { Draft, Project } from "./types.ts";
@@ -25,6 +27,13 @@ const wall = (changes: object = {}) => ({
   ...changes,
 });
 
+const room = (changes: object = {}) => ({
+  id: "r1",
+  name: "Sala",
+  walls: [{ wallId: "w1", side: "left" }],
+  ...changes,
+});
+
 const project = (changes: object = {}) => ({
   schemaVersion: 1,
   kind: "project",
@@ -32,6 +41,7 @@ const project = (changes: object = {}) => ({
   name: "Casa de exemplo",
   unit: "mm",
   walls: [] as unknown[],
+  rooms: [] as unknown[],
   ...changes,
 });
 
@@ -64,7 +74,7 @@ describe("projeto", () => {
     expect(parseProjectDocument(input)).toEqual({ ok: true, value: input });
   });
 
-  it.each(["schemaVersion", "kind", "id", "name", "unit", "walls"])(
+  it.each(["schemaVersion", "kind", "id", "name", "unit", "walls", "rooms"])(
     "exige %s",
     (field) => {
       const input: Record<string, unknown> = project();
@@ -186,6 +196,114 @@ describe("medidas", () => {
     expect(withThickness({ value: 1, source: "user" })).toEqual([
       ["schema.missing_field", "walls[0].thickness.status"],
     ]);
+  });
+});
+
+describe("ambientes (FR-060)", () => {
+  const withRoom = (changes: object) =>
+    problems(project({ rooms: [room(changes)] }));
+
+  it("guardam só as faces que os limitam, inclusive as duas da mesma parede", () => {
+    const walls = [
+      { wallId: "w1", side: "left" },
+      { wallId: "w1", side: "right" },
+    ];
+    const input = project({ rooms: [room({ walls })] });
+    expect(parseProjectDocument(input)).toEqual({ ok: true, value: input });
+  });
+
+  it.each(["polygon", "area", "perimeter", "virtualBoundaries"])(
+    "recusam o campo %s, que é derivado ou fica em outro lugar",
+    (field) => {
+      expect(withRoom({ [field]: [] })).toEqual([
+        ["schema.unexpected_field", `rooms[0].${field}`],
+      ]);
+    },
+  );
+
+  it.each([
+    [{ id: "" }, "schema.invalid_value", "rooms[0].id"],
+    [{ name: "" }, "schema.invalid_value", "rooms[0].name"],
+    [
+      { name: "a".repeat(MAX_NAME_LENGTH + 1) },
+      "limit.exceeded",
+      "rooms[0].name",
+    ],
+    [{ walls: undefined }, "schema.missing_field", "rooms[0].walls"],
+    [
+      { walls: [{ wallId: "w1", side: "inside" }] },
+      "schema.invalid_value",
+      "rooms[0].walls[0].side",
+    ],
+    [
+      { walls: [{ side: "left" }] },
+      "schema.missing_field",
+      "rooms[0].walls[0].wallId",
+    ],
+  ])("recusam %j", (changes, code, field) => {
+    expect(withRoom(changes)).toEqual([[code, field]]);
+  });
+
+  it("recusam a mesma face duas vezes, com todas as ocorrências", () => {
+    const face = { wallId: "w1", side: "left" };
+    const walls = [face, { wallId: "w2", side: "left" }, { ...face }];
+    expect(
+      parseProjectDocument(project({ rooms: [room({ walls })] })),
+    ).toMatchObject({
+      ok: false,
+      issues: [
+        {
+          code: "schema.invalid_value",
+          entity: "room",
+          entityId: "r1",
+          field: "rooms[0].walls[2]",
+          details: { fields: ["rooms[0].walls[0]", "rooms[0].walls[2]"] },
+        },
+      ],
+    });
+  });
+
+  it("têm limites de quantidade e de faces (SEC-002)", () => {
+    const rooms = (count: number) =>
+      Array.from({ length: count }, (_, index) =>
+        room({ id: `r${String(index)}` }),
+      );
+    expect(problems(project({ rooms: rooms(MAX_ROOMS) }))).toEqual([]);
+    expect(problems(project({ rooms: rooms(MAX_ROOMS + 1) }))).toEqual([
+      ["limit.exceeded", "rooms"],
+    ]);
+
+    const faces = (count: number) =>
+      Array.from({ length: count }, (_, index) => ({
+        wallId: `w${String(index)}`,
+        side: "left",
+      }));
+    expect(withRoom({ walls: faces(MAX_FACES_PER_ROOM) })).toEqual([]);
+    expect(withRoom({ walls: faces(MAX_FACES_PER_ROOM + 1) })).toEqual([
+      ["limit.exceeded", "rooms[0].walls"],
+    ]);
+  });
+
+  it("o identificador é único entre os ambientes, e não no projeto todo", () => {
+    expect(
+      problems(project({ walls: [wall()], rooms: [room({ id: "w1" })] })),
+    ).toEqual([]);
+    expect(
+      parseProjectDocument(
+        project({ walls: [wall(), wall()], rooms: [room(), room()] }),
+      ),
+    ).toMatchObject({
+      ok: false,
+      issues: [
+        { code: "entity.duplicate_id", entity: "wall", entityId: "w1" },
+        {
+          code: "entity.duplicate_id",
+          entity: "room",
+          entityId: "r1",
+          details: { fields: ["rooms[0].id", "rooms[1].id"] },
+        },
+      ],
+    });
   });
 });
 

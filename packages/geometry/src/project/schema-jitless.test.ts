@@ -31,6 +31,7 @@ it("o schema não gera código dinamicamente", () => {
     name: "p",
     unit: "mm",
     walls: [],
+    rooms: [],
   };
   expect(parseProjectDocument(input).ok).toBe(true);
   expect(parseProjectDocument({ ...input, extra: 1 }).ok).toBe(false);

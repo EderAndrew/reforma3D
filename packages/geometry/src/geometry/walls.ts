@@ -11,6 +11,7 @@ import {
 import { distanceBetween } from "../math/planar.ts";
 import type { Bounds, Segment } from "../math/shapes.ts";
 import type { Wall } from "../project/types.ts";
+import type { Contour, ContourEdge } from "./contours.ts";
 
 /** Regras de cada parede, sem comparar paredes entre si. Uso interno. */
 
@@ -91,6 +92,57 @@ function checkLength(wall: Wall): Issue[] {
       details: { lengthMm, minimumMm: MIN_WALL_LENGTH_MM },
     }),
   ];
+}
+
+/** Para onde um trecho dá. `unassigned` é um espaço fechado que nenhum ambiente declara. */
+export type Space =
+  | { readonly kind: "room"; readonly roomId: string }
+  | { readonly kind: "exterior" }
+  | { readonly kind: "unassigned" };
+
+type Linked<Edge> = Edge & {
+  readonly space: Space;
+  /** Falso se o contorno passa por uma parede com erro: o comprimento não vale. */
+  readonly isReliable: boolean;
+};
+export type LinkedFace = Linked<Extract<ContourEdge, { kind: "face" }>>;
+export type LinkedFreeEnd = Linked<Extract<ContourEdge, { kind: "free-end" }>>;
+
+export interface WallFaces {
+  readonly faces: readonly LinkedFace[];
+  readonly freeEnds: readonly LinkedFreeEnd[];
+}
+
+/** Trechos de cada parede. Um lado pode dar para mais de um ambiente (FR-052). */
+export function linkFaces(
+  contours: readonly Contour[],
+  rooms: readonly {
+    readonly roomId: string;
+    readonly contour: Contour | null;
+  }[],
+): ReadonlyMap<string, WallFaces> {
+  const roomIds = new Map(
+    rooms.map(({ roomId, contour }) => [contour, roomId]),
+  );
+  const linked = new Map<
+    string,
+    { faces: LinkedFace[]; freeEnds: LinkedFreeEnd[] }
+  >();
+  for (const contour of contours) {
+    const roomId = roomIds.get(contour);
+    const { isReliable, isInner } = contour;
+    const space: Space =
+      roomId === undefined
+        ? { kind: isInner ? "unassigned" : "exterior" }
+        : { kind: "room", roomId };
+    for (const edge of contour.edges) {
+      const wall = linked.get(edge.wallId) ?? { faces: [], freeEnds: [] };
+      linked.set(edge.wallId, wall);
+      if (edge.kind === "face") wall.faces.push({ ...edge, space, isReliable });
+      else wall.freeEnds.push({ ...edge, space, isReliable });
+    }
+  }
+  return linked;
 }
 
 export interface SpatialBounds extends Bounds {

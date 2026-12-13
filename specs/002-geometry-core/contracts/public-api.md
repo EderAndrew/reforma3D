@@ -25,8 +25,11 @@ Cada subcaminho aponta para **um só arquivo**, que define todos os seus símbol
 `createIssue`, `collectIssues` e `failure` ficam no mesmo arquivo, mas são de uso interno do pacote.
 
 `/project` começa na 002.2 com `Project`, `Draft`, `Wall`, `WallSide` e `Measurement`. Os demais tipos entram com as suas
-etapas. `/fixtures/rooms` traz `rectangularRoom`, `adjacentRooms`, `lShapedRoom` e `diagonalRoom`, cada uma com `project` e
+etapas. `Room` e `WallFace` entraram na 002.3. `/fixtures/rooms` traz `rectangularRoom`, `adjacentRooms`, `lShapedRoom` e `diagonalRoom`, cada uma com `project` e
 `expected`.
+
+`/analysis` só entra em `exports` no fim da 002.3 (parte 3b). Até lá, uma parede isolada dentro de um ambiente ainda não é
+recusada, e a área dele sairia errada. `reverseWall(project, wallId)` devolve `Result<Project>`.
 
 As funções de `/units`, `/primitives` e `/relations` conferem a entrada e devolvem `Result`. `distance` é também o
 comprimento de um segmento. `boundsOf` devolve `null` sem pontos.
@@ -52,7 +55,7 @@ Faz o percurso uma só vez e devolve tudo o que é derivado:
 | Campo                    | Conteúdo                                                                                                            |
 | ------------------------ | ------------------------------------------------------------------------------------------------------------------- |
 | `issues`, `truncated`    | Inconsistências semânticas, referenciais, geométricas e dimensionais                                                |
-| `bounds`                 | Retângulo envolvente, alturas mínima e máxima. `null` sem paredes                                                   |
+| `bounds`                 | Retângulo envolvente, alturas mínima e máxima. `null` sem paredes ou com erro que impeça o cálculo                  |
 | `walls[]`                | `referenceLengthMm`, trechos de face, extremidades livres e junções                                                 |
 | `surfaces[]`             | Trecho ou extremidade: parede, lado, ambiente ou exterior, comprimento efetivo, áreas bruta, de aberturas e líquida |
 | `rooms[]`                | Polígono, `usableAreaMm2`, perímetro total, com parede e virtual, e confirmação                                     |
@@ -61,6 +64,10 @@ Faz o percurso uma só vez e devolve tudo o que é derivado:
 | `totalUsableArea`        | Valor, `complete` e ambientes que ficaram de fora                                                                   |
 | `dimensions[]`           | Declarada, calculada, divergência com sinal e absoluta, classificação, confirmação e conflito                       |
 | `dimensionallyConfirmed` | `true` só com todas as entradas e cotas confirmadas, sem divergência nem conflito                                   |
+
+Cada item de `walls` e `rooms` tem `id` e `available`. Com `available: false`, há `causes` no lugar das medidas. Cada trecho de
+face traz `space`, com `kind` igual a `room` (e `roomId`), `exterior` ou `unassigned`, que é um espaço fechado sem ambiente
+declarado. Traz também `isReliable`, falso quando o contorno passa por uma parede com erro.
 
 Em um rascunho, só os ambientes sem inconsistência têm medidas. Nenhum campo se chama "área construída".
 

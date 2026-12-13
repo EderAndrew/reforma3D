@@ -1,5 +1,5 @@
 import type { Point } from "../math/shapes.ts";
-import type { Project, Wall } from "../project/types.ts";
+import type { Project, Room, Wall, WallSide } from "../project/types.ts";
 
 /** Montagem das fixtures. Uso interno: não faz parte da interface pública. */
 
@@ -21,10 +21,25 @@ export const buildWall = (
   baseElevation: confirmed(0),
 });
 
+/** Ambiente limitado pelas faces indicadas, agrupadas por lado. */
+export const buildRoom = (
+  id: string,
+  name: string,
+  { left = [], right = [] }: Partial<Record<WallSide, readonly string[]>>,
+): Room => ({
+  id,
+  name,
+  walls: [
+    ...left.map((wallId) => ({ wallId, side: "left" as const })),
+    ...right.map((wallId) => ({ wallId, side: "right" as const })),
+  ],
+});
+
 export const buildProject = (
   id: string,
   name: string,
   walls: readonly Wall[],
+  rooms: readonly Room[] = [],
 ): Project => ({
   schemaVersion: 1,
   kind: "project",
@@ -32,6 +47,7 @@ export const buildProject = (
   name,
   unit: "mm",
   walls,
+  rooms,
 });
 
 const toPoint = ([x, y]: readonly [x: number, y: number]): Point => ({ x, y });

@@ -9,8 +9,10 @@ import {
 } from "../issues.ts";
 import {
   MAX_COORDINATE_MM,
+  MAX_FACES_PER_ROOM,
   MAX_ID_LENGTH,
   MAX_NAME_LENGTH,
+  MAX_ROOMS,
   MAX_WALLS,
 } from "../limits.ts";
 
@@ -25,6 +27,7 @@ import {
 z.config({ jitless: true });
 
 const Id = z.string().min(1).max(MAX_ID_LENGTH);
+const Name = z.string().min(1).max(MAX_NAME_LENGTH);
 const Coordinate = z.number().min(-MAX_COORDINATE_MM).max(MAX_COORDINATE_MM);
 const Position = z.strictObject({ x: Coordinate, y: Coordinate });
 
@@ -52,13 +55,23 @@ const WallSchema = z.strictObject({
   baseElevation: measurementOf(z.number()),
 });
 
+/** Sem polígono: o limite é derivado das faces citadas, que são um conjunto sem ordem (FR-060). */
+const RoomSchema = z.strictObject({
+  id: Id,
+  name: Name,
+  walls: z
+    .array(z.strictObject({ wallId: Id, side: z.enum(["left", "right"]) }))
+    .max(MAX_FACES_PER_ROOM),
+});
+
 const ProjectSchema = z.strictObject({
   schemaVersion: z.literal(1),
   kind: z.literal("project"),
   id: Id,
-  name: z.string().min(1).max(MAX_NAME_LENGTH),
+  name: Name,
   unit: z.literal("mm"),
   walls: z.array(WallSchema).max(MAX_WALLS),
+  rooms: z.array(RoomSchema).max(MAX_ROOMS),
 });
 
 /** Projeto com a forma certa, mas ainda não validado. */
@@ -71,13 +84,18 @@ export function parseProjectDocument(input: unknown): Result<ProjectDocument> {
     return failure(
       result.error.issues.flatMap((issue) => toIssues(issue, input)),
     );
-  const duplicates = findDuplicateIds("walls", result.data.walls);
-  if (duplicates.length > 0) return failure(duplicates);
+  const { walls, rooms } = result.data;
+  const repeated = [
+    ...findDuplicateIds("walls", walls),
+    ...findDuplicateIds("rooms", rooms),
+    ...rooms.flatMap(findRepeatedFaces),
+  ];
+  if (repeated.length > 0) return failure(repeated);
   return { ok: true, value: result.data };
 }
 
 /** Coleção do documento → tipo de entidade usado nos erros. */
-const COLLECTIONS = { walls: "wall" } as const satisfies Record<
+const COLLECTIONS = { walls: "wall", rooms: "room" } as const satisfies Record<
   string,
   IssueEntity
 >;
@@ -87,21 +105,48 @@ function findDuplicateIds(
   collection: Collection,
   entities: readonly { id: string }[],
 ): Issue[] {
-  const fieldsById = new Map<string, string[]>();
-  entities.forEach(({ id }, index) => {
-    const fields = fieldsById.get(id) ?? [];
-    fieldsById.set(id, [...fields, formatPath([collection, index, "id"])]);
-  });
-  return [...fieldsById]
-    .filter(([, fields]) => fields.length > 1)
-    .map(([id, fields]) =>
-      createIssue({
-        code: "entity.duplicate_id",
-        entity: COLLECTIONS[collection],
-        entityId: id,
-        details: { fields },
-      }),
+  const ids = entities.map(({ id }) => id);
+  return repeatedIndexes(ids).map(([id, indexes]) =>
+    createIssue({
+      code: "entity.duplicate_id",
+      entity: COLLECTIONS[collection],
+      entityId: id,
+      details: {
+        fields: indexes.map((index) => formatPath([collection, index, "id"])),
+      },
+    }),
+  );
+}
+
+/** As duas faces de uma parede podem limitar o mesmo ambiente. A mesma face, só uma vez. */
+function findRepeatedFaces(
+  { id, walls }: ProjectDocument["rooms"][number],
+  roomIndex: number,
+): Issue[] {
+  const faces = walls.map(({ wallId, side }) => `${side}:${wallId}`);
+  return repeatedIndexes(faces).map(([, indexes]) => {
+    const fields = indexes.map((index) =>
+      formatPath(["rooms", roomIndex, "walls", index]),
     );
+    return createIssue({
+      code: "schema.invalid_value",
+      entity: "room",
+      entityId: id,
+      field: fields[1] ?? null,
+      details: { fields },
+    });
+  });
+}
+
+/** Textos que aparecem mais de uma vez, com todas as posições. */
+function repeatedIndexes(texts: readonly string[]): [string, number[]][] {
+  const indexesByText = new Map<string, number[]>();
+  texts.forEach((text, index) => {
+    const indexes = indexesByText.get(text);
+    if (indexes) indexes.push(index);
+    else indexesByText.set(text, [index]);
+  });
+  return [...indexesByText].filter(([, indexes]) => indexes.length > 1);
 }
 
 type Path = readonly PropertyKey[];

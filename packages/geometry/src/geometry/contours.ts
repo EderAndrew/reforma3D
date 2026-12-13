@@ -1,5 +1,6 @@
 import { createIssue, type Issue } from "../issues.ts";
 import {
+  AREA_EPSILON_MM2,
   COINCIDENCE_TOLERANCE_MM,
   COMPUTATION_EPSILON_MM,
   MAX_JUNCTIONS,
@@ -8,10 +9,11 @@ import {
   distanceBetween,
   dot,
   relateSegments,
+  signedArea,
   subtract,
 } from "../math/planar.ts";
 import type { Point, Polygon, Segment } from "../math/shapes.ts";
-import type { Wall, WallSide } from "../project/types.ts";
+import type { Wall, WallFace, WallSide } from "../project/types.ts";
 import { WallConflicts } from "./conflicts.ts";
 import {
   type Axis,
@@ -49,6 +51,15 @@ export interface Contour {
    * um no sentido horário envolve as paredes por fora.
    */
   readonly edges: readonly ContourEdge[];
+  /**
+   * Faces que formam o contorno, sem repetição. Inclui as que a espessura consumiu, para um ambiente sem
+   * espaço ainda ser reconhecido. Não inclui as de comprimento zero.
+   */
+  readonly faces: readonly WallFace[];
+  /** Todas as paredes do percurso. */
+  readonly wallIds: ReadonlySet<string>;
+  /** Verdadeiro se envolve um espaço. Vale pelos eixos, mesmo quando a espessura consome o espaço. */
+  readonly isInner: boolean;
   /** Falso se alguma parede do contorno tem um erro: as medidas dele não valem. */
   readonly isReliable: boolean;
 }
@@ -59,10 +70,20 @@ export interface Junction {
 }
 
 export interface WallGeometry {
+  /** Falso quando o cálculo não foi feito. Nesse caso, `issues` traz o motivo. */
+  readonly isComplete: boolean;
   readonly junctions: readonly Junction[];
   readonly contours: readonly Contour[];
   readonly issues: readonly Issue[];
 }
+
+/** Resultado sem cálculo, por causa de `issues`. */
+export const incompleteGeometry = (issues: readonly Issue[]): WallGeometry => ({
+  isComplete: false,
+  junctions: [],
+  contours: [],
+  issues,
+});
 
 /**
  * Espera paredes com identificadores únicos e já aprovadas por `checkWalls`. O resultado não depende da
@@ -73,31 +94,31 @@ export function deriveWallGeometry(walls: readonly Wall[]): WallGeometry {
   const conflicts = new WallConflicts();
   const nodes = findNodes(axes, conflicts);
   if (!nodes)
-    return {
-      junctions: [],
-      contours: [],
-      issues: [
-        createIssue({
-          code: "limit.exceeded",
-          entity: "project",
-          field: "walls",
-          details: { maximum: MAX_JUNCTIONS },
-        }),
-      ],
-    };
+    return incompleteGeometry([
+      createIssue({
+        code: "limit.exceeded",
+        entity: "project",
+        field: "walls",
+        details: { maximum: MAX_JUNCTIONS },
+      }),
+    ]);
 
   const contours = walkFaces(nodes).map((path) => ({
     path,
-    edges: edgesOfPath(path, conflicts),
+    ...edgesOfPath(path, conflicts),
   }));
   findInvasions(
     contours.map(({ edges }) => edges),
     conflicts,
   );
   return {
+    isComplete: true,
     junctions: nodes.filter(isJunction).map(toJunction).sort(compareJunctions),
-    contours: contours.map(({ path, edges }) => ({
+    contours: contours.map(({ path, edges, faces }) => ({
       edges,
+      faces,
+      wallIds: new Set(path.map(({ axis }) => axis.wallId)),
+      isInner: signedArea(path.map(({ to }) => to.point)) > AREA_EPSILON_MM2,
       isReliable: !path.some(({ axis }) => conflicts.involves(axis.wallId)),
     })),
     issues: conflicts.issues,
@@ -145,7 +166,7 @@ const isSameFace = (a: Ray, b: Ray): boolean =>
 function edgesOfPath(
   path: readonly Ray[],
   conflicts: WallConflicts,
-): ContourEdge[] {
+): Pick<Contour, "edges" | "faces"> {
   // Uma parede ligada do outro lado não divide esta face.
   const faces = path.filter(
     (ray, index) => !isSameFace(ray, cyclic(path, index - 1)),
@@ -154,7 +175,8 @@ function edgesOfPath(
     const next = cyclic(faces, index + 1);
     return turnBetween(lastRayOf(path, face), next, conflicts);
   });
-  return faces.flatMap((face, index) => {
+  const present = new Map<string, WallFace>();
+  const edges = faces.flatMap((face, index) => {
     const start = cyclic(turns, index - 1).at(-1);
     const [end, stepEnd] = cyclic(turns, index);
     if (!start) return [];
@@ -162,12 +184,16 @@ function edgesOfPath(
     const next = cyclic(faces, index + 1).axis;
     const edges: ContourEdge[] = [];
     const lengthMm = dot(subtract(end, start), face.direction);
+    const { side } = face;
+    const { wallId } = face.axis;
 
+    if (Math.abs(lengthMm) > COMPUTATION_EPSILON_MM)
+      present.set(`${side}:${wallId}`, { wallId, side });
     if (lengthMm > COMPUTATION_EPSILON_MM)
       edges.push({
         kind: "face",
-        wallId: face.axis.wallId,
-        side: face.side,
+        wallId,
+        side,
         start,
         end,
         lengthMm,
@@ -189,6 +215,7 @@ function edgesOfPath(
       });
     return edges;
   });
+  return { edges, faces: [...present.values()] };
 }
 
 /** Último trecho da face que começa em `face`, seguindo reto pelas junções do outro lado. */
