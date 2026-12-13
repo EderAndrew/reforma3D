@@ -135,8 +135,8 @@ unknown ──► openProject ──► ready ──► dados de cena ──► 
   A área triangulada é conferida com a do polígono, e uma falha nunca devolve uma casa parcial. O limite virtual não gera malha.
 - **Emendas**: onde duas superfícies se encontram, os vértices coincidem. Sem isso, a GPU abre pontos claros entre elas. Um teste confere todas as fixtures.
 - **Estado atual**: `buildHouseScene`, em `/house-scene`, gera a casa inteira, `frameOverview` e `frameTop`, em `/framing`, calculam as câmeras que a mostram por completo, e `viewpointOf`, em `/viewpoint`, o ponto da visão interna de cada ambiente. O modo escolhido fica em `house-viewer.tsx`, e a câmera, só na cena: os botões chamam a câmera do modo por uma referência, com os comandos de `scene/camera-commands.ts`.
-  `/visualizacao` mostra a casa de referência com a aparência definitiva, os nomes dos ambientes e as áreas em texto. São três modos, com a câmera movida por ponteiro e por botões. A ocultação de paredes
-  chega na Phase 11 da etapa 003.7. As [medições](../specs/003-procedural-3d-rendering/validation/performance.md) têm método e limites.
+  `/visualizacao` mostra a casa de referência com a aparência definitiva, os nomes dos ambientes e as áreas em texto. São três modos, com a câmera movida por ponteiro e por botões. Na visão 3D,
+  `hiddenWalls`, em `/wall-hiding`, decide que paredes externas ficam ocultas, e a cena só muda a visibilidade dos objetos, a cada quadro, sem passar pela interface. As [medições](../specs/003-procedural-3d-rendering/validation/performance.md) têm método e limites.
 - **Desenho**: `HouseViewer` recebe o projeto por propriedade e o entrega à cena por `HouseContext`. As geometrias são descartadas pelo R3F, e os dois materiais, por `useSceneMaterials`.
 
 ## Fluxo de imports

@@ -1,13 +1,13 @@
 # Evidência: etapa 003.7 — Exploration (PR 3)
 
-**Status**: em andamento. Phases 9 (US-005, T064 a T069) e 10 (US-006, T070 a T073) concluídas em 2026-12-13. Falta a Phase 11. O PR 3 só abre no fim da etapa.
+**Status**: Phases 9 (US-005, T064 a T069), 10 (US-006, T070 a T073) e 11 (US-007, T074 a T079) concluídas em 2026-12-13. Falta a T080: abrir o PR 3, com autorização, e registrar a CI.
 
 **Ambiente**: o mesmo da [etapa 003.6](stage-6.md).
 
 ## Phase 9 — Diferentes perspectivas
 
 - `packages/renderer/src/viewpoint.ts` (T064): ponto de observação e olhar inicial. Num empate de vértices, vale o menor em (x, y), e por isso a ordem do contorno não muda o resultado.
-- `view-state.ts` (T065): modo, ambiente, ocultação e sombras. `hideWalls` e `shadows` já existem no estado, mas só ganham controle e efeito na Phase 11.
+- `view-state.ts` (T065): modo, ambiente, ocultação e sombras. `hideWalls` e `shadows` ganharam controle e efeito na Phase 11.
 - `frameTop` e `scene/top-camera.tsx` (T066), `scene/interior-camera.tsx` e `scene/look.ts` (T067).
 - `mode-controls.tsx` (T068) e `e2e/visualization-modes.spec.ts` (T069).
 
@@ -66,19 +66,52 @@ Capturas em GPU: [vista superior](captures/stage-7-top.webp) e [visão interna](
 | `modern-web-guidance`    | Guias `toolbar` e `icons`: nome acessível e `title` nos botões só de ícone, alvos de 40 px. `role="toolbar"` não foi usado: as setas do teclado competiriam com as setas da cruz                |
 | Chrome DevTools          | 1440 e 320 px, sem rolagem lateral. Só requisições a `localhost:3000`, só o aviso conhecido de `THREE.Clock`. Lighthouse, celular, na visão interna: 100 em acessibilidade, boas práticas e SEO |
 
+## Phase 11 — Ver os ambientes internos
+
+- `packages/renderer/src/wall-hiding.ts` (T074, T075): `hiddenWalls`, com 29 testes escritos antes do código.
+- `scene/wall-hiding.tsx` e `scene/house-model.tsx` (T076): a cada quadro desenhado, só muda a visibilidade dos objetos. Uma mudança pede o mapa de sombras de novo.
+- `display-controls.tsx` (T077): interruptores de paredes e de sombras, com o estado da ocultação em texto.
+- `e2e/visualization-hiding.spec.ts` (T078): 16 testes.
+
+| Item                           | Resultado                                                                                                                                                                  |
+| ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Volta completa (SC-028)        | De 1° em 1°, a 7, 14 e 40 m e nos dois sentidos: cada externa some uma vez e volta uma vez. Internas e opostas nunca somem                                                 |
+| Sem piscar (FR-124, EC-48)     | Idas e voltas entre os dois limiares não mudam nenhuma das quatro externas. Câmera alinhada, sobre um canto e no plano da face: mesmo conjunto                             |
+| Ao abrir e restaurar (FR-116)  | `south` e `east`, em três tamanhos de tela. Restaurar não depende do conjunto anterior                                                                                     |
+| Outras plantas (EC-49 a EC-51) | Diagonal, casa côncava, parede externa só em parte e paredes isoladas, com os conjuntos feitos à mão                                                                       |
+| V6 e V7, em GPU                | Piso dos cinco ambientes em parte visível, marca no chão, soleiras mantidas e vizinhas fechadas, com o corte diagonal da ADR-0008. Conferido de frente, de trás e de perto |
+| Desligar e ligar (SC-012)      | A imagem muda e volta idêntica. As informações da casa não mudam                                                                                                           |
+| Outros modos (FR-125)          | Interruptor desabilitado, com explicação e valor mantido. A vista superior e a interna são idênticas com a escolha ligada ou desligada                                     |
+| Sombras (FR-091)               | Desligar e religar devolve a mesma imagem nos três modos, inclusive quando as paredes mudam no intervalo                                                                   |
+| Interface parada (FR-131)      | O teste da Phase 10 continua aprovado com a ocultação ativa                                                                                                                |
+| Perda de contexto (EC-41)      | Volta com as mesmas paredes ocultas e as mesmas sombras                                                                                                                    |
+| V8, teclado                    | Modos, ambientes, câmera e interruptores acionados só pelo teclado, em E2E                                                                                                 |
+| Trocar de projeto              | Em página provisória, já apagada: Fixture F e projeto no limite, com imagem idêntica antes e depois de passar por outras casas                                             |
+| Projeto no limite              | Na mesma página, 24 giros de 15° seguidos a cerca de 60 quadros por segundo. Só nesta máquina: a medição completa é da 003.9                                               |
+
+**Safari 27.2**: conferido em 2026-12-13, no aplicativo real, com um roteiro na página provisória que aciona os botões e compara todos os pixels. Restaurar devolve a imagem idêntica nos três modos, e paredes e sombras mudam a imagem e voltam. O roteiro usou o servidor de desenvolvimento. Arraste e roda no Safari não foram conferidos. O `safaridriver` não conseguiu abrir uma sessão.
+
+| Ferramenta               | Achados da Phase 11                                                                                                                                                                                          |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `gemini-frontend-design` | Interruptores, e não botões, para ligar e desligar. Mesmos tamanhos de texto, sem cartão dentro de cartão                                                                                                    |
+| `modern-web-guidance`    | Guia `switch`: nome por `label`, foco visível e papel de interruptor. O atributo nativo `switch` não foi usado: só o Safari o aceita, e o componente do design system já cumpre o papel sem dependência nova |
+| Chrome DevTools          | 1440 e 320 px, sem rolagem lateral. Só requisições a `localhost:3000`, só o aviso conhecido de `THREE.Clock`. Lighthouse, celular, na visão 3D: 100 em acessibilidade, boas práticas e SEO                   |
+
+Captura em GPU: [paredes da frente ocultas](captures/stage-7-hiding.webp).
+
 ## Limitações conhecidas
 
 - **Trocar de projeto sem E2E**: a página só abre outra casa a partir da 003.8. O E2E dessa etapa deve conferir que a imagem de uma casa é a mesma antes e depois de passar por outra: foi assim que apareceu o defeito da casa anterior na cena.
 - **Botão no limite**: continua habilitado e não faz nada, porque a interface não conhece a câmera (FR-131).
 - **Toque**: arraste e pinça não foram conferidos em aparelho real.
-- **Safari**: não conferido. É parte da T079.
+- **Safari**: só os botões foram conferidos, e não os gestos.
 - **50 ambientes na vista superior**: os nomes ainda cobrem os pisos sem aproximar.
 
 ## Verificações
 
 | Verificação                                               | Resultado                                                                             |
 | --------------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| V1: `turbo lint lint:root check-types test build --force` | 13 tarefas aprovadas. Testes: `@repo/geometry` 1.060, `@repo/renderer` 577, `web` 112 |
-| V5: `pnpm test:e2e`                                       | 72 aprovados                                                                          |
+| V1: `turbo lint lint:root check-types test build --force` | 13 tarefas aprovadas. Testes: `@repo/geometry` 1.060, `@repo/renderer` 606, `web` 112 |
+| V5: `pnpm test:e2e`                                       | 88 aprovados                                                                          |
 | V13: `pnpm run audit` e `pnpm licenses:check`             | Aprovados                                                                             |
 | CI                                                        | Não executada: só roda em PR e na `main`                                              |
