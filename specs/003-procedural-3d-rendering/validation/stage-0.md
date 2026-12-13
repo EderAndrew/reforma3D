@@ -1,6 +1,6 @@
 # Evidência: etapa 003.0 — Geometry Core Extension (PR 0)
 
-**Status**: implementada e verificada localmente em 2026-12-13. **Pendente**: commit, PR, CI e aprovação do responsável (T011).
+**Status**: implementada e verificada localmente em 2026-12-13. PR #10 aberto, com CI verde. Teto de `innermostPoint` e desvio em `analyze.test.ts` aprovados pelo responsável. **Pendente**: aprovação do PR e merge (T011).
 
 **Ambiente**: MacBook Air, Apple M4, macOS (Darwin 27.2.0), Node.js 26.15.0, pnpm 11.29.1.
 
@@ -95,7 +95,11 @@ Os casos feitos para ser lentos deram os mesmos tempos, com 161 ms no pior. `inn
 | `pnpm run audit`      | Nenhuma vulnerabilidade conhecida        |
 | `pnpm licenses:check` | Aprovado                                 |
 
-`pnpm test:e2e` não foi executado: a aplicação não mudou nesta etapa, e a CI o executa no PR.
+`pnpm test:e2e` não foi executado localmente: a aplicação não mudou nesta etapa. A CI o executou no PR.
+
+## CI (T011)
+
+PR #10, execução 49068585233 no commit `06efb2c`, em 2026-12-13: `quality`, `e2e` e `security` aprovados. A execução anterior, 49068454837, foi interrompida pelo push seguinte; o `security` dela tinha passado.
 
 ## Definition of Done do PR 0
 
@@ -108,4 +112,4 @@ Os casos feitos para ser lentos deram os mesmos tempos, com 161 ms no pior. `inn
 | `bench` repetido, aumento até 25% no projeto no limite          | Atendido: +6,7%                                  |
 | `fixtures.md`, `errors.md` e `project-schema.md` sem mudança    | Atendido                                         |
 | V1 e V13 aprovados                                              | Atendido                                         |
-| CI verde, aprovação e merge antes de qualquer outro PR          | **Pendente** (T011)                              |
+| CI verde, aprovação e merge antes de qualquer outro PR          | CI verde. **Pendente**: aprovação e merge (T011) |
