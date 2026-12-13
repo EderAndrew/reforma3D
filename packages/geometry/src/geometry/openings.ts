@@ -6,7 +6,7 @@ import {
   MAX_OPENINGS,
 } from "../limits.ts";
 import { dot, subtract } from "../math/planar.ts";
-import type { Point } from "../math/shapes.ts";
+import type { Point, Segment } from "../math/shapes.ts";
 import type { Opening, Wall, WallSide } from "../project/types.ts";
 import { wallsIn } from "./conflicts.ts";
 import type { WallGeometry } from "./contours.ts";
@@ -18,7 +18,7 @@ import { referenceLengthMm } from "./walls.ts";
  */
 
 /** Trecho ao longo do eixo, medido a partir do início da parede. */
-interface Interval {
+export interface Interval {
   readonly from: number;
   readonly to: number;
 }
@@ -226,7 +226,7 @@ function checkJunctions(
 }
 
 /** Posição de um ponto projetado no eixo, a partir do início. */
-function alongAxisOf({ start, end }: Wall): (point: Point) => number {
+export function alongAxisOf({ start, end }: Wall): (point: Point) => number {
   const axis = subtract(end.value, start.value);
   const length = Math.hypot(axis.x, axis.y);
   return (point) => dot(subtract(point, start.value), axis) / length;
@@ -242,13 +242,17 @@ function facesAlong(
   return contours
     .flatMap(({ edges }) => edges)
     .filter((edge) => edge.wallId === wallId && edge.side === side)
-    .map(({ start, end }) => {
-      const [from = 0, to = 0] = [along(start), along(end)].sort(
-        (a, b) => a - b,
-      );
-      return { from, to };
-    })
+    .map((edge) => spanAlong(edge, along))
     .sort((a, b) => a.from - b.from);
+}
+
+/** Um trecho projetado no eixo, em qualquer sentido. */
+export function spanAlong(
+  { start, end }: Segment,
+  along: (point: Point) => number,
+): Interval {
+  const [from, to] = [along(start), along(end)];
+  return { from: Math.min(from, to), to: Math.max(from, to) };
 }
 
 /**
@@ -295,7 +299,7 @@ function findOverlaps(openings: readonly Opening[]): Issue[] {
   return issues;
 }
 
-const horizontalOf = ({ offset, width }: Opening): Interval => ({
+export const horizontalOf = ({ offset, width }: Opening): Interval => ({
   from: offset.value,
   to: offset.value + width.value,
 });

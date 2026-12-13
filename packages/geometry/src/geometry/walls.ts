@@ -113,34 +113,48 @@ export interface WallFaces {
   readonly freeEnds: readonly LinkedFreeEnd[];
 }
 
-/**
- * Trechos de cada parede. Um lado pode dar para mais de um ambiente (FR-052). Limites virtuais não são
- * superfície e ficam de fora (FR-067). `containers` liga o contorno de um grupo isolado ao que o contém.
- */
-export function linkFaces(
+interface RoomContour {
+  readonly roomId: string;
+  readonly contour: Contour | null;
+}
+
+/** Para onde dá cada contorno. `containers` liga o contorno de um grupo isolado ao que o contém. */
+export function spacesOf(
   contours: readonly Contour[],
-  rooms: readonly {
-    readonly roomId: string;
-    readonly contour: Contour | null;
-  }[],
+  rooms: readonly RoomContour[],
   containers: ReadonlyMap<Contour, Contour> = new Map(),
-): ReadonlyMap<string, WallFaces> {
+): ReadonlyMap<Contour, Space> {
   const roomIds = new Map(
     rooms.map(({ roomId, contour }) => [contour, roomId]),
   );
+  return new Map(
+    contours.map((contour) => {
+      const container = containers.get(contour) ?? contour;
+      const roomId = roomIds.get(container);
+      const space: Space =
+        roomId === undefined
+          ? { kind: container.isInner ? "unassigned" : "exterior" }
+          : { kind: "room", roomId };
+      return [contour, space];
+    }),
+  );
+}
+
+/**
+ * Trechos de cada parede. Um lado pode dar para mais de um ambiente (FR-052). Limites virtuais não são
+ * superfície e ficam de fora (FR-067).
+ */
+export function linkFaces(
+  contours: readonly Contour[],
+  rooms: readonly RoomContour[],
+  containers: ReadonlyMap<Contour, Contour> = new Map(),
+): ReadonlyMap<string, WallFaces> {
   const linked = new Map<
     string,
     { faces: LinkedFace[]; freeEnds: LinkedFreeEnd[] }
   >();
-  for (const contour of contours) {
+  for (const [contour, space] of spacesOf(contours, rooms, containers)) {
     const { isReliable } = contour;
-    const container = containers.get(contour) ?? contour;
-    const { isInner } = container;
-    const roomId = roomIds.get(container);
-    const space: Space =
-      roomId === undefined
-        ? { kind: isInner ? "unassigned" : "exterior" }
-        : { kind: "room", roomId };
     for (const edge of contour.edges) {
       if (edge.kind === "virtual") continue;
       const wall = linked.get(edge.wallId) ?? { faces: [], freeEnds: [] };

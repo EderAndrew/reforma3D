@@ -55,6 +55,8 @@ export interface RoomsGeometry {
   readonly containers: ReadonlyMap<Contour, Contour>;
   /** Erros dos ambientes e das paredes, sem os que `room.degenerate` substitui. */
   readonly issues: readonly Issue[];
+  /** Erro de parede retirado de `issues` → o `room.degenerate` que o explica. */
+  readonly replacements: ReadonlyMap<Issue, Issue>;
 }
 
 /** Conclusão sobre um ambiente. */
@@ -120,6 +122,7 @@ export function measureRooms(
       })),
       containers: new Map(),
       issues: [...geometry.issues, issue],
+      replacements: new Map(),
     };
   }
 
@@ -411,7 +414,7 @@ function conclude(
   rooms: readonly Room[],
   findings: readonly Finding[],
   wallIssues: readonly Issue[],
-): Pick<RoomsGeometry, "rooms" | "issues"> {
+): Pick<RoomsGeometry, "rooms" | "issues" | "replacements"> {
   // Erro de parede → erro de ambiente que o explica. Vale também para os vizinhos que usam a parede.
   const replacements = new Map<Issue, Issue>();
   const explanations = findings
@@ -425,6 +428,7 @@ function conclude(
     if (!replacements.has(cause)) replacements.set(cause, issue);
 
   return {
+    replacements,
     rooms: rooms.map(({ id }, index) => {
       const {
         contour = null,
@@ -485,7 +489,7 @@ const areEqual = (a: ReadonlySet<string>, b: ReadonlySet<string>): boolean =>
 const without = (a: ReadonlySet<string>, b: ReadonlySet<string>): string[] =>
   [...a].filter((item) => !b.has(item)).sort();
 
-const issuesAbout = (
+export const issuesAbout = (
   wallIds: ReadonlySet<string>,
   issues: readonly Issue[],
 ): Issue[] =>

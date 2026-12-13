@@ -215,20 +215,20 @@ description: "Task list for SPEC-002 — Geometry Core"
 
 ### Tests
 
-- [ ] T062 [P] [US6] Escrever testes em `packages/geometry/src/measurement/surfaces.test.ts` com as Fixtures E, H, J e K, EC-16 e EC-41: cada trecho desconta só a própria parte, a ponta livre tem área própria, e uma face toda ocupada por abertura tem área líquida zero (FR-057, FR-072, FR-080, FR-082)
-- [ ] T063 [P] [US6] Escrever testes em `packages/geometry/src/measurement/totals.test.ts`: total completo, total parcial com os ambientes de fora, projeto vazio igual a zero e tipos de área nomeados (FR-080, FR-083, FR-084)
-- [ ] T064 [P] [US6] Escrever propriedades em `packages/geometry/src/measurement/properties.test.ts`, com plantas geradas por semente fixa: soma dos trechos igual ao perímetro, área total preservada ao dividir um ambiente por limite virtual, área líquida não negativa, invariância por translação, rotação e ordem, entrada inalterada (FR-081, FR-082, FR-120, FR-121, FR-142, SC-006)
+- [x] T062 [P] [US6] Escrever testes em `packages/geometry/src/measurement/surfaces.test.ts` com as Fixtures E, H, J e K, EC-16 e EC-41: cada trecho desconta só a própria parte, a ponta livre tem área própria, e uma face toda ocupada por abertura tem área líquida zero (FR-057, FR-072, FR-080, FR-082)
+- [x] T063 [P] [US6] Escrever testes em `packages/geometry/src/measurement/totals.test.ts`: total completo, total parcial com os ambientes de fora, projeto vazio igual a zero e tipos de área nomeados (FR-080, FR-083, FR-084)
+- [x] T064 [P] [US6] Escrever propriedades em `packages/geometry/src/measurement/properties.test.ts`, com plantas geradas por semente fixa: soma dos trechos igual ao perímetro, área total preservada ao dividir um ambiente por limite virtual, área líquida não negativa, invariância por translação, rotação e ordem, entrada inalterada (FR-081, FR-082, FR-120, FR-121, FR-142, SC-006)
 
 ### Implementation
 
-- [ ] T065 [US6] Implementar `packages/geometry/src/measurement/surfaces.ts`: áreas por trecho e extremidade livre, com a abertura limitada ao trecho (FR-057, FR-072, FR-080, FR-082)
-- [ ] T066 [US6] Estender `packages/geometry/src/measurement/analyze.ts` com superfícies, aberturas, limites virtuais e `totalUsableArea`, sem campo de área construída (FR-080 a FR-084, FR-086)
-- [ ] T067 [US6] Documentar em `packages/geometry/README.md` a semântica das áreas, inclusive a ocupada por paredes e a externa, definidas e não calculadas (FR-085, FR-160)
-- [ ] T068 [US6] Criar `packages/geometry/bench/analyze.bench.ts` com uma planta sintética de 200 paredes e uma grade próxima de 1.000 junções, e registrar a primeira medição, com máquina e método, em `specs/002-geometry-core/validation/performance.md` (NFR-003, NFR-004, SEC-008)
+- [x] T065 [US6] Implementar `packages/geometry/src/measurement/surfaces.ts`: áreas por trecho e extremidade livre, com a abertura limitada ao trecho (FR-057, FR-072, FR-080, FR-082)
+- [x] T066 [US6] Estender `packages/geometry/src/measurement/analyze.ts` com superfícies, aberturas, limites virtuais e `totalUsableArea`, sem campo de área construída (FR-080 a FR-084, FR-086)
+- [x] T067 [US6] Documentar em `packages/geometry/README.md` a semântica das áreas, inclusive a ocupada por paredes e a externa, definidas e não calculadas (FR-085, FR-160)
+- [x] T068 [US6] Criar `packages/geometry/bench/analyze.bench.ts` com uma planta sintética de 200 paredes e uma grade próxima de 1.000 junções, e registrar a primeira medição, com máquina e método, em `specs/002-geometry-core/validation/performance.md` (NFR-003, NFR-004, SEC-008)
 
 ### Encerramento do PR 2
 
-- [ ] T069 Executar V4, V8 e a primeira parte de V10 de `quickstart.md`, revisar a segurança do PR, atualizar `SECURITY.md` e registrar em `specs/002-geometry-core/validation/stage-5.md` (FR-143, FR-171, NFR-001, SC-012, SC-013)
+- [x] T069 Executar V4, V8 e a primeira parte de V10 de `quickstart.md`, revisar a segurança do PR, atualizar `SECURITY.md` e registrar em `specs/002-geometry-core/validation/stage-5.md` (FR-143, FR-171, NFR-001, SC-012, SC-013)
 - [ ] T070 Com autorização do responsável, abrir o PR 2 e só propor o merge com os três jobs verdes. Registrar o link em `specs/002-geometry-core/validation/stage-5.md` (FR-170, FR-171, SC-022)
 
 **Checkpoint**: PR 2 integrado. Uma residência pode ser calculada a partir de dados já tipados.

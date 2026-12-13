@@ -7,7 +7,7 @@
     "lint": "eslint --max-warnings 0",
     "check-types": "tsc --noEmit && tsc --noEmit -p src",
     "test": "vitest run",
-    "bench": "vitest bench --run"
+    "bench": "vitest bench --run --experimental.viteModuleRunner=false"
   },
   "exports": {
     "./analysis": "./src/measurement/analyze.ts",

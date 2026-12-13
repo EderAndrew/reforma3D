@@ -4,10 +4,9 @@ Núcleo geométrico do Reforma3D. Calcula comprimentos, áreas e relações a pa
 navegador ou servidor. É a única fonte das medidas do produto
 ([SPEC-002](../../specs/002-geometry-core/spec.md)).
 
-**Estado atual**: base matemática (etapa 002.1), paredes e junções (002.2), ambientes, limites virtuais e divisórias (002.3), e
-portas, janelas e passagens (002.4). A análise do projeto, `analyzeProject`, é pública em `/analysis`: confere as aberturas, mas
-ainda não calcula superfícies nem desconta aberturas. Áreas de superfície, cotas, validação completa e leitura de projetos ainda
-não existem.
+**Estado atual**: base matemática (etapa 002.1), paredes e junções (002.2), ambientes, limites virtuais e divisórias (002.3),
+portas, janelas e passagens (002.4), e superfícies e totais (002.5). A análise do projeto, `analyzeProject`, é pública em
+`/analysis`. Cotas, validação completa e leitura de projetos ainda não existem.
 
 ## Responsabilidades
 
@@ -53,7 +52,7 @@ if (area.ok) {
 | `/limits`              | Limites de segurança e tolerâncias                                                    |
 | `/project`             | Tipos do modelo: `Project`, `Draft`, `Wall`, `Room`, `Opening`, `WallFace`, etc.      |
 | `/reverse-wall`        | Inverter o sentido de uma parede sem mudar a casa                                     |
-| `/analysis`            | `analyzeProject`: paredes, ambientes, limites virtuais, aberturas e limites espaciais |
+| `/analysis`            | `analyzeProject`: paredes, ambientes, aberturas, superfícies, totais e limites        |
 | `/fixtures/rooms`      | Ambientes fictícios de referência, com resultados calculados à mão                    |
 | `/fixtures/integrated` | Fixtures H (ambientes integrados) e J (divisória), com resultados feitos à mão        |
 | `/fixtures/openings`   | Fixtures E (porta e janela) e K (passagem), com resultados feitos à mão               |
@@ -206,6 +205,68 @@ Porta (`door`), janela (`window`) ou passagem (`passage`), sempre em uma parede.
 Um erro não gera outros em cascata. Uma abertura com medida inválida não passa pelas regras geométricas, e as aberturas de uma
 parede com erro próprio, ou de encontro com outra parede, não são conferidas contra ela.
 
+## Áreas
+
+Cada área tem um nome, e nenhuma substitui outra.
+
+| Área                      | Plano      | Campo                       | O que é                                                            |
+| ------------------------- | ---------- | --------------------------- | ------------------------------------------------------------------ |
+| Útil interna              | Horizontal | `rooms[].usableAreaMm2`     | Dentro das faces do ambiente, sem paredes nem a espessura nos vãos |
+| Útil total                | Horizontal | `totalUsableArea`           | Soma das áreas úteis. **Não** é área construída                    |
+| Bruta de superfície       | Vertical   | `surfaces[].grossAreaMm2`   | Comprimento efetivo do trecho × altura da parede                   |
+| De aberturas              | Vertical   | `surfaces[].openingAreaMm2` | Só a parte dos vãos dentro do trecho                               |
+| Líquida de superfície     | Vertical   | `surfaces[].netAreaMm2`     | Bruta menos aberturas. Nunca negativa                              |
+| Do vão                    | Vertical   | `openings[].areaMm2`        | Largura × altura, contada uma vez                                  |
+| **Ocupada por paredes**   | Horizontal | Não calculada               | Projeção das paredes no piso. Não é a área das superfícies delas   |
+| **Externa da edificação** | Horizontal | Não calculada               | Dentro do contorno externo. Não é a soma das áreas úteis           |
+
+As duas últimas são só definidas, para ninguém usar outra no lugar delas. Somar áreas úteis não dá a externa: faltam as paredes.
+
+### Superfícies
+
+Cada item de `surfaces` é um **trecho de face** (`kind: "face"`) ou uma **extremidade livre** (`"free-end"`), ligado a uma parede, a um
+lado e ao espaço para onde dá. Não tem identificador, porque muda com a geometria.
+
+```ts
+import { analyzeProject } from "@repo/geometry/analysis";
+import { doorAndWindow } from "@repo/geometry/fixtures/openings";
+
+const { surfaces } = analyzeProject(doorAndWindow.project);
+const inner = surfaces.find(
+  ({ wallId, side }) => wallId === "south" && side === "left",
+);
+if (inner?.available) {
+  inner.grossAreaMm2; // 10_800_000: 4,00 × 2,70 m
+  inner.openingAreaMm2; // 2_880_000: porta de 1,68 m² e janela de 1,20 m²
+  inner.netAreaMm2; // 7_920_000
+}
+```
+
+- **Encontros**: o contato de uma parede com outra não é superfície. Na Fixture J, a face sul perde os 0,10 m da divisória.
+- **Altura**: cada trecho usa a da própria parede. Um ambiente pode ter várias e não informa uma altura única.
+- **Aberturas**: descontam dos dois lados da parede. Um vão diante de dois ambientes integrados desconta de cada trecho só a parte
+  dele, e as partes somam a área do vão. As pontas livres nunca têm desconto. Um vão que passa até 1 mm da junção, o que é aceito,
+  desconta só até ela.
+- **Limites virtuais** não geram superfície.
+- **`openings[].deductions`** diz de quais trechos cada abertura é descontada, e quanto.
+- **`totalUsableArea`**: com `complete: true`, traz `usableAreaMm2`. Se algum ambiente ficou sem medida, traz
+  `partialUsableAreaMm2`, que é `null` quando nenhum foi medido, e `excludedRoomIds`. Só conta ambientes declarados. Sem nenhum, o
+  total é zero.
+
+### Quando não há medida
+
+Um item com `available: false` traz `causes` no lugar dos números. Não some os demais como se o total fosse completo.
+
+| Problema                                                           | Ficam sem medida                                                                |
+| ------------------------------------------------------------------ | ------------------------------------------------------------------------------- |
+| Ambiente com erro no contorno reconhecido                          | As superfícies voltadas para ele                                                |
+| Parede em conflito com outra                                       | Todas as superfícies dos contornos que passam por ela                           |
+| Altura ou base inválida                                            | As superfícies e as aberturas da parede. As áreas úteis continuam               |
+| Abertura com erro                                                  | As faces da parede dela e as outras aberturas dessas faces                      |
+| Espessura ou comprimento inválido, ou limite de paredes ou junções | Tudo. `surfaces` fica vazio, e as causas estão em `walls`, `rooms` e `openings` |
+
+Uma abertura em parede inexistente não muda nenhuma superfície: só ela fica sem medida.
+
 ## Tolerâncias
 
 Cada uma tem um só uso. Não reaproveite em outra finalidade.
@@ -236,14 +297,17 @@ Dois pontos a até 1 mm são o mesmo ponto. Um segmento desse tamanho não tem d
 | Ambientes                                                      | O(ambientes × faces dos contornos)         |
 | Limites virtuais                                               | O(limites² + limites × lados), até 50      |
 | Aberturas                                                      | O(aberturas² + aberturas × lados), até 200 |
+| Superfícies                                                    | O(trechos × aberturas da mesma parede)     |
 | Vazios internos                                                | O(contornos² × vértices)                   |
 
 Cada função de polígono valida de novo, porque pode receber qualquer dado. Os limites protegem contra entradas
-abusivas e **não** prometem desempenho. As medições formais entram nas etapas 002.5 e 002.9.
+abusivas e **não** prometem desempenho. A primeira medição, com máquina e método, está em
+[performance.md](../../specs/002-geometry-core/validation/performance.md). Para repetir: `pnpm --filter @repo/geometry bench`.
 
 ## Limitações
 
 - Ambientes com vazio interno não são aceitos (FR-058).
+- Onde paredes de alturas ou bases diferentes se encontram, a parte da mais alta que sobra acima do contato não entra nas áreas.
 - Só polígonos simples, com lados retos e sem vazios.
 - Coordenadas de até 100 m da origem, em cada eixo.
 - Duas paredes seguidas, de espessuras diferentes, só se alinham pelo eixo, e não por uma das faces.
@@ -264,7 +328,8 @@ geometry/cuts                  corte dos contornos pelos limites virtuais
 geometry/openings              regras das aberturas: medidas, limites da parede, junções e sobreposição
 geometry/rooms                 correspondência entre ambientes e contornos, vazios e vizinhos dos limites
 project/reverse-wall           inversão de uma parede
-measurement/analyze            tudo o que é derivado do projeto
+measurement/surfaces           áreas dos trechos e das extremidades livres, e descontos das aberturas
+measurement/analyze            tudo o que é derivado do projeto, inclusive a área útil total
 fixtures/                      ambientes de referência
 ```
 

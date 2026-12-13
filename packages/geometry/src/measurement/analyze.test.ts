@@ -76,6 +76,9 @@ describe("analyzeProject", () => {
       walls: [],
       rooms: [],
       virtualBoundaries: [],
+      surfaces: [],
+      openings: [],
+      totalUsableArea: { complete: true, usableAreaMm2: 0 },
     });
   });
 
