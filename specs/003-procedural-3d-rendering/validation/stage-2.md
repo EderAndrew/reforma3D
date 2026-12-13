@@ -1,6 +1,6 @@
 # Evidência: etapa 003.2 — Coordinate & Unit Transformation (PR 1)
 
-**Status**: T023 a T029 concluídas em 2026-12-13. Falta a T030: abrir o PR 1 e registrar a CI, com autorização.
+**Status**: T023 a T030 concluídas em 2026-12-13. PR 1 aberto e com CI verde. Falta a aprovação e o merge pelo responsável.
 
 **Ambiente**: MacBook Air, Apple M4, macOS 27.2.1, Node.js 26.15.0, pnpm 11.29.1, Chrome por DevTools MCP, em contexto isolado.
 
@@ -50,3 +50,7 @@ Com a centralização, o erro não depende da distância da casa até a origem. 
 | V13: `pnpm run audit` e `pnpm licenses:check`             | Sem vulnerabilidade conhecida. 355 pacotes permitidos                                           |
 
 Documentação: `docs/architecture.md`, `SECURITY.md` e `CLAUDE.md` descrevem o pacote e a nova fronteira. O README de `packages/geometry` ainda diz que nenhuma parte do produto usa o pacote. Ele não foi alterado, porque só E1 a E3 estão aprovadas ali.
+
+## CI (T030)
+
+[PR #11](https://github.com/EderAndrew/reforma3D/pull/11), execução [49109273730](https://github.com/EderAndrew/reforma3D/actions/runs/49109273730) sobre `37a7faf`: `quality`, `e2e` e `security` aprovados.

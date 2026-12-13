@@ -93,7 +93,7 @@ depende da página, que é da 003.8. A proteção da US9 (nunca desenhar projeto
 - [x] T027 Acrescentar `@repo/renderer` a `apps/web/package.json` e criar a cena mínima provisória em `apps/web/features/house-viewer/scene/house-canvas.tsx` e `apps/web/app/visualizacao/page.tsx`: piso retangular da Fixture A, luz e câmera fixas, sobre `apps/web/components/scene/`, e texto simples quando `openProject` não devolve `ready`
 - [x] T028 Escrever `apps/web/e2e/visualization.spec.ts` com carga, desenho real pela sonda de WebGL, zero violação de CSP e zero origem externa. Extrair a sonda de `apps/web/e2e/scene.spec.ts` para `apps/web/e2e/webgl-probe.ts` sem mudar as verificações (FR-175, SEC-006, SEC-007)
 - [x] T029 Encerrar a etapa 003.2: rodar V1, V4, V5 e V13, e registrar em `specs/003-procedural-3d-rendering/validation/stage-2.md` a tabela de erro por distância da origem. Atualizar `docs/architecture.md` e `SECURITY.md` com o novo pacote e a nova fronteira (FR-182)
-- [ ] T030 Com autorização, abrir o PR 1 conforme `specs/003-procedural-3d-rendering/delivery-stages.md` e registrar a CI em `specs/003-procedural-3d-rendering/validation/stage-2.md` (FR-190, FR-194)
+- [x] T030 Com autorização, abrir o PR 1 conforme `specs/003-procedural-3d-rendering/delivery-stages.md` e registrar a CI em `specs/003-procedural-3d-rendering/validation/stage-2.md` (FR-190, FR-194)
 
 **Checkpoint**: entrada segura, transformação comprovada e geometria rodando no app.
 
