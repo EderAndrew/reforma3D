@@ -10,7 +10,7 @@ pontos vem um trecho do título. "Casos EC-18" são todos os testes do arquivo c
 10 SEC, 5 NFR, 22 SC e 62 casos de borda, e nenhum ficou de fora. Ele prova que o teste existe e passa. Que o teste cobre o requisito foi
 conferido por leitura.
 
-**Em aberto**, por depender do responsável: FR-172, SC-013 (só a CI do PR 3) e SC-022.
+Os itens que dependiam do responsável, FR-172, SC-013 e SC-022, foram encerrados com o merge do PR 3 e a aprovação formal.
 
 ## Requisitos funcionais
 
@@ -117,7 +117,7 @@ conferido por leitura.
 | FR-162 | [arquitetura](../../../docs/architecture.md). [SECURITY.md](../../../SECURITY.md)                                                                                                                                                                                                                           |
 | FR-170 | [etapa 1](stage-1.md). [etapa 5](stage-5.md). [etapa 9](stage-9.md)                                                                                                                                                                                                                                         |
 | FR-171 | [etapa 1](stage-1.md). [etapa 5](stage-5.md). [etapa 9](stage-9.md)                                                                                                                                                                                                                                         |
-| FR-172 | **Pendente**: aprovação formal, [etapa 9](stage-9.md)                                                                                                                                                                                                                                                       |
+| FR-172 | Aprovação formal, na [etapa 9](stage-9.md)                                                                                                                                                                                                                                                                  |
 
 ## Segurança e privacidade
 
@@ -160,7 +160,7 @@ conferido por leitura.
 | SC-010 | `tests/reference-house`: validade. [fixtures](../contracts/fixtures.md)                                                                                                                                                       |
 | SC-011 | [etapa 9](stage-9.md). tabela de casos de borda, abaixo                                                                                                                                                                       |
 | SC-012 | [etapa 9](stage-9.md)                                                                                                                                                                                                         |
-| SC-013 | [etapa 9](stage-9.md). **Pendente**: CI do PR 3                                                                                                                                                                               |
+| SC-013 | [etapa 9](stage-9.md), com a CI do PR 3                                                                                                                                                                                       |
 | SC-014 | [ADR-0004](../../../docs/adr/0004-coordenadas-unidade-e-precisao.md). [ADR-0005](../../../docs/adr/0005-paredes-juncoes-e-ambientes.md). [ADR-0006](../../../docs/adr/0006-schema-rascunho-e-cotas.md). [etapa 9](stage-9.md) |
 | SC-015 | [medições](performance.md)                                                                                                                                                                                                    |
 | SC-016 | [etapa 9](stage-9.md)                                                                                                                                                                                                         |
@@ -169,7 +169,7 @@ conferido por leitura.
 | SC-019 | `serialization/draft`: Fixture L. `serialization/draft`: um rascunho nunca vale como projeto                                                                                                                                  |
 | SC-020 | `geometry/partitions`: Fixture J. `geometry/unsupported`: vazio interno                                                                                                                                                       |
 | SC-021 | `geometry/openings-host`: passagem. `tests/reference-house`: 4 portas, 4 janelas e 1 passagem                                                                                                                                 |
-| SC-022 | **Pendente**: PR 3 e aprovação formal. PRs 1 e 2 em [etapa 1](stage-1.md) e [etapa 5](stage-5.md)                                                                                                                             |
+| SC-022 | PR 3 e aprovação formal na [etapa 9](stage-9.md). PRs 1 e 2 em [etapa 1](stage-1.md) e [etapa 5](stage-5.md)                                                                                                                  |
 
 ## Casos de borda
 

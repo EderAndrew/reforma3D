@@ -1,6 +1,6 @@
 # Evidência: etapa 002.9
 
-**Status**: T103 a T111, T113 e T114 concluídas. Faltam o merge do PR 3 e a aprovação formal, que dependem do responsável. Executado em
+**Status**: concluída (T103 a T114), com a SPEC-002 formalmente aprovada. Executado em
 2026-12-13, com Node.js 26.15.0 e pnpm 11.29.1, em macOS.
 
 ## Limites (T103)
@@ -137,6 +137,16 @@ Depois deles, os comandos da raiz foram repetidos e aprovados. Na nova conferên
 [PR #8](https://github.com/EderAndrew/reforma3D/pull/8), aberto em 2026-12-13 com autorização do responsável, a partir do commit `1a7f93a`. O
 merge só é proposto com `quality`, `e2e` e `security` verdes.
 
+No commit `e1f7fd8`, os três passaram ([execução](https://github.com/EderAndrew/reforma3D/actions/runs/49061381264)). O merge foi feito em
+2026-12-13, a pedido do responsável, no commit `25ba046`, e a CI passou de novo na `main`
+([execução](https://github.com/EderAndrew/reforma3D/actions/runs/49061611426)).
+
 ## Aprovação formal (T112)
 
-**Pendente.** A SPEC-003 só começa depois dela.
+**SPEC-002 aprovada pelo responsável pelo produto em 2026-12-13**, depois do merge dos três PRs. A SPEC-003 está liberada (FR-172).
+
+Foi aprovada com estes pontos informados e em aberto:
+
+- O pacote só foi conferido no Chrome, e ainda não foi usado dentro do Next.js. A configuração fica para a SPEC-003.
+- Ninguém de fora tentou criar um projeto só com o README.
+- A tolerância de 1 cm das cotas não tem medição de campo (ADR-0004).

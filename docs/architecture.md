@@ -1,7 +1,7 @@
 # Arquitetura
 
 Estado atual do Reforma3D: a fundação ([SPEC-001](../specs/001-project-foundation/spec.md)) e o Geometry Core
-([SPEC-002](../specs/002-geometry-core/spec.md), implementado e à espera da aprovação formal).
+([SPEC-002](../specs/002-geometry-core/spec.md), concluído).
 Este documento descreve o que existe. As decisões e seus motivos estão nas [ADRs](adr/).
 
 ## Organização do monorepo
