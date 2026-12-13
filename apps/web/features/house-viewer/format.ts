@@ -1,4 +1,4 @@
-import { toSquareMeters } from "@repo/geometry/units";
+import { fromMillimeters, toSquareMeters } from "@repo/geometry/units";
 
 /** Textos com números da interface, em português. A conversão de unidade é a do Geometry Core. */
 
@@ -13,6 +13,17 @@ export function formatArea(areaMm2: number | null): string {
   return squareMeters?.ok
     ? `${area.format(squareMeters.value)}\u00a0m²`
     : "Não calculada";
+}
+
+const length = new Intl.NumberFormat("pt-BR", {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 3,
+});
+
+/** Metros, com os milímetros só quando existem: uma diferença de 8 mm não pode sumir no arredondamento. */
+export function formatLength(lengthMm: number): string {
+  const meters = fromMillimeters(lengthMm, "m");
+  return meters.ok ? `${length.format(meters.value)}\u00a0m` : "Não calculado";
 }
 
 export function formatRoomCount(count: number): string {

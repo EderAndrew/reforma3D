@@ -9,6 +9,8 @@ import { CameraControls } from "./camera-controls";
 import { DisplayControls } from "./display-controls";
 import { formatRoomCount } from "./format";
 import { HouseSummary } from "./house-summary";
+import { NOTICE_TEXTS } from "./measurement-notices";
+import { MeasurementPanel } from "./measurement-panel";
 import { ModeControls } from "./mode-controls";
 import type { CommandCamera } from "./scene/camera-commands";
 import { HouseContext, type ReadyHouse } from "./scene/house-context";
@@ -53,6 +55,7 @@ export function HouseViewer({ project }: { project: unknown }) {
   const controlsId = `${id}-controls`;
   const descriptionId = `${id}-description`;
   const summaryId = `${id}-summary`;
+  const measurementsId = `${id}-measurements`;
   const house = opened.kind === "ready" ? opened : null;
   const drawable = house?.isEmpty ? null : house;
 
@@ -144,6 +147,14 @@ export function HouseViewer({ project }: { project: unknown }) {
             </h2>
             <HouseSummary {...house} />
           </section>
+
+          <section aria-labelledby={measurementsId} className={PANEL}>
+            <h2 id={measurementsId} className="text-base font-semibold">
+              Medidas
+            </h2>
+            {/* A chave fecha o detalhe ao abrir outra casa (EC-37). */}
+            <MeasurementPanel key={house.project.id} house={house} />
+          </section>
         </div>
       )}
     </div>
@@ -176,13 +187,10 @@ function descriptionOf(
 }
 
 function NotShown({ opened }: { opened: OpenedProject }) {
-  const [title, text] =
+  const { title, text } =
     opened.kind === "ready"
-      ? [
-          "Casa sem paredes",
-          "Este projeto ainda não tem paredes nem ambientes.",
-        ]
-      : [NOT_SHOWN_TITLE[opened.kind], NOT_SHOWN[opened.kind]];
+      ? NOTICE_TEXTS.empty
+      : { title: NOT_SHOWN_TITLE[opened.kind], text: NOT_SHOWN[opened.kind] };
   return (
     <div className="flex min-h-[26rem] flex-1 flex-col items-center justify-center gap-2 bg-secondary px-6 text-center">
       <h3 className="font-semibold">{title}</h3>
