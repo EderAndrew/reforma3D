@@ -107,12 +107,12 @@ depende da página, que é da 003.8. A proteção da US9 (nunca desenhar projeto
 
 **Independent Test**: gerar B, D, J, M e N sem GPU e comparar áreas, cantos e volumes com os valores à mão.
 
-- [ ] T031 [US2] Escrever testes em `packages/renderer/src/mesh/wall-face.test.ts`: face inteira, e face **com lista de vãos** já nesta etapa: porta na base, janela no meio, duas empilhadas, encostadas, altura total e parede inteira ocupada. Área igual à líquida (FR-065, EC-27 a EC-29)
-- [ ] T032 [US2] Implementar `packages/renderer/src/mesh/wall-face.ts` por faixas verticais, recebendo os vãos como dados (R-03)
-- [ ] T033 [US2] Escrever testes em `packages/renderer/src/mesh/wall-solid.test.ts`: Fixtures A, B, D, J, M, N e O, com comprimento, espessura, altura, base, topo, superfície de baixo, partes expostas e contatos. Parede compartilhada uma só vez. Pilar ligado a uma parede pelo mesmo caminho (FR-030 a FR-036, EC-16 a EC-23, SC-003 a SC-005, SC-008)
-- [ ] T034 [US2] Escrever propriedades em `packages/renderer/tests/walls.properties.test.ts` com plantas geradas, alturas e bases variadas: volume igual ao da conta, zero superfície duplicada, ordem irrelevante e entrada não alterada (FR-172, NFR-002)
-- [ ] T035 [US2] Implementar `packages/renderer/src/mesh/wall-solid.ts` com `data-model.md` `WallMesh.solid`, `WallMesh.contacts` e `WallMesh.footprint`, e `PartMesh.parts` com o `role` e o `origin` de cada tipo só com dados da análise, sem recalcular encontros (FR-002, FR-033 a FR-035, FR-070 a FR-072)
-- [ ] T036 [US2] Encerrar a etapa 003.3: rodar V1 e V4 e registrar em `specs/003-procedural-3d-rendering/validation/stage-3.md` volumes e áreas por fixture
+- [x] T031 [US2] Escrever testes em `packages/renderer/src/mesh/wall-face.test.ts`: face inteira, e face **com lista de vãos** já nesta etapa: porta na base, janela no meio, duas empilhadas, encostadas, altura total e parede inteira ocupada. Área igual à líquida (FR-065, EC-27 a EC-29)
+- [x] T032 [US2] Implementar `packages/renderer/src/mesh/wall-face.ts` por faixas verticais, recebendo os vãos como dados (R-03)
+- [x] T033 [US2] Escrever testes em `packages/renderer/src/mesh/wall-solid.test.ts`: Fixtures A, B, D, J, M, N e O, com comprimento, espessura, altura, base, topo, superfície de baixo, partes expostas e contatos. Parede compartilhada uma só vez. Pilar ligado a uma parede pelo mesmo caminho (FR-030 a FR-036, EC-16 a EC-23, SC-003 a SC-005, SC-008)
+- [x] T034 [US2] Escrever propriedades em `packages/renderer/tests/walls.properties.test.ts` com plantas geradas, alturas e bases variadas: volume igual ao da conta, zero superfície duplicada, ordem irrelevante e entrada não alterada (FR-172, NFR-002)
+- [x] T035 [US2] Implementar `packages/renderer/src/mesh/wall-solid.ts` com `data-model.md` `WallMesh.solid`, `WallMesh.contacts` e `WallMesh.footprint`, e `PartMesh.parts` com o `role` e o `origin` de cada tipo só com dados da análise, sem recalcular encontros (FR-002, FR-033 a FR-035, FR-070 a FR-072)
+- [x] T036 [US2] Encerrar a etapa 003.3: rodar V1 e V4 e registrar em `specs/003-procedural-3d-rendering/validation/stage-3.md` volumes e áreas por fixture
 
 **Checkpoint**: paredes de todas as fixtures corretas sem navegador.
 
@@ -124,10 +124,10 @@ depende da página, que é da 003.8. A proteção da US9 (nunca desenhar projeto
 
 **Independent Test**: gerar A, C, D, H e J e comparar contorno e área. Pode correr em paralelo à Phase 3.
 
-- [ ] T037 [P] [US3] Escrever testes em `packages/renderer/src/mesh/floor.test.ts`: áreas de A, C (16,00), D (24,00), H e J (19,80 m²), nenhum triângulo fora do polígono, nenhuma sobreposição entre ambientes, vértices alinhados, elevação zero com parede de base elevada, espaço sem ambiente sem piso e falha quando a área triangulada não confere (FR-040 a FR-042, FR-050, EC-11, EC-21, EC-24 a EC-26, SC-006, SC-007)
-- [ ] T038 [P] [US3] Escrever propriedades em `packages/renderer/tests/floors.properties.test.ts` com polígonos simples gerados (FR-172)
-- [ ] T039 [US3] Implementar `packages/renderer/src/mesh/floor.ts` com `ShapeUtils.triangulateShape` e a conferência de área da R-05, preenchendo `data-model.md` `HouseScene.floors`
-- [ ] T040 [US3] Encerrar a etapa 003.4: rodar V1 e V4 e registrar em `specs/003-procedural-3d-rendering/validation/stage-4.md`. Avaliar o tamanho do PR 2 e, se não for revisável, levar a divisão ao responsável
+- [x] T037 [P] [US3] Escrever testes em `packages/renderer/src/mesh/floor.test.ts`: áreas de A, C (16,00), D (24,00), H e J (19,80 m²), nenhum triângulo fora do polígono, nenhuma sobreposição entre ambientes, vértices alinhados, elevação zero com parede de base elevada, espaço sem ambiente sem piso e falha quando a área triangulada não confere (FR-040 a FR-042, FR-050, EC-11, EC-21, EC-24 a EC-26, SC-006, SC-007)
+- [x] T038 [P] [US3] Escrever propriedades em `packages/renderer/tests/floors.properties.test.ts` com polígonos simples gerados (FR-172)
+- [x] T039 [US3] Implementar `packages/renderer/src/mesh/floor.ts` com `ShapeUtils.triangulateShape` e a conferência de área da R-05, preenchendo `data-model.md` `HouseScene.floors`
+- [x] T040 [US3] Encerrar a etapa 003.4: rodar V1 e V4 e registrar em `specs/003-procedural-3d-rendering/validation/stage-4.md`. Avaliar o tamanho do PR 2 e, se não for revisável, levar a divisão ao responsável
 
 **Checkpoint**: pisos exatos. O limite virtual não gera nada.
 
@@ -139,11 +139,11 @@ depende da página, que é da 003.8. A proteção da US9 (nunca desenhar projeto
 
 **Independent Test**: gerar E, K e Q e atravessar cada vão com raios.
 
-- [ ] T041 [P] [US4] Escrever testes em `packages/renderer/src/mesh/opening.test.ts`: laterais, verga e peitoril com a espessura da parede, topo interrompido em vão de altura total, soleira só em porta e passagem com base zero, vão em parede diagonal e vão em faces divididas por limite virtual (FR-044, FR-060 a FR-063, EC-17, EC-27 a EC-31)
-- [ ] T042 [US4] Implementar `packages/renderer/src/mesh/opening.ts`, com as superfícies do vão e `data-model.md` `HouseScene.thresholds`, a partir de `deductions[].start` e `end`
-- [ ] T043 [P] [US4] Escrever testes em `packages/renderer/src/mesh/joinery.test.ts`: porta com três lados e sem folha, janela com quatro lados e um vidro, passagem com `null`, moldura dentro do vão e da espessura, reduzida ou omitida em vão pequeno, sem sobreposição em vãos encostados e tipo preservado (FR-064, FR-066, FR-067, EC-45, EC-46, SC-030)
-- [ ] T044 [US4] Implementar `packages/renderer/src/mesh/joinery.ts` com `data-model.md` `WallMesh.frames` e `WallMesh.glass`
-- [ ] T045 [US4] Ligar os vãos a `packages/renderer/src/mesh/wall-solid.ts` e provar em `packages/renderer/tests/openings.test.ts`, com raios em grade, que cada vão de E, K e Q está livre, sem contar esquadrias, e que 1 mm ao lado há parede (SC-009)
+- [x] T041 [P] [US4] Escrever testes em `packages/renderer/src/mesh/opening.test.ts`: laterais, verga e peitoril com a espessura da parede, topo interrompido em vão de altura total, soleira só em porta e passagem com base zero, vão em parede diagonal e vão em faces divididas por limite virtual (FR-044, FR-060 a FR-063, EC-17, EC-27 a EC-31)
+- [x] T042 [US4] Implementar `packages/renderer/src/mesh/opening.ts`, com as superfícies do vão e `data-model.md` `HouseScene.thresholds`, a partir de `deductions[].start` e `end`
+- [x] T043 [P] [US4] Escrever testes em `packages/renderer/src/mesh/joinery.test.ts`: porta com três lados e sem folha, janela com quatro lados e um vidro, passagem com `null`, moldura dentro do vão e da espessura, reduzida ou omitida em vão pequeno, sem sobreposição em vãos encostados e tipo preservado (FR-064, FR-066, FR-067, EC-45, EC-46, SC-030)
+- [x] T044 [US4] Implementar `packages/renderer/src/mesh/joinery.ts` com `data-model.md` `WallMesh.frames` e `WallMesh.glass`
+- [x] T045 [US4] Ligar os vãos a `packages/renderer/src/mesh/wall-solid.ts` e provar em `packages/renderer/tests/openings.test.ts`, com raios em grade, que cada vão de E, K e Q está livre, sem contar esquadrias, e que 1 mm ao lado há parede (SC-009)
 
 **Checkpoint**: vãos comprovados por raios.
 
@@ -155,14 +155,14 @@ depende da página, que é da 003.8. A proteção da US9 (nunca desenhar projeto
 
 **Independent Test**: comparar a cena da Fixture F com a tabela feita à mão.
 
-- [ ] T046 [US10] Escrever testes em `packages/renderer/src/house-scene.test.ts` com a Fixture F: 8 paredes, 5 pisos com 59,62 m², 9 vãos, 8 molduras, 4 vidros, 5 soleiras com 0,495 m², 15,1065 m³, caixa de 10,30 × 6,40 × 2,70 m e líquida por superfície. Incluir também todas as outras fixtures, `data-model.md` `WallMesh.isExternal` e `WallMesh.outward`, mesma cena em outra ordem, `too-complex`, `generation-failed` sem cena parcial e projeto congelado sem alteração (US-010, FR-170, SC-013, SC-014, EC-02, EC-26, EC-49, EC-50)
-- [ ] T047 [US10] Implementar `packages/renderer/src/house-scene.ts` com `data-model.md` `HouseScene.origin`, `HouseScene.bounds`, `HouseScene.walls` e `HouseScene.triangleCount`, e `WallMesh.wallId`, `WallMesh.isExternal` e `WallMesh.outward` (FR-004, FR-005, P-13)
-- [ ] T048 [P] [US10] Criar `packages/renderer/tests/plan-at-limit.ts`, um projeto válido com 200 paredes, 200 aberturas e 50 ambientes, e escrever `packages/renderer/tests/limits.test.ts`: projeto no limite do Geometry Core abaixo de 100.000 triângulos, e um limite artificial menor recusado antes de alocar (SEC-002)
-- [ ] T049 [US10] Escrever `packages/renderer/bench/house-scene.bench.ts` com a Fixture F e `packages/renderer/tests/plan-at-limit.ts`, separando validação e análise da geração (FR-152, FR-153, SEC-003)
-- [ ] T050 [US10] Desenhar a Fixture F inteira na cena provisória de `apps/web/features/house-viewer/scene/house-canvas.tsx`, com geometrias declaradas como filhas (R-10), e capturar em navegador com GPU em `specs/003-procedural-3d-rendering/validation/`. Conferir a existência de pontos claros entre faixas, também na Fixture D e em parede diagonal com vão, e de cintilação entre soleira, piso e parede (FR-176, R-03, EC-32)
-- [ ] T051 [US10] **Ponto de verificação obrigatório**: medir análise, geração da cena, bloqueio total da thread principal, primeiro desenho, reconstrução ao trocar de projeto e memória, com a Fixture F, `packages/renderer/tests/plan-at-limit.ts` e as entradas hostis da SPEC-002, comparar com as metas da R-08 e registrar em `specs/003-procedural-3d-rendering/validation/performance.md`. Conferir que a página continua respondendo, com e sem sombra. Meta não atingida **para o trabalho** até a decisão do responsável (FR-153, FR-155, NFR-005, V11, EC-44)
-- [ ] T052 [US10] Encerrar a etapa 003.5: rodar V1, V4, V5 e V13, e registrar em `specs/003-procedural-3d-rendering/validation/stage-5.md`
-- [ ] T053 [US10] Com autorização, abrir o PR 2 conforme `specs/003-procedural-3d-rendering/delivery-stages.md` e registrar a CI em `specs/003-procedural-3d-rendering/validation/stage-5.md`
+- [x] T046 [US10] Escrever testes em `packages/renderer/src/house-scene.test.ts` com a Fixture F: 8 paredes, 5 pisos com 59,62 m², 9 vãos, 8 molduras, 4 vidros, 5 soleiras com 0,495 m², 15,1065 m³, caixa de 10,30 × 6,40 × 2,70 m e líquida por superfície. Incluir também todas as outras fixtures, `data-model.md` `WallMesh.isExternal` e `WallMesh.outward`, mesma cena em outra ordem, `too-complex`, `generation-failed` sem cena parcial e projeto congelado sem alteração (US-010, FR-170, SC-013, SC-014, EC-02, EC-26, EC-49, EC-50)
+- [x] T047 [US10] Implementar `packages/renderer/src/house-scene.ts` com `data-model.md` `HouseScene.origin`, `HouseScene.bounds`, `HouseScene.walls` e `HouseScene.triangleCount`, e `WallMesh.wallId`, `WallMesh.isExternal` e `WallMesh.outward` (FR-004, FR-005, P-13)
+- [x] T048 [P] [US10] Criar `packages/renderer/tests/plan-at-limit.ts`, um projeto válido com 200 paredes, 200 aberturas e 50 ambientes, e escrever `packages/renderer/tests/limits.test.ts`: projeto no limite do Geometry Core abaixo de 100.000 triângulos, e um limite artificial menor recusado antes de alocar (SEC-002)
+- [x] T049 [US10] Escrever `packages/renderer/bench/house-scene.bench.ts` com a Fixture F e `packages/renderer/tests/plan-at-limit.ts`, separando validação e análise da geração (FR-152, FR-153, SEC-003)
+- [x] T050 [US10] Desenhar a Fixture F inteira na cena provisória de `apps/web/features/house-viewer/scene/house-canvas.tsx`, com geometrias declaradas como filhas (R-10), e capturar em navegador com GPU em `specs/003-procedural-3d-rendering/validation/`. Conferir a existência de pontos claros entre faixas, também na Fixture D e em parede diagonal com vão, e de cintilação entre soleira, piso e parede (FR-176, R-03, EC-32)
+- [x] T051 [US10] **Ponto de verificação obrigatório**: medir análise, geração da cena, bloqueio total da thread principal, primeiro desenho, reconstrução ao trocar de projeto e memória, com a Fixture F, `packages/renderer/tests/plan-at-limit.ts` e as entradas hostis da SPEC-002, comparar com as metas da R-08 e registrar em `specs/003-procedural-3d-rendering/validation/performance.md`. Conferir que a página continua respondendo, com e sem sombra. Meta não atingida **para o trabalho** até a decisão do responsável (FR-153, FR-155, NFR-005, V11, EC-44)
+- [x] T052 [US10] Encerrar a etapa 003.5: rodar V1, V4, V5 e V13, e registrar em `specs/003-procedural-3d-rendering/validation/stage-5.md`
+- [x] T053 [US10] Com autorização, abrir o PR 2 conforme `specs/003-procedural-3d-rendering/delivery-stages.md` e registrar a CI em `specs/003-procedural-3d-rendering/validation/stage-5.md`
 
 **Checkpoint**: casa completa, provada por contas e vista em GPU real.
 

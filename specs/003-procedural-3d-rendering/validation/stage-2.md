@@ -1,6 +1,6 @@
 # Evidência: etapa 003.2 — Coordinate & Unit Transformation (PR 1)
 
-**Status**: T023 a T030 concluídas em 2026-12-13. PR 1 aberto e com CI verde. Falta a aprovação e o merge pelo responsável.
+**Status**: **encerrada** em 2026-12-13. PR 1 aprovado e integrado na `main`, merge `0a5e0c7`.
 
 **Ambiente**: MacBook Air, Apple M4, macOS 27.2.1, Node.js 26.15.0, pnpm 11.29.1, Chrome por DevTools MCP, em contexto isolado.
 

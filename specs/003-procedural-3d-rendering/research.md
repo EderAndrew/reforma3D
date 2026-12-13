@@ -147,9 +147,12 @@ faixas de triângulos à origem, o que atende ao FR-070 sem um objeto por superf
 
 | Medida                                           | Fixture F | Projeto no limite |
 | ------------------------------------------------ | --------- | ----------------- |
-| Validar, analisar e gerar a cena                 | 20 ms     | 150 ms            |
+| Validar, analisar e gerar, na primeira abertura  | 40 ms     | 150 ms            |
+| Validar, analisar e gerar, ao trocar de projeto  | 20 ms     | 150 ms            |
 | Tempo por quadro ao girar, percentil 95          | 16,7 ms   | 33 ms             |
 | Abrir até o primeiro desenho, com código baixado | 500 ms    | 1 s               |
+
+**Decisão do responsável em 2026-12-13**, depois da [primeira medição](validation/performance.md): a meta de 20 ms da Fixture F não dizia se valia para a primeira abertura, que levou 31,3 ms. Ela passa a valer para a troca de projeto, e a primeira abertura tem meta de 40 ms. A grade válida de 1.000 junções, com cerca de 0,5 s, é aceita como limitação conhecida, para uma correção separada no Geometry Core.
 
 **Ponto de verificação obrigatório na 003.5**: análise, geração da cena, bloqueio total da thread principal, primeiro desenho, reconstrução ao trocar de projeto e memória, com a Fixture F, o projeto no limite e as entradas hostis da SPEC-002. Se uma meta falhar, o trabalho para, e o responsável decide entre aceitar, reduzir o limite ou mover o cálculo. Web Workers e instancing só entram com essa medição.
 

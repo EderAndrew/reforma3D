@@ -106,6 +106,34 @@ export function coplanarOverlaps(
   return overlaps;
 }
 
+/**
+ * Vértices no meio da borda de outro triângulo, a até `toleranceM`. Onde duas superfícies se encontram, cada um deles
+ * pode abrir um ponto claro de um pixel na GPU (R-03).
+ */
+export function looseVertices(
+  triangles: readonly MeshTriangle[],
+  toleranceM = 1e-5,
+): Vector[] {
+  const vertices = [
+    ...new Map(triangles.flat().map((point) => [point.join(), point])).values(),
+  ];
+  return vertices.filter((vertex) =>
+    triangles.some((triangle) =>
+      triangle.some((start, index) => {
+        const edge = sub(triangle[(index + 1) % 3] ?? start, start);
+        const size = length(edge);
+        const offset = sub(vertex, start);
+        const along = dot(offset, edge) / size;
+        return (
+          along > 10 * toleranceM &&
+          along < size - 10 * toleranceM &&
+          length(cross(offset, edge)) / size < toleranceM
+        );
+      }),
+    ),
+  );
+}
+
 /** Cantos esperados que não aparecem entre os vértices, a até `toleranceM`. */
 export function missingCorners(
   triangles: readonly MeshTriangle[],

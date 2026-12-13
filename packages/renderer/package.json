@@ -6,11 +6,13 @@
   "scripts": {
     "lint": "eslint --max-warnings 0",
     "check-types": "tsc --noEmit && tsc --noEmit -p src",
-    "test": "vitest run"
+    "test": "vitest run",
+    "bench": "vitest bench --run --experimental.viteModuleRunner=false"
   },
   "exports": {
     "./coordinates": "./src/coordinates.ts",
     "./fixtures": "./src/fixtures.ts",
+    "./house-scene": "./src/house-scene.ts",
     "./limits": "./src/limits.ts",
     "./open-project": "./src/open-project.ts"
   },
