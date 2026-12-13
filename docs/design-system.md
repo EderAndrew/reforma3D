@@ -91,6 +91,25 @@ teclado.
 - Transições curtas, com propriedades explícitas (`transition-colors`). Evite `transition-all`.
 - Com `prefers-reduced-motion: reduce`, uma regra global zera a duração de animações e transições.
 
+## Cores da cena 3D
+
+Ficam em `apps/web/features/house-viewer/scene/palette.ts`, fora dos tokens, porque a GPU não lê variáveis CSS. São sólidas e
+foscas, sem textura. A origem é a [R-07 da SPEC-003](../specs/003-procedural-3d-rendering/research.md).
+
+| Elemento                  | Cor                                                         | Regra                                                                     |
+| ------------------------- | ----------------------------------------------------------- | ------------------------------------------------------------------------- |
+| Fundo                     | `#f2f4f1`                                                   | —                                                                         |
+| Topo das paredes          | `#41645c` (`--primary-text`)                                | Desenha a planta: ao menos 3:1 com faces, pisos, soleira e fundo          |
+| Faces das paredes         | `#faf9f5`                                                   | A luz dá um tom a cada lado, e é o que separa face de piso                |
+| Pisos                     | `#cfdcd5` `#eadfce` `#dbe3ea` `#ecd5c8` `#dde2c6` `#e1dae6` | Na ordem dos identificadores. Ambientes sem parede entre si nunca repetem |
+| Soleira                   | `#b9b2a6`                                                   | —                                                                         |
+| Moldura de porta e janela | `#505a52`                                                   | Ao menos 3:1 com faces e pisos                                            |
+| Vidro                     | `#9fc3cf`, a 35%                                            | Sempre com a moldura                                                      |
+
+- A cor do piso se repete na lista de ambientes, sempre ao lado do nome: a cor nunca é a única informação.
+- Os nomes na cena usam `text-foreground` sobre `bg-card/85`, com 13 px, e são ocultos de leitores de tela, porque a lista já os traz.
+- As luzes ficam em `scene-lights.tsx`. Ao mudá-las, meça de novo na tela o contraste do topo, inclusive com as faces e os pisos na sombra.
+
 ## Ícones
 
 `lucide-react`. O ícone que acompanha texto leva `aria-hidden="true"`. Um botão só com ícone precisa de

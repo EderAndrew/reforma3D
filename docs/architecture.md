@@ -134,8 +134,10 @@ unknown ──► openProject ──► ready ──► dados de cena ──► 
 - **Malhas**: `src/mesh/` gera paredes, vãos, molduras, vidros, soleiras e pisos a partir da análise, sem recalcular medidas. Cada trecho guarda a entidade de origem.
   A área triangulada é conferida com a do polígono, e uma falha nunca devolve uma casa parcial. O limite virtual não gera malha.
 - **Emendas**: onde duas superfícies se encontram, os vértices coincidem. Sem isso, a GPU abre pontos claros entre elas. Um teste confere todas as fixtures.
-- **Estado atual**: `buildHouseScene`, em `/house-scene`, gera a casa inteira. `/visualizacao` mostra a casa de referência, com luz e câmera provisórias. Aparência, câmeras e
-  ocultação de paredes chegam nas etapas 003.6 e 003.7. As [medições](../specs/003-procedural-3d-rendering/validation/performance.md) têm método e limites.
+- **Estado atual**: `buildHouseScene`, em `/house-scene`, gera a casa inteira, e `frameOverview`, em `/framing`, calcula a câmera que a mostra por completo.
+  `/visualizacao` mostra a casa de referência com a aparência definitiva, os nomes dos ambientes e as áreas em texto. Movimentos de câmera, outros modos e ocultação de paredes
+  chegam na etapa 003.7. As [medições](../specs/003-procedural-3d-rendering/validation/performance.md) têm método e limites.
+- **Desenho**: `HouseViewer` recebe o projeto por propriedade e o entrega à cena por `HouseContext`. As geometrias são descartadas pelo R3F, e os dois materiais, por `useSceneMaterials`.
 
 ## Fluxo de imports
 
