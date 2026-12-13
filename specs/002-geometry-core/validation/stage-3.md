@@ -1,6 +1,6 @@
 # Evidência: etapa 002.3
 
-**Status**: partes 3a (T035 a T044, commit `0c69ddd`) e 3b (T045 a T053, sem commit) concluídas. Executado em 2026-12-12, com
+**Status**: partes 3a (T035 a T044, commit `0c69ddd`) e 3b (T045 a T053, commit `8d0b0c7`) concluídas. Executado em 2026-12-12, com
 Node.js 26.15.0 e pnpm 11.29.1, em macOS.
 
 Os testes foram escritos antes e falharam por falta do schema e dos módulos. Ao final, o pacote tem **322 de 322** aprovados, 95
@@ -47,7 +47,7 @@ Valores do FR-130 da spec, feitos à mão antes do código. Nenhum foi alterado.
 vulnerabilidades conhecidas. `test:e2e`: 38 de 38, sem alteração nos testes. `apps/`, `turbo.json`, a CI e as dependências não
 mudaram.
 
-**Não executado**: a CI, porque ainda não há commit.
+**Não executado**: a CI, porque a branch ainda não foi enviada.
 
 ## Parte 3b: limites virtuais e divisórias
 
@@ -108,7 +108,7 @@ traz `wallPerimeterMm` e `virtualPerimeterMm`. O contrato em `contracts/public-a
 `format:check`, `lint`, `check-types`, `test` (408 no pacote e 69 em `web`), `build`, `licenses:check` e `run audit` aprovados, sem
 vulnerabilidades conhecidas. `test:e2e`: 38 de 38. `apps/`, `turbo.json`, a CI e as dependências não mudaram.
 
-**Não executado**: a CI, porque não há commit da parte 3b.
+**Não executado**: a CI, porque a branch ainda não foi enviada.
 
 ### PR 2
 
