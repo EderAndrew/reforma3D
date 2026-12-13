@@ -248,8 +248,7 @@ alternativa em texto quando o 3D não funciona. `apps/web/e2e/visualization-a11y
 ## Compatibilidade
 
 O pacote é consumido em TypeScript, sem etapa de build: quem importa precisa aceitar arquivos `.ts`. A geração não depende de navegador. O desenho, em
-`apps/web`, exige WebGL 2. Os navegadores previstos estão no [README da raiz](../../README.md#navegadores-suportados), mas `/visualizacao` só foi conferida no
-Chrome até agora. Os demais são da tarefa T097 da SPEC-003.
+`apps/web`, exige WebGL 2. Os navegadores previstos estão no [README da raiz](../../README.md#navegadores-suportados), com o que já foi conferido em cada um.
 
 ## Medições
 
@@ -258,9 +257,9 @@ Em um MacBook Air com Apple M4, no Chrome, com build de produção:
 | Medida                                    | Casa de referência | Projeto no limite (200 paredes, 50 ambientes, 200 vãos) |
 | ----------------------------------------- | ------------------ | ------------------------------------------------------- |
 | Triângulos                                | 720                | 13.645                                                  |
-| Validar, analisar e gerar, ao abrir       | 31,3 ms            | 132,3 ms                                                |
-| Validar, analisar e gerar, ao trocar      | 1,8 ms             | 65,7 ms                                                 |
-| Quadro ao girar, com sombra, percentil 95 | 16,8 ms            | 16,7 ms                                                 |
+| Validar, analisar e gerar, ao abrir       | 30,6 ms            | 124,3 ms                                                |
+| Validar, analisar e gerar, ao trocar      | 5,6 ms             | 86,7 ms                                                 |
+| Quadro ao girar, com sombra, percentil 95 | 16,7 ms            | 16,7 ms                                                 |
 
 São medidas dessa máquina, e não promessas. O método, os piores casos e o que não foi medido estão em
 [`performance.md`](../../specs/003-procedural-3d-rendering/validation/performance.md). Para repetir a parte sem navegador:

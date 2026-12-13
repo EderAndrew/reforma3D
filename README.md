@@ -4,13 +4,14 @@ O Reforma3D (NativCode) é uma aplicação web para quem vai reformar a casa sem
 A ideia é transformar a planta do imóvel num modelo 3D interativo, testar acabamentos e móveis,
 conferir medidas e estimar o custo dos materiais. O custo de mão de obra fica de fora.
 
-## Objetivo da fundação
+## O que já existe
 
-Este repositório está na etapa de **fundação** ([SPEC-001](specs/001-project-foundation/spec.md)).
-Ainda não há funcionalidade de produto. A entrega é uma base reproduzível, segura e testável: uma
-aplicação Next.js cuja página inicial é uma **página de diagnóstico**, que comprova que a stack
-(tipagem, estilos, componentes, estado, cena 3D) está integrada, mais o pipeline de qualidade e os
-controles de segurança. O código de diagnóstico é temporário e não é domínio do produto.
+- **Visualização 3D de uma casa** em `/visualizacao` ([SPEC-003](specs/003-procedural-3d-rendering/spec.md)): visão 3D, vista
+  superior e visão interna de cada ambiente, com as áreas e a situação das medidas em texto. Só abre casas fictícias do
+  repositório. Não há edição, importação nem gravação.
+- **Geometry Core** ([SPEC-002](specs/002-geometry-core/spec.md)): mede e valida a planta. É a única fonte das medidas.
+- **Fundação** ([SPEC-001](specs/001-project-foundation/spec.md)): a aplicação Next.js, o pipeline de qualidade e os controles de
+  segurança. A página inicial ainda é uma **página de diagnóstico**, temporária, que comprova que a stack está integrada.
 
 O trabalho segue o fluxo Spec Kit. A [constituição](.specify/memory/constitution.md) do projeto
 prevalece sobre specs, planos e tarefas.
@@ -62,7 +63,7 @@ falha se o lockfile estiver desatualizado.
 pnpm dev
 ```
 
-Abra <http://localhost:3000>. Não é preciso nenhum arquivo `.env`.
+Abra <http://localhost:3000/visualizacao> para ver a casa, ou <http://localhost:3000> para o diagnóstico. Não é preciso nenhum arquivo `.env`.
 
 Para rodar o build de produção localmente:
 
@@ -99,7 +100,7 @@ Para rodar uma tarefa num único workspace: `pnpm exec turbo <tarefa> --filter=w
 ## Testes
 
 ```sh
-pnpm test        # unitários: schema e estado, sem navegador
+pnpm test        # unitários: medidas, geração da cena e estado, sem navegador
 pnpm test:e2e    # end-to-end no Chromium, contra o build de produção
 ```
 
@@ -154,15 +155,16 @@ declaradas.
 
 ```text
 apps/
-  web/                 aplicação Next.js (página de diagnóstico)
+  web/                 aplicação Next.js (visualização da casa e diagnóstico)
     app/               rotas do App Router, estilos globais, fonte Inter
-    components/        shadcn/ui, logo e telas de erro
-    features/          funcionalidades (hoje, só o diagnóstico temporário)
+    components/        shadcn/ui, logo, carga da cena 3D e telas de erro
+    features/          funcionalidades: `house-viewer` e o diagnóstico temporário
     lib/               utilitários (cn)
     e2e/               testes Playwright
 packages/
   config/              @repo/config: tsconfigs e configs do ESLint compartilhados
-  geometry/            @repo/geometry: medidas e validação da planta, ainda sem uso no app
+  geometry/            @repo/geometry: medidas e validação da planta
+  renderer/            @repo/renderer: do projeto validado aos dados da cena 3D
 scripts/               verificações da raiz (licenças)
 docs/
   architecture.md      organização, fronteiras, imports e convenções de código
@@ -173,15 +175,14 @@ specs/                 especificações, planos, tarefas e evidências (Spec Kit
 .specify/              constituição e templates do Spec Kit
 ```
 
-O uso do pacote de geometria está no [README dele](packages/geometry/README.md). Pacotes de domínio ou renderização
-ainda não existem. Eles só serão criados quando uma spec trouxer a primeira necessidade concreta.
+O uso de cada pacote está no README dele: [geometria](packages/geometry/README.md) e [renderer](packages/renderer/README.md). Um pacote
+novo só é criado quando uma spec traz a primeira necessidade concreta.
 
 ## Documentação
 
 - [Arquitetura e convenções de código](docs/architecture.md)
 - [Design system](docs/design-system.md)
-- Decisões: [monorepo](docs/adr/0001-organizacao-do-monorepo.md),
-  [stack 3D](docs/adr/0002-integracao-da-stack-3d.md) e [CSP com nonce](docs/adr/0003-csp-com-nonce.md)
+- [Decisões de arquitetura](docs/adr/)
 - [Segurança](SECURITY.md)
 
 ## Como contribuir
@@ -202,12 +203,15 @@ ainda não existem. Eles só serão criados quando uma spec trouxer a primeira n
 
 A cena 3D exige **WebGL 2**. O alvo são navegadores de desktop:
 
-| Navegador | Versões            | Como é verificado                                |
-| --------- | ------------------ | ------------------------------------------------ |
-| Chrome    | 2 últimas estáveis | Chromium na CI e conferência manual com GPU      |
-| Firefox   | 2 últimas estáveis | Conferência manual com GPU                       |
-| Edge      | 2 últimas estáveis | Ainda não conferido. Usa o mesmo motor do Chrome |
-| Safari    | 17 ou mais recente | Conferência manual                               |
+| Navegador | Versões            | `/visualizacao`, com GPU, em 2026-12-13                     |
+| --------- | ------------------ | ----------------------------------------------------------- |
+| Chrome    | 2 últimas estáveis | Verificado na 157. Chromium também na CI                    |
+| Firefox   | 2 últimas estáveis | Verificado na 162                                           |
+| Safari    | 17 ou mais recente | Verificado na 27.2                                          |
+| Edge      | 2 últimas estáveis | **Não verificado**: sem acesso. Usa o mesmo motor do Chrome |
+
+Só a versão indicada foi conferida, em macOS. O que foi feito em cada um está na
+[evidência](specs/003-procedural-3d-rendering/validation/browsers.md).
 
 Sem WebGL 2, uma mensagem substitui a cena e os controles continuam funcionando. Em telas pequenas a página
 é legível e utilizável, mas não é otimizada. Outros navegadores podem funcionar, sem garantia.
@@ -217,9 +221,10 @@ Sem WebGL 2, uma mensagem substitui a cena e os controles continuam funcionando.
 - **TypeScript 6, não 7**: o `typescript-eslint` ainda não aceita a versão 7.
 - **pnpm 11, não 12**: a migração ainda não foi avaliada.
 - **React abaixo da 19.4**: limite do React Three Fiber 9. Atualize os dois juntos.
-- **Acessibilidade da cena 3D**: o canvas não é operável por teclado nem descrito em detalhe para leitores
-  de tela. Cor, visibilidade e restauração têm controles acessíveis fora dele, mas girar e aproximar a
-  câmera exige mouse ou toque.
+- **Acessibilidade da cena 3D**: o canvas não é descrito em detalhe para leitores de tela. Em `/visualizacao`, todo
+  movimento da câmera tem botão, e as informações da casa estão em texto. Na página de diagnóstico, girar e
+  aproximar ainda exige mouse ou toque. Nenhum leitor de tela real foi usado até agora.
+- **Casas muito grandes**: a geração é síncrona, e uma planta com 1.000 junções para a página por cerca de 0,5 s.
 - **Validação gráfica manual**: a CI não tem GPU e não prova a aparência da cena.
 - **Páginas sempre dinâmicas**: consequência da CSP com nonce. O HTML não pode ficar em cache compartilhado.
 

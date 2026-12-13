@@ -306,15 +306,15 @@ depende da página, que é da 003.8. A proteção da US9 (nunca desenhar projeto
 
 **Purpose**: revisão consolidada. Nenhum controle começa aqui (FR-192).
 
-- [ ] T096 Repetir todas as medições em condições finais e completar `specs/003-procedural-3d-rendering/validation/performance.md` com os dados do FR-152 (SC-017, V11)
-- [ ] T097 Conferir Chrome, Edge, Firefox e Safari, um registro por navegador em `specs/003-procedural-3d-rendering/validation/browsers.md`, e atualizar a tabela de `README.md`. Sem acesso a um deles, registrar como não verificado (FR-140, SC-027, V12)
-- [ ] T098 [P] Rever cada ameaça da R-14 e cada SEC no código e nos testes, com entrada hostil por `openProject` e `buildHouseScene`, e atualizar `SECURITY.md` com controles e riscos residuais (SEC-009, SC-018)
-- [ ] T099 [P] Atualizar `docs/architecture.md`, `README.md` e `CLAUDE.md` com o estado final (FR-181, FR-182, SC-022)
-- [ ] T100 Escrever `specs/003-procedural-3d-rendering/validation/traceability.md`, de cada FR, SEC, NFR, SC e EC para o teste ou a evidência
-- [ ] T101 Conferir "Fora do Escopo", simplicidade e símbolos sem uso, a ausência de seleção e edição, e os testes anteriores sem enfraquecimento, e registrar em `specs/003-procedural-3d-rendering/validation/stage-9.md` (FR-073, FR-136, FR-177, SC-023, NFR-007)
+- [x] T096 Repetir todas as medições em condições finais e completar `specs/003-procedural-3d-rendering/validation/performance.md` com os dados do FR-152 (SC-017, V11)
+- [x] T097 Conferir Chrome, Edge, Firefox e Safari, um registro por navegador em `specs/003-procedural-3d-rendering/validation/browsers.md`, e atualizar a tabela de `README.md`. Sem acesso a um deles, registrar como não verificado (FR-140, SC-027, V12)
+- [x] T098 [P] Rever cada ameaça da R-14 e cada SEC no código e nos testes, com entrada hostil por `openProject` e `buildHouseScene`, e atualizar `SECURITY.md` com controles e riscos residuais (SEC-009, SC-018)
+- [x] T099 [P] Atualizar `docs/architecture.md`, `README.md` e `CLAUDE.md` com o estado final (FR-181, FR-182, SC-022)
+- [x] T100 Escrever `specs/003-procedural-3d-rendering/validation/traceability.md`, de cada FR, SEC, NFR, SC e EC para o teste ou a evidência
+- [x] T101 Conferir "Fora do Escopo", simplicidade e símbolos sem uso, a ausência de seleção e edição, e os testes anteriores sem enfraquecimento, e registrar em `specs/003-procedural-3d-rendering/validation/stage-9.md` (FR-073, FR-136, FR-177, SC-023, NFR-007)
 - [ ] T102 Pedir ao responsável uma pessoa de fora para o V14. Sem ela, registrar o SC-026 como pendente em `specs/003-procedural-3d-rendering/validation/stage-9.md`
-- [ ] T103 Executar o roteiro V1 a V14 de `specs/003-procedural-3d-rendering/quickstart.md` por inteiro, conferir os critérios de cada etapa do `delivery-stages.md` e a CI verde dos PRs anteriores, e registrar em `specs/003-procedural-3d-rendering/validation/stage-9.md` (FR-191, FR-192, SC-021)
-- [ ] T104 Executar `/speckit-converge`, concluir os achados e registrar em `specs/003-procedural-3d-rendering/validation/stage-9.md`
+- [x] T103 Executar o roteiro V1 a V14 de `specs/003-procedural-3d-rendering/quickstart.md` por inteiro, conferir os critérios de cada etapa do `delivery-stages.md` e a CI verde dos PRs anteriores, e registrar em `specs/003-procedural-3d-rendering/validation/stage-9.md` (FR-191, FR-192, SC-021)
+- [x] T104 Executar `/speckit-converge`, concluir os achados e registrar em `specs/003-procedural-3d-rendering/validation/stage-9.md`
 - [ ] T105 Com autorização, abrir o PR 4 e registrar a CI em `specs/003-procedural-3d-rendering/validation/stage-9.md`. Depois do merge, apresentar pendências e pedir a aprovação formal, sem a qual a SPEC-004 não começa (FR-193)
 
 ---
@@ -353,3 +353,9 @@ Phase 8:      palette.ts  |  scene-materials.ts  |  scene-lights.tsx  |  room-la
 - **Incrementos**: cada PR deixa a `main` funcional. No PR 1 ao PR 3, `/visualizacao` existe, mas é declarada provisória e não é ligada a partir da página inicial.
 - **Riscos primeiro**: extensão do Geometry Core isolada no PR 0, consumo pelo Next.js na primeira tarefa do PR 1 e desempenho na Phase 7.
 - **Pontos de parada**: falha da prova de consumo pelo Next.js, aumento acima de 25% no `bench`, PR 2 grande demais e meta de desempenho não atingida voltam ao responsável.
+
+## Phase 17: Convergence
+
+- [x] T106 Testar em `apps/web/features/house-viewer/mode-controls.test.ts` as três explicações da visão interna indisponível, associadas ao item desabilitado, com os outros ambientes e modos disponíveis per FR-119, EC-52, US5/AC6 (partial)
+- [x] T107 Provar em `apps/web/e2e/visualization-glass.spec.ts` que o que está atrás do vidro continua visível de vários ângulos, e conferir em GPU o caso de dois vidros, que nenhuma casa da página tem, per EC-47, US4/AC7 (partial)
+- [x] T108 Testar em `apps/web/e2e/visualization-touch.spec.ts` o arraste e a pinça por toque emulado, e registrar que nenhum aparelho real foi usado per NFR-004, US6/AC1 (partial)

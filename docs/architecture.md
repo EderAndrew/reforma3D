@@ -1,8 +1,8 @@
 # Arquitetura
 
-Estado atual do Reforma3D: a fundação ([SPEC-001](../specs/001-project-foundation/spec.md)) e o Geometry Core
-([SPEC-002](../specs/002-geometry-core/spec.md), concluído), e o começo da visualização 3D
-([SPEC-003](../specs/003-procedural-3d-rendering/spec.md), em andamento).
+Estado atual do Reforma3D: a fundação ([SPEC-001](../specs/001-project-foundation/spec.md)), o Geometry Core
+([SPEC-002](../specs/002-geometry-core/spec.md)) e a visualização 3D de uma casa
+([SPEC-003](../specs/003-procedural-3d-rendering/spec.md), implementada, à espera da aprovação formal).
 Este documento descreve o que existe. As decisões e seus motivos estão nas [ADRs](adr/).
 
 ## Organização do monorepo

@@ -1,6 +1,6 @@
 # Etapa 003.9 — Convergência
 
-**Status**: em andamento. Concluída a Phase 15 (T094 e T095). A Phase 16 não começou.
+**Status**: em 2026-12-13, tudo o que não depende do responsável está concluído. Faltam a pessoa de fora (T102, SC-026), o PR 4 com a CI (T105) e a aprovação formal (FR-193).
 
 ## Phase 15 — Consumo extensível (US-012)
 
@@ -21,3 +21,88 @@ Os testes passaram logo na primeira execução, porque o comportamento já exist
 mais, um identificador aleatório na origem, trechos deslocados e a origem de outra parede. Os quatro foram reprovados.
 
 **Não verificado**: uma pessoa de fora não seguiu o README. O E2E não foi repetido, porque nenhum arquivo do app nem código de produção do pacote mudou.
+
+## Phase 16 — Convergência
+
+| Tarefa | Resultado                                                                                                                                                   |
+| ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| T096   | [Medição final](performance.md) na página completa. Metas atingidas pela mediana. Abrir `/visualizacao` está no limite: 495 ms, e 500,1 na pior, contra 500 |
+| T097   | [Navegadores](browsers.md): Chrome 157, Firefox 162 e Safari 27.2 verificados. **Edge não verificado**, por falta de acesso                                 |
+| T098   | Revisão abaixo. Um defeito corrigido. `SECURITY.md` atualizado                                                                                              |
+| T099   | `docs/architecture.md`, `README.md` e `CLAUDE.md` no estado final                                                                                           |
+| T100   | [Rastreabilidade](traceability.md): 202 identificadores, com cada teste citado procurado entre os aprovados                                                 |
+| T101   | Revisão de escopo abaixo                                                                                                                                    |
+| T102   | **Pendente**: falta uma pessoa de fora                                                                                                                      |
+| T103   | Roteiro abaixo                                                                                                                                              |
+| T104   | `/speckit-converge`: três achados, todos concluídos na Phase 17                                                                                             |
+| T105   | **Pendente**: falta a autorização para o PR 4                                                                                                               |
+
+### Revisão de segurança (T098)
+
+Cada ameaça da [R-14](../research.md#r-14--análise-de-ameaças-sec-009), conferida no código e nos testes:
+
+| Ameaça                           | Conferência                                                                                                                                                                                                                                                                                 |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Dado malformado ou marca falsa   | `tests/hostile-input.test.ts`, novo: _getter_ e `toJSON` não são executados. `__proto__`, ciclo, 100.000 níveis, classe própria e lista com buracos são recusados                                                                                                                           |
+| CPU                              | Leque de 200 paredes recusado em 169 ms. Pior caso aceito: grade de 1.000 junções, cerca de 0,5 s. Risco residual aceito                                                                                                                                                                    |
+| GPU e memória                    | Teto de 100.000 triângulos conferido antes de alocar. Recursos iguais depois de 20 trocas com o projeto no limite                                                                                                                                                                           |
+| Números não finitos              | Cada número do projeto e da análise da Fixture F foi trocado por `NaN`, ±infinito e 1e300, e entregue direto a `buildHouseScene`. **Achado**: a elevação máxima da análise passava para `scene.bounds`, que posiciona a câmera. Agora a geração falha. Não era alcançável por `openProject` |
+| Injeção por nomes                | Um nome com marcação continua texto e não chega à cena. Nenhum uso de HTML montado, `eval` ou endereço em `house-viewer`, `components/scene` e `packages/renderer`                                                                                                                          |
+| Vazamento da planta              | Nenhum uso de rede, armazenamento, console ou captura nessas pastas. Zero origem externa no E2E                                                                                                                                                                                             |
+| Recurso de CDN                   | Nenhum uso de `Environment` nem de `Text` do Drei. CSP e `proxy.ts` iguais aos da SPEC-001                                                                                                                                                                                                  |
+| Confiar em medida não confirmada | Avisos em texto fora da cena, sempre visíveis                                                                                                                                                                                                                                               |
+
+Dependências: o lockfile só ganhou os dois pacotes do workspace e versões que o repositório já usava (SEC-010).
+
+### Revisão de escopo (T101)
+
+| Item                                  | Conferência                                                                                                                                                                                       |
+| ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Seleção, realce e edição (FR-073)     | A cena não tem nenhum tratador de clique nem busca por raio. Só a câmera responde ao ponteiro                                                                                                     |
+| Histórico e gravação (FR-130, FR-136) | Nenhum. O estado é um `useReducer` com quatro campos                                                                                                                                              |
+| Fora do Escopo (FR-164, SC-023)       | Nenhum item da lista está presente                                                                                                                                                                |
+| Independência das fixtures (FR-165)   | Só `verification/` importa fixtures, e só a página importa `verification/`                                                                                                                        |
+| Símbolos sem uso (NFR-007)            | Nenhuma função sem uso. `toProject` só é usada em testes, mas o FR-021 a exige. Os demais são tipos de retorno                                                                                    |
+| Linguagem (NFR-008)                   | Textos lidos por inteiro: português, sem nome de biblioteca nem termo de computação gráfica. "3D" é o único termo técnico                                                                         |
+| Testes anteriores (FR-177, SC-020)    | Comparados com o fim da SPEC-002 (`f69ca33`). Em `geometry`, só há linhas novas. Em `apps/web/e2e`, a sonda de WebGL saiu de `scene.spec.ts` para um arquivo comum, sem mudar nenhuma verificação |
+| Valores feitos à mão (FR-170)         | `fixtures.md` da SPEC-002 sem mudança. Só o contrato da interface pública dela mudou, com a extensão aprovada                                                                                     |
+| ADRs antes do código (SC-022)         | ADR-0007 e ADR-0008 entraram em `4c099d6`, antes do primeiro código                                                                                                                               |
+
+### Roteiro V1 a V14 (T103)
+
+| #   | Resultado                                                                                                                                     |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| V1  | Formatação, lint, tipos, testes e build aprovados, sem avisos: 1.060 testes em `geometry`, 681 em `renderer` e 147 em `web`                   |
+| V2  | Testes aprovados. `packages/geometry` não mudou desde o PR 0, e por isso vale o `bench` da [etapa 003.0](stage-0.md)                          |
+| V3  | Os dois imports são reprovados, por `tests/boundaries.test.ts`                                                                                |
+| V4  | Aprovado, inclusive os 15,1065 m³ da Fixture F                                                                                                |
+| V5  | 137 testes E2E aprovados                                                                                                                      |
+| V6  | Casa inteira, com `south` e `east` ocultas, em três navegadores com GPU ([captura](captures/stage-9-browsers.webp))                           |
+| V7  | Volta completa medida em GPU, e cada parede some e volta uma vez, por teste. Restaurar e religar devolvem a mesma imagem nos três navegadores |
+| V8  | Todas as ações só com o teclado, por E2E no Chromium                                                                                          |
+| V9  | As 40 casas abertas em cada navegador: 17 aparecem e 23 são explicadas. Os textos exatos são conferidos por teste                             |
+| V10 | 10 trocas e 10 remontagens sem crescimento                                                                                                    |
+| V11 | [Medições](performance.md)                                                                                                                    |
+| V12 | [Navegadores](browsers.md). Edge não verificado                                                                                               |
+| V13 | Auditoria e licenças aprovadas                                                                                                                |
+| V14 | **Pendente** (T102)                                                                                                                           |
+
+**Etapas e CI**: as etapas 003.0 a 003.8 estão encerradas nos seus arquivos. Os PRs [#10](https://github.com/EderAndrew/reforma3D/pull/10), [#11](https://github.com/EderAndrew/reforma3D/pull/11), [#12](https://github.com/EderAndrew/reforma3D/pull/12) e [#13](https://github.com/EderAndrew/reforma3D/pull/13) estão integrados, com `quality`, `e2e` e `security` aprovados no último commit de cada um.
+
+A aparência da página não mudou nesta etapa, e por isso a verificação de design com as três ferramentas, feita na [Phase 14](stage-8.md), não foi repetida.
+
+## Phase 17 — Achados do `/speckit-converge`
+
+| Tarefa | Achado                                                        | Conclusão                                                                                                                                                                                                                                               |
+| ------ | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| T106   | As explicações da visão interna indisponível não tinham teste | `mode-controls.test.ts`: os três textos, associados ao item desabilitado, com o resto disponível. O código já estava certo                                                                                                                              |
+| T107   | O EC-47 não tinha evidência                                   | `visualization-glass.spec.ts`: de quatro lados, a cor sob o vidro é a do fundo com 35% da do vidro. Em GPU, numa sala provisória com quatro janelas, dois vidros seguidos dão a cor exata em oito direções ([captura](captures/stage-9-two-panes.webp)) |
+| T108   | O toque nunca tinha sido exercitado                           | `visualization-touch.spec.ts`: arrastar e abrir dois dedos, nos três modos, sem rolar a página. É toque emulado no Chromium                                                                                                                             |
+
+## Pendências e limites
+
+- **SC-026**: uma pessoa de fora precisa descrever a casa vendo só a visualização.
+- **PR 4, CI e aprovação formal**: dependem do responsável. Sem a aprovação, a SPEC-004 não começa.
+- **Edge**: não verificado.
+- **Não conferidos**: leitor de tela real, aparelho de toque real, máquina mais lenta e a versão anterior de cada navegador.
+- **Grade de 1.000 junções**: cerca de 0,5 s de bloqueio, já aceito, para uma correção separada no Geometry Core.
