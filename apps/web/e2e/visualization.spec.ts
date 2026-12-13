@@ -1,0 +1,79 @@
+import type { Page } from "@playwright/test";
+
+import { expect, test } from "./fixtures";
+import { draws, instrumentWebGL, readProbe, waitForIdle } from "./webgl-probe";
+
+/**
+ * Cena mínima de `/visualizacao` (SPEC-003, etapa 003.2, FR-175, SEC-006, SEC-007). A fixture `problems` reprova,
+ * em todos os testes, violação de CSP, requisição a outra origem e erro no console.
+ */
+const house = (page: Page) => page.getByRole("region", { name: "Casa em 3D" });
+
+async function openHouse(page: Page) {
+  const response = await page.goto("/visualizacao");
+  const canvas = house(page).locator("canvas");
+  await expect(canvas).toBeVisible({ timeout: 15_000 });
+  await waitForIdle(page);
+  return { canvas, response };
+}
+
+test.describe("visualização da casa", () => {
+  test.beforeEach(async ({ page }) => {
+    await page.addInitScript(instrumentWebGL);
+  });
+
+  test("carrega com título, região e descrição", async ({ page }) => {
+    await openHouse(page);
+
+    await expect(page).toHaveTitle("Visualização da casa · Reforma3D");
+    await expect(
+      page.getByRole("heading", { level: 1, name: "Visualização da casa" }),
+    ).toBeVisible();
+    await expect(house(page)).toHaveAccessibleDescription(/4,00 por 5,00/);
+  });
+
+  test("desenha o piso, e não só o fundo", async ({ page }) => {
+    const { canvas } = await openHouse(page);
+    expect((await readProbe(page)).alive).toBe(1);
+
+    // Um canvas no DOM não prova o desenho: o centro da imagem precisa ser diferente do canto, que é fundo.
+    const image = (await canvas.screenshot()).toString("base64");
+    const { center, corner } = await page.evaluate(async (base64) => {
+      const bytes = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
+      const bitmap = await createImageBitmap(new Blob([bytes]));
+      const context = new OffscreenCanvas(
+        bitmap.width,
+        bitmap.height,
+      ).getContext("2d");
+      if (!context) throw new Error("sem canvas 2D");
+      context.drawImage(bitmap, 0, 0);
+      const at = (x: number, y: number) => [
+        ...context.getImageData(Math.floor(x), Math.floor(y), 1, 1).data,
+      ];
+      return {
+        center: at(bitmap.width / 2, bitmap.height / 2),
+        corner: at(5, 5),
+      };
+    }, image);
+    const difference = Math.max(
+      ...center.map((value, index) => Math.abs(value - (corner[index] ?? 0))),
+    );
+    expect(corner).toEqual([0xf2, 0xf4, 0xf1, 255]);
+    expect(difference).toBeGreaterThan(10);
+  });
+
+  test("a CSP de produção vale sem exceção nova", async ({ page }) => {
+    const { response } = await openHouse(page);
+    const policy = response?.headers()["content-security-policy"] ?? "";
+
+    expect(policy).toContain("'strict-dynamic'");
+    expect(policy).not.toContain("unsafe-eval");
+  });
+
+  test("parada, não desenha quadros novos", async ({ page }) => {
+    await openHouse(page);
+    const before = await draws(page);
+    await page.waitForTimeout(2_000);
+    expect(await draws(page)).toBe(before);
+  });
+});

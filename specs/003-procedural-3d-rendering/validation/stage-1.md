@@ -86,13 +86,13 @@ esperados foram copiados de `contracts/fixtures.md`, sem nenhuma conta nova. As 
 
 **`openProject`** (T020 e T021, FR-010 a FR-014, SEC-001): os testes foram escritos antes e falharam por falta do módulo. A situação vem só de `validateProject` e `validateDraft`:
 
-| Situação      | Regra                                                                                                                            |
-| ------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| `ready`       | `validateProject` aceitou. Traz a cópia validada, a análise e os três campos independentes                                       |
-| `draft`       | `validateProject` recusou e `validateDraft` aceitou                                                                              |
-| `incomplete`  | `validateProject` devolveu `incomplete`                                                                                          |
+| Situação      | Regra                                                                                                                                |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `ready`       | `validateProject` aceitou. Traz a cópia validada, a análise e os três campos independentes                                           |
+| `draft`       | `validateProject` recusou e `validateDraft` aceitou                                                                                  |
+| `incomplete`  | `validateProject` devolveu `incomplete`                                                                                              |
 | `unsupported` | Todos os erros são da categoria `unsupported` e a lista **não** foi cortada. Com a lista cortada não há como saber, e fica `invalid` |
-| `invalid`     | Qualquer outro caso, com `issues` e `truncated`                                                                                  |
+| `invalid`     | Qualquer outro caso, com `issues` e `truncated`                                                                                      |
 
 `hasUnconfirmed` lê o `status` declarado em cada medida de parede, abertura e limite virtual e em cada cota. `hasInconsistency` procura `dimension.divergent` ou `dimension.conflict` nas `issues` da análise. Nenhuma
 conta geométrica no renderer.
@@ -105,15 +105,15 @@ cota não confirmada. Entrada congelada não muda, a cópia devolvida é outra, 
 
 ## Encerramento da etapa 003.1 (T022)
 
-| Verificação                                                    | Resultado                                                                                     |
-| -------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| V1: `pnpm format:check`                                        | Aprovado                                                                                      |
-| V1: `turbo lint lint:root check-types test build --force`      | 13 tarefas aprovadas, sem aviso. Testes: `@repo/geometry` 1.060, `@repo/renderer` 91, `web` 69 |
-| V3                                                             | Aprovado, como descrito acima                                                                 |
-| V5: `pnpm test:e2e`                                            | **38 aprovados**. `apps/web/e2e/` sem mudança nesta etapa                                     |
-| V13: `pnpm run audit`                                          | "No known vulnerabilities found"                                                              |
-| V13: `pnpm licenses:check`                                     | Aprovado: 355 pacotes permitidos e 5 sinalizados para revisão (MPL-2.0 e LGPL, já previstos no `SECURITY.md`)|
-| Testes da SPEC-001 e da SPEC-002                               | Nenhum arquivo alterado. 1.060 testes do Geometry Core aprovados                              |
+| Verificação                                               | Resultado                                                                                                     |
+| --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| V1: `pnpm format:check`                                   | Aprovado                                                                                                      |
+| V1: `turbo lint lint:root check-types test build --force` | 13 tarefas aprovadas, sem aviso. Testes: `@repo/geometry` 1.060, `@repo/renderer` 91, `web` 69                |
+| V3                                                        | Aprovado, como descrito acima                                                                                 |
+| V5: `pnpm test:e2e`                                       | **38 aprovados**. `apps/web/e2e/` sem mudança nesta etapa                                                     |
+| V13: `pnpm run audit`                                     | "No known vulnerabilities found"                                                                              |
+| V13: `pnpm licenses:check`                                | Aprovado: 355 pacotes permitidos e 5 sinalizados para revisão (MPL-2.0 e LGPL, já previstos no `SECURITY.md`) |
+| Testes da SPEC-001 e da SPEC-002                          | Nenhum arquivo alterado. 1.060 testes do Geometry Core aprovados                                              |
 
 **Critérios da 003.1** em `delivery-stages.md`: diagnóstico sem mudança nos testes (V5) e todas as situações do FR-010 (tabela acima). Controles: SEC-001 (`openProject` aceita `unknown` e sempre valida), SEC-005
 (nenhum texto do projeto é interpretado: o pacote não monta código nem endereço), SEC-006 (sem mudança de CSP), Fixtures G e L, V3.
