@@ -1,4 +1,4 @@
-import { expect, type Page } from "@playwright/test";
+import { expect, type Locator, type Page } from "@playwright/test";
 
 /**
  * Instrumentação caixa-preta do WebGL 2 (research R-08, contracts § Ganchos de teste permitidos).
@@ -88,4 +88,16 @@ export async function waitForIdle(page: Page) {
       { intervals: [750], timeout: 15_000 },
     )
     .toBe(true);
+}
+
+/**
+ * Imagem da cena, para comparar com outra da mesma execução, byte a byte. Sem os cantos arredondados do cartão: às vezes
+ * o navegador os suaviza com um nível de cor de diferença, e isso não é o desenho.
+ */
+export async function imageOfScene(canvas: Locator) {
+  // Direto no elemento: a opção `style` da captura insere um `<style>`, que a CSP da página bloqueia.
+  await canvas.evaluate((element) => {
+    element.closest("section")?.style.setProperty("border-radius", "0");
+  });
+  return canvas.screenshot();
 }

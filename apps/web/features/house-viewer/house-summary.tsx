@@ -29,13 +29,20 @@ export function HouseSummary({ project, analysis }: ReadyHouse) {
         {project.name}
       </p>
 
-      <dl className="mt-5 flex items-baseline justify-between gap-4 border-t border-border pt-5">
-        <dt>Área útil</dt>
-        <dd className="font-semibold tabular-nums">
-          {formatArea(
-            totalUsableArea.complete ? totalUsableArea.usableAreaMm2 : null,
-          )}
-        </dd>
+      <dl className="mt-5 flex flex-col gap-2 border-t border-border pt-5">
+        <div className="flex items-baseline justify-between gap-4">
+          <dt>Situação</dt>
+          {/* Só um projeto aprovado na validação chega aqui (FR-161). As medidas têm a própria região. */}
+          <dd className="font-semibold">Projeto válido</dd>
+        </div>
+        <div className="flex items-baseline justify-between gap-4">
+          <dt>Área útil</dt>
+          <dd className="font-semibold tabular-nums">
+            {formatArea(
+              totalUsableArea.complete ? totalUsableArea.usableAreaMm2 : null,
+            )}
+          </dd>
+        </div>
       </dl>
       {unconfirmed.size > 0 && (
         <p className="mt-1 text-sm text-pretty text-muted-foreground">

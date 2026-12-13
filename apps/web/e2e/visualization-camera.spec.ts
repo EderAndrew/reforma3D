@@ -1,7 +1,12 @@
 import type { Page } from "@playwright/test";
 
 import { expect, test } from "./fixtures";
-import { draws, instrumentWebGL, waitForIdle } from "./webgl-probe";
+import {
+  draws,
+  instrumentWebGL,
+  waitForIdle,
+  imageOfScene,
+} from "./webgl-probe";
 
 /**
  * Câmera em `/visualizacao` (SPEC-003, US-006, SC-011). Os parâmetros são comparados pela imagem, sempre com outra da
@@ -41,7 +46,7 @@ const restore = (page: Page) => button(page, "Restaurar câmera");
 
 async function imageOf(page: Page) {
   await waitForIdle(page);
-  return canvas(page).screenshot();
+  return imageOfScene(canvas(page));
 }
 
 async function centerOf(page: Page) {

@@ -1,6 +1,13 @@
 import type { Page } from "@playwright/test";
 
 import { expect, test } from "./fixtures";
+import {
+  FIXTURE_F,
+  FIXTURE_I,
+  FIXTURE_I_AND_P,
+  FIXTURE_P,
+  openFixture,
+} from "./verification";
 import { instrumentWebGL, readProbe, waitForIdle } from "./webgl-probe";
 
 /** Confiabilidade das medidas em `/visualizacao` (SPEC-003, US-008, SC-024). */
@@ -11,12 +18,6 @@ const canvas = (page: Page) => region(page, "Casa em 3D").locator("canvas");
 const CONFIRMED = "Medidas confirmadas";
 const UNCONFIRMED = "Há medidas não confirmadas";
 const INCONSISTENT = "Há medidas que não combinam";
-
-async function openProject(page: Page, label: string) {
-  const verification = region(page, "Verificação");
-  await verification.getByText("Verificação", { exact: true }).click();
-  await verification.getByRole("radio", { name: label }).click();
-}
 
 /** Só os títulos de `titles` aparecem, e nenhum texto chama a casa de inválida. */
 async function expectNotices(page: Page, titles: readonly string[]) {
@@ -72,7 +73,7 @@ test.describe("avisos de medidas", () => {
   test("a Fixture I traz a medida informada, a do desenho e a diferença", async ({
     page,
   }) => {
-    await openProject(page, "Medida diferente do desenho");
+    await openFixture(page, FIXTURE_I);
     await expectNotices(page, [INCONSISTENT]);
     await expect(measurements(page)).toContainText(
       "O desenho não foi alterado.",
@@ -103,7 +104,7 @@ test.describe("avisos de medidas", () => {
   test("a Fixture P avisa, e a área útil não aparece como confirmada", async ({
     page,
   }) => {
-    await openProject(page, "Medida não confirmada");
+    await openFixture(page, FIXTURE_P);
     await expectNotices(page, [UNCONFIRMED]);
     await expect(measurements(page)).toContainText(
       "Confira-as antes de comprar ou contratar.",
@@ -122,7 +123,7 @@ test.describe("avisos de medidas", () => {
   test("os dois avisos aparecem juntos, com o conflito entre as cotas", async ({
     page,
   }) => {
-    await openProject(page, "Os dois problemas");
+    await openFixture(page, FIXTURE_I_AND_P);
     await expectNotices(page, [INCONSISTENT, UNCONFIRMED]);
     await measurements(page).getByText("Ver 2 medidas para conferir").click();
     await expect(measurements(page)).toContainText(
@@ -137,14 +138,11 @@ test.describe("avisos de medidas", () => {
   test("voltar à casa de referência retira os avisos da anterior", async ({
     page,
   }) => {
-    await openProject(page, "Os dois problemas");
+    await openFixture(page, FIXTURE_I_AND_P);
     await expectNotices(page, [INCONSISTENT, UNCONFIRMED]);
     await measurements(page).getByText("Ver 2 medidas para conferir").click();
 
-    const projects = region(page, "Verificação");
-    await projects
-      .getByRole("radio", { name: "Medida diferente do desenho" })
-      .click();
+    await openFixture(page, FIXTURE_I);
     // O detalhe volta fechado.
     await expect(
       measurements(page).getByText("Ver 1 medida para conferir"),
@@ -153,7 +151,7 @@ test.describe("avisos de medidas", () => {
       measurements(page).getByText("Medida no desenho", { exact: true }),
     ).toBeHidden();
 
-    await projects.getByRole("radio", { name: "Casa de referência" }).click();
+    await openFixture(page, FIXTURE_F);
     await expectNotices(page, [CONFIRMED]);
     await expectDrawn(page);
   });
