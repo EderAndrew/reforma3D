@@ -9,6 +9,7 @@
 | `figma-tokens.css`   | Trechos copiados **literalmente** de `src/index.css` do export: import da fonte, `:root`, foco, logo, botões e tipografia de referência. Só as regras base, sem media queries |
 | `reforma3d-logo.svg` | Recriação em SVG do logo, que no Make é desenhado em CSS (`.logo-mark`), com a mesma geometria. Estático: sem scripts, handlers nem referências externas                      |
 | `references/`        | 10 capturas de tela do protótipo (2026-12-11), listadas abaixo                                                                                                                |
+| `floor-plans/`       | Duas plantas fictícias desenhadas pelo projeto, para testes com imagens. Veja o [README](floor-plans/README.md)                                                               |
 
 ### Capturas em `references/`
 
