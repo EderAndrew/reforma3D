@@ -162,7 +162,7 @@ depende da página, que é da 003.8. A proteção da US9 (nunca desenhar projeto
 - [x] T050 [US10] Desenhar a Fixture F inteira na cena provisória de `apps/web/features/house-viewer/scene/house-canvas.tsx`, com geometrias declaradas como filhas (R-10), e capturar em navegador com GPU em `specs/003-procedural-3d-rendering/validation/`. Conferir a existência de pontos claros entre faixas, também na Fixture D e em parede diagonal com vão, e de cintilação entre soleira, piso e parede (FR-176, R-03, EC-32)
 - [x] T051 [US10] **Ponto de verificação obrigatório**: medir análise, geração da cena, bloqueio total da thread principal, primeiro desenho, reconstrução ao trocar de projeto e memória, com a Fixture F, `packages/renderer/tests/plan-at-limit.ts` e as entradas hostis da SPEC-002, comparar com as metas da R-08 e registrar em `specs/003-procedural-3d-rendering/validation/performance.md`. Conferir que a página continua respondendo, com e sem sombra. Meta não atingida **para o trabalho** até a decisão do responsável (FR-153, FR-155, NFR-005, V11, EC-44)
 - [x] T052 [US10] Encerrar a etapa 003.5: rodar V1, V4, V5 e V13, e registrar em `specs/003-procedural-3d-rendering/validation/stage-5.md`
-- [ ] T053 [US10] Com autorização, abrir o PR 2 conforme `specs/003-procedural-3d-rendering/delivery-stages.md` e registrar a CI em `specs/003-procedural-3d-rendering/validation/stage-5.md`
+- [x] T053 [US10] Com autorização, abrir o PR 2 conforme `specs/003-procedural-3d-rendering/delivery-stages.md` e registrar a CI em `specs/003-procedural-3d-rendering/validation/stage-5.md`
 
 **Checkpoint**: casa completa, provada por contas e vista em GPU real.
 

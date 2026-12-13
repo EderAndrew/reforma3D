@@ -1,6 +1,6 @@
 # Evidência: etapa 003.5 — Openings & reference house (PR 2)
 
-**Status**: **encerrada** em 2026-12-13 (T041 a T052). Na T051, a primeira abertura da Fixture F passou da meta original, e o responsável aceitou uma meta revista: veja [performance.md](performance.md). Falta a T053: abrir o PR 2, com autorização, e registrar a CI.
+**Status**: **encerrada** em 2026-12-13 (T041 a T053). Na T051, a primeira abertura da Fixture F passou da meta original, e o responsável aceitou uma meta revista: veja [performance.md](performance.md). PR 2 aberto com autorização: [#12](https://github.com/EderAndrew/reforma3D/pull/12). O merge espera a aprovação do responsável.
 
 **Ambiente**: MacBook Air, Apple M4, macOS 27.2.1, Node.js 26.15.0, pnpm 11.29.1. Phase 6 sem navegador nem GPU. Phase 7 com Chrome 157 e GPU real.
 
@@ -133,12 +133,12 @@ O tracejado fino no alto das portas, visto de longe, é a moldura quase de perfi
 
 Rodadas de novo no encerramento (T052), com o código final da etapa.
 
-| Verificação                                               | Resultado                                                                                                               |
-| --------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| V1: `pnpm format:check`                                   | Aprovado                                                                                                                |
-| V1: `turbo lint lint:root check-types test build --force` | 13 tarefas aprovadas. Testes: `@repo/geometry` 1.060, `@repo/renderer` 443, `web` 69                                    |
-| V4                                                        | Incluída acima                                                                                                          |
-| V5: `pnpm test:e2e`                                       | 42 aprovados. Diagnóstico sem mudança nos testes                                                                        |
-| V13: `pnpm run audit` e `pnpm licenses:check`             | Aprovados                                                                                                               |
-| V11                                                       | Medida. Todas as metas atingidas, com a da primeira abertura revista pelo responsável: [performance.md](performance.md) |
-| CI                                                        | Não executada: o PR 2 ainda não foi aberto                                                                              |
+| Verificação                                               | Resultado                                                                                                                         |
+| --------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| V1: `pnpm format:check`                                   | Aprovado                                                                                                                          |
+| V1: `turbo lint lint:root check-types test build --force` | 13 tarefas aprovadas. Testes: `@repo/geometry` 1.060, `@repo/renderer` 443, `web` 69                                              |
+| V4                                                        | Incluída acima                                                                                                                    |
+| V5: `pnpm test:e2e`                                       | 42 aprovados. Diagnóstico sem mudança nos testes                                                                                  |
+| V13: `pnpm run audit` e `pnpm licenses:check`             | Aprovados                                                                                                                         |
+| V11                                                       | Medida. Todas as metas atingidas, com a da primeira abertura revista pelo responsável: [performance.md](performance.md)           |
+| CI do PR 2, no commit `ea0e70f`                           | `quality`, `e2e` e `security` aprovados: [execução 49120097560](https://github.com/EderAndrew/reforma3D/actions/runs/49120097560) |
