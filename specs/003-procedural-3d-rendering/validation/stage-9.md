@@ -1,6 +1,6 @@
 # Etapa 003.9 — Convergência
 
-**Status**: em 2026-12-13, tudo o que não depende do responsável está concluído. Faltam a pessoa de fora (T102, SC-026), o PR 4 com a CI (T105) e a aprovação formal (FR-193).
+**Status**: em 2026-12-13, tudo o que não depende do responsável está concluído. O [PR 4](https://github.com/EderAndrew/reforma3D/pull/14) foi aberto com autorização, com a CI verde. Faltam a pessoa de fora (T102, SC-026), o merge e a aprovação formal (T105, FR-193).
 
 ## Phase 15 — Consumo extensível (US-012)
 
@@ -24,18 +24,18 @@ mais, um identificador aleatório na origem, trechos deslocados e a origem de ou
 
 ## Phase 16 — Convergência
 
-| Tarefa | Resultado                                                                                                                                                   |
-| ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| T096   | [Medição final](performance.md) na página completa. Metas atingidas pela mediana. Abrir `/visualizacao` está no limite: 495 ms, e 500,1 na pior, contra 500 |
-| T097   | [Navegadores](browsers.md): Chrome 157, Firefox 162 e Safari 27.2 verificados. **Edge não verificado**, por falta de acesso                                 |
-| T098   | Revisão abaixo. Um defeito corrigido. `SECURITY.md` atualizado                                                                                              |
-| T099   | `docs/architecture.md`, `README.md` e `CLAUDE.md` no estado final                                                                                           |
-| T100   | [Rastreabilidade](traceability.md): 202 identificadores, com cada teste citado procurado entre os aprovados                                                 |
-| T101   | Revisão de escopo abaixo                                                                                                                                    |
-| T102   | **Pendente**: falta uma pessoa de fora                                                                                                                      |
-| T103   | Roteiro abaixo                                                                                                                                              |
-| T104   | `/speckit-converge`: três achados, todos concluídos na Phase 17                                                                                             |
-| T105   | **Pendente**: falta a autorização para o PR 4                                                                                                               |
+| Tarefa | Resultado                                                                                                                                                                                                                                                                      |
+| ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| T096   | [Medição final](performance.md) na página completa. Metas atingidas pela mediana. Abrir `/visualizacao` está no limite: 495 ms, e 500,1 na pior, contra 500                                                                                                                    |
+| T097   | [Navegadores](browsers.md): Chrome 157, Firefox 162 e Safari 27.2 verificados. **Edge não verificado**, por falta de acesso                                                                                                                                                    |
+| T098   | Revisão abaixo. Um defeito corrigido. `SECURITY.md` atualizado                                                                                                                                                                                                                 |
+| T099   | `docs/architecture.md`, `README.md` e `CLAUDE.md` no estado final                                                                                                                                                                                                              |
+| T100   | [Rastreabilidade](traceability.md): 202 identificadores, com cada teste citado procurado entre os aprovados                                                                                                                                                                    |
+| T101   | Revisão de escopo abaixo                                                                                                                                                                                                                                                       |
+| T102   | **Pendente**: falta uma pessoa de fora                                                                                                                                                                                                                                         |
+| T103   | Roteiro abaixo                                                                                                                                                                                                                                                                 |
+| T104   | `/speckit-converge`: três achados, todos concluídos na Phase 17                                                                                                                                                                                                                |
+| T105   | [PR 4](https://github.com/EderAndrew/reforma3D/pull/14) aberto com autorização. `quality`, `e2e` e `security` aprovados no commit `c68711b` ([execução 49156256541](https://github.com/EderAndrew/reforma3D/actions/runs/49156256541)). **Pendente**: merge e aprovação formal |
 
 ### Revisão de segurança (T098)
 
@@ -102,7 +102,7 @@ A aparência da página não mudou nesta etapa, e por isso a verificação de de
 ## Pendências e limites
 
 - **SC-026**: uma pessoa de fora precisa descrever a casa vendo só a visualização.
-- **PR 4, CI e aprovação formal**: dependem do responsável. Sem a aprovação, a SPEC-004 não começa.
+- **Merge do PR 4 e aprovação formal**: dependem do responsável. Sem a aprovação, a SPEC-004 não começa.
 - **Edge**: não verificado.
 - **Não conferidos**: leitor de tela real, aparelho de toque real, máquina mais lenta e a versão anterior de cada navegador.
 - **Grade de 1.000 junções**: cerca de 0,5 s de bloqueio, já aceito, para uma correção separada no Geometry Core.
