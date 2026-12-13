@@ -176,16 +176,16 @@ depende da página, que é da 003.8. A proteção da US9 (nunca desenhar projeto
 
 **Independent Test**: abrir A, F e o projeto no limite e conferir enquadramento, cores e texto.
 
-- [ ] T054 [US1] Escrever testes em `packages/renderer/src/framing.test.ts` e implementar `packages/renderer/src/framing.ts`: os oito cantos dentro da tela com margem de 8%, telas largas, altas e mínimas, altura zero, casa de um cômodo e de 200 m, dois grupos distantes, e planos de alcance sem corte em toda a faixa de distância (FR-100, FR-102, EC-14, EC-15, EC-33)
-- [ ] T055 [P] [US1] Escrever testes em `apps/web/features/house-viewer/scene/palette.test.ts` e implementar `apps/web/features/house-viewer/scene/palette.ts`: cores da R-07 por papel e origem, contraste mínimo conferido por cálculo e cores diferentes em ambientes ligados por limite virtual, sem depender da ordem (FR-080 a FR-083, R-07)
-- [ ] T056 [US1] Implementar `apps/web/features/house-viewer/scene/house-model.tsx`: um objeto por parede, molduras, vidros, pisos e soleiras, com a cor por vértice (FR-081)
-- [ ] T057 [P] [US1] Implementar `apps/web/features/house-viewer/scene/scene-materials.ts`: dois materiais compartilhados, criados uma vez por cena e descartados ao desmontar (FR-083, FR-135, R-10, EC-43, EC-47)
-- [ ] T058 [P] [US1] Implementar `apps/web/features/house-viewer/scene/scene-lights.tsx`: ambiente, hemisférica e direcional com sombra, refeita só quando o projeto ou a ocultação muda, e teto de resolução (FR-090, FR-091, FR-151)
-- [ ] T059 [P] [US1] Implementar `apps/web/features/house-viewer/scene/room-labels.tsx`: nomes sobre os pisos, só como texto e ocultos de leitores de tela (FR-043, P-10, SEC-005)
-- [ ] T060 [P] [US1] Implementar `apps/web/features/house-viewer/house-summary.tsx` com teste de formatação em `apps/web/features/house-viewer/format.test.ts`: nome, ambientes, área útil por ambiente e total, sem "área total" nem "construída" (FR-161, C-8)
-- [ ] T061 [US1] Criar `apps/web/features/house-viewer/house-viewer.tsx`, que reúne cena e painel e recebe o projeto por propriedade, sem depender da Fixture F (FR-165), e substituir a cena provisória em `apps/web/features/house-viewer/scene/house-canvas.tsx` e `apps/web/app/visualizacao/page.tsx` pela visão 3D inicial, a −45° e 55° (FR-111, R-06)
-- [ ] T062 [US1] Conferir o design com `gemini-frontend-design`, `modern-web-guidance` e Chrome DevTools, com capturas em GPU e Lighthouse, e registrar achados e ajustes em `specs/003-procedural-3d-rendering/validation/stage-6.md` e a diferença visível entre face e piso (FR-082, FR-084, FR-176, Constitution VII, CLAUDE.md)
-- [ ] T063 [US1] Encerrar a etapa 003.6: rodar V1, V5, V6 (ainda sem a ocultação, que é da 003.7) e V13, atualizar `docs/design-system.md` com as cores da cena e completar `specs/003-procedural-3d-rendering/validation/stage-6.md`
+- [x] T054 [US1] Escrever testes em `packages/renderer/src/framing.test.ts` e implementar `packages/renderer/src/framing.ts`: os oito cantos dentro da tela com margem de 8%, telas largas, altas e mínimas, altura zero, casa de um cômodo e de 200 m, dois grupos distantes, e planos de alcance sem corte em toda a faixa de distância (FR-100, FR-102, EC-14, EC-15, EC-33)
+- [x] T055 [P] [US1] Escrever testes em `apps/web/features/house-viewer/scene/palette.test.ts` e implementar `apps/web/features/house-viewer/scene/palette.ts`: cores da R-07 por papel e origem, contraste mínimo conferido por cálculo e cores diferentes em ambientes ligados por limite virtual, sem depender da ordem (FR-080 a FR-083, R-07)
+- [x] T056 [US1] Implementar `apps/web/features/house-viewer/scene/house-model.tsx`: um objeto por parede, molduras, vidros, pisos e soleiras, com a cor por vértice (FR-081)
+- [x] T057 [P] [US1] Implementar `apps/web/features/house-viewer/scene/scene-materials.ts`: dois materiais compartilhados, criados uma vez por cena e descartados ao desmontar (FR-083, FR-135, R-10, EC-43, EC-47)
+- [x] T058 [P] [US1] Implementar `apps/web/features/house-viewer/scene/scene-lights.tsx`: ambiente, hemisférica e direcional com sombra, refeita só quando o projeto ou a ocultação muda, e teto de resolução (FR-090, FR-091, FR-151)
+- [x] T059 [P] [US1] Implementar `apps/web/features/house-viewer/scene/room-labels.tsx`: nomes sobre os pisos, só como texto e ocultos de leitores de tela (FR-043, P-10, SEC-005)
+- [x] T060 [P] [US1] Implementar `apps/web/features/house-viewer/house-summary.tsx` com teste de formatação em `apps/web/features/house-viewer/format.test.ts`: nome, ambientes, área útil por ambiente e total, sem "área total" nem "construída" (FR-161, C-8)
+- [x] T061 [US1] Criar `apps/web/features/house-viewer/house-viewer.tsx`, que reúne cena e painel e recebe o projeto por propriedade, sem depender da Fixture F (FR-165), e substituir a cena provisória em `apps/web/features/house-viewer/scene/house-canvas.tsx` e `apps/web/app/visualizacao/page.tsx` pela visão 3D inicial, a −45° e 55° (FR-111, R-06)
+- [x] T062 [US1] Conferir o design com `gemini-frontend-design`, `modern-web-guidance` e Chrome DevTools, com capturas em GPU e Lighthouse, e registrar achados e ajustes em `specs/003-procedural-3d-rendering/validation/stage-6.md` e a diferença visível entre face e piso (FR-082, FR-084, FR-176, Constitution VII, CLAUDE.md)
+- [x] T063 [US1] Encerrar a etapa 003.6: rodar V1, V5, V6 (ainda sem a ocultação, que é da 003.7) e V13, atualizar `docs/design-system.md` com as cores da cena e completar `specs/003-procedural-3d-rendering/validation/stage-6.md`
 
 **Checkpoint (MVP)**: uma casa fiel e legível na tela.
 
@@ -197,12 +197,12 @@ depende da página, que é da 003.8. A proteção da US9 (nunca desenhar projeto
 
 **Independent Test**: passar pelos três modos só com o teclado.
 
-- [ ] T064 [US5] Escrever testes em `packages/renderer/src/viewpoint.test.ts` e implementar `packages/renderer/src/viewpoint.ts`: ponto dentro da área útil e a ao menos 300 mm das paredes em todos os ambientes das fixtures, altura de 1,60 m, direção inicial determinística e `too-narrow` em ambiente estreito, sem classificar como erro (FR-113, FR-119, EC-36, EC-52, SC-029)
-- [ ] T065 [P] [US5] Escrever testes em `apps/web/features/house-viewer/view-state.test.ts` e implementar `apps/web/features/house-viewer/view-state.ts` com `data-model.md` `ViewState.mode`, `ViewState.roomId`, `ViewState.hideWalls` e `ViewState.shadows` e as ações da tabela, inclusive casa sem ambientes e sem ponto válido (FR-130, FR-131, R-09, EC-35, EC-37)
-- [ ] T066 [US5] Acrescentar a vista superior a `packages/renderer/src/framing.ts` e implementar `apps/web/features/house-viewer/scene/top-camera.tsx`: ortográfica, Y para cima, sem rotação, com deslocamento preso aos limites (FR-112, P-06)
-- [ ] T067 [US5] Implementar `apps/web/features/house-viewer/scene/interior-camera.tsx`: giro de 360°, inclinação de ±60°, sem deslocar nem aproximar (FR-114, FR-118)
-- [ ] T068 [US5] Implementar `apps/web/features/house-viewer/mode-controls.tsx`: grupo de modos e grupo de ambientes, com todos os ambientes listados, os indisponíveis desabilitados e a explicação acessível do contrato da página, sem tom de erro, a visão interna desabilitada quando nenhum ambiente serve, e o modo anunciado. Ligar a `apps/web/features/house-viewer/house-viewer.tsx` (FR-110, FR-119, `contracts/ui-visualization.md`)
-- [ ] T069 [US5] Escrever em `apps/web/e2e/visualization-modes.spec.ts` a troca entre os três modos e ambientes por teclado, com mudança real da imagem e modo em texto (SC-010)
+- [x] T064 [US5] Escrever testes em `packages/renderer/src/viewpoint.test.ts` e implementar `packages/renderer/src/viewpoint.ts`: ponto dentro da área útil e a ao menos 300 mm das paredes em todos os ambientes das fixtures, altura de 1,60 m, direção inicial determinística e `too-narrow` em ambiente estreito, sem classificar como erro (FR-113, FR-119, EC-36, EC-52, SC-029)
+- [x] T065 [P] [US5] Escrever testes em `apps/web/features/house-viewer/view-state.test.ts` e implementar `apps/web/features/house-viewer/view-state.ts` com `data-model.md` `ViewState.mode`, `ViewState.roomId`, `ViewState.hideWalls` e `ViewState.shadows` e as ações da tabela, inclusive casa sem ambientes e sem ponto válido (FR-130, FR-131, R-09, EC-35, EC-37)
+- [x] T066 [US5] Acrescentar a vista superior a `packages/renderer/src/framing.ts` e implementar `apps/web/features/house-viewer/scene/top-camera.tsx`: ortográfica, Y para cima, sem rotação, com deslocamento preso aos limites (FR-112, P-06)
+- [x] T067 [US5] Implementar `apps/web/features/house-viewer/scene/interior-camera.tsx`: giro de 360°, inclinação de ±60°, sem deslocar nem aproximar (FR-114, FR-118)
+- [x] T068 [US5] Implementar `apps/web/features/house-viewer/mode-controls.tsx`: grupo de modos e grupo de ambientes, com todos os ambientes listados, os indisponíveis desabilitados e a explicação acessível do contrato da página, sem tom de erro, a visão interna desabilitada quando nenhum ambiente serve, e o modo anunciado. Ligar a `apps/web/features/house-viewer/house-viewer.tsx` (FR-110, FR-119, `contracts/ui-visualization.md`)
+- [x] T069 [US5] Escrever em `apps/web/e2e/visualization-modes.spec.ts` a troca entre os três modos e ambientes por teclado, com mudança real da imagem e modo em texto (SC-010)
 
 **Checkpoint**: três modos utilizáveis.
 
@@ -214,10 +214,10 @@ depende da página, que é da 003.8. A proteção da US9 (nunca desenhar projeto
 
 **Independent Test**: em cada modo, mover, restaurar e comparar os parâmetros.
 
-- [ ] T070 [US6] Implementar `apps/web/features/house-viewer/scene/overview-camera.tsx` com os limites da R-06, sem inércia, salvando o estado inicial **depois** de aplicar a configuração do modo (FR-111, FR-115, T083 da SPEC-001)
-- [ ] T071 [US6] Definir em `apps/web/features/house-viewer/scene/camera-commands.ts` os comandos de girar, inclinar, mover, aproximar e restaurar, e ligá-los às três câmeras, sem passar pelo estado da interface (FR-116, FR-117, FR-131)
-- [ ] T072 [US6] Implementar `apps/web/features/house-viewer/camera-controls.tsx` com os botões do contrato da página, habilitados conforme o modo (NFR-003)
-- [ ] T073 [US6] Escrever em `apps/web/e2e/visualization-camera.spec.ts`: cada botão e gesto muda a imagem, restaurar devolve a imagem inicial da mesma execução em cada modo, depois de trocar de modo e de redimensionar, o arraste sobrevive ao redimensionamento e a interface não é redesenhada durante o giro (FR-101, FR-174, SC-011, EC-34, EC-35)
+- [x] T070 [US6] Implementar `apps/web/features/house-viewer/scene/overview-camera.tsx` com os limites da R-06, sem inércia, salvando o estado inicial **depois** de aplicar a configuração do modo (FR-111, FR-115, T083 da SPEC-001)
+- [x] T071 [US6] Definir em `apps/web/features/house-viewer/scene/camera-commands.ts` os comandos de girar, inclinar, mover, aproximar e restaurar, e ligá-los às três câmeras, sem passar pelo estado da interface (FR-116, FR-117, FR-131)
+- [x] T072 [US6] Implementar `apps/web/features/house-viewer/camera-controls.tsx` com os botões do contrato da página, habilitados conforme o modo (NFR-003)
+- [x] T073 [US6] Escrever em `apps/web/e2e/visualization-camera.spec.ts`: cada botão e gesto muda a imagem, restaurar devolve a imagem inicial da mesma execução em cada modo, depois de trocar de modo e de redimensionar, o arraste sobrevive ao redimensionamento e a interface não é redesenhada durante o giro (FR-101, FR-174, SC-011, EC-34, EC-35)
 
 **Checkpoint**: câmera controlável e restaurável em todos os modos.
 
@@ -229,13 +229,13 @@ depende da página, que é da 003.8. A proteção da US9 (nunca desenhar projeto
 
 **Independent Test**: volta completa, com e sem a ocultação.
 
-- [ ] T074 [US7] Escrever testes em `packages/renderer/src/wall-hiding.test.ts`: volta completa em passos de 1° na Fixture F com cada externa trocando no máximo uma vez para cada lado, internas e opostas sempre visíveis, oscilação perto do limite sem alternar, `south` e `east` ao abrir, mesmo conjunto ao restaurar, câmera alinhada, casa côncava e parede mista (FR-120, FR-124, EC-48 a EC-51, SC-028)
-- [ ] T075 [US7] Implementar `packages/renderer/src/wall-hiding.ts` com os dois limiares da R-06
-- [ ] T076 [US7] Ligar a ocultação a `apps/web/features/house-viewer/scene/house-model.tsx`: esconder parede, moldura, vidro e sombra, mostrar marca no chão e contatos das vizinhas, com o corte diagonal da ADR-0008, só na visão 3D, sem estado da interface nem nova geração (FR-121, FR-122, FR-125, FR-134)
-- [ ] T077 [US7] Implementar `apps/web/features/house-viewer/display-controls.tsx` com os interruptores de paredes e sombras e o texto de estado (FR-091, FR-123)
-- [ ] T078 [US7] Escrever em `apps/web/e2e/visualization-hiding.spec.ts`: ligar e desligar muda a imagem e volta à inicial, o estado aparece em texto, fica desabilitado nos outros modos com o valor mantido, e as informações da casa não mudam (SC-012)
-- [ ] T079 [US7] Encerrar a etapa 003.7: rodar V1, V5, V6 por inteiro, V7, V8 e V13, conferir restaurar no Safari e registrar em `specs/003-procedural-3d-rendering/validation/stage-7.md`
-- [ ] T080 [US7] Com autorização, abrir o PR 3 conforme `specs/003-procedural-3d-rendering/delivery-stages.md` e registrar a CI em `specs/003-procedural-3d-rendering/validation/stage-7.md`
+- [x] T074 [US7] Escrever testes em `packages/renderer/src/wall-hiding.test.ts`: volta completa em passos de 1° na Fixture F com cada externa trocando no máximo uma vez para cada lado, internas e opostas sempre visíveis, oscilação perto do limite sem alternar, `south` e `east` ao abrir, mesmo conjunto ao restaurar, câmera alinhada, casa côncava e parede mista (FR-120, FR-124, EC-48 a EC-51, SC-028)
+- [x] T075 [US7] Implementar `packages/renderer/src/wall-hiding.ts` com os dois limiares da R-06
+- [x] T076 [US7] Ligar a ocultação a `apps/web/features/house-viewer/scene/house-model.tsx`: esconder parede, moldura, vidro e sombra, mostrar marca no chão e contatos das vizinhas, com o corte diagonal da ADR-0008, só na visão 3D, sem estado da interface nem nova geração (FR-121, FR-122, FR-125, FR-134)
+- [x] T077 [US7] Implementar `apps/web/features/house-viewer/display-controls.tsx` com os interruptores de paredes e sombras e o texto de estado (FR-091, FR-123)
+- [x] T078 [US7] Escrever em `apps/web/e2e/visualization-hiding.spec.ts`: ligar e desligar muda a imagem e volta à inicial, o estado aparece em texto, fica desabilitado nos outros modos com o valor mantido, e as informações da casa não mudam (SC-012)
+- [x] T079 [US7] Encerrar a etapa 003.7: rodar V1, V5, V6 por inteiro, V7, V8 e V13, conferir restaurar no Safari e registrar em `specs/003-procedural-3d-rendering/validation/stage-7.md`
+- [x] T080 [US7] Com autorização, abrir o PR 3 conforme `specs/003-procedural-3d-rendering/delivery-stages.md` e registrar a CI em `specs/003-procedural-3d-rendering/validation/stage-7.md`
 
 **Checkpoint**: exploração completa da casa.
 

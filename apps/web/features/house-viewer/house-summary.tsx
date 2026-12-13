@@ -1,0 +1,67 @@
+import type { ReadyHouse } from "./scene/house-context";
+
+import { formatArea, formatRoomCount } from "./format";
+import { floorColorsOf } from "./scene/palette";
+
+/**
+ * O que a cena mostra, em texto: nome, ambientes e áreas úteis (FR-161). É a alternativa para quem não vê a cena. A
+ * área útil nunca é chamada de total ou construída (C-8).
+ */
+export function HouseSummary({ project, analysis }: ReadyHouse) {
+  const colors = floorColorsOf(project);
+  const areas = new Map(
+    analysis.rooms.map((room) => [
+      room.id,
+      room.available ? room.usableAreaMm2 : null,
+    ]),
+  );
+  const { totalUsableArea } = analysis;
+
+  return (
+    <>
+      <p className="mt-1 text-pretty wrap-anywhere text-muted-foreground">
+        {project.name}
+      </p>
+
+      <dl className="mt-5 flex items-baseline justify-between gap-4 border-t border-border pt-5">
+        <dt>Área útil</dt>
+        <dd className="font-semibold tabular-nums">
+          {formatArea(
+            totalUsableArea.complete ? totalUsableArea.usableAreaMm2 : null,
+          )}
+        </dd>
+      </dl>
+
+      <h3 className="mt-5 border-t border-border pt-5 font-semibold">
+        {formatRoomCount(project.rooms.length)}
+      </h3>
+      {project.rooms.length > 0 && (
+        <ul className="mt-3 flex flex-col gap-3">
+          {project.rooms.map(({ id, name }) => (
+            <li key={id} className="flex items-baseline gap-3">
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 16 16"
+                className="size-4 shrink-0 self-center"
+              >
+                <rect
+                  x="0.5"
+                  y="0.5"
+                  width="15"
+                  height="15"
+                  rx="3"
+                  fill={colors.get(id)}
+                  stroke="var(--input)"
+                />
+              </svg>
+              <span className="min-w-0 flex-1 wrap-anywhere">{name}</span>
+              <span className="text-muted-foreground tabular-nums">
+                {formatArea(areas.get(id) ?? null)}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </>
+  );
+}

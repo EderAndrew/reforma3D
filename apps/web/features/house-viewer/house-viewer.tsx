@@ -1,10 +1,24 @@
 "use client";
 
-import { referenceHouse } from "@repo/geometry/fixtures/reference-house";
 import { openProject, type OpenedProject } from "@repo/renderer/open-project";
-import { useState } from "react";
+import { useId, useMemo, useReducer, useRef, useState } from "react";
 
 import { SceneSlot, type SceneLoader } from "@/components/scene/scene-slot";
+
+import { CameraControls } from "./camera-controls";
+import { DisplayControls } from "./display-controls";
+import { formatRoomCount } from "./format";
+import { HouseSummary } from "./house-summary";
+import { ModeControls } from "./mode-controls";
+import type { CommandCamera } from "./scene/camera-commands";
+import { HouseContext, type ReadyHouse } from "./scene/house-context";
+import {
+  initialView,
+  reduceView,
+  viewpointsOf,
+  type ViewAction,
+  type ViewState,
+} from "./view-state";
 
 /** Textos de contracts/ui-visualization.md (SPEC-003). */
 const UNSUPPORTED_BROWSER =
@@ -25,45 +39,152 @@ const NOT_SHOWN_TITLE: typeof NOT_SHOWN = {
   invalid: "Este projeto tem problemas",
 };
 
+const loadHouse: SceneLoader = () =>
+  import("./scene/house-canvas").then((module) => module.HouseCanvas);
+
 /**
- * Abre a casa de referência (Fixture F), provisória até a etapa 003.8, e só carrega o código 3D quando há o que desenhar
- * (FR-013). As demais situações viram texto.
+ * Visualização de uma casa: cena à esquerda, controles e informações à direita, ou empilhados em telas estreitas.
+ * Recebe qualquer dado como projeto, e só o que passa na validação é desenhado (FR-011, FR-165).
  */
-export function HouseViewer() {
-  const [opened] = useState(() => openProject(referenceHouse.project));
+export function HouseViewer({ project }: { project: unknown }) {
+  const opened = useMemo(() => openProject(project), [project]);
+  const id = useId();
+  const titleId = `${id}-scene`;
+  const controlsId = `${id}-controls`;
+  const descriptionId = `${id}-description`;
+  const summaryId = `${id}-summary`;
+  const house = opened.kind === "ready" ? opened : null;
+  const drawable = house?.isEmpty ? null : house;
 
-  if (opened.kind !== "ready")
-    return (
-      <Message
-        title={NOT_SHOWN_TITLE[opened.kind]}
-        text={NOT_SHOWN[opened.kind]}
-      />
-    );
-  if (opened.isEmpty)
-    return (
-      <Message
-        title="Casa sem paredes"
-        text="Este projeto ainda não tem paredes nem ambientes."
-      />
-    );
+  const viewpoints = useMemo(
+    () => (house ? viewpointsOf(house) : new Map<never, never>()),
+    [house],
+  );
+  const [view, dispatch] = useReducer(
+    (state: ViewState, action: ViewAction) =>
+      reduceView(state, action, viewpoints),
+    viewpoints,
+    initialView,
+  );
+  const [hasScene, setHasScene] = useState(false);
+  const camera = useRef<CommandCamera>(null);
+  // Outro projeto volta tudo ao início (EC-37), antes que a cena receba a casa nova com as escolhas da anterior.
+  const [viewed, setViewed] = useState(opened);
+  if (viewed !== opened) {
+    setViewed(opened);
+    dispatch({ type: "openProject" });
+  }
 
-  const { project, analysis } = opened;
-  const loadScene: SceneLoader = async () => {
-    const { HouseCanvas } = await import("./scene/house-canvas");
-    return function LoadedHouse(contextLoss) {
-      return (
-        <HouseCanvas project={project} analysis={analysis} {...contextLoss} />
-      );
-    };
-  };
   return (
-    <SceneSlot loadScene={loadScene} unsupportedMessage={UNSUPPORTED_BROWSER} />
+    <div className="mt-8 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+      <section
+        aria-labelledby={titleId}
+        aria-describedby={drawable ? descriptionId : undefined}
+        className="group/scene flex flex-col overflow-hidden rounded-xl border border-border bg-card shadow-card lg:sticky lg:top-6 lg:min-h-[36rem]"
+      >
+        <h2 id={titleId} className="sr-only">
+          Casa em 3D
+        </h2>
+        {drawable ? (
+          <>
+            <HouseContext
+              value={{
+                house: drawable,
+                viewpoints,
+                view,
+                camera,
+                onSceneChange: setHasScene,
+              }}
+            >
+              <SceneSlot
+                loadScene={loadHouse}
+                unsupportedMessage={UNSUPPORTED_BROWSER}
+              />
+            </HouseContext>
+            <p
+              id={descriptionId}
+              className="border-t border-border px-5 py-3 text-sm text-muted-foreground group-has-[[role=alert]]/scene:hidden"
+            >
+              {descriptionOf(drawable, view)}
+            </p>
+          </>
+        ) : (
+          <NotShown opened={opened} />
+        )}
+      </section>
+
+      {house && (
+        <div className="flex min-w-0 flex-col gap-6">
+          <section aria-labelledby={controlsId} className={PANEL}>
+            <h2 id={controlsId} className="text-base font-semibold">
+              Controles de visualização
+            </h2>
+            <ModeControls
+              rooms={house.project.rooms}
+              viewpoints={viewpoints}
+              view={view}
+              disabled={!hasScene}
+              onAction={dispatch}
+            />
+            <CameraControls
+              mode={view.mode}
+              disabled={!hasScene}
+              onCommand={(command) => camera.current?.(command)}
+            />
+            <DisplayControls
+              view={view}
+              disabled={!hasScene}
+              onAction={dispatch}
+            />
+          </section>
+
+          <section aria-labelledby={summaryId} className={PANEL}>
+            <h2 id={summaryId} className="text-base font-semibold">
+              Sobre a casa
+            </h2>
+            <HouseSummary {...house} />
+          </section>
+        </div>
+      )}
+    </div>
   );
 }
 
-function Message({ title, text }: { title: string; text: string }) {
+const PANEL = "rounded-xl border border-border bg-card p-6 shadow-card";
+
+const HOW_TO_ZOOM = "Use a roda do mouse ou dois dedos para aproximar.";
+
+/** O que a cena mostra e o que se pode fazer nela, no modo atual. */
+function descriptionOf(
+  { project: { rooms } }: ReadyHouse,
+  { mode, roomId }: ViewState,
+): string {
+  const house =
+    rooms.length === 0
+      ? "Paredes da casa"
+      : `Casa com ${formatRoomCount(rooms.length)}`;
+  switch (mode) {
+    case "overview":
+      return `${house}, de cima e de lado. Arraste para girar. ${HOW_TO_ZOOM}`;
+    case "top":
+      return `${house}, em planta. Arraste para mover. ${HOW_TO_ZOOM}`;
+    case "interior": {
+      const room = rooms.find(({ id }) => id === roomId)?.name ?? "Ambiente";
+      return `${room}, por dentro, na altura dos olhos. Arraste para olhar em volta.`;
+    }
+  }
+}
+
+function NotShown({ opened }: { opened: OpenedProject }) {
+  const [title, text] =
+    opened.kind === "ready"
+      ? [
+          "Casa sem paredes",
+          "Este projeto ainda não tem paredes nem ambientes.",
+        ]
+      : [NOT_SHOWN_TITLE[opened.kind], NOT_SHOWN[opened.kind]];
   return (
-    <div className="flex min-h-[26rem] flex-col items-center justify-center gap-2 bg-secondary px-6 text-center">
+    <div className="flex min-h-[26rem] flex-1 flex-col items-center justify-center gap-2 bg-secondary px-6 text-center">
       <h3 className="font-semibold">{title}</h3>
       <p className="max-w-prose text-pretty text-muted-foreground">{text}</p>
     </div>

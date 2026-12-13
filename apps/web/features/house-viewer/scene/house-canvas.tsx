@@ -1,158 +1,113 @@
 "use client";
 
 import { Canvas } from "@react-three/fiber";
-import type { Analysis } from "@repo/geometry/analysis";
-import type { Project } from "@repo/geometry/project";
-import { buildHouseScene, type HouseScene } from "@repo/renderer/house-scene";
-import { useMemo, type ReactNode } from "react";
-import { Color } from "three";
+import { buildHouseScene } from "@repo/renderer/house-scene";
+import { Fragment, useCallback, useEffect, useMemo, useRef } from "react";
+import { MathUtils } from "three";
 
 import {
   ContextLossWatcher,
   type ContextLossHandlers,
 } from "@/components/scene/context-loss-watcher";
 
-type PartMesh = HouseScene["floors"];
-type PartRole = PartMesh["parts"][number]["role"];
+import type { Viewpoints } from "../view-state";
 
-/** Paleta da R-07 (SPEC-003), com um só piso até a etapa 003.6. */
-const BACKGROUND = "#f2f4f1";
-const FACE = "#faf9f5";
-const TOP = "#41645c";
-const COLORS: Record<PartRole, string> = {
-  face: FACE,
-  "free-end": FACE,
-  jamb: FACE,
-  head: FACE,
-  sill: FACE,
-  contact: FACE,
-  bottom: FACE,
-  top: TOP,
-  footprint: TOP,
-  floor: "#cfdcd5",
-  threshold: "#b9b2a6",
-  frame: "#505a52",
-  glass: "#9fc3cf",
-};
-
-const FOV_DEGREES = 35;
-/** Entre a direita e a frente da planta, a 55° do chão (R-06). */
-const AZIMUTH = Math.PI / 4;
-const ELEVATION = (55 * Math.PI) / 180;
-/** Folga para a casa caber também numa tela mais alta do que larga. */
-const MARGIN = 1.4;
+import { useShownHouse, type ReadyHouse } from "./house-context";
+import { HouseModel } from "./house-model";
+import { InteriorCamera } from "./interior-camera";
+import { labelPointsOf } from "./label-point";
+import { openingMarksOf } from "./opening-marks";
+import { OverviewCamera } from "./overview-camera";
+import { BACKGROUND, floorColorsOf } from "./palette";
+import { RoomLabelLayer, RoomLabelTracker } from "./room-labels";
+import { SceneLights } from "./scene-lights";
+import { useSceneMaterials } from "./scene-materials";
+import { TopCamera } from "./top-camera";
+import type { RestartHiding } from "./wall-hiding";
 
 /**
- * Cena provisória da etapa 003.5: a casa inteira, com luz e câmera fixas. A aparência definitiva e o enquadramento
- * calculado chegam na 003.6, e as câmeras e a ocultação, na 003.7. Uma falha na geração sobe para o
- * `SceneErrorBoundary`: nunca aparece só parte da casa (EC-26).
+ * A casa no modo escolhido, desenhada sob demanda (FR-150). `flat` desliga o tone mapping, para as cores saírem como na
+ * paleta, e o teto de 2 pixels por ponto limita o custo em telas densas (FR-151). Cada modo tem a sua câmera, que nasce
+ * no início dele: a troca é imediata e não refaz a geometria (FR-117, FR-134).
  */
-export function HouseCanvas({
-  project,
-  analysis,
-  ...contextLoss
-}: ContextLossHandlers & { project: Project; analysis: Analysis }) {
-  const scene = useMemo(() => {
-    const result = buildHouseScene(project, analysis);
-    if (!result.ok) throw new Error(result.reason);
-    return result.scene;
-  }, [project, analysis]);
-
-  return (
-    <Canvas
-      frameloop="demand"
-      dpr={[1, 2]}
-      flat
-      camera={provisionalCamera(scene)}
-    >
-      <color attach="background" args={[BACKGROUND]} />
-      <ambientLight intensity={1.2} />
-      <directionalLight position={[5, 8, 4]} intensity={2.4} />
-      <HouseModel scene={scene} />
-      <ContextLossWatcher {...contextLoss} />
-    </Canvas>
+export function HouseCanvas(contextLoss: ContextLossHandlers) {
+  const { house, viewpoints, view, camera, onSceneChange } = useShownHouse();
+  const { scene, labels, openingMarks, floorColors, key } = useMemo(
+    () => drawingOf(house, viewpoints),
+    [house, viewpoints],
   );
-}
+  const viewpoint = view.roomId ? viewpoints.get(view.roomId) : undefined;
+  const materials = useSceneMaterials();
+  const labelLayer = useRef<HTMLDivElement>(null);
+  const hiding = useRef<RestartHiding>(null);
+  const restartHiding = useCallback(() => hiding.current?.(), []);
 
-/** Um objeto por parede para o que é opaco, um para as molduras e um para os vidros (R-08). */
-export function HouseModel({ scene }: { scene: HouseScene }) {
+  useEffect(() => {
+    onSceneChange(true);
+    return () => {
+      onSceneChange(false);
+    };
+  }, [onSceneChange]);
+
   return (
     <>
-      <Part mesh={scene.floors} />
-      <Part mesh={scene.thresholds} />
-      {scene.walls.map(({ wallId, solid, frames, glass }) => (
-        <group key={wallId}>
-          <Part mesh={solid} />
-          {frames && <Part mesh={frames} />}
-          {glass && (
-            <Part mesh={glass}>
-              <meshBasicMaterial
-                vertexColors
-                transparent
-                opacity={0.35}
-                depthWrite={false}
-              />
-            </Part>
+      <Canvas frameloop="demand" dpr={[1, 2]} flat shadows="percentage">
+        <color attach="background" args={[BACKGROUND]} />
+        <SceneLights scene={scene} shadows={view.shadows} />
+        {/* Outra casa, outro modelo e outra câmera. Uma chave só: repetida entre irmãos, a casa anterior ficaria na cena. */}
+        <Fragment key={key}>
+          <HouseModel
+            scene={scene}
+            openingMarks={openingMarks}
+            showOpeningMarks={view.mode === "top"}
+            hidesWalls={view.mode === "overview" && view.hideWalls}
+            hiding={hiding}
+            floorColors={floorColors}
+            materials={materials}
+          />
+          <RoomLabelTracker labels={labels} layer={labelLayer} />
+          {view.mode === "overview" && (
+            <OverviewCamera
+              ref={camera}
+              bounds={scene.bounds}
+              onStart={restartHiding}
+            />
           )}
-        </group>
-      ))}
+          {view.mode === "top" && (
+            <TopCamera ref={camera} bounds={scene.bounds} />
+          )}
+          {view.mode === "interior" && viewpoint?.available && (
+            <InteriorCamera
+              key={view.roomId}
+              ref={camera}
+              viewpoint={viewpoint}
+              bounds={scene.bounds}
+            />
+          )}
+        </Fragment>
+        <ContextLossWatcher {...contextLoss} />
+      </Canvas>
+      <RoomLabelLayer
+        ref={labelLayer}
+        labels={labels}
+        hidden={view.mode === "interior"}
+      />
     </>
   );
 }
 
 /**
- * Geometria e material são filhos declarados, e por isso o R3F os descarta junto com o objeto (R-10). Sem nenhum
- * trecho, como nos pisos de um projeto sem ambientes, não há objeto.
+ * Tudo o que a cena mostra de uma casa. Uma falha na geração sobe para o `SceneErrorBoundary`: nunca aparece só parte
+ * da casa (EC-26). A chave nova faz o R3F descartar as geometrias da casa anterior (R-10).
  */
-function Part({
-  mesh,
-  children = <meshStandardMaterial vertexColors roughness={1} />,
-}: {
-  mesh: PartMesh;
-  children?: ReactNode;
-}) {
-  const colors = useMemo(() => colorsOf(mesh), [mesh]);
-  if (mesh.parts.length === 0) return null;
-  return (
-    <mesh>
-      <bufferGeometry>
-        <bufferAttribute
-          attach="attributes-position"
-          args={[mesh.positions, 3]}
-        />
-        <bufferAttribute attach="attributes-normal" args={[mesh.normals, 3]} />
-        <bufferAttribute attach="attributes-color" args={[colors, 3]} />
-      </bufferGeometry>
-      {children}
-    </mesh>
-  );
-}
-
-/** Uma cor por vértice, pelo papel de cada trecho. */
-function colorsOf({ positions, parts }: PartMesh): Float32Array {
-  const colors = new Float32Array(positions.length);
-  for (const { role, start, count } of parts) {
-    const color = new Color(COLORS[role]).toArray();
-    for (let vertex = start; vertex < start + count; vertex += 1)
-      colors.set(color, vertex * 3);
-  }
-  return colors;
-}
-
-/** A esfera que contém a casa cabe na tela, qualquer que seja o tamanho dela. */
-function provisionalCamera({ bounds: { min, max } }: HouseScene) {
-  const radius =
-    Math.hypot(max[0] - min[0], max[1] - min[1], max[2] - min[2]) / 2;
-  const distance = (MARGIN * radius) / Math.sin((FOV_DEGREES * Math.PI) / 360);
-  const onPlan = distance * Math.cos(ELEVATION);
+function drawingOf({ project, analysis }: ReadyHouse, viewpoints: Viewpoints) {
+  const result = buildHouseScene(project, analysis);
+  if (!result.ok) throw new Error(result.reason);
   return {
-    position: [
-      onPlan * Math.sin(AZIMUTH),
-      distance * Math.sin(ELEVATION),
-      onPlan * Math.cos(AZIMUTH),
-    ] as const,
-    fov: FOV_DEGREES,
-    near: (distance - radius) / 2,
-    far: (distance + radius) * 2,
+    scene: result.scene,
+    labels: labelPointsOf(project, viewpoints, result.scene),
+    openingMarks: openingMarksOf(result.scene),
+    floorColors: floorColorsOf(project),
+    key: MathUtils.generateUUID(),
   };
 }

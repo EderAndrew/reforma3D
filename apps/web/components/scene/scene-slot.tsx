@@ -19,7 +19,7 @@ import { SceneFallback } from "./scene-fallback";
 export type SceneLoader = () => Promise<ComponentType<ContextLossHandlers>>;
 
 // Ocupa a altura disponível da região, nunca menos de 26rem (o placeholder tem a mesma caixa).
-const SCENE_AREA = "min-h-[26rem] w-full flex-1 bg-secondary";
+const SCENE_AREA = "h-full min-h-[26rem] w-full flex-1 bg-secondary";
 
 function ScenePlaceholder() {
   return (
