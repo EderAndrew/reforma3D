@@ -49,7 +49,7 @@ depende da página, que é da 003.8. A proteção da US9 (nunca desenhar projeto
 - [x] T008 Atualizar a lista de símbolos em `packages/geometry/tests/public-contract.test.ts`, `packages/geometry/README.md` e `specs/002-geometry-core/contracts/public-api.md`. Rodar a regressão obrigatória de `specs/003-procedural-3d-rendering/contracts/geometry-extension.md`, repetir o `bench` e registrar em `specs/003-procedural-3d-rendering/validation/stage-0.md` (V2). Aumento acima de 25% no projeto no limite é levado ao responsável
 - [x] T009 Rodar `packages/geometry/tests/boundaries.test.ts` e conferir que o pacote continua sem dependência gráfica, de navegador ou de Node, e que `fixtures.md`, `errors.md` e `project-schema.md` da SPEC-002 não mudaram (FR-001, FR-003)
 - [x] T010 Encerrar a etapa 003.0: rodar V1, V2 e V13 e conferir cada item da Definition of Done do PR 0 em `specs/003-procedural-3d-rendering/delivery-stages.md`, registrando em `specs/003-procedural-3d-rendering/validation/stage-0.md`
-- [ ] T011 Com autorização, abrir o PR 0, registrar a CI em `specs/003-procedural-3d-rendering/validation/stage-0.md` e só seguir para a Phase 2 depois da aprovação e do merge (FR-194)
+- [x] T011 Com autorização, abrir o PR 0, registrar a CI em `specs/003-procedural-3d-rendering/validation/stage-0.md` e só seguir para a Phase 2 depois da aprovação e do merge (FR-194)
 
 **Checkpoint**: extensão integrada na `main`, com a regressão da SPEC-002 aprovada.
 
@@ -61,10 +61,10 @@ depende da página, que é da 003.8. A proteção da US9 (nunca desenhar projeto
 
 **Purpose**: provar o consumo do pacote pelo Next.js, que é a maior incerteza, e isolar as falhas gráficas antes de criar a cena nova.
 
-- [ ] T012 Acrescentar `@repo/geometry` a `apps/web/package.json` e `allowImportingTsExtensions` a `apps/web/tsconfig.json`. Provar, com uma página temporária, `pnpm build` e `pnpm start`, que `validateProject` e `analyzeProject` da casa de referência rodam no navegador sob a CSP de produção, sem exceção nem `transpilePackages`. Remover a página e registrar em `specs/003-procedural-3d-rendering/validation/stage-1.md` (D-11, R-11, SEC-006). Se falhar, parar e levar ao responsável
-- [ ] T013 Mover `apps/web/features/diagnostic/scene/webgl-support.ts` para `apps/web/lib/webgl-support.ts` e atualizar o import (D-12, R-12)
-- [ ] T014 Extrair de `apps/web/features/diagnostic/scene/` para `apps/web/components/scene/` os arquivos `scene-fallback.tsx`, `scene-error-boundary.tsx`, `context-loss-watcher.tsx` e `scene-slot.tsx`. Mensagem e carregador da cena viram propriedades, e o código 3D continua baixado só quando há suporte (FR-141, FR-154, FR-163, R-12)
-- [ ] T015 Fazer `apps/web/app/page.tsx` e `apps/web/features/diagnostic/scene/diagnostic-scene.tsx` usarem `apps/web/components/scene/`, com os textos atuais, e rodar `pnpm test:e2e` **sem alterar** nenhum arquivo de `apps/web/e2e/` (FR-163, SC-020)
+- [x] T012 Acrescentar `@repo/geometry` a `apps/web/package.json` e `allowImportingTsExtensions` a `apps/web/tsconfig.json`. Provar, com uma página temporária, `pnpm build` e `pnpm start`, que `validateProject` e `analyzeProject` da casa de referência rodam no navegador sob a CSP de produção, sem exceção nem `transpilePackages`. Remover a página e registrar em `specs/003-procedural-3d-rendering/validation/stage-1.md` (D-11, R-11, SEC-006). Se falhar, parar e levar ao responsável
+- [x] T013 Mover `apps/web/features/diagnostic/scene/webgl-support.ts` para `apps/web/lib/webgl-support.ts` e atualizar o import (D-12, R-12)
+- [x] T014 Extrair de `apps/web/features/diagnostic/scene/` para `apps/web/components/scene/` os arquivos `scene-fallback.tsx`, `scene-error-boundary.tsx`, `context-loss-watcher.tsx` e `scene-slot.tsx`. Mensagem e carregador da cena viram propriedades, e o código 3D continua baixado só quando há suporte (FR-141, FR-154, FR-163, R-12)
+- [x] T015 Fazer `apps/web/app/page.tsx` e `apps/web/features/diagnostic/scene/diagnostic-scene.tsx` usarem `apps/web/components/scene/`, com os textos atuais, e rodar `pnpm test:e2e` **sem alterar** nenhum arquivo de `apps/web/e2e/` (FR-163, SC-020)
 
 **Checkpoint**: diagnóstico idêntico e geometria estendida rodando no app em produção.
 

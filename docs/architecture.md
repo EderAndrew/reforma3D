@@ -40,7 +40,7 @@ API do navegador.
 | `app/layout.tsx`, `app/page.tsx`, `app/not-found.tsx`   | Servidor                         | Sem APIs de navegador                                         |
 | `app/error.tsx`, `app/global-error.tsx`                 | Cliente                          | Exigência do Next para boundaries de erro                     |
 | `diagnostic-store-provider.tsx`, `diagnostic-panel.tsx` | Cliente                          | Estado interativo e eventos                                   |
-| `scene/scene-slot.tsx` e o restante de `scene/`         | Cliente. A cena usa `ssr: false` | WebGL só existe no navegador. Evita divergência de hidratação |
+| `components/scene/` e `features/diagnostic/scene/`      | Cliente. A cena usa `ssr: false` | WebGL só existe no navegador. Evita divergência de hidratação |
 | `proxy.ts`                                              | Servidor                         | Só define cabeçalhos                                          |
 
 Todas as páginas são renderizadas por requisição, porque o nonce da CSP muda a cada resposta

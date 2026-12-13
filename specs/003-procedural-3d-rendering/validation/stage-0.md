@@ -1,6 +1,6 @@
 # Evidência: etapa 003.0 — Geometry Core Extension (PR 0)
 
-**Status**: implementada e verificada localmente em 2026-12-13. PR #10 aberto, com CI verde. Teto de `innermostPoint` e desvio em `analyze.test.ts` aprovados pelo responsável. **Pendente**: aprovação do PR e merge (T011).
+**Status**: implementada e verificada localmente em 2026-12-13. PR #10 aberto, com CI verde. Teto de `innermostPoint` e desvio em `analyze.test.ts` aprovados pelo responsável. Aprovado pelo responsável e integrado na `main` em 2026-12-13 (merge `3325b01`).
 
 **Ambiente**: MacBook Air, Apple M4, macOS (Darwin 27.2.0), Node.js 26.15.0, pnpm 11.29.1.
 
@@ -112,4 +112,4 @@ PR #10, execução 49068585233 no commit `06efb2c`, em 2026-12-13: `quality`, `e
 | `bench` repetido, aumento até 25% no projeto no limite          | Atendido: +6,7%                                  |
 | `fixtures.md`, `errors.md` e `project-schema.md` sem mudança    | Atendido                                         |
 | V1 e V13 aprovados                                              | Atendido                                         |
-| CI verde, aprovação e merge antes de qualquer outro PR          | CI verde. **Pendente**: aprovação e merge (T011) |
+| CI verde, aprovação e merge antes de qualquer outro PR          | Atendido: CI verde, aprovado, merge `3325b01`    |

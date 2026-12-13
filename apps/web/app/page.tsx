@@ -1,7 +1,7 @@
 import { Reforma3DLogo } from "@/components/brand/reforma3d-logo";
 import { DiagnosticPanel } from "@/features/diagnostic/diagnostic-panel";
 import { DiagnosticStoreProvider } from "@/features/diagnostic/diagnostic-store-provider";
-import { SceneSlot } from "@/features/diagnostic/scene/scene-slot";
+import { DiagnosticSceneSlot } from "@/features/diagnostic/scene/diagnostic-scene-slot";
 
 /**
  * Página de diagnóstico (contracts/ui-diagnostic-page.md). Desktop-first: cena e painel lado a
@@ -39,7 +39,7 @@ export default function DiagnosticPage() {
               <h2 id="scene-title" className="sr-only">
                 Cena 3D
               </h2>
-              <SceneSlot />
+              <DiagnosticSceneSlot />
               <p
                 id="scene-description"
                 className="border-t border-border px-5 py-3 text-sm text-muted-foreground"
