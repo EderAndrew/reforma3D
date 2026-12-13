@@ -138,6 +138,7 @@ unknown ──► openProject ──► ready ──► dados de cena ──► 
   `/visualizacao` mostra a casa de referência com a aparência definitiva, os nomes dos ambientes e as áreas em texto. São três modos, com a câmera movida por ponteiro e por botões. Na visão 3D,
   `hiddenWalls`, em `/wall-hiding`, decide que paredes externas ficam ocultas, e a cena só muda a visibilidade dos objetos, a cada quadro, sem passar pela interface. As [medições](../specs/003-procedural-3d-rendering/validation/performance.md) têm método e limites.
 - **Medidas**: `measurement-notices.ts` traduz a situação e as cotas em avisos, sem recalcular nada, e `measurement-panel.tsx` os mostra fora da cena. A pasta `verification/` é temporária e entrega casas de teste a `HouseViewer`. Nada fora dela, além da página, a usa.
+- **Falhas**: `project-status.tsx` diz por que uma casa não aparece, só com as mensagens do Geometry Core e sem baixar o código 3D. Falhas do próprio 3D ficam em `components/scene/`, na região da cena.
 - **Desenho**: `HouseViewer` recebe o projeto por propriedade e o entrega à cena por `HouseContext`. As geometrias são descartadas pelo R3F, e os dois materiais, por `useSceneMaterials`.
 
 ## Fluxo de imports

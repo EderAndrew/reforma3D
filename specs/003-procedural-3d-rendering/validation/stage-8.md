@@ -1,6 +1,6 @@
 # Evidência: etapa 003.8 — Integration (PR 4)
 
-**Status**: Phase 12 (US-008, T081 a T083) concluída em 2026-12-13. Phases 13 e 14 pendentes.
+**Status**: Phases 12 (US-008, T081 a T083) e 13 (US-009, T084 a T088) concluídas em 2026-12-13. Phase 14 pendente.
 
 **Ambiente**: o mesmo da [etapa 003.6](stage-6.md).
 
@@ -37,4 +37,65 @@
 | `modern-web-guidance`    | Guia `accordion`: `<details>` nativo, seta antes do texto, sem título dentro de `summary`. A animação de altura não foi usada                                                                               |
 | Chrome DevTools          | 1280 e 320 px, sem rolagem lateral. Só requisições a `localhost`, só o aviso conhecido de `THREE.Clock`. Lighthouse, computador e celular, com o detalhe aberto: 100 em acessibilidade, boas práticas e SEO |
 
-**Observação**: na ordem do contrato, "Medidas" fica depois dos controles e de "Sobre a casa". Em 1280 px, o aviso só aparece ao rolar a página. A disposição final é da T086.
+**Observação**: na ordem do contrato, "Medidas" fica depois dos controles e de "Sobre a casa". Em 1280 px, o aviso só aparece ao rolar a página. Na T086 a ordem do contrato foi mantida. Subir a região depende de decisão do responsável.
+
+## Phase 13 — Falhas compreensíveis
+
+- `project-status.tsx` (T084): um texto por situação, com até 10 mensagens e a quantidade restante. Não depende do código 3D. Mensagens iguais viram uma linha com a quantidade.
+- `verification/` (T085): `default-project.ts` com a Fixture F, `fixture-picker.tsx` com a região e `verification-projects.ts` com 40 casas. A lista é um `<select>` do navegador, porque 40 opções em grupo de rádio ocupariam várias telas.
+- Página (T086): "Situação: Projeto válido" em "Sobre a casa" (FR-161). Sem projeto válido, a situação ocupa a largura toda. A ordem das regiões é a do contrato.
+- `e2e/visualization-failures.spec.ts` (T087): 11 testes.
+
+### V9 (T088)
+
+Conferido na página, no build de produção, pelos testes E2E e pelo Chrome DevTools em 320 px. Em todas as linhas: nenhum canvas na tela.
+
+| Entrada                                         | Situação         | Mensagem                                              |
+| ----------------------------------------------- | ---------------- | ----------------------------------------------------- |
+| G1 parede de comprimento zero                   | Tem problemas    | A parede é mais curta que o mínimo aceito.            |
+| G2 duas paredes iguais                          | Tem problemas    | Há duas paredes no mesmo lugar.                       |
+| G3 dois ambientes com as mesmas faces           | Tem problemas    | Dois ambientes ocupam o mesmo espaço.                 |
+| G4 abertura além da parede                      | Tem problemas    | A abertura ultrapassa os limites da parede.           |
+| G5 aberturas sobrepostas                        | Tem problemas    | Duas aberturas se sobrepõem.                          |
+| G6 identificador repetido                       | Tem problemas    | O identificador está repetido.                        |
+| G7 abertura em parede inexistente               | Tem problemas    | O item citado não existe no projeto.                  |
+| G8 `NaN` em memória, G9 `1e999` no texto        | Tem problemas    | O número precisa ser finito.                          |
+| G10 `schemaVersion` 2                           | Tem problemas    | A versão do formato não é aceita.                     |
+| G11 201 paredes                                 | Tem problemas    | Um limite de segurança foi ultrapassado.              |
+| G12 limite virtual sobre parede                 | Tem problemas    | O limite virtual está sobre uma parede.               |
+| G13 abertura associada a limite virtual         | Tem problemas    | Uma abertura não pode ficar em um limite virtual.     |
+| G14 ambiente aberto sem limite virtual          | Tem problemas    | O contorno do ambiente não está fechado.              |
+| G15 cota com parede inexistente                 | Tem problemas    | O item citado não existe no projeto.                  |
+| G16 parede isolada, G17 pilar isolado           | Ainda não aceito | Ambientes com um vazio interno ainda não são aceitos. |
+| G18 abertura de tipo desconhecido               | Tem problemas    | O campo tem um valor que não é aceito.                |
+| G19 porta e G20 passagem com elevação de 1,00 m | Tem problemas    | Portas e passagens precisam ter elevação zero.        |
+| L, rascunho com problemas                       | É um rascunho    | Nenhuma, porque o rascunho não é analisado            |
+| Incompleta, sem as alturas                      | Faltam medidas   | A medida ainda é desconhecida. (4 vezes)              |
+| Vazia                                           | Casa sem paredes | Nenhuma. Não aparece como confirmada                  |
+
+### Falhas do 3D
+
+| Item             | Resultado                                                                                             |
+| ---------------- | ----------------------------------------------------------------------------------------------------- |
+| Casa anterior    | Sai da tela e da memória gráfica: nenhum contexto vivo. Ao voltar, tudo no início (EC-37)             |
+| Sem WebGL 2      | Alternativa em texto, áreas e medidas disponíveis, controles desabilitados (EC-40)                    |
+| Erro na cena     | Contido na região. "Tentar novamente" recupera                                                        |
+| Contexto perdido | Aviso e volta igual, com modo e ocultação preservados. Sem volta em 5 s, alternativa em texto (EC-41) |
+| Detalhe interno  | Nenhum código, campo ou identificador na região da cena. Nenhum dado da planta no console (SEC-008)   |
+| Testes           | 1.060 em `geometry`, 606 em `renderer`, 144 em `web` e 104 E2E, todos aprovados                       |
+| V1 e V13         | Formatação, lint, tipos, build, auditoria e licenças aprovados                                        |
+
+**Corrigido**
+
+- Sem cena, a descrição da região ainda ensinava a arrastar, para quem usa leitor de tela.
+- O texto da situação tinha contraste de 4,32:1 sobre `bg-secondary`. Agora usa a cor de texto principal, e o axe confere quatro situações.
+- "Casa grande demais" aparecia como falta de suporte do navegador, com uma nova tentativa inútil.
+- Testes: a comparação de imagens falhava às vezes, também no commit anterior (6 em 50). A diferença medida era de 2 pixels, de um nível de cor, nos cantos arredondados do cartão. `imageOfScene` tira o arredondamento antes da captura, e a comparação continua exata: 100 aprovações em 100.
+
+**Não verificado**: "Casa grande demais" na página. Os limites do Geometry Core impedem que um projeto válido chegue lá, e só o resultado `too-complex` do renderer tem teste.
+
+| Ferramenta               | Achados da Phase 13                                                                                                                                                                     |
+| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `gemini-frontend-design` | Critérios já carregados na sessão: ícone, título e texto com os tamanhos existentes, sem cartão dentro de cartão, e uma lista do navegador no lugar de 40 rádios                        |
+| `modern-web-guidance`    | Busca por listas de opções e por avisos de situação. `<select>` nativo com `<optgroup>` e rótulo, e região `status` presente antes da mensagem. Os guias não foram lidos por inteiro    |
+| Chrome DevTools          | 1280 e 320 px, sem rolagem lateral. Só `localhost`, só o aviso conhecido de `THREE.Clock`. Lighthouse achou o contraste. Depois da correção, 100 em acessibilidade, boas práticas e SEO |

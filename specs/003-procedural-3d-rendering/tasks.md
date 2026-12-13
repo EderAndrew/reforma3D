@@ -263,11 +263,11 @@ depende da página, que é da 003.8. A proteção da US9 (nunca desenhar projeto
 
 **Independent Test**: abrir G, L, projeto vazio e um navegador sem 3D.
 
-- [ ] T084 [US9] Implementar `apps/web/features/house-viewer/project-status.tsx` com os textos do contrato da página para cada `data-model.md` `OpenedProject.kind`, até 10 mensagens e a quantidade restante, sem baixar o código 3D (FR-010, FR-013, NFR-008, SEC-008, EC-01)
-- [ ] T085 [US9] Implementar em `apps/web/features/house-viewer/verification/` a região temporária "Verificação" (`fixture-picker.tsx`) e a carga fixa da Fixture F (`default-project.ts`), isoladas do restante da feature, com as fixtures da SPEC-002 e as novas, e a troca de projeto que volta tudo ao início (FR-162, FR-165, P-07, EC-37)
-- [ ] T086 [US9] Completar `apps/web/app/visualizacao/page.tsx` e `apps/web/features/house-viewer/house-viewer.tsx` com todas as regiões, título próprio e disposição do contrato da página (FR-160, FR-161, FR-164)
-- [ ] T087 [US9] Escrever em `apps/web/e2e/visualization-failures.spec.ts`: um caso de cada situação, casa anterior removida ao abrir um projeto não apresentável, sem WebGL 2, erro na cena com nova tentativa, contexto perdido e recuperado com modo e ocultação preservados, e nenhum detalhe interno na tela ou no console (SC-015, EC-40, EC-41)
-- [ ] T088 [US9] Conferir as 20 entradas de projeto da Fixture G e a L na página e registrar em `specs/003-procedural-3d-rendering/validation/stage-8.md` (V9)
+- [x] T084 [US9] Implementar `apps/web/features/house-viewer/project-status.tsx` com os textos do contrato da página para cada `data-model.md` `OpenedProject.kind`, até 10 mensagens e a quantidade restante, sem baixar o código 3D (FR-010, FR-013, NFR-008, SEC-008, EC-01)
+- [x] T085 [US9] Implementar em `apps/web/features/house-viewer/verification/` a região temporária "Verificação" (`fixture-picker.tsx`) e a carga fixa da Fixture F (`default-project.ts`), isoladas do restante da feature, com as fixtures da SPEC-002 e as novas, e a troca de projeto que volta tudo ao início (FR-162, FR-165, P-07, EC-37)
+- [x] T086 [US9] Completar `apps/web/app/visualizacao/page.tsx` e `apps/web/features/house-viewer/house-viewer.tsx` com todas as regiões, título próprio e disposição do contrato da página (FR-160, FR-161, FR-164)
+- [x] T087 [US9] Escrever em `apps/web/e2e/visualization-failures.spec.ts`: um caso de cada situação, casa anterior removida ao abrir um projeto não apresentável, sem WebGL 2, erro na cena com nova tentativa, contexto perdido e recuperado com modo e ocultação preservados, e nenhum detalhe interno na tela ou no console (SC-015, EC-40, EC-41)
+- [x] T088 [US9] Conferir as 20 entradas de projeto da Fixture G e a L na página e registrar em `specs/003-procedural-3d-rendering/validation/stage-8.md` (V9)
 
 **Checkpoint**: toda entrada tem uma resposta clara.
 
