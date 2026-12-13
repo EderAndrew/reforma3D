@@ -34,7 +34,7 @@ lockfile, `packages/config`, `apps/`, `turbo.json` e a CI não têm diferença.
 2. **Contato conhecido na construção.** Cada lado do corpo já nasce com a parede vizinha, tirada do nó. A primeira versão buscava o vizinho por
    geometria e deixava a grade do `bench` 22 vezes mais lenta. A busca geométrica ficou só como reserva, entre paredes da mesma junção, e não é
    usada em nenhuma planta testada.
-3. **Teto de trabalho em `innermostPoint`**, **a aprovar**: até 10.000 células por chamada. Um polígono em pente de 798 vértices levava 7,8 s.
+3. **Teto de trabalho em `innermostPoint`**, **aprovado pelo responsável em 2026-12-13**: até 10.000 células por chamada. Um polígono em pente de 798 vértices levava 7,8 s.
    Agora leva cerca de 80 ms e devolve um ponto dentro, com a distância exata, mas a 422 mm dos lados em vez dos 516 mm do ótimo. Ambientes comuns
    usam menos de 1.000 células e não são afetados. Detalhes no [contrato](../contracts/geometry-extension.md).
 
@@ -58,7 +58,7 @@ de 6 × 10⁻⁹ mm² entre a soma dos corpos e a região das paredes.
 - **1.011 testes antigos aprovados.** Dois arquivos de teste antigos mudaram, só com acréscimos:
   - `tests/public-contract.test.ts` ganhou `innermostPoint` na lista exata de `/primitives`, como previa o contrato.
   - `src/measurement/analyze.test.ts` ganhou `wallBodies: []` na expectativa do projeto vazio, que confere a análise inteira com igualdade exata.
-    **É um desvio do contrato**, que previa só o primeiro. Nenhuma expectativa foi retirada.
+    **É um desvio do contrato**, que previa só o primeiro. Nenhuma expectativa foi retirada. Aprovado pelo responsável em 2026-12-13.
 - `tests/boundaries.test.ts` aprovado: o pacote continua sem React, Three.js, APIs do navegador ou do Node, rede, relógio e acaso.
 - README do pacote e `specs/002-geometry-core/contracts/public-api.md` atualizados.
 
@@ -99,13 +99,13 @@ Os casos feitos para ser lentos deram os mesmos tempos, com 161 ms no pior. `inn
 
 ## Definition of Done do PR 0
 
-| Item                                                            | Situação                                           |
-| --------------------------------------------------------------- | -------------------------------------------------- |
-| Só E1, E2 e E3 mudam em `packages/geometry`, com a documentação | Atendido. E3 com teto de trabalho, a aprovar       |
-| Testes da SPEC-002 sem alteração, exceto a lista de símbolos    | **Desvio**: também `analyze.test.ts`, só acréscimo |
-| Propriedades novas com plantas geradas                          | Atendido                                           |
-| Pacote sem dependência gráfica, de navegador ou de Node         | Atendido                                           |
-| `bench` repetido, aumento até 25% no projeto no limite          | Atendido: +6,7%                                    |
-| `fixtures.md`, `errors.md` e `project-schema.md` sem mudança    | Atendido                                           |
-| V1 e V13 aprovados                                              | Atendido                                           |
-| CI verde, aprovação e merge antes de qualquer outro PR          | **Pendente** (T011)                                |
+| Item                                                            | Situação                                         |
+| --------------------------------------------------------------- | ------------------------------------------------ |
+| Só E1, E2 e E3 mudam em `packages/geometry`, com a documentação | Atendido. E3 com teto de trabalho, aprovado      |
+| Testes da SPEC-002 sem alteração, exceto a lista de símbolos    | Desvio aprovado: `analyze.test.ts`, só acréscimo |
+| Propriedades novas com plantas geradas                          | Atendido                                         |
+| Pacote sem dependência gráfica, de navegador ou de Node         | Atendido                                         |
+| `bench` repetido, aumento até 25% no projeto no limite          | Atendido: +6,7%                                  |
+| `fixtures.md`, `errors.md` e `project-schema.md` sem mudança    | Atendido                                         |
+| V1 e V13 aprovados                                              | Atendido                                         |
+| CI verde, aprovação e merge antes de qualquer outro PR          | **Pendente** (T011)                              |

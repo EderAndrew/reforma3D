@@ -43,7 +43,7 @@ Ponto interno mais distante dos lados, com precisão de 10 mm, e a distância at
 Determinístico e independente do vértice inicial e do sentido: o polígono é lido sempre a partir do menor vértice em (x, y), no sentido
 anti-horário.
 
-**Teto de trabalho** (acrescentado na implementação, a aprovar): no máximo 10.000 células examinadas por chamada. Ambientes comuns usam menos de
+**Teto de trabalho** (acrescentado na implementação, aprovado pelo responsável em 2026-12-13): no máximo 10.000 células examinadas por chamada. Ambientes comuns usam menos de
 1.000, e os cinco da Fixture F, de 207 a 864. Um polígono feito para ser lento, como um pente de 798 vértices, pedia mais de 80.000 células e levava
 7,8 s. Com o teto, leva cerca de 80 ms e devolve o melhor ponto encontrado: dentro do polígono e com a distância exata, mas que pode ficar a mais de
 10 mm do ótimo. No pente, 422 mm em vez de 516 mm.
@@ -52,7 +52,7 @@ anti-horário.
 
 - Os 1.011 testes atuais passam sem alteração, exceto a lista exata de símbolos de `tests/public-contract.test.ts`, que ganha os novos nomes.
   **Desvio registrado na 003.0**: `src/measurement/analyze.test.ts` também mudou, porque confere a análise inteira de um projeto vazio com
-  igualdade exata e passou a receber `wallBodies: []`. Nenhuma expectativa foi retirada.
+  igualdade exata e passou a receber `wallBodies: []`. Nenhuma expectativa foi retirada. Desvio aprovado pelo responsável em 2026-12-13.
 - Nenhuma mudança em `fixtures.md`, `errors.md` e `project-schema.md` da SPEC-002. `public-api.md` e o README do pacote ganham os campos.
 - Propriedades com plantas geradas: soma dos corpos = região das paredes, polígonos simples, pares de contato, ordem e sentido das paredes, rotação e translação.
 - O `bench` é repetido. Um aumento acima de 25% na análise do projeto no limite é levado ao responsável.
