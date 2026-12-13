@@ -12,6 +12,7 @@
   "exports": {
     "./coordinates": "./src/coordinates.ts",
     "./fixtures": "./src/fixtures.ts",
+    "./framing": "./src/framing.ts",
     "./house-scene": "./src/house-scene.ts",
     "./limits": "./src/limits.ts",
     "./open-project": "./src/open-project.ts"
