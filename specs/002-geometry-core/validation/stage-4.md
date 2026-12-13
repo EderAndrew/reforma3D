@@ -1,6 +1,6 @@
 # Evidência: etapa 002.4
 
-**Status**: T054 a T061 concluídas, ainda sem commit. Executado em 2026-12-12, com Node.js 26.15.0 e pnpm 11.29.1, em macOS.
+**Status**: T054 a T061 concluídas, no commit `301740c`. Executado em 2026-12-12, com Node.js 26.15.0 e pnpm 11.29.1, em macOS.
 
 Os testes foram escritos antes e falharam por falta do schema e do módulo: 82 falhas no schema antes do campo `openings`. Ao final,
 o pacote tem **484 de 484** aprovados, 76 a mais que no fim da etapa 002.3.
