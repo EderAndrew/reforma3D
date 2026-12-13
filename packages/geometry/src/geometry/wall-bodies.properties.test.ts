@@ -1,5 +1,5 @@
 import fc from "fast-check";
-import { expect, it } from "vitest";
+import { expect, it, vi } from "vitest";
 import { buildProject, buildWall } from "../fixtures/build.ts";
 import { analyzeProject } from "../measurement/analyze.ts";
 import type { WallBody } from "../measurement/wall-bodies.ts";
@@ -12,6 +12,9 @@ import { checkWalls } from "./walls.ts";
 /** Corpos das paredes em plantas geradas, com semente fixa (SPEC-003, contrato E1). */
 
 const OPTIONS = { seed: 13, numRuns: 1500 };
+
+// Menos de 1 s num computador comum, mas até 5 s na CI, que é o limite padrão do Vitest.
+vi.setConfig({ testTimeout: 30_000 });
 
 /** Malhas que produzem L, T, cruz, continuações e diagonais, e pontos quaisquer. */
 const coordinate = fc.oneof(
