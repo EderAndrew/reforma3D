@@ -1,6 +1,6 @@
 # Evidência: etapa 002.9
 
-**Status**: T103 a T110, T113 e T114 concluídas, ainda sem commit. Faltam o PR 3 e a aprovação formal, que dependem do responsável. Executado em
+**Status**: T103 a T111, T113 e T114 concluídas. Faltam o merge do PR 3 e a aprovação formal, que dependem do responsável. Executado em
 2026-12-13, com Node.js 26.15.0 e pnpm 11.29.1, em macOS.
 
 ## Limites (T103)
@@ -131,3 +131,12 @@ contrato. Houve dois achados, nenhum crítico ou alto, e os dois foram concluíd
 | T114   | Parede curva e segundo pavimento já eram recusados, por campo inesperado, mas sem teste (US-001, cenário 4) | Dois testes novos |
 
 Depois deles, os comandos da raiz foram repetidos e aprovados. Na nova conferência, só restam a T111 e a T112.
+
+## PR 3 (T111)
+
+[PR #8](https://github.com/EderAndrew/reforma3D/pull/8), aberto em 2026-12-13 com autorização do responsável, a partir do commit `1a7f93a`. O
+merge só é proposto com `quality`, `e2e` e `security` verdes.
+
+## Aprovação formal (T112)
+
+**Pendente.** A SPEC-003 só começa depois dela.

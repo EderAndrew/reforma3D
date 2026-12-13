@@ -354,7 +354,7 @@ description: "Task list for SPEC-002 — Geometry Core"
 - [x] T108 Revisar a entrega contra "Fora do Escopo" e contra abstrações sem uso, e confirmar que `apps/web` não mudou, registrando em `specs/002-geometry-core/validation/stage-9.md` (FR-043, FR-085, FR-086, FR-153, NFR-005, SC-016). Conferir também que nada sugere requisito estrutural (FR-075)
 - [x] T109 Executar o roteiro completo V1 a V11 de `quickstart.md` e registrar em `specs/002-geometry-core/validation/stage-9.md` (FR-143, FR-151, SC-001, SC-012, SC-013)
 - [x] T110 Executar `/speckit-converge`, concluir as tarefas que ele acrescentar em `specs/002-geometry-core/tasks.md` e registrar o resultado em `specs/002-geometry-core/validation/stage-9.md`
-- [ ] T111 Com autorização do responsável, abrir o PR 3 e só propor o merge com os três jobs verdes. Registrar o link em `specs/002-geometry-core/validation/stage-9.md` (FR-170, FR-171, SC-022)
+- [x] T111 Com autorização do responsável, abrir o PR 3 e só propor o merge com os três jobs verdes. Registrar o link em `specs/002-geometry-core/validation/stage-9.md` (FR-170, FR-171, SC-022)
 - [ ] T112 Pedir ao responsável a aprovação formal da SPEC-002 e registrá-la em `specs/002-geometry-core/validation/stage-9.md`. A SPEC-003 só começa depois disso (FR-172, SC-022)
 
 ---
