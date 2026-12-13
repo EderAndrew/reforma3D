@@ -1,6 +1,6 @@
 # Evidência: etapa 003.8 — Integration (PR 4)
 
-**Status**: Phases 12 (US-008, T081 a T083) e 13 (US-009, T084 a T088) concluídas em 2026-12-13. Phase 14 pendente.
+**Status**: concluída em 2026-12-13. Phases 12 (US-008, T081 a T083), 13 (US-009, T084 a T088) e 14 (US-011, T089 a T093).
 
 **Ambiente**: o mesmo da [etapa 003.6](stage-6.md).
 
@@ -99,3 +99,41 @@ Conferido na página, no build de produção, pelos testes E2E e pelo Chrome Dev
 | `gemini-frontend-design` | Critérios já carregados na sessão: ícone, título e texto com os tamanhos existentes, sem cartão dentro de cartão, e uma lista do navegador no lugar de 40 rádios                        |
 | `modern-web-guidance`    | Busca por listas de opções e por avisos de situação. `<select>` nativo com `<optgroup>` e rótulo, e região `status` presente antes da mensagem. Os guias não foram lidos por inteiro    |
 | Chrome DevTools          | 1280 e 320 px, sem rolagem lateral. Só `localhost`, só o aviso conhecido de `THREE.Clock`. Lighthouse achou o contraste. Depois da correção, 100 em acessibilidade, boas práticas e SEO |
+
+## Phase 14 — Estabilidade
+
+- `e2e/webgl-probe.ts` (T089): conta também buffers, texturas e programas criados, apagados e em uso.
+- `e2e/visualization-lifecycle.spec.ts` (T089): 10 testes. `e2e/visualization-a11y.spec.ts` (T091): 15 testes.
+- `e2e/security-headers.spec.ts` (T092): `/visualizacao` passa pelos três casos de cabeçalhos, sem mudança neles, e ganha um teste da página em uso sob a CSP.
+- `packages/renderer/README.md` (T090): quem cria e quem libera cada recurso. O restante do FR-180 é da T095.
+
+**Vazamento achado e corrigido (T090)**: cada troca de casa deixava na GPU os buffers da anterior. Abrir F, A e F deixava 141 buffers em uso, em vez de 60. O R3F soltava os
+`<bufferAttribute>` antes de descartar a geometria, e o Three.js não achava o que apagar. Agora os atributos chegam por propriedade, em `scene/house-model.tsx` (R-10). O teste
+falhava antes da correção e passa depois.
+
+| Item (V10)                  | Resultado                                                                                                                             |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| 10 trocas, F e A            | F com 60 buffers, 6 texturas e 3 programas em todos os ciclos. A com 21, 6 e 3. Um só contexto. Igual na GPU real (Apple M4) (SC-016) |
+| 10 remontagens              | Por casa sem cena e saindo da página. Recursos iguais aos do primeiro ciclo, um contexto vivo e a mesma imagem                        |
+| Ouvintes                    | Os da janela e do documento não crescem. O prazo de uma perda de contexto não sobrevive à cena (EC-42)                                |
+| Modo, ocultação, sombras    | Na primeira volta, nada é apagado. Na segunda, nenhum buffer novo (FR-134)                                                            |
+| Cena parada por 5 s         | Zero quadros em cada um dos três modos (SC-025)                                                                                       |
+| 30 trocas seguidas          | Vale a última, com imagem e buffers iguais aos dela aberta sozinha, também com casas sem cena no meio (EC-38)                         |
+| Redimensionar               | De 320 a 1920 px, a casa A mantém 4,30 × 5,30 m na vista superior, com diferença abaixo de 0,02 na proporção                          |
+| Acessibilidade (V8, SC-019) | axe sem violações em 1280 e 320 px: três modos, seis situações, cena interrompida e sem 3D. Todas as ações só com o teclado           |
+| Foco                        | Anel de 2 px em todos os controles, inteiro na tela, sem nada por cima e na ordem da página                                           |
+| Movimento reduzido (EC-39)  | Nenhuma animação, e a câmera chega de uma vez                                                                                         |
+| V6 e V9                     | Conferidos no navegador com GPU e pelos testes E2E, com as 20 entradas da G                                                           |
+| Testes (V1, V5)             | 1.060 em `geometry`, 606 em `renderer`, 144 em `web` e 133 E2E, todos aprovados. Formatação, lint, tipos e build aprovados            |
+| V13                         | Auditoria e licenças aprovadas                                                                                                        |
+
+**Diferença em relação à tarefa**: a T089 pede nenhum buffer novo ao trocar de modo. O Three.js só envia uma geometria à GPU quando ela aparece pela primeira vez, como as marcas
+dos vãos na vista superior. O teste exige o que o FR-134 pede: a primeira volta não apaga nada, e a segunda não cria nada.
+
+| Ferramenta               | Achados da Phase 14, na página completa                                                                                                                                                                       |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `gemini-frontend-design` | A página abre direto no conteúdo. Uma família de letras, três tamanhos no corpo (16, 14 e 13 px) e nada abaixo de 13 px. Sem enfeites, sem cartão dentro de cartão e sem cor fora dos tokens. Nada a corrigir |
+| `modern-web-guidance`    | Guia `accessibility`, lido por inteiro: títulos em ordem, elementos nativos, avisos presentes antes da mensagem, foco com `:focus-visible` e `outline`. Nada a corrigir                                       |
+| Chrome DevTools          | 1280 e 390 px, sem rolagem lateral. Só requisições a `localhost`, fonte Inter da própria origem, só o aviso conhecido de `THREE.Clock`. Lighthouse, computador e celular: 100 nas quatro categorias           |
+
+**Não verificado**: leitor de tela real e outros navegadores, que são da T097.

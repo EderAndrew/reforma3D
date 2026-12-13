@@ -279,11 +279,11 @@ depende da página, que é da 003.8. A proteção da US9 (nunca desenhar projeto
 
 **Independent Test**: dez trocas e dez remontagens.
 
-- [ ] T089 [US11] Escrever em `apps/web/e2e/visualization-lifecycle.spec.ts`, com a sonda ampliada em `apps/web/e2e/webgl-probe.ts` para contar buffers, texturas e programas criados e apagados: 10 trocas e 10 remontagens sem crescimento, nenhum buffer novo ao trocar modo, ocultação, sombras ou câmera, zero quadros em 5 s parada em cada modo, trocas rápidas com a última valendo e redimensionamento sem distorção (FR-132, FR-133, FR-134, FR-150, FR-174, NFR-006, SC-016, SC-025, EC-38, EC-42)
-- [ ] T090 [US11] Corrigir o que a tarefa anterior revelar em `apps/web/features/house-viewer/scene/` e documentar a responsabilidade por cada recurso em `packages/renderer/README.md` (FR-135, EC-43)
-- [ ] T091 [P] [US11] Escrever em `apps/web/e2e/visualization-a11y.spec.ts`: axe em cada modo e situação, todas as ações só com teclado, foco visível, movimento reduzido e tela estreita (NFR-003, NFR-004, EC-39, SC-019)
-- [ ] T092 [P] [US11] Ampliar `apps/web/e2e/security-headers.spec.ts` com a nova página, sem mudar os casos atuais (SEC-006, SC-018)
-- [ ] T093 [US11] Repetir na página completa a verificação de design com as três ferramentas do projeto, encerrar a etapa 003.8 com V1, V5, V6, V8, V9, V10 e V13 e registrar em `specs/003-procedural-3d-rendering/validation/stage-8.md`
+- [x] T089 [US11] Escrever em `apps/web/e2e/visualization-lifecycle.spec.ts`, com a sonda ampliada em `apps/web/e2e/webgl-probe.ts` para contar buffers, texturas e programas criados e apagados: 10 trocas e 10 remontagens sem crescimento, nenhum buffer novo ao trocar modo, ocultação, sombras ou câmera, zero quadros em 5 s parada em cada modo, trocas rápidas com a última valendo e redimensionamento sem distorção (FR-132, FR-133, FR-134, FR-150, FR-174, NFR-006, SC-016, SC-025, EC-38, EC-42)
+- [x] T090 [US11] Corrigir o que a tarefa anterior revelar em `apps/web/features/house-viewer/scene/` e documentar a responsabilidade por cada recurso em `packages/renderer/README.md` (FR-135, EC-43)
+- [x] T091 [P] [US11] Escrever em `apps/web/e2e/visualization-a11y.spec.ts`: axe em cada modo e situação, todas as ações só com teclado, foco visível, movimento reduzido e tela estreita (NFR-003, NFR-004, EC-39, SC-019)
+- [x] T092 [P] [US11] Ampliar `apps/web/e2e/security-headers.spec.ts` com a nova página, sem mudar os casos atuais (SEC-006, SC-018)
+- [x] T093 [US11] Repetir na página completa a verificação de design com as três ferramentas do projeto, encerrar a etapa 003.8 com V1, V5, V6, V8, V9, V10 e V13 e registrar em `specs/003-procedural-3d-rendering/validation/stage-8.md`
 
 **Checkpoint**: página completa e estável.
 
