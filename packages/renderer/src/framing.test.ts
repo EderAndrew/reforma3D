@@ -1,9 +1,9 @@
 import { analyzeProject } from "@repo/geometry/analysis";
 import { referenceHouse } from "@repo/geometry/fixtures/reference-house";
-import { PerspectiveCamera, Vector3 } from "three";
+import { OrthographicCamera, PerspectiveCamera, Vector3 } from "three";
 import { describe, expect, it } from "vitest";
 import { planAtLimit } from "../tests/plan-at-limit.ts";
-import { frameOverview, type OverviewFraming } from "./framing.ts";
+import { frameOverview, frameTop, type OverviewFraming } from "./framing.ts";
 import { buildHouseScene, type HouseScene } from "./house-scene.ts";
 
 /**
@@ -216,6 +216,83 @@ describe("frameOverview", () => {
         );
         expect(Math.abs(z)).toBeLessThanOrEqual(1);
       }
+  });
+});
+
+describe("frameTop", () => {
+  /** Como o app a monta: sem rotação, com o Y da planta (−Z na cena) para cima. */
+  function topCamera(bounds: Bounds, { width, height }: Viewport, zoomIn = 1) {
+    const { position, zoom, near, far } = frameTop(bounds, {
+      width,
+      height,
+    });
+    const camera = new OrthographicCamera(
+      -width / 2,
+      width / 2,
+      height / 2,
+      -height / 2,
+      near,
+      far,
+    );
+    camera.zoom = zoom * zoomIn;
+    camera.up.set(0, 0, -1);
+    camera.position.set(...position);
+    camera.lookAt(position[0], 0, position[2]);
+    camera.updateProjectionMatrix();
+    camera.updateMatrixWorld();
+    return camera;
+  }
+
+  it.each(CASES)(
+    "$house cabe inteira na tela $screen, encostada na margem, sem corte pelo alcance",
+    ({ bounds, viewport }) => {
+      const corners = cornersOf(bounds).map((corner) =>
+        corner.project(topCamera(bounds, viewport)),
+      );
+      const reach = Math.max(
+        ...corners.flatMap(({ x, y }) => [Math.abs(x), Math.abs(y)]),
+      );
+      expect(reach).toBeCloseTo(USABLE, 5);
+      for (const { z } of corners) expect(Math.abs(z)).toBeLessThanOrEqual(1);
+    },
+  );
+
+  it("põe o X da planta para a direita e o Y para cima, na mesma escala em qualquer altura", () => {
+    const bounds = house(10.3, 6.4);
+    const viewport = { width: 800, height: 600 };
+    const camera = topCamera(bounds, viewport);
+    const screen = (x: number, y: number, z: number) => {
+      const point = new Vector3(x, y, z).project(camera);
+      return [(point.x * 800) / 2, (point.y * 600) / 2] as const;
+    };
+    const [originX, originY] = screen(0, 0, 0);
+    // Na cena, 1 m no Y da planta é −1 em Z.
+    const [rightX, rightY] = screen(1, 0, 0);
+    const [upX, upY] = screen(0, 2.7, -1);
+    const { zoom } = frameTop(bounds, viewport);
+
+    expect([rightX - originX, rightY - originY]).toEqual([
+      expect.closeTo(zoom, 6),
+      expect.closeTo(0, 6),
+    ]);
+    expect([upX - originX, upY - originY]).toEqual([
+      expect.closeTo(0, 6),
+      expect.closeTo(zoom, 6),
+    ]);
+  });
+
+  it("permite aproximar até 10 vezes", () => {
+    const { zoom, maxZoom } = frameTop(house(10.3, 6.4), {
+      width: 800,
+      height: 600,
+    });
+    expect(maxZoom).toBeCloseTo(zoom * 10);
+  });
+
+  it("sem área de desenho, devolve um enquadramento utilizável (EC-33)", () => {
+    const framing = frameTop(house(10.3, 6.4), { width: 0, height: 600 });
+    expect(Object.values(framing).flat().every(Number.isFinite)).toBe(true);
+    expect(framing.zoom).toBeGreaterThan(0);
   });
 });
 

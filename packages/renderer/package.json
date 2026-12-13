@@ -15,7 +15,8 @@
     "./framing": "./src/framing.ts",
     "./house-scene": "./src/house-scene.ts",
     "./limits": "./src/limits.ts",
-    "./open-project": "./src/open-project.ts"
+    "./open-project": "./src/open-project.ts",
+    "./viewpoint": "./src/viewpoint.ts"
   },
   "dependencies": {
     "@repo/geometry": "workspace:*",

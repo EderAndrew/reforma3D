@@ -26,6 +26,16 @@ export interface OverviewFraming {
   readonly maxPolarAngle: number;
 }
 
+export interface TopFraming {
+  /** Acima do centro da casa, olhando para baixo. */
+  readonly position: ScenePoint;
+  /** Pixels por metro com a planta inteira na tela: é também a menor aproximação. */
+  readonly zoom: number;
+  readonly maxZoom: number;
+  readonly near: number;
+  readonly far: number;
+}
+
 const radians = (degrees: number): number => (degrees * Math.PI) / 180;
 
 const FOV_DEGREES = 35;
@@ -40,6 +50,9 @@ const MIN_DISTANCE_RATIO = 0.3;
 const MAX_DISTANCE_RATIO = 2;
 /** Menor distância do que é desenhado, quando a câmera pode entrar na casa. */
 const MIN_NEAR_M = 0.05;
+const MAX_TOP_ZOOM_RATIO = 10;
+/** Distância da câmera da vista superior até o ponto mais alto. Sem perspectiva, não muda a imagem. */
+const TOP_CLEARANCE_M = 1;
 
 /**
  * A menor distância em que os oito cantos da casa cabem na tela, com a margem. Uma área de desenho ainda sem tamanho é
@@ -104,6 +117,34 @@ export function frameOverview(
     maxDistance,
     minPolarAngle: Math.PI / 2 - MAX_ELEVATION,
     maxPolarAngle: Math.PI / 2 - MIN_ELEVATION,
+  };
+}
+
+/**
+ * A planta inteira, sem perspectiva, com a mesma margem da visão 3D (FR-100, FR-112). A maior das duas medidas, na
+ * proporção da tela, encosta na margem.
+ */
+export function frameTop(
+  { min, max }: HouseScene["bounds"],
+  { width, height }: Viewport,
+): TopFraming {
+  const [screenWidth, screenHeight] =
+    width > 0 && height > 0 ? [width, height] : [1, 1];
+  const usable = 1 - 2 * SCREEN_MARGIN;
+  const zoom = Math.min(
+    (screenWidth * usable) / (max[0] - min[0]),
+    (screenHeight * usable) / (max[2] - min[2]),
+  );
+  return {
+    position: [
+      (min[0] + max[0]) / 2,
+      max[1] + TOP_CLEARANCE_M,
+      (min[2] + max[2]) / 2,
+    ],
+    zoom,
+    maxZoom: zoom * MAX_TOP_ZOOM_RATIO,
+    near: TOP_CLEARANCE_M / 2,
+    far: max[1] - min[1] + 2 * TOP_CLEARANCE_M,
   };
 }
 
