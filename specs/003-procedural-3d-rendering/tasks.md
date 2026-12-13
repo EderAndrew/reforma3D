@@ -315,7 +315,7 @@ depende da página, que é da 003.8. A proteção da US9 (nunca desenhar projeto
 - [x] T102 Pedir ao responsável uma pessoa de fora para o V14. Sem ela, registrar o SC-026 como pendente em `specs/003-procedural-3d-rendering/validation/stage-9.md`
 - [x] T103 Executar o roteiro V1 a V14 de `specs/003-procedural-3d-rendering/quickstart.md` por inteiro, conferir os critérios de cada etapa do `delivery-stages.md` e a CI verde dos PRs anteriores, e registrar em `specs/003-procedural-3d-rendering/validation/stage-9.md` (FR-191, FR-192, SC-021)
 - [x] T104 Executar `/speckit-converge`, concluir os achados e registrar em `specs/003-procedural-3d-rendering/validation/stage-9.md`
-- [ ] T105 Com autorização, abrir o PR 4 e registrar a CI em `specs/003-procedural-3d-rendering/validation/stage-9.md`. Depois do merge, apresentar pendências e pedir a aprovação formal, sem a qual a SPEC-004 não começa (FR-193)
+- [x] T105 Com autorização, abrir o PR 4 e registrar a CI em `specs/003-procedural-3d-rendering/validation/stage-9.md`. Depois do merge, apresentar pendências e pedir a aprovação formal, sem a qual a SPEC-004 não começa (FR-193)
 
 ---
 
