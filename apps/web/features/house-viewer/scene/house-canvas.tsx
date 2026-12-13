@@ -57,7 +57,7 @@ export function HouseCanvas({
 
 /**
  * Liga o primeiro vértice aos demais, o que só vale para ambiente convexo, como o retângulo da Fixture A.
- * Será trocado pelo piso gerado no `@repo/renderer` na etapa 003.4 (T039).
+ * Será trocado pelo piso gerado no `@repo/renderer` ao desenhar a casa inteira, na etapa 003.5 (T050).
  */
 function provisionalFloor({ bounds, rooms }: Analysis) {
   const origin = sceneOriginOf(bounds);

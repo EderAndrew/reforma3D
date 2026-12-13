@@ -124,10 +124,10 @@ depende da página, que é da 003.8. A proteção da US9 (nunca desenhar projeto
 
 **Independent Test**: gerar A, C, D, H e J e comparar contorno e área. Pode correr em paralelo à Phase 3.
 
-- [ ] T037 [P] [US3] Escrever testes em `packages/renderer/src/mesh/floor.test.ts`: áreas de A, C (16,00), D (24,00), H e J (19,80 m²), nenhum triângulo fora do polígono, nenhuma sobreposição entre ambientes, vértices alinhados, elevação zero com parede de base elevada, espaço sem ambiente sem piso e falha quando a área triangulada não confere (FR-040 a FR-042, FR-050, EC-11, EC-21, EC-24 a EC-26, SC-006, SC-007)
-- [ ] T038 [P] [US3] Escrever propriedades em `packages/renderer/tests/floors.properties.test.ts` com polígonos simples gerados (FR-172)
-- [ ] T039 [US3] Implementar `packages/renderer/src/mesh/floor.ts` com `ShapeUtils.triangulateShape` e a conferência de área da R-05, preenchendo `data-model.md` `HouseScene.floors`
-- [ ] T040 [US3] Encerrar a etapa 003.4: rodar V1 e V4 e registrar em `specs/003-procedural-3d-rendering/validation/stage-4.md`. Avaliar o tamanho do PR 2 e, se não for revisável, levar a divisão ao responsável
+- [x] T037 [P] [US3] Escrever testes em `packages/renderer/src/mesh/floor.test.ts`: áreas de A, C (16,00), D (24,00), H e J (19,80 m²), nenhum triângulo fora do polígono, nenhuma sobreposição entre ambientes, vértices alinhados, elevação zero com parede de base elevada, espaço sem ambiente sem piso e falha quando a área triangulada não confere (FR-040 a FR-042, FR-050, EC-11, EC-21, EC-24 a EC-26, SC-006, SC-007)
+- [x] T038 [P] [US3] Escrever propriedades em `packages/renderer/tests/floors.properties.test.ts` com polígonos simples gerados (FR-172)
+- [x] T039 [US3] Implementar `packages/renderer/src/mesh/floor.ts` com `ShapeUtils.triangulateShape` e a conferência de área da R-05, preenchendo `data-model.md` `HouseScene.floors`
+- [x] T040 [US3] Encerrar a etapa 003.4: rodar V1 e V4 e registrar em `specs/003-procedural-3d-rendering/validation/stage-4.md`. Avaliar o tamanho do PR 2 e, se não for revisável, levar a divisão ao responsável
 
 **Checkpoint**: pisos exatos. O limite virtual não gera nada.
 
