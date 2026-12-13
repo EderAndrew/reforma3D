@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 
 /**
  * Página de visualização (SPEC-003, contracts/ui-visualization.md). Continua Server Component: só `HouseViewer`, que
- * recebe o projeto por propriedade, é de cliente (FR-165). Controles e avisos chegam nas etapas 003.7 e 003.8.
+ * recebe o projeto por propriedade, é de cliente (FR-165). Os avisos chegam na etapa 003.8.
  */
 export default function VisualizationPage() {
   return (

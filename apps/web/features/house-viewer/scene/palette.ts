@@ -61,6 +61,12 @@ export function colorOfPart(
     : ROLE_COLORS[part.role];
 }
 
+/** Na vista superior, janela tem a cor do vidro, e porta e passagem, a da soleira. */
+export const colorOfMark = (part: PartIdentity): string =>
+  "openingType" in part.origin && part.origin.openingType === "window"
+    ? ROLE_COLORS.glass
+    : ROLE_COLORS.threshold;
+
 /** O que `floorColorsOf` lê de um projeto. */
 interface House {
   readonly rooms: readonly Pick<Project["rooms"][number], "id">[];

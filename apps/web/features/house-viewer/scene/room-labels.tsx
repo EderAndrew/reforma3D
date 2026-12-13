@@ -9,19 +9,23 @@ import type { RoomLabel } from "./label-point";
 /**
  * Nomes dos ambientes sobre os pisos (FR-043, P-10), numa camada por cima do canvas. São texto do React, nunca HTML
  * montado com dados do projeto (SEC-005), e ficam ocultos de leitores de tela, porque a lista de ambientes já os traz.
+ * `hidden` é para a visão interna, onde o piso quase não aparece e o ambiente é informado fora da cena.
  *
  * Não usa o `Html` do Drei: ele cria uma raiz React por nome e, no React 19.3, deixava o primeiro vazio.
  */
 export function RoomLabelLayer({
   labels,
+  hidden,
   ref,
 }: {
   labels: readonly RoomLabel[];
+  hidden: boolean;
   ref: RefObject<HTMLDivElement | null>;
 }) {
   return (
     <div
       ref={ref}
+      hidden={hidden}
       aria-hidden="true"
       className="pointer-events-none absolute inset-0 overflow-hidden select-none"
     >

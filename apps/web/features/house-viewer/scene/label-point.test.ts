@@ -1,17 +1,20 @@
-import { analyzeProject } from "@repo/geometry/analysis";
 import { referenceHouse } from "@repo/geometry/fixtures/reference-house";
 import { rectangularRoom } from "@repo/geometry/fixtures/rooms";
 import type { Project } from "@repo/geometry/project";
 import { buildHouseScene } from "@repo/renderer/house-scene";
+import { openProject } from "@repo/renderer/open-project";
 import { describe, expect, it } from "vitest";
+
+import { viewpointsOf } from "../view-state";
 
 import { labelPointsOf } from "./label-point";
 
 function labelsOf(project: Project) {
-  const analysis = analyzeProject(project);
-  const result = buildHouseScene(project, analysis);
+  const house = openProject(project);
+  if (house.kind !== "ready") throw new Error(house.kind);
+  const result = buildHouseScene(house.project, house.analysis);
   if (!result.ok) throw new Error(result.reason);
-  return labelPointsOf(project, analysis, result.scene);
+  return labelPointsOf(house.project, viewpointsOf(house), result.scene);
 }
 
 describe("labelPointsOf", () => {

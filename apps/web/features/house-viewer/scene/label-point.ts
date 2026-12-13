@@ -1,9 +1,8 @@
-import type { Analysis } from "@repo/geometry/analysis";
-import { innermostPoint } from "@repo/geometry/primitives";
 import type { Project } from "@repo/geometry/project";
-import { toScene, type ScenePoint } from "@repo/renderer/coordinates";
+import type { ScenePoint } from "@repo/renderer/coordinates";
 import type { HouseScene } from "@repo/renderer/house-scene";
-import { MIN_VIEWPOINT_CLEARANCE_MM } from "@repo/renderer/limits";
+
+import type { Viewpoints } from "../view-state";
 
 export interface RoomLabel {
   readonly roomId: string;
@@ -17,18 +16,14 @@ export interface RoomLabel {
  */
 export function labelPointsOf(
   { rooms }: Project,
-  analysis: Analysis,
-  { floors, origin }: HouseScene,
+  viewpoints: Viewpoints,
+  { floors }: HouseScene,
 ): readonly RoomLabel[] {
-  const polygons = new Map(
-    analysis.rooms.map((room) => [room.id, room.available ? room.polygon : []]),
-  );
   return rooms.flatMap(({ id, name }) => {
-    const innermost = innermostPoint(polygons.get(id) ?? []);
-    const position =
-      innermost.ok && innermost.value.clearanceMm >= MIN_VIEWPOINT_CLEARANCE_MM
-        ? toScene({ ...innermost.value.point, z: 0 }, origin)
-        : largestTriangleCenter(floors, id);
+    const viewpoint = viewpoints.get(id);
+    const position: ScenePoint | null = viewpoint?.available
+      ? [viewpoint.position[0], 0, viewpoint.position[2]]
+      : largestTriangleCenter(floors, id);
     return position ? [{ roomId: id, name, position }] : [];
   });
 }

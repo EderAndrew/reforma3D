@@ -7,6 +7,7 @@ import {
   FLOORS,
   LABEL,
   ROLE_COLORS,
+  colorOfMark,
   colorOfPart,
   floorColorsOf,
 } from "./palette";
@@ -124,5 +125,20 @@ describe("colorOfPart", () => {
     expect(
       colorOfPart({ role: "top", origin: { wallId: "south" } }, colors),
     ).toBe(ROLE_COLORS.top);
+  });
+});
+
+describe("marcas dos vãos na vista superior", () => {
+  const mark = (openingType: "door" | "passage" | "window") =>
+    colorOfMark({
+      role: "head",
+      origin: { wallId: "w", openingId: "o", openingType },
+    });
+
+  it("destacam-se do topo das paredes, e a janela é diferente da porta", () => {
+    for (const type of ["door", "passage", "window"] as const)
+      expect(contrast(mark(type), ROLE_COLORS.top)).toBeGreaterThanOrEqual(3);
+    expect(mark("passage")).toBe(mark("door"));
+    expect(mark("window")).not.toBe(mark("door"));
   });
 });

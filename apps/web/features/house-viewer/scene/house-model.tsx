@@ -4,7 +4,7 @@ import type { HouseScene } from "@repo/renderer/house-scene";
 import { useMemo } from "react";
 import { Color, type Material } from "three";
 
-import { colorOfPart } from "./palette";
+import { colorOfMark, colorOfPart } from "./palette";
 import type { SceneMaterials } from "./scene-materials";
 
 type PartMesh = HouseScene["floors"];
@@ -16,10 +16,15 @@ type FloorColors = ReadonlyMap<string, string>;
  */
 export function HouseModel({
   scene: { floors, thresholds, walls },
+  openingMarks,
+  showOpeningMarks,
   floorColors,
   materials: { opaque, glass: transparent },
 }: {
   scene: HouseScene;
+  openingMarks: PartMesh;
+  /** Só na vista superior. A marca existe desde o início, e o modo só a mostra (FR-134). */
+  showOpeningMarks: boolean;
   floorColors: FloorColors;
   materials: SceneMaterials;
 }) {
@@ -28,6 +33,14 @@ export function HouseModel({
     <>
       <Part {...solid} mesh={floors} castShadow={false} />
       <Part {...solid} mesh={thresholds} castShadow={false} />
+      <group visible={showOpeningMarks}>
+        <Part
+          {...solid}
+          mesh={openingMarks}
+          colorOf={colorOfMark}
+          castShadow={false}
+        />
+      </group>
       {walls.map((wall) => (
         <group key={wall.wallId}>
           <Part {...solid} mesh={wall.solid} />
@@ -55,15 +68,17 @@ function Part({
   floorColors,
   material,
   castShadow,
+  colorOf = colorOfPart,
 }: {
   mesh: PartMesh;
   floorColors: FloorColors;
   material: Material;
   castShadow: boolean;
+  colorOf?: typeof colorOfPart;
 }) {
   const colors = useMemo(
-    () => vertexColorsOf(mesh, floorColors),
-    [mesh, floorColors],
+    () => vertexColorsOf(mesh, floorColors, colorOf),
+    [mesh, floorColors, colorOf],
   );
   if (mesh.parts.length === 0) return null;
   return (
@@ -84,10 +99,11 @@ function Part({
 function vertexColorsOf(
   { positions, parts }: PartMesh,
   floorColors: FloorColors,
+  colorOf: typeof colorOfPart,
 ): Float32Array {
   const colors = new Float32Array(positions.length);
   for (const part of parts) {
-    const color = new Color(colorOfPart(part, floorColors)).toArray();
+    const color = new Color(colorOf(part, floorColors)).toArray();
     for (let vertex = part.start; vertex < part.start + part.count; vertex += 1)
       colors.set(color, vertex * 3);
   }
