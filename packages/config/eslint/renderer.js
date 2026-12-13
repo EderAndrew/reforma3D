@@ -131,6 +131,11 @@ export const rendererConfig = defineConfig([
       "Só as ferramentas usadas para testar as barreiras.",
     ),
   },
+  {
+    // Precisa ler o README para comparar o exemplo.
+    files: ["tests/readme.test.ts"],
+    rules: onlyImports([...TEST_IMPORTS, "node:fs"], "Só a leitura do README."),
+  },
   prettier,
 ]);
 
