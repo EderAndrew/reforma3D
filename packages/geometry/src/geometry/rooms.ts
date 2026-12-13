@@ -489,11 +489,19 @@ const areEqual = (a: ReadonlySet<string>, b: ReadonlySet<string>): boolean =>
 const without = (a: ReadonlySet<string>, b: ReadonlySet<string>): string[] =>
   [...a].filter((item) => !b.has(item)).sort();
 
-export const issuesAbout = (
+const issuesAbout = (
   wallIds: ReadonlySet<string>,
   issues: readonly Issue[],
 ): Issue[] =>
   issues.filter((issue) => wallsIn(issue).some((id) => wallIds.has(id)));
+
+/** Erros das paredes, como aparecem na lista final: o do ambiente sem espaço substitui os delas. */
+export const explainedIssues = (
+  wallIds: ReadonlySet<string>,
+  { issues }: WallGeometry,
+  { replacements }: RoomsGeometry,
+): Issue[] =>
+  issuesAbout(wallIds, issues).map((issue) => replacements.get(issue) ?? issue);
 
 const checkReferences = (
   { id, walls }: Room,

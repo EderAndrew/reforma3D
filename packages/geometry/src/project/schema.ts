@@ -9,6 +9,7 @@ import {
 } from "../issues.ts";
 import {
   MAX_COORDINATE_MM,
+  MAX_DIMENSIONS,
   MAX_FACES_PER_ROOM,
   MAX_ID_LENGTH,
   MAX_NAME_LENGTH,
@@ -57,13 +58,16 @@ const WallSchema = z.strictObject({
   baseElevation: measurementOf(z.number()),
 });
 
+const WallFaceSchema = z.strictObject({
+  wallId: Id,
+  side: z.enum(["left", "right"]),
+});
+
 /** Sem polígono: o limite é derivado das faces citadas, que são um conjunto sem ordem (FR-060). */
 const RoomSchema = z.strictObject({
   id: Id,
   name: Name,
-  walls: z
-    .array(z.strictObject({ wallId: Id, side: z.enum(["left", "right"]) }))
-    .max(MAX_FACES_PER_ROOM),
+  walls: z.array(WallFaceSchema).max(MAX_FACES_PER_ROOM),
 });
 
 /**
@@ -88,6 +92,19 @@ const VirtualBoundarySchema = z.strictObject({
   roomIds: z.tuple([Id, Id]),
 });
 
+/**
+ * Distância declarada entre duas faces (D-12). Sempre tem valor: uma medida desconhecida é ausência de cota
+ * (FR-091, EC-48). Não alimenta nenhum cálculo. Faixa e referências são conferidas na análise.
+ */
+const DimensionSchema = z.strictObject({
+  id: Id,
+  from: WallFaceSchema,
+  to: WallFaceSchema,
+  value: z.number(),
+  source: z.enum(["plan", "user", "inferred"]),
+  status: z.enum(["confirmed", "unconfirmed"]),
+});
+
 const ProjectSchema = z.strictObject({
   schemaVersion: z.literal(1),
   kind: z.literal("project"),
@@ -98,6 +115,7 @@ const ProjectSchema = z.strictObject({
   rooms: z.array(RoomSchema).max(MAX_ROOMS),
   openings: z.array(OpeningSchema).max(MAX_OPENINGS),
   virtualBoundaries: z.array(VirtualBoundarySchema).max(MAX_VIRTUAL_BOUNDARIES),
+  dimensions: z.array(DimensionSchema).max(MAX_DIMENSIONS),
 });
 
 /** Projeto com a forma certa, mas ainda não validado. */
@@ -110,12 +128,13 @@ export function parseProjectDocument(input: unknown): Result<ProjectDocument> {
     return failure(
       result.error.issues.flatMap((issue) => toIssues(issue, input)),
     );
-  const { walls, rooms, openings, virtualBoundaries } = result.data;
+  const { walls, rooms, openings, virtualBoundaries, dimensions } = result.data;
   const repeated = [
     ...findDuplicateIds("walls", walls),
     ...findDuplicateIds("rooms", rooms),
     ...findDuplicateIds("openings", openings),
     ...findDuplicateIds("virtualBoundaries", virtualBoundaries),
+    ...findDuplicateIds("dimensions", dimensions),
     ...rooms.flatMap(findRepeatedFaces),
   ];
   if (repeated.length > 0) return failure(repeated);
@@ -128,6 +147,7 @@ const COLLECTIONS = {
   rooms: "room",
   openings: "opening",
   virtualBoundaries: "virtualBoundary",
+  dimensions: "dimension",
 } as const satisfies Record<string, IssueEntity>;
 type Collection = keyof typeof COLLECTIONS;
 

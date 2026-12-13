@@ -30,7 +30,8 @@ etapas. `Room`, `WallFace` e `VirtualBoundary` entraram na 002.3. `/fixtures/int
 `expected`.
 
 `/analysis` entrou em `exports` no fim da 002.3 (parte 3b), quando o vazio interno passou a ser recusado. A 002.5 acrescentou
-`surfaces`, `openings` e `totalUsableArea`. `dimensions`, `dimensionallyConfirmed` e a confirmação entram na 002.6.
+`surfaces`, `openings` e `totalUsableArea`. A 002.6 acrescentou `dimensions`, `dimensionallyConfirmed` e a confirmação das medidas, além de
+`/fixtures/dimensions`, com `dimensionedRoom` (I).
 `reverseWall(project, wallId)` devolve `Result<Project>`.
 
 As funções de `/units`, `/primitives` e `/relations` conferem a entrada e devolvem `Result`. `distance` é também o
@@ -75,6 +76,15 @@ Cada item de `surfaces` tem `wallId`, `kind` (`face` ou `free-end`), `side`, `sp
 `lengthMm`, `grossAreaMm2`, `openingAreaMm2` e `netAreaMm2`. Cada item de `openings` tem `id`, `type` e `wallId` e, com
 `available: true`, as medidas, `areaMm2` e `deductions`, com a superfície e a área descontada dela. Uma abertura com erro deixa sem
 medida as faces da parede dela. `partialUsableAreaMm2` é `null` quando nenhum ambiente tem medida.
+
+Cada item de `dimensions` tem `id`, `from`, `to`, `declaredMm`, `source`, `status` e `conflictingIds`. Com `available: true`, tem
+`calculatedMm`, `divergenceMm` (declarada − calculada), `absoluteDivergenceMm`, `classification` (`within-tolerance` ou `divergent`) e
+`isCalculatedConfirmed`. `dimension.ambiguous_reference` traz em `details` as faces e `reason`: `not-parallel`, `not-facing` ou
+`no-shared-room`.
+
+A confirmação está em `walls[].isReferenceLengthConfirmed`, `rooms[].isConfirmed`, `virtualBoundaries[].isConfirmed` e
+`surfaces[].confirmed`, com `length`, `gross` e `net`. Exceto na parede, só existe quando há medida. As regras estão em
+[data-model.md](../data-model.md#confirmação-das-medidas-derivadas).
 
 Em um rascunho, só os ambientes sem inconsistência têm medidas. Nenhum campo se chama "área construída".
 

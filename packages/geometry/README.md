@@ -5,8 +5,8 @@ navegador ou servidor. É a única fonte das medidas do produto
 ([SPEC-002](../../specs/002-geometry-core/spec.md)).
 
 **Estado atual**: base matemática (etapa 002.1), paredes e junções (002.2), ambientes, limites virtuais e divisórias (002.3),
-portas, janelas e passagens (002.4), e superfícies e totais (002.5). A análise do projeto, `analyzeProject`, é pública em
-`/analysis`. Cotas, validação completa e leitura de projetos ainda não existem.
+portas, janelas e passagens (002.4), superfícies e totais (002.5), e cotas e confirmação de medidas (002.6). A análise do projeto, `analyzeProject`, é pública em
+`/analysis`. Validação completa e leitura de projetos ainda não existem.
 
 ## Responsabilidades
 
@@ -51,9 +51,10 @@ if (area.ok) {
 | `/issues`              | `Result`, `Issue` e os códigos de erro                                                |
 | `/limits`              | Limites de segurança e tolerâncias                                                    |
 | `/project`             | Tipos do modelo: `Project`, `Draft`, `Wall`, `Room`, `Opening`, `WallFace`, etc.      |
-| `/reverse-wall`        | Inverter o sentido de uma parede sem mudar a casa                                     |
-| `/analysis`            | `analyzeProject`: paredes, ambientes, aberturas, superfícies, totais e limites        |
+| `/reverse-wall`        | Inverter o sentido de uma parede sem mudar a casa, inclusive nas cotas                |
+| `/analysis`            | `analyzeProject`: paredes, ambientes, aberturas, superfícies, totais, cotas e limites |
 | `/fixtures/rooms`      | Ambientes fictícios de referência, com resultados calculados à mão                    |
+| `/fixtures/dimensions` | Fixture I (cotas), com resultados feitos à mão                                        |
 | `/fixtures/integrated` | Fixtures H (ambientes integrados) e J (divisória), com resultados feitos à mão        |
 | `/fixtures/openings`   | Fixtures E (porta e janela) e K (passagem), com resultados feitos à mão               |
 
@@ -267,21 +268,82 @@ Um item com `available: false` traz `causes` no lugar dos números. Não some os
 
 Uma abertura em parede inexistente não muda nenhuma superfície: só ela fica sem medida.
 
+## Cotas
+
+Uma cota é um comprimento **declarado** entre duas faces, como o que está escrito na planta. Ela serve para conferir a geometria: não
+altera paredes, não entra em nenhum cálculo e não corrige nada (FR-099).
+
+```ts
+{
+  id: "width",
+  from: { wallId: "west", side: "left" },
+  to: { wallId: "east", side: "left" },
+  value: 4000, // mm
+  source: "plan", // "plan" | "user" | "inferred"
+  status: "confirmed", // "confirmed" | "unconfirmed"
+}
+```
+
+As duas faces precisam ser paralelas, estar voltadas uma para a outra e limitar **o mesmo ambiente declarado**. Uma cota sempre tem valor:
+uma medida desconhecida é ausência de cota. Cada item de `dimensions` em `analyzeProject` traz informações separadas:
+
+| Campo                                  | O que é                                                                                          |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| `declaredMm`, `source`, `status`       | A cota, como informada                                                                           |
+| `calculatedMm`                         | A distância na geometria atual                                                                   |
+| `divergenceMm`, `absoluteDivergenceMm` | Declarada − calculada, com sinal e em valor absoluto. Disponíveis em qualquer classificação      |
+| `classification`                       | `within-tolerance` até 1 cm, inclusive, e `divergent` acima disso                                |
+| `conflictingIds`                       | Cotas das mesmas faces, em qualquer ordem, que diferem desta em mais de 1 cm, confirmadas ou não |
+| `isCalculatedConfirmed`                | Se a distância **calculada** é confirmada. Não confunda com `status`, que é o da cota            |
+
+Na Fixture I, de 4,00 × 5,00 m, a cota de 4,00 m tem divergência zero. A de 5,05 m diverge em +50 mm, e a área continua 20,00 m².
+
+| Situação                                                  | Erro                                                                                            |
+| --------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| Valor zero, negativo ou acima de 300.000 mm               | `dimension.invalid_value`                                                                       |
+| Parede inexistente                                        | `reference.not_found`                                                                           |
+| Faces não paralelas, de costas ou sem ambiente em comum   | `dimension.ambiguous_reference`, com `reason`: `not-parallel`, `not-facing` ou `no-shared-room` |
+| Cota **confirmada** a mais de 1 cm da geometria           | `dimension.divergent`, com a declarada, a calculada e a divergência                             |
+| Cotas **confirmadas** das mesmas faces que se contradizem | `dimension.conflict`, um por par de faces, com as cotas e os valores extremos                   |
+
+Os dois últimos são da categoria `dimensional` e **não** invalidam o projeto. Sem confirmação, a divergência e o conflito aparecem só
+nos campos da cota. Quando a parede ou o ambiente tem erro, a cota fica com `available: false` e as causas, sem erro novo.
+
+## Confirmação das medidas
+
+Origem (`source`) e confirmação (`status`) são separadas. O pacote **nunca confirma** uma entrada. Para confirmar, copie a medida ou a
+cota com `status: "confirmed"`, sem mudar valor e origem. Uma medida calculada é confirmada quando todas as entradas dela estão:
+
+| Campo                                | Depende de                                                                                                               |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------ |
+| `walls[].isReferenceLengthConfirmed` | Os dois pontos da parede                                                                                                 |
+| `rooms[].isConfirmed`                | Pontos e espessuras das paredes do contorno, e pontos dos limites virtuais dele. Vale para área e perímetro              |
+| `virtualBoundaries[].isConfirmed`    | O mesmo, nos dois lados do limite                                                                                        |
+| `surfaces[].confirmed.length`        | O mesmo, no contorno do trecho                                                                                           |
+| `surfaces[].confirmed.gross`         | O comprimento e a altura da parede                                                                                       |
+| `surfaces[].confirmed.net`           | A bruta e todas as medidas das aberturas da parede, mesmo as de outro trecho                                             |
+| `dimensions[].isCalculatedConfirmed` | Pontos e espessuras das duas paredes, **ou** uma cota confirmada a até 1 cm. **Nunca** com cotas confirmadas em conflito |
+
+- **Sem propagação**: uma cota confirmada confirma só a distância dela. Não confirma coordenadas, outras distâncias nem áreas.
+- **`totalUsableArea`** e **`bounds`** não têm campo próprio. O total é confirmado quando todos os ambientes são.
+- **`dimensionallyConfirmed`**: `true` só com todas as entradas e cotas confirmadas, sem erro, divergência nem conflito. Um projeto
+  válido pode não ser confirmado: são respostas separadas (FR-095). Um projeto vazio não tem nada a confirmar e dá `true`.
+
 ## Tolerâncias
 
 Cada uma tem um só uso. Não reaproveite em outra finalidade.
 
-| Constante                           | Valor      | Uso                                                      |
-| ----------------------------------- | ---------- | -------------------------------------------------------- |
-| `COMPUTATION_EPSILON_MM`            | 10⁻⁶ mm    | Erro binário, elevação zero, toque entre aberturas       |
-| `COINCIDENCE_TOLERANCE_MM`          | 1 mm       | Pontos coincidentes, ponto sobre segmento, vão na junção |
-| `PARALLEL_TOLERANCE_RAD`            | 0,001 rad  | Segmentos paralelos, junto com a distância de 1 mm       |
-| `MIN_SHARED_STRETCH_MM`             | 10 mm      | Separar sobreposição de canto, quando não há paralelismo |
-| `MIN_JUNCTION_ANGLE_RAD`            | 15°        | Menor ângulo entre paredes vizinhas                      |
-| `MAX_CORNER_DISTANCE_RATIO`         | 4          | Distância do canto, em espessuras da parede mais grossa  |
-| `MIN_ROOM_AREA_MM2`                 | 10.000 mm² | Ambiente sem área                                        |
-| `AREA_EPSILON_MM2`                  | 1 mm²      | Comparar áreas                                           |
-| `DIMENSION_DIVERGENCE_TOLERANCE_MM` | 10 mm      | Classificar cotas. Não vale para móveis. Ainda sem uso   |
+| Constante                           | Valor      | Uso                                                                     |
+| ----------------------------------- | ---------- | ----------------------------------------------------------------------- |
+| `COMPUTATION_EPSILON_MM`            | 10⁻⁶ mm    | Erro binário, elevação zero, toque entre aberturas, limite das cotas    |
+| `COINCIDENCE_TOLERANCE_MM`          | 1 mm       | Pontos coincidentes, ponto sobre segmento, vão na junção                |
+| `PARALLEL_TOLERANCE_RAD`            | 0,001 rad  | Segmentos paralelos, junto com a distância de 1 mm, e faces de uma cota |
+| `MIN_SHARED_STRETCH_MM`             | 10 mm      | Separar sobreposição de canto, quando não há paralelismo                |
+| `MIN_JUNCTION_ANGLE_RAD`            | 15°        | Menor ângulo entre paredes vizinhas                                     |
+| `MAX_CORNER_DISTANCE_RATIO`         | 4          | Distância do canto, em espessuras da parede mais grossa                 |
+| `MIN_ROOM_AREA_MM2`                 | 10.000 mm² | Ambiente sem área                                                       |
+| `AREA_EPSILON_MM2`                  | 1 mm²      | Comparar áreas                                                          |
+| `DIMENSION_DIVERGENCE_TOLERANCE_MM` | 10 mm      | Classificar cotas. Não vale para móveis                                 |
 
 Dois pontos a até 1 mm são o mesmo ponto. Um segmento desse tamanho não tem direção, e a operação devolve
 `segment.zero_length`.
@@ -298,6 +360,7 @@ Dois pontos a até 1 mm são o mesmo ponto. Um segmento desse tamanho não tem d
 | Limites virtuais                                               | O(limites² + limites × lados), até 50      |
 | Aberturas                                                      | O(aberturas² + aberturas × lados), até 200 |
 | Superfícies                                                    | O(trechos × aberturas da mesma parede)     |
+| Cotas                                                          | O(cotas × ambientes + cotas²), até 300     |
 | Vazios internos                                                | O(contornos² × vértices)                   |
 
 Cada função de polígono valida de novo, porque pode receber qualquer dado. Os limites protegem contra entradas
@@ -308,6 +371,10 @@ abusivas e **não** prometem desempenho. A primeira medição, com máquina e m�
 
 - Ambientes com vazio interno não são aceitos (FR-058).
 - Onde paredes de alturas ou bases diferentes se encontram, a parte da mais alta que sobra acima do contato não entra nas áreas.
+- Uma cota só mede a distância entre duas faces do mesmo ambiente. Não declara o comprimento de uma divisória nem a largura total de
+  ambientes separados por um limite virtual.
+- Arredondar ao milímetro paredes diagonais curtas, de cerca de 1 m, pode inclinar uma em relação à outra mais que a tolerância, e a cota
+  entre elas é recusada.
 - Só polígonos simples, com lados retos e sem vazios.
 - Coordenadas de até 100 m da origem, em cada eixo.
 - Duas paredes seguidas, de espessuras diferentes, só se alinham pelo eixo, e não por uma das faces.
@@ -329,6 +396,8 @@ geometry/openings              regras das aberturas: medidas, limites da parede,
 geometry/rooms                 correspondência entre ambientes e contornos, vazios e vizinhos dos limites
 project/reverse-wall           inversão de uma parede
 measurement/surfaces           áreas dos trechos e das extremidades livres, e descontos das aberturas
+measurement/confirmation       quais medidas derivadas dependem só de entradas confirmadas
+measurement/dimensions         cotas comparadas com a geometria, divergência e conflito
 measurement/analyze            tudo o que é derivado do projeto, inclusive a área útil total
 fixtures/                      ambientes de referência
 ```

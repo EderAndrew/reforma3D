@@ -2,6 +2,7 @@ import { describe, expect, expectTypeOf, it } from "vitest";
 import type { IssueCode } from "../issues.ts";
 import {
   MAX_COORDINATE_MM,
+  MAX_DIMENSIONS,
   MAX_FACES_PER_ROOM,
   MAX_ID_LENGTH,
   MAX_NAME_LENGTH,
@@ -55,6 +56,16 @@ const boundary = (changes: object = {}) => ({
   ...changes,
 });
 
+const dimension = (changes: object = {}) => ({
+  id: "d1",
+  from: { wallId: "west", side: "left" },
+  to: { wallId: "east", side: "left" },
+  value: 4000,
+  source: "plan",
+  status: "confirmed",
+  ...changes,
+});
+
 const project = (changes: object = {}) => ({
   schemaVersion: 1,
   kind: "project",
@@ -65,6 +76,7 @@ const project = (changes: object = {}) => ({
   rooms: [] as unknown[],
   openings: [] as unknown[],
   virtualBoundaries: [] as unknown[],
+  dimensions: [] as unknown[],
   ...changes,
 });
 
@@ -106,6 +118,7 @@ describe("projeto", () => {
     "walls",
     "rooms",
     "virtualBoundaries",
+    "dimensions",
   ])("exige %s", (field) => {
     const input: Record<string, unknown> = project();
     // eslint-disable-next-line @typescript-eslint/no-dynamic-delete -- o teste remove cada campo
@@ -482,6 +495,79 @@ describe("limites virtuais (FR-066)", () => {
           entity: "virtualBoundary",
           entityId: "v1",
         },
+      ],
+    });
+  });
+});
+
+describe("cotas (FR-096, D-12)", () => {
+  const withDimension = (changes: object) =>
+    problems(project({ dimensions: [dimension(changes)] }));
+
+  it.each([
+    ["plan", "confirmed"],
+    ["user", "unconfirmed"],
+    ["inferred", "unconfirmed"],
+  ])("guardam valor, origem %s e estado %s (FR-093)", (source, status) => {
+    const input = project({ dimensions: [dimension({ source, status })] });
+    expect(parseProjectDocument(input)).toEqual({ ok: true, value: input });
+  });
+
+  it.each(["calculatedMm", "divergenceMm", "classification", "unit", "roomId"])(
+    "recusam o campo %s, que é derivado ou vale para o projeto",
+    (field) => {
+      expect(withDimension({ [field]: 1 })).toEqual([
+        ["schema.unexpected_field", `dimensions[0].${field}`],
+      ]);
+    },
+  );
+
+  it.each([
+    [{ value: undefined }, "schema.missing_field", "value"],
+    [{ value: null }, "schema.invalid_type", "value"],
+    [{ value: NaN }, "number.not_finite", "value"],
+    [{ value: -Infinity }, "number.not_finite", "value"],
+    [{ source: "derived" }, "schema.invalid_value", "source"],
+    [{ source: null }, "schema.invalid_value", "source"],
+    [{ status: "unknown" }, "schema.invalid_value", "status"],
+    [{ id: "" }, "schema.invalid_value", "id"],
+    [{ from: undefined }, "schema.missing_field", "from"],
+    [{ to: { wallId: "east" } }, "schema.missing_field", "to.side"],
+    [
+      { to: { wallId: "east", side: "inside" } },
+      "schema.invalid_value",
+      "to.side",
+    ],
+    [
+      { from: { wallId: "", side: "left" } },
+      "schema.invalid_value",
+      "from.wallId",
+    ],
+  ])("recusam %j (EC-48)", (changes, code, field) => {
+    expect(withDimension(changes)).toEqual([[code, `dimensions[0].${field}`]]);
+  });
+
+  it("deixam faixa e referências para os níveis seguintes", () => {
+    for (const value of [0, -1, 1e9])
+      expect(withDimension({ value })).toEqual([]);
+  });
+
+  it("têm limite de quantidade e identificador único entre si (SEC-002)", () => {
+    const many = (count: number) =>
+      Array.from({ length: count }, (_, index) =>
+        dimension({ id: `d${String(index)}` }),
+      );
+    const at = (dimensions: object[]) => problems(project({ dimensions }));
+    expect(at(many(MAX_DIMENSIONS))).toEqual([]);
+    expect(at(many(MAX_DIMENSIONS + 1))).toEqual([
+      ["limit.exceeded", "dimensions"],
+    ]);
+    expect(
+      parseProjectDocument(project({ dimensions: [dimension(), dimension()] })),
+    ).toMatchObject({
+      ok: false,
+      issues: [
+        { code: "entity.duplicate_id", entity: "dimension", entityId: "d1" },
       ],
     });
   });

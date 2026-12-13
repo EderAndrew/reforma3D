@@ -1,6 +1,7 @@
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import {
+  buildDimension,
   buildOpening,
   buildProject,
   buildRoom,
@@ -163,7 +164,25 @@ function build(
       }),
     ],
   );
-  return { project, partitionMm, splitMm, door, passage, window };
+  const dimensions = [
+    buildDimension("a-width", "left:west", "left:mid", leftMm),
+    buildDimension("a-depth", "left:north", "left:south", depthMm),
+    buildDimension("right-width", "right:mid", "left:east", rightMm),
+    buildDimension(
+      "to-partition",
+      "right:partition",
+      "left:west",
+      partitionX - 50,
+    ),
+  ];
+  return {
+    project: { ...project, dimensions },
+    partitionMm,
+    splitMm,
+    door,
+    passage,
+    window,
+  };
 }
 
 /** Medidas por ambiente, somadas de `surfaces`. Exige um projeto sem erros. */
@@ -196,7 +215,13 @@ const expectLength = (actual: number, expectedMm: number) => {
 };
 
 /** Todos os números da análise que não são coordenadas, por trecho, sem depender da ordem nem do lado. */
-function measuresOf({ surfaces, rooms, openings, totalUsableArea }: Analysis) {
+function measuresOf({
+  surfaces,
+  rooms,
+  openings,
+  totalUsableArea,
+  dimensions,
+}: Analysis) {
   if (!totalUsableArea.complete) throw new Error("total parcial");
   const rows: [string, number[]][] = [
     ["total", [totalUsableArea.usableAreaMm2]],
@@ -219,6 +244,9 @@ function measuresOf({ surfaces, rooms, openings, totalUsableArea }: Analysis) {
     if (opening.available)
       for (const { surface, areaMm2 } of opening.deductions)
         add(`${opening.id},${keyOf(surface)}`, [areaMm2]);
+  for (const dimension of dimensions)
+    if (dimension.available)
+      add(`dimension,${dimension.id}`, [dimension.calculatedMm]);
   // Trechos da mesma parede e do mesmo ambiente são ordenados pelo comprimento, arredondado.
   const sortKey = ([key, values]: [string, number[]]) =>
     [key, ...values.map((value) => value.toFixed(1).padStart(14, "0"))].join();
@@ -359,6 +387,24 @@ describe("propriedades das superfícies", () => {
     );
   });
 
+  it("cada cota corresponde à medida da planta, em qualquer posição (FR-097)", () => {
+    fc.assert(
+      fc.property(plan, fc.boolean(), placement, (input, isSplit, at) => {
+        const { dimensions, dimensionallyConfirmed } = analyzeProject(
+          build(input, { isSplit, at }).project,
+        );
+        expect(dimensions).toHaveLength(4);
+        for (const dimension of dimensions) {
+          if (!dimension.available) throw new Error("cota sem medida");
+          expectLength(dimension.calculatedMm, dimension.declaredMm);
+          expect(dimension.classification).toBe("within-tolerance");
+        }
+        expect(dimensionallyConfirmed).toBe(true);
+      }),
+      OPTIONS,
+    );
+  });
+
   it("mover e girar a planta não muda nenhuma medida", () => {
     fc.assert(
       fc.property(plan, fc.boolean(), placement, (input, isSplit, at) => {
@@ -378,7 +424,8 @@ describe("propriedades das superfícies", () => {
         const wall = project.walls[pick % project.walls.length];
         const reversed = reverseWall(project, wall?.id ?? "");
         if (!reversed.ok) throw new Error("a parede existe");
-        const { walls, rooms, openings, virtualBoundaries } = reversed.value;
+        const { walls, rooms, openings, virtualBoundaries, dimensions } =
+          reversed.value;
         const changed: Project = {
           ...reversed.value,
           walls: walls.toReversed(),
@@ -388,6 +435,11 @@ describe("propriedades das superfícies", () => {
             ...item,
             start: item.end,
             end: item.start,
+          })),
+          dimensions: dimensions.map((item) => ({
+            ...item,
+            from: item.to,
+            to: item.from,
           })),
         };
         expectSameMeasures(analyzeProject(changed), analyzeProject(project));

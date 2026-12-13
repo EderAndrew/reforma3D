@@ -5,12 +5,13 @@ import {
   type Interval,
   spanAlong,
 } from "../geometry/openings.ts";
-import { issuesAbout, type RoomsGeometry } from "../geometry/rooms.ts";
+import { explainedIssues, type RoomsGeometry } from "../geometry/rooms.ts";
 import type { Space } from "../geometry/walls.ts";
 import type { Issue } from "../issues.ts";
 import { COMPUTATION_EPSILON_MM } from "../limits.ts";
 import type { Point } from "../math/shapes.ts";
 import type { Opening, OpeningType, Wall, WallSide } from "../project/types.ts";
+import type { Confirmation, SurfaceConfirmation } from "./confirmation.ts";
 
 /**
  * Áreas verticais dos trechos de face e das extremidades livres (FR-080). Não são a área horizontal ocupada
@@ -27,6 +28,8 @@ interface SurfaceMeasures {
   readonly openingAreaMm2: number;
   /** Bruta menos aberturas. Nunca é negativa. */
   readonly netAreaMm2: number;
+  /** Se cada medida depende só de entradas confirmadas. */
+  readonly confirmed: SurfaceConfirmation;
 }
 
 interface Unavailable {
@@ -80,6 +83,7 @@ interface SurfacesInput {
   /** Altura ou base de uma parede. */
   readonly elevationIssues: readonly Issue[];
   readonly openingIssues: readonly Issue[];
+  readonly confirmation: Confirmation;
 }
 
 /** Trecho com o contorno de onde veio e a posição no eixo da parede. */
@@ -98,6 +102,7 @@ export function measureSurfaces({
   rooms,
   elevationIssues,
   openingIssues,
+  confirmation,
 }: SurfacesInput): {
   surfaces: SurfaceAnalysis[];
   openings: OpeningAnalysis[];
@@ -163,6 +168,7 @@ export function measureSurfaces({
                 grossAreaMm2,
                 openingAreaMm2,
                 netAreaMm2: grossAreaMm2 - openingAreaMm2,
+                confirmed: confirmation.ofSurface(edge, contour),
               }),
         };
         for (const { opening, areaMm2 } of parts) {
@@ -234,14 +240,6 @@ function causesOfContours(
     }),
   );
 }
-
-/** Erros das paredes, como aparecem na lista final: o do ambiente sem espaço substitui os delas. */
-const explainedIssues = (
-  wallIds: ReadonlySet<string>,
-  { issues }: WallGeometry,
-  { replacements }: RoomsGeometry,
-): Issue[] =>
-  issuesAbout(wallIds, issues).map((issue) => replacements.get(issue) ?? issue);
 
 /**
  * Trechos de cada parede em ordem fixa: face esquerda, direita e extremidades livres, e em cada grupo pela

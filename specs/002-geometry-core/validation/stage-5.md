@@ -1,6 +1,6 @@
 # Evidência: etapa 002.5
 
-**Status**: T062 a T069 concluídas, no commit `f7fe76a`, e PR 2 aberto (T070). O merge depende do responsável. Executado em
+**Status**: T062 a T069 concluídas, no commit `f7fe76a`, e PR 2 integrado à `main` (T070). Executado em
 2026-12-12, com Node.js 26.15.0 e pnpm 11.29.1, em macOS.
 
 Os testes foram escritos antes e falharam por falta das superfícies: 42 falhas. Ao final, o pacote tem **531 de 531** aprovados, 47 a
@@ -103,4 +103,6 @@ Na Fixture J, cada face da divisória tem 5,40 m² e a ponta livre, 0,27 m². To
 ## T070: PR 2
 
 [PR #7](https://github.com/EderAndrew/reforma3D/pull/7), aberto em 2026-12-12 com autorização do responsável. No commit `f7fe76a`,
-`quality`, `e2e` e `security` passaram ([execução](https://github.com/EderAndrew/reforma3D/actions/runs/49053479826)).
+`quality`, `e2e` e `security` passaram ([execução](https://github.com/EderAndrew/reforma3D/actions/runs/49053479826)). O merge, autorizado
+pelo responsável, é o commit `037bdbc`, e a CI passou de novo na `main`
+([execução](https://github.com/EderAndrew/reforma3D/actions/runs/49053903130)).

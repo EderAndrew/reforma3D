@@ -34,6 +34,9 @@ export type OpeningType = Opening["type"];
 /** Separa dois ambientes sem parede. Não tem espessura nem altura (FR-067). */
 export type VirtualBoundary = Project["virtualBoundaries"][number];
 
+/** Distância declarada entre duas faces. É comparada com a geometria e nunca a altera (FR-099). */
+export type Dimension = Project["dimensions"][number];
+
 /** Medida de entrada com valor, origem e confirmação. Comprimentos em milímetros. */
 export type Measurement = Wall["thickness"];
 

@@ -245,21 +245,21 @@ description: "Task list for SPEC-002 — Geometry Core"
 
 ### Modelo e dados
 
-- [ ] T071 [US9] Escrever o teste em `packages/geometry/src/project/schema.test.ts` e depois acrescentar a `packages/geometry/src/project/schema.ts` a cota, citando `data-model.md`: `Cota.id`, `Cota.from`, `Cota.to`, `Cota.value`, `Cota.source` e `Cota.status` (FR-096, D-12)
-- [ ] T072 [US9] Criar a Fixture I em `packages/geometry/src/fixtures/dimensions.ts` (FR-130)
+- [x] T071 [US9] Escrever o teste em `packages/geometry/src/project/schema.test.ts` e depois acrescentar a `packages/geometry/src/project/schema.ts` a cota, citando `data-model.md`: `Cota.id`, `Cota.from`, `Cota.to`, `Cota.value`, `Cota.source` e `Cota.status` (FR-096, D-12)
+- [x] T072 [US9] Criar a Fixture I em `packages/geometry/src/fixtures/dimensions.ts` (FR-130)
 
 ### Tests
 
-- [ ] T073 [P] [US9] Escrever testes em `packages/geometry/src/measurement/dimensions.test.ts` com a Fixture I, diferenças de 0,003, 0,010 e 0,011 m e EC-43 a EC-48, EC-60 e EC-61: sinal, valor absoluto, classificação e geometria inalterada (FR-024, FR-095 a FR-099, SC-018)
-- [ ] T074 [P] [US9] Escrever testes em `packages/geometry/src/measurement/confirmation.test.ts`: tabela de `data-model.md § Confirmação das medidas derivadas`, EC-59 mesmo com todas as entradas confirmadas, confirmação que preserva valor e origem, cota confirmada que não confirma área nem coordenada, medida inferida nunca confirmada sozinha (FR-090 a FR-093, FR-095)
-- [ ] T075 [P] [US9] Acrescentar a `packages/geometry/src/project/reverse-wall.test.ts` a troca dos lados das cotas (EC-14, EC-47)
+- [x] T073 [P] [US9] Escrever testes em `packages/geometry/src/measurement/dimensions.test.ts` com a Fixture I, diferenças de 0,003, 0,010 e 0,011 m e EC-43 a EC-48, EC-60 e EC-61: sinal, valor absoluto, classificação e geometria inalterada (FR-024, FR-095 a FR-099, SC-018)
+- [x] T074 [P] [US9] Escrever testes em `packages/geometry/src/measurement/confirmation.test.ts`: tabela de `data-model.md § Confirmação das medidas derivadas`, EC-59 mesmo com todas as entradas confirmadas, confirmação que preserva valor e origem, cota confirmada que não confirma área nem coordenada, medida inferida nunca confirmada sozinha (FR-090 a FR-093, FR-095)
+- [x] T075 [P] [US9] Acrescentar a `packages/geometry/src/project/reverse-wall.test.ts` a troca dos lados das cotas (EC-14, EC-47)
 
 ### Implementation
 
-- [ ] T076 [US9] Implementar `packages/geometry/src/measurement/dimensions.ts`: referências válidas, medida calculada, divergência, classificação e conflito (FR-096 a FR-099)
-- [ ] T077 [US9] Implementar `packages/geometry/src/measurement/confirmation.ts` e incluir `dimensions` e `dimensionallyConfirmed` em `packages/geometry/src/measurement/analyze.ts` (FR-092, FR-095, FR-097)
-- [ ] T078 [US9] Estender `packages/geometry/src/project/reverse-wall.ts` para trocar os lados das cotas (EC-14, EC-47, D-12)
-- [ ] T079 [US9] Documentar cotas e confirmação em `packages/geometry/README.md` e registrar a etapa 002.6 em `specs/002-geometry-core/validation/stage-6.md` (FR-160, FR-171)
+- [x] T076 [US9] Implementar `packages/geometry/src/measurement/dimensions.ts`: referências válidas, medida calculada, divergência, classificação e conflito (FR-096 a FR-099)
+- [x] T077 [US9] Implementar `packages/geometry/src/measurement/confirmation.ts` e incluir `dimensions` e `dimensionallyConfirmed` em `packages/geometry/src/measurement/analyze.ts` (FR-092, FR-095, FR-097)
+- [x] T078 [US9] Estender `packages/geometry/src/project/reverse-wall.ts` para trocar os lados das cotas (EC-14, EC-47, D-12)
+- [x] T079 [US9] Documentar cotas e confirmação em `packages/geometry/README.md` e registrar a etapa 002.6 em `specs/002-geometry-core/validation/stage-6.md` (FR-160, FR-171)
 
 **Checkpoint**: divergências visíveis, sem corrigir nada.
 

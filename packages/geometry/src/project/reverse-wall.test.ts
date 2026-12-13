@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { dimensionedRoom } from "../fixtures/dimensions.ts";
 import {
   adjacentRooms,
   diagonalRoom,
@@ -136,6 +137,36 @@ describe("reverseWall (EC-14)", () => {
     it("inverter duas vezes volta ao início", () => {
       const { project } = doorAndWindow;
       expect(reversed(reversed(project, "south"), "south")).toEqual(project);
+    });
+  });
+
+  describe("cotas (EC-14, EC-47)", () => {
+    const { project } = dimensionedRoom;
+
+    it("troca o lado nas duas pontas que citam a parede, e mais nada", () => {
+      const [width, length] = project.dimensions;
+      expect(reversed(project, "west").dimensions).toEqual([
+        { ...width, from: { wallId: "west", side: "right" } },
+        length,
+      ]);
+      expect(reversed(project, "north").dimensions).toEqual([
+        width,
+        { ...length, to: { wallId: "north", side: "right" } },
+      ]);
+    });
+
+    it("as cotas continuam com a mesma medida e a mesma divergência", () => {
+      const measuresOf = (project: Project) =>
+        analyzeProject(project).dimensions.map((item) => ({
+          ...item,
+          from: null,
+          to: null,
+        }));
+      for (const { id } of project.walls) {
+        const result = reversed(project, id);
+        expect(measuresOf(result)).toEqual(measuresOf(project));
+        expect(reversed(result, id)).toEqual(project);
+      }
     });
   });
 

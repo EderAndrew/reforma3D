@@ -79,6 +79,8 @@ describe("analyzeProject", () => {
       surfaces: [],
       openings: [],
       totalUsableArea: { complete: true, usableAreaMm2: 0 },
+      dimensions: [],
+      dimensionallyConfirmed: true,
     });
   });
 

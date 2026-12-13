@@ -85,7 +85,7 @@ export function distanceToSegment(point: Point, segment: Segment): number {
     : distanceMm;
 }
 
-function areParallel(a: Segment, b: Segment): boolean {
+export function areParallel(a: Segment, b: Segment): boolean {
   const u = subtract(a.end, a.start);
   const v = subtract(b.end, b.start);
   return (

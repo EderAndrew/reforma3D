@@ -73,7 +73,12 @@ describe("Fixture H (SC-017)", () => {
 
   it("o comprimento conta só entre as faces: 4,00 m de 4,15 m", () => {
     expect(analyzeProject(project).virtualBoundaries).toEqual([
-      { id: "living-kitchen", available: true, lengthMm: 4000 },
+      {
+        id: "living-kitchen",
+        available: true,
+        lengthMm: 4000,
+        isConfirmed: true,
+      },
     ]);
   });
 

@@ -11,6 +11,7 @@
   },
   "exports": {
     "./analysis": "./src/measurement/analyze.ts",
+    "./fixtures/dimensions": "./src/fixtures/dimensions.ts",
     "./fixtures/integrated": "./src/fixtures/integrated.ts",
     "./fixtures/openings": "./src/fixtures/openings.ts",
     "./fixtures/rooms": "./src/fixtures/rooms.ts",
