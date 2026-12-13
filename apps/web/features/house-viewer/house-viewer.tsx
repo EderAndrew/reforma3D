@@ -1,13 +1,15 @@
 "use client";
 
 import { openProject, type OpenedProject } from "@repo/renderer/open-project";
-import { useId, useMemo, useReducer, useState } from "react";
+import { useId, useMemo, useReducer, useRef, useState } from "react";
 
 import { SceneSlot, type SceneLoader } from "@/components/scene/scene-slot";
 
+import { CameraControls } from "./camera-controls";
 import { formatRoomCount } from "./format";
 import { HouseSummary } from "./house-summary";
 import { ModeControls } from "./mode-controls";
+import type { CommandCamera } from "./scene/camera-commands";
 import { HouseContext, type ReadyHouse } from "./scene/house-context";
 import {
   initialView,
@@ -64,6 +66,7 @@ export function HouseViewer({ project }: { project: unknown }) {
     initialView,
   );
   const [hasScene, setHasScene] = useState(false);
+  const camera = useRef<CommandCamera>(null);
   // Outro projeto volta tudo ao início (EC-37), antes que a cena receba a casa nova com as escolhas da anterior.
   const [viewed, setViewed] = useState(opened);
   if (viewed !== opened) {
@@ -88,6 +91,7 @@ export function HouseViewer({ project }: { project: unknown }) {
                 house: drawable,
                 viewpoints,
                 view,
+                camera,
                 onSceneChange: setHasScene,
               }}
             >
@@ -121,6 +125,11 @@ export function HouseViewer({ project }: { project: unknown }) {
               disabled={!hasScene}
               onAction={dispatch}
             />
+            <CameraControls
+              mode={view.mode}
+              disabled={!hasScene}
+              onCommand={(command) => camera.current?.(command)}
+            />
           </section>
 
           <section aria-labelledby={summaryId} className={PANEL}>
@@ -137,6 +146,8 @@ export function HouseViewer({ project }: { project: unknown }) {
 
 const PANEL = "rounded-xl border border-border bg-card p-6 shadow-card";
 
+const HOW_TO_ZOOM = "Use a roda do mouse ou dois dedos para aproximar.";
+
 /** O que a cena mostra e o que se pode fazer nela, no modo atual. */
 function descriptionOf(
   { project: { rooms } }: ReadyHouse,
@@ -148,11 +159,9 @@ function descriptionOf(
       : `Casa com ${formatRoomCount(rooms.length)}`;
   switch (mode) {
     case "overview":
-      return rooms.length === 0
-        ? `${house} vistas de cima e de lado.`
-        : `${house}, vista de cima e de lado. Os nomes e as áreas também estão em Sobre a casa.`;
+      return `${house}, de cima e de lado. Arraste para girar. ${HOW_TO_ZOOM}`;
     case "top":
-      return `${house}, em planta. Arraste para mover. Use a roda do mouse ou dois dedos para aproximar.`;
+      return `${house}, em planta. Arraste para mover. ${HOW_TO_ZOOM}`;
     case "interior": {
       const room = rooms.find(({ id }) => id === roomId)?.name ?? "Ambiente";
       return `${room}, por dentro, na altura dos olhos. Arraste para olhar em volta.`;

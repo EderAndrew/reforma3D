@@ -1,7 +1,9 @@
 import type { OpenedProject } from "@repo/renderer/open-project";
-import { createContext, useContext } from "react";
+import { createContext, useContext, type RefObject } from "react";
 
 import type { Viewpoints, ViewState } from "../view-state";
+
+import type { CommandCamera } from "./camera-commands";
 
 /** A única situação que pode ser desenhada. */
 export type ReadyHouse = Extract<OpenedProject, { kind: "ready" }>;
@@ -11,6 +13,8 @@ export interface ShownHouse {
   /** Calculados com a casa, e não a cada troca de modo (FR-134). */
   readonly viewpoints: Viewpoints;
   readonly view: ViewState;
+  /** A câmera do modo atual, para os botões (R-09). `null` enquanto não há cena. */
+  readonly camera: RefObject<CommandCamera | null>;
   /** A cena avisa quando existe, para os controles só funcionarem com ela. Deve ter identidade estável. */
   readonly onSceneChange: (hasScene: boolean) => void;
 }

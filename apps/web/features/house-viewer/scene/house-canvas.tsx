@@ -1,10 +1,8 @@
 "use client";
 
-import { PerspectiveCamera } from "@react-three/drei";
-import { Canvas, useThree } from "@react-three/fiber";
-import { frameOverview } from "@repo/renderer/framing";
-import { buildHouseScene, type HouseScene } from "@repo/renderer/house-scene";
-import { useEffect, useMemo, useRef } from "react";
+import { Canvas } from "@react-three/fiber";
+import { buildHouseScene } from "@repo/renderer/house-scene";
+import { Fragment, useEffect, useMemo, useRef } from "react";
 import { MathUtils } from "three";
 
 import {
@@ -19,6 +17,7 @@ import { HouseModel } from "./house-model";
 import { InteriorCamera } from "./interior-camera";
 import { labelPointsOf } from "./label-point";
 import { openingMarksOf } from "./opening-marks";
+import { OverviewCamera } from "./overview-camera";
 import { BACKGROUND, floorColorsOf } from "./palette";
 import { RoomLabelLayer, RoomLabelTracker } from "./room-labels";
 import { SceneLights } from "./scene-lights";
@@ -31,7 +30,7 @@ import { TopCamera } from "./top-camera";
  * no início dele: a troca é imediata e não refaz a geometria (FR-117, FR-134).
  */
 export function HouseCanvas(contextLoss: ContextLossHandlers) {
-  const { house, viewpoints, view, onSceneChange } = useShownHouse();
+  const { house, viewpoints, view, camera, onSceneChange } = useShownHouse();
   const { scene, labels, openingMarks, floorColors, key } = useMemo(
     () => drawingOf(house, viewpoints),
     [house, viewpoints],
@@ -52,24 +51,31 @@ export function HouseCanvas(contextLoss: ContextLossHandlers) {
       <Canvas frameloop="demand" dpr={[1, 2]} flat shadows="percentage">
         <color attach="background" args={[BACKGROUND]} />
         <SceneLights scene={scene} />
-        <HouseModel
-          key={key}
-          scene={scene}
-          openingMarks={openingMarks}
-          showOpeningMarks={view.mode === "top"}
-          floorColors={floorColors}
-          materials={materials}
-        />
-        <RoomLabelTracker labels={labels} layer={labelLayer} />
-        {view.mode === "overview" && <OverviewCamera bounds={scene.bounds} />}
-        {view.mode === "top" && <TopCamera bounds={scene.bounds} />}
-        {view.mode === "interior" && viewpoint?.available && (
-          <InteriorCamera
-            key={`${key}/${view.roomId ?? ""}`}
-            viewpoint={viewpoint}
-            bounds={scene.bounds}
+        {/* Outra casa, outro modelo e outra câmera. Uma chave só: repetida entre irmãos, a casa anterior ficaria na cena. */}
+        <Fragment key={key}>
+          <HouseModel
+            scene={scene}
+            openingMarks={openingMarks}
+            showOpeningMarks={view.mode === "top"}
+            floorColors={floorColors}
+            materials={materials}
           />
-        )}
+          <RoomLabelTracker labels={labels} layer={labelLayer} />
+          {view.mode === "overview" && (
+            <OverviewCamera ref={camera} bounds={scene.bounds} />
+          )}
+          {view.mode === "top" && (
+            <TopCamera ref={camera} bounds={scene.bounds} />
+          )}
+          {view.mode === "interior" && viewpoint?.available && (
+            <InteriorCamera
+              key={view.roomId}
+              ref={camera}
+              viewpoint={viewpoint}
+              bounds={scene.bounds}
+            />
+          )}
+        </Fragment>
         <ContextLossWatcher {...contextLoss} />
       </Canvas>
       <RoomLabelLayer
@@ -95,25 +101,4 @@ function drawingOf({ project, analysis }: ReadyHouse, viewpoints: Viewpoints) {
     floorColors: floorColorsOf(project),
     key: MathUtils.generateUUID(),
   };
-}
-
-/** A casa inteira, de entre a direita e a frente da planta, para o tamanho atual da tela (FR-100, FR-111, R-06). */
-function OverviewCamera({ bounds }: { bounds: HouseScene["bounds"] }) {
-  const size = useThree((state) => state.size);
-  const { position, target, fovDegrees, near, far } = useMemo(
-    () => frameOverview(bounds, size),
-    [bounds, size],
-  );
-  return (
-    <PerspectiveCamera
-      makeDefault
-      position={[...position]}
-      fov={fovDegrees}
-      near={near}
-      far={far}
-      onUpdate={(camera) => {
-        camera.lookAt(...target);
-      }}
-    />
-  );
 }

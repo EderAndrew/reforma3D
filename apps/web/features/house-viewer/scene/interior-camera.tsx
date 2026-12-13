@@ -4,10 +4,18 @@ import { PerspectiveCamera } from "@react-three/drei";
 import { useThree } from "@react-three/fiber";
 import type { HouseScene } from "@repo/renderer/house-scene";
 import type { Viewpoint } from "@repo/renderer/viewpoint";
-import { useEffect, useLayoutEffect, useRef } from "react";
+import {
+  useCallback,
+  useEffect,
+  useImperativeHandle,
+  useLayoutEffect,
+  useRef,
+  type Ref,
+} from "react";
 import { MathUtils, type PerspectiveCamera as InteriorCameraImpl } from "three";
 
-import { lookToward, turnLook, verticalFovOf } from "./look";
+import type { CommandCamera } from "./camera-commands";
+import { lookToward, turnLook, verticalFovOf, type Look } from "./look";
 
 /** O ponto fica a 30 cm ou mais das paredes: nada que se veja dele está mais perto do que isto. */
 const NEAR_M = 0.05;
@@ -19,9 +27,11 @@ const NEAR_M = 0.05;
 export function InteriorCamera({
   viewpoint: { position, direction },
   bounds: { min, max },
+  ref,
 }: {
   viewpoint: Extract<Viewpoint, { available: true }>;
   bounds: HouseScene["bounds"];
+  ref: Ref<CommandCamera>;
 }) {
   const { width, height } = useThree((state) => state.size);
   const get = useThree((state) => state.get);
@@ -30,15 +40,29 @@ export function InteriorCamera({
   const look = useRef(lookToward(direction));
   const fov = verticalFovOf(width, height);
 
+  const lookAlong = useCallback(
+    (next: Look) => {
+      look.current = next;
+      camera.current?.rotation.set(next.pitch, next.yaw, 0, "YXZ");
+      invalidate();
+    },
+    [invalidate],
+  );
+
   useLayoutEffect(() => {
-    camera.current?.rotation.set(
-      look.current.pitch,
-      look.current.yaw,
-      0,
-      "YXZ",
-    );
-    invalidate();
-  }, [invalidate]);
+    lookAlong(look.current);
+  }, [lookAlong]);
+
+  // A posição e a abertura nunca mudam: restaurar é só voltar ao olhar inicial (FR-115).
+  useImperativeHandle(
+    ref,
+    (): CommandCamera => (command) => {
+      if (command.type === "turn")
+        lookAlong(turnLook(look.current, command.left, command.up));
+      else if (command.type === "restore") lookAlong(lookToward(direction));
+    },
+    [direction, lookAlong],
+  );
 
   useEffect(() => {
     const canvas = get().gl.domElement;
@@ -53,19 +77,14 @@ export function InteriorCamera({
       // Lidos a cada movimento: a tela pode mudar de tamanho durante o arraste (EC-34).
       const perPixel =
         MathUtils.degToRad(camera.current.fov) / canvas.clientHeight;
-      look.current = turnLook(
-        look.current,
-        (event.clientX - last.x) * perPixel,
-        (event.clientY - last.y) * perPixel,
+      lookAlong(
+        turnLook(
+          look.current,
+          (event.clientX - last.x) * perPixel,
+          (event.clientY - last.y) * perPixel,
+        ),
       );
       last = { id: last.id, x: event.clientX, y: event.clientY };
-      camera.current.rotation.set(
-        look.current.pitch,
-        look.current.yaw,
-        0,
-        "YXZ",
-      );
-      invalidate();
     };
     const end = (event: PointerEvent) => {
       if (last?.id === event.pointerId) last = null;
@@ -84,7 +103,7 @@ export function InteriorCamera({
       canvas.removeEventListener("pointermove", move);
       canvas.removeEventListener("lostpointercapture", end);
     };
-  }, [get, invalidate]);
+  }, [get, lookAlong]);
 
   return (
     <PerspectiveCamera
