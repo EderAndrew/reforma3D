@@ -32,7 +32,7 @@ import type { PartRole } from "./part-mesh.ts";
 import { buildWallMeshes, type WallMesh } from "./wall-solid.ts";
 
 /**
- * Sólido das paredes, ainda sem ligar os vãos da análise, o que é da 003.5 (FR-030 a FR-036, EC-16 a EC-23).
+ * Sólido das paredes (FR-030 a FR-036, EC-16 a EC-23). Os vãos são testados em `opening.test.ts`.
  * Valores em planta feitos à mão. A superfície de baixo não é desenhada com base zero, e por isso a sobra dos
  * vetores área é igual à área em planta das paredes que tocam o piso.
  */
@@ -356,8 +356,8 @@ describe("alturas e bases diferentes (FR-035, EC-20, EC-21)", () => {
       5,
     );
     expect(openingResidual(triangles)).toBeCloseTo(0, 6);
-    // 0,45 × 1,00. O vão, de 0,036 m³, é descontado na etapa 003.5.
-    expect(enclosedVolume(triangles)).toBeCloseTo(0.45, 5);
+    // 0,45 × 1,00 − 0,036 da janela
+    expect(enclosedVolume(triangles)).toBeCloseTo(expected.volumeM3, 5);
     expect(
       elevations(walls.flatMap(({ footprint }) => trianglesOf(footprint))),
     ).toEqual([0, 0]);

@@ -67,15 +67,15 @@ seja a ordem das listas.
 
 ## Regras de geração
 
-| Elemento           | Regra                                                                                                                             |
-| ------------------ | --------------------------------------------------------------------------------------------------------------------------------- |
-| Face               | Da base ao topo da parede, menos os vãos. Área = `netAreaMm2`                                                                     |
-| Contato            | O intervalo vertical que a vizinha **não** cobre vai para `solid`. O que ela cobre vai para `contacts`                            |
-| Topo               | Polígono do corpo, interrompido nos vãos que chegam ao topo                                                                       |
-| Superfícies do vão | Duas laterais. Verga, se não chegar ao topo. Peitoril, se a elevação for maior que zero ou a base da parede estiver acima do piso |
-| Moldura            | Porta: duas laterais e a de cima. Janela: quatro lados. Passagem: nenhuma. Sempre dentro do vão                                   |
-| Vidro              | Um plano no meio da espessura, dentro da moldura. Só em janela                                                                    |
-| Soleira            | Sob porta ou passagem de parede com base zero                                                                                     |
+| Elemento           | Regra                                                                                                                                                                                                          |
+| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Face               | Da base ao topo da parede, menos os vãos. Área = `netAreaMm2`                                                                                                                                                  |
+| Contato            | O intervalo vertical que a vizinha **não** cobre, inclusive diante de um vão dela, vai para `solid`. O que ela cobre vai para `contacts`                                                                       |
+| Topo e baixo       | Polígono do corpo, interrompido nos vãos que chegam ao topo ou à base                                                                                                                                          |
+| Superfícies do vão | Duas laterais. Verga, se não chegar ao topo. Peitoril, se o vão não começar na base da parede. Onde o vão toca a ponta, a junção, a base, o topo ou outro vão, não há superfície, porque não há parede (EC-27) |
+| Moldura            | Porta: duas laterais e a de cima. Janela: quatro lados. Passagem: nenhuma. Sempre dentro do vão                                                                                                                |
+| Vidro              | Um plano no meio da espessura, dentro da moldura. Só em janela                                                                                                                                                 |
+| Soleira            | Sob porta ou passagem de parede com base zero                                                                                                                                                                  |
 
 ## Estado de visualização (`ViewState`)
 

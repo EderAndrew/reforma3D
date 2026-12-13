@@ -1,6 +1,19 @@
 import type { Analysis } from "@repo/geometry/analysis";
+import { COMPUTATION_EPSILON_MM } from "@repo/geometry/limits";
 import type { Project, Wall } from "@repo/geometry/project";
+import type { Point, Segment } from "@repo/geometry/shapes";
 import type { SceneOrigin } from "../coordinates.ts";
+import { joineryParts } from "./joinery.ts";
+import {
+  hasThreshold,
+  openingParts,
+  openingsAcross,
+  openingsOf,
+  planWithout,
+  reachesBase,
+  reachesTop,
+  type WallOpening,
+} from "./opening.ts";
 import {
   buildPartMesh,
   countTriangles,
@@ -9,12 +22,17 @@ import {
   type PartSource,
 } from "./part-mesh.ts";
 import { horizontal, triangulate } from "./polygon.ts";
-import { freeIntervals, verticalQuad, wallFaceTriangles } from "./wall-face.ts";
+import {
+  type FaceOpening,
+  freeIntervals,
+  verticalQuad,
+  wallFaceTriangles,
+} from "./wall-face.ts";
 
 /**
  * Sólido de cada parede, a partir dos corpos da análise (FR-030 a FR-036, R-02, ADR-0008). A forma em planta, as
- * superfícies e os contatos vêm do Geometry Core: aqui só entram a altura e a base de cada parede. Os vãos da
- * análise são ligados na etapa 003.5 (T045), pelas mesmas funções de face.
+ * superfícies, os contatos e a posição dos vãos vêm do Geometry Core: aqui só entram a altura e a base de cada
+ * parede.
  */
 
 /** Contato com uma vizinha. Só aparece quando ela está oculta. */
@@ -25,12 +43,19 @@ export interface ContactMesh extends PartMesh {
 /** data-model.md `WallMesh`. */
 export interface WallMesh {
   readonly wallId: string;
-  /** Faces, extremidades livres, topo, partes expostas dos contatos e, com base acima de zero, a de baixo. */
+  /**
+   * Faces, extremidades livres, topo, superfícies dos vãos, partes expostas dos contatos e, com base acima de zero,
+   * a de baixo.
+   */
   readonly solid: PartMesh;
   /** Um por vizinha, com o contato que ela cobre, em ordem de identificador. */
   readonly contacts: readonly ContactMesh[];
-  /** Marca no piso, para quando a própria parede está oculta. */
+  /** Marca no piso, sem as soleiras, para quando a própria parede está oculta. */
   readonly footprint: PartMesh;
+  /** Um trecho por porta ou janela. `null` sem nenhuma. */
+  readonly frames: PartMesh | null;
+  /** Um trecho por janela. `null` sem nenhuma. */
+  readonly glass: PartMesh | null;
 }
 
 export type WallMeshesResult =
@@ -43,12 +68,21 @@ export type WallMeshesResult =
   | { readonly ok: false; readonly reason: FailureReason };
 
 type Body = Analysis["wallBodies"][number];
+type BodyEdge = Body["outline"][number];
+
+/** Parede com os seus vãos. */
+interface WallInput {
+  readonly wall: Wall;
+  readonly openings: readonly WallOpening[];
+}
 
 interface WallParts {
   readonly wallId: string;
   readonly solid: readonly PartSource[];
   readonly contacts: ReadonlyMap<string, readonly PartSource[]>;
   readonly footprint: readonly PartSource[];
+  readonly frames: readonly PartSource[];
+  readonly glass: readonly PartSource[];
 }
 
 /**
@@ -57,30 +91,31 @@ interface WallParts {
  */
 export function buildWallMeshes(
   { walls }: Project,
-  { wallBodies }: Analysis,
+  analysis: Analysis,
   origin: SceneOrigin,
   maxTriangles: number,
 ): WallMeshesResult {
-  const wallsById = new Map(walls.map((wall) => [wall.id, wall]));
-  const bodiesByWall = Map.groupBy(wallBodies, ({ wallId }) => wallId);
+  const inputs = new Map<string, WallInput>();
+  for (const wall of walls) {
+    const openings = openingsOf(wall, analysis);
+    if (!openings) return { ok: false, reason: "generation-failed" };
+    inputs.set(wall.id, { wall, openings });
+  }
+  const bodiesByWall = Map.groupBy(analysis.wallBodies, ({ wallId }) => wallId);
   const allParts: WallParts[] = [];
-  for (const wall of walls.toSorted((a, b) => (a.id < b.id ? -1 : 1))) {
-    const parts = partsOf(
-      wall,
-      bodiesByWall.get(wall.id) ?? [],
-      wallsById,
-      origin,
-    );
+  for (const [id, input] of [...inputs].sort(([a], [b]) => (a < b ? -1 : 1))) {
+    const parts = partsOf(input, bodiesByWall.get(id) ?? [], inputs, origin);
     if (!parts) return { ok: false, reason: "generation-failed" };
     allParts.push(parts);
   }
 
   const triangleCount = allParts.reduce(
-    (sum, { solid, contacts, footprint }) =>
+    (sum, { solid, contacts, footprint, frames, glass }) =>
       sum +
-      countTriangles(solid) +
-      countTriangles([...contacts.values()].flat()) +
-      countTriangles(footprint),
+      [solid, [...contacts.values()].flat(), footprint, frames, glass].reduce(
+        (own, parts) => own + countTriangles(parts),
+        0,
+      ),
     0,
   );
   if (triangleCount > maxTriangles) return { ok: false, reason: "too-complex" };
@@ -89,8 +124,12 @@ export function buildWallMeshes(
   for (const parts of allParts) {
     const solid = buildPartMesh(parts.solid, maxTriangles);
     const footprint = buildPartMesh(parts.footprint, maxTriangles);
+    const frames = buildPartMesh(parts.frames, maxTriangles);
+    const glass = buildPartMesh(parts.glass, maxTriangles);
     if (!solid.ok) return solid;
     if (!footprint.ok) return footprint;
+    if (!frames.ok) return frames;
+    if (!glass.ok) return glass;
     const contacts: ContactMesh[] = [];
     for (const [neighborId, sources] of [...parts.contacts].sort(([a], [b]) =>
       a < b ? -1 : 1,
@@ -104,6 +143,8 @@ export function buildWallMeshes(
       solid: solid.mesh,
       contacts,
       footprint: footprint.mesh,
+      frames: parts.frames.length > 0 ? frames.mesh : null,
+      glass: parts.glass.length > 0 ? glass.mesh : null,
     });
   }
   return { ok: true, walls: meshes, triangleCount };
@@ -111,13 +152,14 @@ export function buildWallMeshes(
 
 /** `null` quando falta o corpo da parede, uma vizinha, ou o topo não pode ser triangulado. */
 function partsOf(
-  wall: Wall,
+  { wall, openings }: WallInput,
   bodies: readonly Body[],
-  wallsById: ReadonlyMap<string, Wall>,
+  inputs: ReadonlyMap<string, WallInput>,
   origin: SceneOrigin,
 ): WallParts | null {
   if (bodies.length === 0) return null;
   const { bottomMm, topMm } = elevationsOf(wall);
+  const own = { wallId: wall.id };
   const solid: PartSource[] = [];
   const footprint: PartSource[] = [];
   const contacts = new Map<string, PartSource[]>();
@@ -125,74 +167,102 @@ function partsOf(
   for (const { outline } of bodies) {
     for (const edge of outline) {
       if (edge.kind === "surface") {
-        const part = surfacePart(edge, bottomMm, topMm, origin);
+        const part = surfacePart(edge, { wall, openings }, origin);
         if (!part) return null;
         solid.push(part);
         continue;
       }
-      const neighbor = wallsById.get(edge.wallId);
+      const neighbor = inputs.get(edge.wallId);
       if (!neighbor) return null;
-      const covered = elevationsOf(neighbor);
-      const contactOf = (
-        intervals: readonly { bottomMm: number; topMm: number }[],
-      ): PartSource => ({
+      const identity = {
         role: "contact",
-        origin: { wallId: wall.id, neighborId: neighbor.id },
-        triangles: intervals.flatMap((interval) =>
-          verticalQuad(
-            edge.start,
-            edge.end,
-            interval.bottomMm,
-            interval.topMm,
-            origin,
-          ),
-        ),
-      });
-      const exposed = freeIntervals(bottomMm, topMm, [covered]);
-      if (exposed.length > 0) solid.push(contactOf(exposed));
-      const hidden = freeIntervals(bottomMm, topMm, exposed);
+        origin: { wallId: wall.id, neighborId: neighbor.wall.id },
+      } as const;
+      const { exposed, hidden } = contactTriangles(
+        edge,
+        { wall, openings },
+        neighbor,
+        origin,
+      );
+      if (exposed.length > 0) solid.push({ ...identity, triangles: exposed });
       if (hidden.length > 0)
-        contacts.set(neighbor.id, [
-          ...(contacts.get(neighbor.id) ?? []),
-          contactOf(hidden),
+        contacts.set(neighbor.wall.id, [
+          ...(contacts.get(neighbor.wall.id) ?? []),
+          { ...identity, triangles: hidden },
         ]);
     }
-    const plan = triangulate(
-      outline.map(({ start }) => start),
-      origin,
-    );
-    if (!plan) return null;
-    const own = { wallId: wall.id };
-    solid.push({
-      role: "top",
-      origin: own,
-      triangles: horizontal(plan, topMm, "up", origin),
-    });
-    if (bottomMm > 0)
-      solid.push({
-        role: "bottom",
-        origin: own,
-        triangles: horizontal(plan, bottomMm, "down", origin),
-      });
-    footprint.push({
-      role: "footprint",
-      origin: own,
-      triangles: horizontal(plan, 0, "up", origin),
-    });
+
+    const level = (
+      role: "top" | "bottom" | "footprint",
+      elevationMm: number,
+      cutBy: (wall: Wall, opening: WallOpening) => boolean,
+    ): PartSource[] | null => {
+      const parts: PartSource[] = [];
+      for (const piece of planWithout(
+        outline,
+        openings.filter((opening) => cutBy(wall, opening)),
+      )) {
+        const plan = triangulate(piece, origin);
+        if (!plan) return null;
+        const facing = role === "bottom" ? "down" : "up";
+        parts.push({
+          role,
+          origin: own,
+          triangles: horizontal(plan, elevationMm, facing, origin),
+        });
+      }
+      return parts;
+    };
+    const top = level("top", topMm, reachesTop);
+    const bottom = bottomMm > 0 ? level("bottom", bottomMm, reachesBase) : [];
+    const mark = level("footprint", 0, hasThreshold);
+    if (!top || !bottom || !mark) return null;
+    solid.push(...top, ...bottom);
+    footprint.push(...mark);
   }
-  return { wallId: wall.id, solid, contacts, footprint };
+
+  const outlines = bodies.map(({ outline }) => outline);
+  for (const opening of openings)
+    solid.push(...openingParts(wall, opening, openings, outlines, origin));
+  const joinery = openings.map((opening) =>
+    joineryParts(wall, opening, origin),
+  );
+  return {
+    wallId: wall.id,
+    solid,
+    contacts,
+    footprint,
+    frames: joinery.flatMap(({ frame }) => (frame ? [frame] : [])),
+    glass: joinery.flatMap(({ glass }) => (glass ? [glass] : [])),
+  };
 }
 
-/** Face ou extremidade livre, da base ao topo da parede. */
+/** Face ou extremidade livre, da base ao topo da parede, menos os vãos. */
 function surfacePart(
-  edge: Extract<Body["outline"][number], { kind: "surface" }>,
-  baseMm: number,
-  topMm: number,
+  edge: Extract<BodyEdge, { kind: "surface" }>,
+  { wall, openings }: WallInput,
   origin: SceneOrigin,
 ): PartSource | null {
   const { wallId, kind, side, space, start, end } = edge.surface;
+  const { bottomMm: baseMm, topMm } = elevationsOf(wall);
+  const onFace = openings.flatMap(({ onSurfaces, ...opening }) =>
+    onSurfaces
+      .filter(({ surface }) => surface === edge.surface)
+      .map((stretch): FaceOpening => ({
+        start: stretch.start,
+        end: stretch.end,
+        bottomMm: opening.bottomMm,
+        topMm: opening.topMm,
+      })),
+  );
   const triangles = wallFaceTriangles(
-    { start: edge.start, end: edge.end, baseMm, topMm, openings: [] },
+    {
+      start: edge.start,
+      end: edge.end,
+      baseMm,
+      topMm,
+      openings: [...onFace, ...openingsAcross(edge, openings)],
+    },
     origin,
   );
   if (kind === "free-end")
@@ -201,6 +271,74 @@ function surfacePart(
     ? null
     : { role: "face", origin: { wallId, side, space, start, end }, triangles };
 }
+
+/**
+ * Contato dividido entre o que a vizinha cobre e o que fica exposto: acima ou abaixo dela, e diante de um vão dela
+ * que encosta aqui. Onde o vão é da própria parede, não há contato (EC-27).
+ */
+function contactTriangles(
+  edge: Segment,
+  self: WallInput,
+  neighbor: WallInput,
+  origin: SceneOrigin,
+) {
+  const { bottomMm, topMm } = elevationsOf(self.wall);
+  const other = elevationsOf(neighbor.wall);
+  const ownOpenings = openingsAcross(edge, self.openings);
+  const otherOpenings = openingsAcross(edge, neighbor.openings);
+  const pieces = splitAt(
+    edge,
+    [...ownOpenings, ...otherOpenings].flatMap(({ start, end }) => [
+      start,
+      end,
+    ]),
+  ).map(([from, to]) => {
+    const middle = { x: (from.x + to.x) / 2, y: (from.y + to.y) / 2 };
+    const here = (openings: readonly FaceOpening[]) =>
+      openings.filter(({ start, end }) => isBetween(middle, start, end));
+    const gone = here(ownOpenings);
+    const covered = freeIntervals(
+      other.bottomMm,
+      other.topMm,
+      here(otherOpenings),
+    );
+    const exposed = freeIntervals(bottomMm, topMm, [...gone, ...covered]);
+    const hidden = freeIntervals(bottomMm, topMm, [...gone, ...exposed]);
+    const draw = (intervals: typeof exposed) =>
+      intervals.flatMap((interval) =>
+        verticalQuad(from, to, interval.bottomMm, interval.topMm, origin),
+      );
+    return { exposed: draw(exposed), hidden: draw(hidden) };
+  });
+  return {
+    exposed: pieces.flatMap(({ exposed }) => exposed),
+    hidden: pieces.flatMap(({ hidden }) => hidden),
+  };
+}
+
+/** Pedaços do segmento entre os pontos dados, que estão sobre ele. */
+function splitAt(
+  { start, end }: Segment,
+  points: readonly Point[],
+): (readonly [Point, Point])[] {
+  const distanceTo = ({ x, y }: Point) => Math.hypot(x - start.x, y - start.y);
+  const pieces: (readonly [Point, Point])[] = [];
+  let from = start;
+  for (const point of [
+    ...points.toSorted((a, b) => distanceTo(a) - distanceTo(b)),
+    end,
+  ]) {
+    if (distanceTo(point) - distanceTo(from) <= COMPUTATION_EPSILON_MM)
+      continue;
+    pieces.push([from, point]);
+    from = point;
+  }
+  return pieces;
+}
+
+/** Se um ponto da mesma reta fica entre os outros dois. */
+const isBetween = (point: Point, a: Point, b: Point): boolean =>
+  (point.x - a.x) * (point.x - b.x) + (point.y - a.y) * (point.y - b.y) < 0;
 
 const elevationsOf = ({ baseElevation, height }: Wall) => ({
   bottomMm: baseElevation.value,

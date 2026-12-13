@@ -139,11 +139,11 @@ depende da página, que é da 003.8. A proteção da US9 (nunca desenhar projeto
 
 **Independent Test**: gerar E, K e Q e atravessar cada vão com raios.
 
-- [ ] T041 [P] [US4] Escrever testes em `packages/renderer/src/mesh/opening.test.ts`: laterais, verga e peitoril com a espessura da parede, topo interrompido em vão de altura total, soleira só em porta e passagem com base zero, vão em parede diagonal e vão em faces divididas por limite virtual (FR-044, FR-060 a FR-063, EC-17, EC-27 a EC-31)
-- [ ] T042 [US4] Implementar `packages/renderer/src/mesh/opening.ts`, com as superfícies do vão e `data-model.md` `HouseScene.thresholds`, a partir de `deductions[].start` e `end`
-- [ ] T043 [P] [US4] Escrever testes em `packages/renderer/src/mesh/joinery.test.ts`: porta com três lados e sem folha, janela com quatro lados e um vidro, passagem com `null`, moldura dentro do vão e da espessura, reduzida ou omitida em vão pequeno, sem sobreposição em vãos encostados e tipo preservado (FR-064, FR-066, FR-067, EC-45, EC-46, SC-030)
-- [ ] T044 [US4] Implementar `packages/renderer/src/mesh/joinery.ts` com `data-model.md` `WallMesh.frames` e `WallMesh.glass`
-- [ ] T045 [US4] Ligar os vãos a `packages/renderer/src/mesh/wall-solid.ts` e provar em `packages/renderer/tests/openings.test.ts`, com raios em grade, que cada vão de E, K e Q está livre, sem contar esquadrias, e que 1 mm ao lado há parede (SC-009)
+- [x] T041 [P] [US4] Escrever testes em `packages/renderer/src/mesh/opening.test.ts`: laterais, verga e peitoril com a espessura da parede, topo interrompido em vão de altura total, soleira só em porta e passagem com base zero, vão em parede diagonal e vão em faces divididas por limite virtual (FR-044, FR-060 a FR-063, EC-17, EC-27 a EC-31)
+- [x] T042 [US4] Implementar `packages/renderer/src/mesh/opening.ts`, com as superfícies do vão e `data-model.md` `HouseScene.thresholds`, a partir de `deductions[].start` e `end`
+- [x] T043 [P] [US4] Escrever testes em `packages/renderer/src/mesh/joinery.test.ts`: porta com três lados e sem folha, janela com quatro lados e um vidro, passagem com `null`, moldura dentro do vão e da espessura, reduzida ou omitida em vão pequeno, sem sobreposição em vãos encostados e tipo preservado (FR-064, FR-066, FR-067, EC-45, EC-46, SC-030)
+- [x] T044 [US4] Implementar `packages/renderer/src/mesh/joinery.ts` com `data-model.md` `WallMesh.frames` e `WallMesh.glass`
+- [x] T045 [US4] Ligar os vãos a `packages/renderer/src/mesh/wall-solid.ts` e provar em `packages/renderer/tests/openings.test.ts`, com raios em grade, que cada vão de E, K e Q está livre, sem contar esquadrias, e que 1 mm ao lado há parede (SC-009)
 
 **Checkpoint**: vãos comprovados por raios.
 

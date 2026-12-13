@@ -131,7 +131,7 @@ unknown ──► openProject ──► ready ──► dados de cena ──► 
   ([ADR-0004](adr/0004-coordenadas-unidade-e-precisao.md)). `toProject` é a volta.
 - **Dependência num só sentido**: `apps/web → renderer → geometry`. O lint do pacote só aceita `@repo/geometry/*`, `three` e módulos
   próprios, e o do Geometry Core recusa o renderer. Se faltar uma medida, ela é pedida ao Geometry Core.
-- **Malhas**: `src/mesh/` gera paredes e pisos a partir da análise, sem recalcular medidas. Cada trecho guarda a entidade de origem.
+- **Malhas**: `src/mesh/` gera paredes, vãos, molduras, vidros, soleiras e pisos a partir da análise, sem recalcular medidas. Cada trecho guarda a entidade de origem.
   A área triangulada é conferida com a do polígono, e uma falha nunca devolve uma casa parcial. O limite virtual não gera malha.
 - **Estado atual**: as malhas ainda não são exportadas. `/visualizacao` mostra só o piso de um ambiente retangular, com luz e câmera fixas. A triangulação desse piso, na
   feature, é provisória até a etapa 003.5, quando a casa inteira é desenhada.
