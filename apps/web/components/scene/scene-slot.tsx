@@ -2,11 +2,21 @@
 
 import { Box, RotateCw } from "lucide-react";
 import dynamic from "next/dynamic";
-import { useCallback, useState, useSyncExternalStore } from "react";
+import {
+  useCallback,
+  useState,
+  useSyncExternalStore,
+  type ComponentType,
+} from "react";
 
+import { canUseWebGL2 } from "@/lib/webgl-support";
+
+import type { ContextLossHandlers } from "./context-loss-watcher";
 import { SceneErrorBoundary } from "./scene-error-boundary";
 import { SceneFallback } from "./scene-fallback";
-import { canUseWebGL2 } from "./webgl-support";
+
+/** Carrega o componente da cena. Deve usar `import()` para que o código 3D fique num chunk à parte. */
+export type SceneLoader = () => Promise<ComponentType<ContextLossHandlers>>;
 
 // Ocupa a altura disponível da região, nunca menos de 26rem (o placeholder tem a mesma caixa).
 const SCENE_AREA = "min-h-[26rem] w-full flex-1 bg-secondary";
@@ -22,31 +32,31 @@ function ScenePlaceholder() {
   );
 }
 
-/**
- * O chunk 3D (three, R3F, Drei) só é baixado depois que a detecção dá positivo (FR-082). É criado a
- * cada tentativa porque o `dynamic` memoriza a falha: com uma instância única, "Tentar novamente"
- * nunca se recuperaria de um download interrompido.
- */
-const loadDiagnosticScene = () =>
-  dynamic(
-    () => import("./diagnostic-scene").then((module) => module.DiagnosticScene),
-    { ssr: false, loading: ScenePlaceholder },
-  );
-
 let webgl2Support: boolean | undefined;
 const noSubscription = () => () => undefined;
 const detectOnce = () => (webgl2Support ??= canUseWebGL2());
 const unknownOnServer = () => null;
 
 /** A cena e o aviso de interrupção. Remontada pelo boundary a cada nova tentativa. */
-function LiveScene({ onUnrecovered }: { onUnrecovered: () => void }) {
-  const [DiagnosticScene] = useState(loadDiagnosticScene);
+function LiveScene({
+  loadScene,
+  onUnrecovered,
+}: {
+  loadScene: SceneLoader;
+  onUnrecovered: () => void;
+}) {
+  // O chunk 3D só é baixado depois que a detecção dá positivo (SPEC-001 FR-082). É criado a cada
+  // tentativa porque o `dynamic` memoriza a falha: com uma instância única, "Tentar novamente" nunca se
+  // recuperaria de um download interrompido.
+  const [Scene] = useState(() =>
+    dynamic(loadScene, { ssr: false, loading: ScenePlaceholder }),
+  );
   const [interrupted, setInterrupted] = useState(false);
 
   return (
     <>
       <div className="absolute inset-0">
-        <DiagnosticScene
+        <Scene
           onInterruptedChange={setInterrupted}
           onUnrecovered={onUnrecovered}
         />
@@ -69,7 +79,18 @@ function LiveScene({ onUnrecovered }: { onUnrecovered: () => void }) {
   );
 }
 
-export function SceneSlot() {
+/**
+ * Lugar de uma cena 3D: detecta WebGL 2, carrega a cena sob demanda e contém as falhas (SPEC-003 FR-141,
+ * FR-163, R-12). `unsupportedMessage` aparece sem suporte, depois de uma perda de contexto não
+ * recuperada e quando a cena falha. `loadScene` deve ter identidade estável.
+ */
+export function SceneSlot({
+  loadScene,
+  unsupportedMessage,
+}: {
+  loadScene: SceneLoader;
+  unsupportedMessage: string;
+}) {
   // `null` no servidor e na hidratação; a detecção roda só no navegador, depois da montagem.
   const supported = useSyncExternalStore(
     noSubscription,
@@ -87,11 +108,11 @@ export function SceneSlot() {
   return (
     <div className={`${SCENE_AREA} relative flex flex-col`}>
       {supported && !unrecovered ? (
-        <SceneErrorBoundary>
-          <LiveScene onUnrecovered={handleUnrecovered} />
+        <SceneErrorBoundary fallbackMessage={unsupportedMessage}>
+          <LiveScene loadScene={loadScene} onUnrecovered={handleUnrecovered} />
         </SceneErrorBoundary>
       ) : (
-        <SceneFallback />
+        <SceneFallback message={unsupportedMessage} />
       )}
     </div>
   );

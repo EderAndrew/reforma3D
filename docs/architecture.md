@@ -1,12 +1,13 @@
 # Arquitetura
 
 Estado atual do Reforma3D: a fundação ([SPEC-001](../specs/001-project-foundation/spec.md)) e o Geometry Core
-([SPEC-002](../specs/002-geometry-core/spec.md), concluído).
+([SPEC-002](../specs/002-geometry-core/spec.md), concluído), e o começo da visualização 3D
+([SPEC-003](../specs/003-procedural-3d-rendering/spec.md), em andamento).
 Este documento descreve o que existe. As decisões e seus motivos estão nas [ADRs](adr/).
 
 ## Organização do monorepo
 
-pnpm workspaces com Turborepo: uma aplicação, um pacote de geometria e um de configuração
+pnpm workspaces com Turborepo: uma aplicação, um pacote de geometria, um de dados de cena e um de configuração
 ([ADR-0001](adr/0001-organizacao-do-monorepo.md)).
 
 | Caminho                                 | Responsabilidade                                                                 |
@@ -15,13 +16,15 @@ pnpm workspaces com Turborepo: uma aplicação, um pacote de geometria e um de c
 | `apps/web/app/`                         | Rotas, layout raiz, páginas de erro, estilos globais, fonte e ícone              |
 | `apps/web/components/ui/`               | Componentes do shadcn/ui, copiados pela CLI. Não conhecem as features            |
 | `apps/web/components/brand/`            | Logo                                                                             |
+| `apps/web/components/scene/`            | Carga da cena 3D, alternativa em texto e perda de contexto, comuns às páginas    |
 | `apps/web/components/errors/`           | Conteúdo comum das páginas de erro                                               |
 | `apps/web/features/<nome>/`             | Código de uma funcionalidade: estado, schemas, componentes e testes unitários    |
-| `apps/web/lib/`                         | Utilitários sem regra de negócio (`cn`)                                          |
+| `apps/web/lib/`                         | Utilitários sem regra de negócio (`cn`, detecção de WebGL 2)                     |
 | `apps/web/e2e/`                         | Testes Playwright e a fixture que reprova erros de console, CSP e origem externa |
 | `apps/web/proxy.ts`                     | CSP com nonce por requisição                                                     |
 | `packages/config/` (`@repo/config`)     | `tsconfig` e regras de ESLint compartilhadas entre a raiz e os workspaces        |
 | `packages/geometry/` (`@repo/geometry`) | Domínio geométrico, sem framework. Veja [Geometry Core](#geometry-core)          |
+| `packages/renderer/` (`@repo/renderer`) | Projeto validado → dados de cena, sem React. Veja [Renderer](#renderer)          |
 | `scripts/`                              | Verificações da raiz (licenças)                                                  |
 | `docs/`                                 | Arquitetura, design system, referências de design e ADRs                         |
 | `specs/`                                | Specs, planos, tarefas e evidências (Spec Kit)                                   |
@@ -35,13 +38,14 @@ uma API em NestJS) não é um conjunto de pastas a preencher.
 Componentes são de servidor por padrão. `"use client"` aparece só onde há estado interativo, evento ou
 API do navegador.
 
-| Arquivo                                                 | Execução                         | Motivo                                                        |
-| ------------------------------------------------------- | -------------------------------- | ------------------------------------------------------------- |
-| `app/layout.tsx`, `app/page.tsx`, `app/not-found.tsx`   | Servidor                         | Sem APIs de navegador                                         |
-| `app/error.tsx`, `app/global-error.tsx`                 | Cliente                          | Exigência do Next para boundaries de erro                     |
-| `diagnostic-store-provider.tsx`, `diagnostic-panel.tsx` | Cliente                          | Estado interativo e eventos                                   |
-| `scene/scene-slot.tsx` e o restante de `scene/`         | Cliente. A cena usa `ssr: false` | WebGL só existe no navegador. Evita divergência de hidratação |
-| `proxy.ts`                                              | Servidor                         | Só define cabeçalhos                                          |
+| Arquivo                                                                            | Execução                         | Motivo                                                        |
+| ---------------------------------------------------------------------------------- | -------------------------------- | ------------------------------------------------------------- |
+| `app/layout.tsx`, `app/page.tsx`, `app/visualizacao/page.tsx`, `app/not-found.tsx` | Servidor                         | Sem APIs de navegador                                         |
+| `app/error.tsx`, `app/global-error.tsx`                                            | Cliente                          | Exigência do Next para boundaries de erro                     |
+| `diagnostic-store-provider.tsx`, `diagnostic-panel.tsx`                            | Cliente                          | Estado interativo e eventos                                   |
+| `features/house-viewer/house-viewer.tsx`                                           | Cliente                          | O projeto é aberto no navegador, sem passar pelo servidor     |
+| `components/scene/` e as pastas `scene/` das features                              | Cliente. A cena usa `ssr: false` | WebGL só existe no navegador. Evita divergência de hidratação |
+| `proxy.ts`                                                                         | Servidor                         | Só define cabeçalhos                                          |
 
 Todas as páginas são renderizadas por requisição, porque o nonce da CSP muda a cada resposta
 ([ADR-0003](adr/0003-csp-com-nonce.md)).
@@ -76,8 +80,8 @@ painel (controles) ── unknown ──► ação da store ── Zod ──►
 
 ## Geometry Core
 
-`packages/geometry` é a única fonte das medidas. Não conhece React, Three.js, navegador nem Node, e `apps/web` ainda não
-o usa. O uso e as convenções estão no [README do pacote](../packages/geometry/README.md), e as decisões, nas ADRs
+`packages/geometry` é a única fonte das medidas. Não conhece React, Three.js, navegador nem Node. É usado por
+`packages/renderer` e por `apps/web`. O uso e as convenções estão no [README do pacote](../packages/geometry/README.md), e as decisões, nas ADRs
 [0004](adr/0004-coordenadas-unidade-e-precisao.md), [0005](adr/0005-paredes-juncoes-e-ambientes.md) e
 [0006](adr/0006-schema-rascunho-e-cotas.md).
 
@@ -112,6 +116,24 @@ Um rascunho só vira projeto por `validateProject`. A análise e a validação p
 - **Barreiras automáticas**: o lint tem uma lista de permissão de imports, impõe a ordem das camadas e reprova ciclos.
   O `tsconfig` não inclui tipos do navegador nem do Node. Um teste comprova que cada barreira funciona.
 
+## Renderer
+
+`packages/renderer` transforma um projeto em dados de cena por funções puras, testadas sem navegador nem GPU
+([ADR-0007](adr/0007-renderer-separado-do-desenho.md)). Quem desenha é `apps/web/features/house-viewer`.
+
+```text
+unknown ──► openProject ──► ready ──► dados de cena ──► componentes da cena
+                  └─► demais situações ──► texto na página, sem baixar o código 3D
+```
+
+- **Entrada única**: `openProject` sempre valida pelo Geometry Core. Só `ready` pode ser desenhado.
+- **Transformação única**: `/coordinates` subtrai o centro dos limites, em mm, e converte para metros e para os eixos do Three.js
+  ([ADR-0004](adr/0004-coordenadas-unidade-e-precisao.md)). `toProject` é a volta.
+- **Dependência num só sentido**: `apps/web → renderer → geometry`. O lint do pacote só aceita `@repo/geometry/*`, `three` e módulos
+  próprios, e o do Geometry Core recusa o renderer. Se faltar uma medida, ela é pedida ao Geometry Core.
+- **Estado atual**: `/visualizacao` mostra só o piso de um ambiente retangular, com luz e câmera fixas. A triangulação desse piso, na
+  feature, é provisória até a etapa 003.4.
+
 ## Fluxo de imports
 
 Os imports seguem uma única direção:
@@ -127,7 +149,7 @@ Para evitar ciclos:
 - Não há arquivos `index.ts` que reexportam módulos. Importe do arquivo que define o símbolo.
 - `packages/*` nunca importa de `apps/*`.
 
-Em `packages/geometry`, o lint verifica tudo isso, inclusive ciclos. Em `apps/web`, continua sendo uma convenção
+Em `packages/geometry` e `packages/renderer`, o lint verifica tudo isso, inclusive ciclos. Em `apps/web`, continua sendo uma convenção
 conferida na revisão.
 
 ## Convenções de código

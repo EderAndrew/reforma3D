@@ -1,7 +1,7 @@
 # Segurança
 
-Estado da segurança do Reforma3D: a fundação ([SPEC-001](specs/001-project-foundation/spec.md)) e o
-Geometry Core ([SPEC-002](specs/002-geometry-core/spec.md)). Códigos `SEC` sem indicação são da SPEC-001. Este documento descreve os controles que existem
+Estado da segurança do Reforma3D: a fundação ([SPEC-001](specs/001-project-foundation/spec.md)), o
+Geometry Core ([SPEC-002](specs/002-geometry-core/spec.md)) e o começo do renderer ([SPEC-003](specs/003-procedural-3d-rendering/spec.md)). Códigos `SEC` sem indicação são da SPEC-001. Este documento descreve os controles que existem
 hoje e os riscos conhecidos. Ele **não declara conformidade** com OWASP, LGPD ou qualquer outra norma.
 
 ## Como reportar uma vulnerabilidade
@@ -15,7 +15,7 @@ conceito sem dados de terceiros.
 
 ## Superfície de ataque atual
 
-- Uma aplicação Next.js com a página de diagnóstico (`/`), a página 404 e as páginas de erro.
+- Uma aplicação Next.js com a página de diagnóstico (`/`), a de visualização (`/visualizacao`), a página 404 e as páginas de erro.
 - Assets estáticos servidos pela própria origem (JavaScript, CSS, fonte Inter, ícone).
 - A cadeia de suprimentos: dependências npm, ferramentas de build e ações da CI.
 
@@ -25,15 +25,16 @@ aplicação não coleta dados pessoais, não usa cookies nem analytics e não fa
 
 ## Fronteiras de confiança
 
-| Fronteira                       | O que a atravessa                           | Tratamento                                                                         |
-| ------------------------------- | ------------------------------------------- | ---------------------------------------------------------------------------------- |
-| Navegador → servidor Next.js    | URL e cabeçalhos da requisição              | Nenhum valor é usado em lógica. `proxy.ts` sobrescreve `x-nonce` e a CSP           |
-| Controles da página → store     | Cor, visibilidade e interação               | Tratados como `unknown` e validados com Zod antes de alterar o estado              |
-| Chamador → `@repo/geometry`     | Projetos e rascunhos, em JSON ou objeto     | `unknown` até passar por barreiras de tamanho, schema estrito e regras             |
-| Chamador → primitivas do pacote | Pontos, segmentos e polígonos               | Números finitos, limites de coordenada e de vértices conferidos antes dos cálculos |
-| Registro npm → máquina de build | Código de dependências                      | Lockfile com integridade, versões exatas, auditoria e conferência de licenças      |
-| Pull request → CI               | Código de terceiros, inclusive de forks     | Evento `pull_request`, token somente leitura e nenhum segredo no workflow          |
-| Ambiente → build                | Variáveis de ambiente (nenhuma em uso hoje) | Declaração obrigatória no `turbo.json`. Prefixo público documentado                |
+| Fronteira                       | O que a atravessa                           | Tratamento                                                                                |
+| ------------------------------- | ------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| Navegador → servidor Next.js    | URL e cabeçalhos da requisição              | Nenhum valor é usado em lógica. `proxy.ts` sobrescreve `x-nonce` e a CSP                  |
+| Controles da página → store     | Cor, visibilidade e interação               | Tratados como `unknown` e validados com Zod antes de alterar o estado                     |
+| Chamador → `@repo/geometry`     | Projetos e rascunhos, em JSON ou objeto     | `unknown` até passar por barreiras de tamanho, schema estrito e regras                    |
+| Projeto → `@repo/renderer`      | Projeto a desenhar                          | `openProject` recebe `unknown` e sempre valida pelo Geometry Core. Só `ready` é desenhado |
+| Chamador → primitivas do pacote | Pontos, segmentos e polígonos               | Números finitos, limites de coordenada e de vértices conferidos antes dos cálculos        |
+| Registro npm → máquina de build | Código de dependências                      | Lockfile com integridade, versões exatas, auditoria e conferência de licenças             |
+| Pull request → CI               | Código de terceiros, inclusive de forks     | Evento `pull_request`, token somente leitura e nenhum segredo no workflow                 |
+| Ambiente → build                | Variáveis de ambiente (nenhuma em uso hoje) | Declaração obrigatória no `turbo.json`. Prefixo público documentado                       |
 
 ## Controles implementados
 
@@ -61,7 +62,7 @@ aplicação não coleta dados pessoais, não usa cookies nem analytics e não fa
 
 Plantas são informação privada, e dados malformados podem travar a página ou gerar medidas erradas. A análise de ameaças
 completa está na [R-14](specs/002-geometry-core/research.md#r-14--análise-de-ameaças-sec-009). O pacote já valida,
-grava e lê projetos e rascunhos em JSON, mas nenhuma parte do produto o usa.
+grava e lê projetos e rascunhos em JSON. A página de visualização o usa, por enquanto só com uma planta fictícia fixa.
 
 **Já existem** (códigos da SPEC-002):
 
@@ -101,6 +102,22 @@ exceção nova. Os limites são de segurança e **não** representam capacidade 
 - **Chave repetida no JSON**: `JSON.parse` mantém a última, sem aviso.
 - **`Proxy` em memória**: não há como reconhecê-lo, e ele executa código de quem o criou. Dados lidos de texto nunca têm um.
 - **Privacidade nos erros**: nomes e identificadores da planta podem aparecer, em até 64 caracteres. Quem os exibir ou registrar responde por isso.
+
+## Renderer
+
+A análise de ameaças está na [R-14](specs/003-procedural-3d-rendering/research.md#r-14--análise-de-ameaças-sec-009) da SPEC-003. A cena roda sob a mesma CSP, sem exceção nova.
+
+**Já existem** (códigos da SPEC-003):
+
+| Controle                                                                                   | Requisito        | Onde                                      |
+| ------------------------------------------------------------------------------------------ | ---------------- | ----------------------------------------- |
+| Todo projeto é validado de novo. O tipo e a marca dos dados não são prova                  | SEC-001          | `packages/renderer/src/open-project.ts`   |
+| Montador de malhas confere até 100.000 triângulos antes de alocar                          | SEC-002          | `packages/renderer/src/mesh/part-mesh.ts` |
+| Número não finito ou triângulo sem área faz a geração falhar inteira, sem malha parcial    | SEC-004          | `packages/renderer/src/mesh/part-mesh.ts` |
+| Sem rede, console, relógio, aleatoriedade ou APIs do navegador e do Node, por lint e tipos | SEC-007, SEC-008 | `packages/config/eslint/renderer.js`      |
+| CSP sem exceção, zero origem externa e zero erro no console com a cena ativa               | SEC-006, SEC-007 | `apps/web/e2e/visualization.spec.ts`      |
+
+O montador de malhas ainda não é usado pela página: o piso provisório tem dois triângulos fixos. Ele entra com as paredes e os pisos, nas etapas 003.3 e 003.4.
 
 ## Integração contínua
 
