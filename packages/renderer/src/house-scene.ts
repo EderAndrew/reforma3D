@@ -47,6 +47,10 @@ export function buildHouseScene(
   if (bounds === null && project.walls.length > 0)
     return { ok: false, reason: "generation-failed" };
   const origin = sceneOriginOf(bounds);
+  const box = boundsOf(bounds, origin, project.rooms.length > 0);
+  // Não passam pelas malhas, mas posicionam a câmera (SEC-004).
+  if (![...box.min, ...box.max].every(Number.isFinite))
+    return { ok: false, reason: "generation-failed" };
 
   const floors = buildFloorMesh(analysis, origin, MAX_SCENE_TRIANGLES);
   if (!floors.ok) return floors;
@@ -61,7 +65,7 @@ export function buildHouseScene(
     ok: true,
     scene: {
       origin,
-      bounds: boundsOf(bounds, origin, project.rooms.length > 0),
+      bounds: box,
       walls: walls.walls,
       floors: floors.mesh,
       thresholds: thresholds.mesh,
