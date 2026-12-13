@@ -18,17 +18,19 @@
 
 ## `Edit`
 
-| `type`            | Campos                                        | Confere a intenção                                                                                                                              |
-| ----------------- | --------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| `wall-size`       | `wallId`, `height` ou `thickness`, em mm      | Só esse campo muda                                                                                                                              |
-| `opening-size`    | `openingId`, `width`, `height` ou `elevation` | Só esse campo muda. A posição não muda. Alargar diante de um limite virtual pode alcançar o ambiente vizinho: é aceito e informado em `effects` |
-| `opening-gap`     | `openingId`, `gapMm`                          | Só a posição muda. Ligações iguais (P-26)                                                                                                       |
-| `move-wall`       | `wallId`, `side`, `distanceMm`                | G1. Só o que está em `changed`. Ligações iguais                                                                                                 |
-| `room-name`       | `roomId`, `name`                              | Só o nome. Ao menos um caractere que não seja espaço                                                                                            |
-| `dimension-value` | `dimensionId`, `valueMm`                      | Só essa cota, com origem `user` e não confirmada                                                                                                |
-| `confirm`         | `items`: referência e o **valor mostrado**    | Aceita também cotas. Só `status`. Recusa tudo se um valor diferir, não existir ou já estiver confirmado                                         |
-| `wall-color`      | `targets`: trechos, e `color` ou `null`       | Só a aparência. `null` restaura o padrão. Vários trechos são um passo                                                                           |
-| `floor-color`     | `roomId`, `color` ou `null`                   | Só a aparência                                                                                                                                  |
+| `type`             | Campos                                        | Confere a intenção                                                                                                                              |
+| ------------------ | --------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `wall-size`        | `wallId`, `height` ou `thickness`, em mm      | Só esse campo muda                                                                                                                              |
+| `all-walls-height` | `heightMm`                                    | Só a altura das paredes que diferem. As iguais mantêm origem e confirmação. Um passo                                                            |
+| `opening-size`     | `openingId`, `width`, `height` ou `elevation` | Só esse campo muda. A posição não muda. Alargar diante de um limite virtual pode alcançar o ambiente vizinho: é aceito e informado em `effects` |
+| `opening-gap`      | `openingId`, `gapMm`                          | Só a posição muda. Ligações iguais (P-26)                                                                                                       |
+| `move-wall`        | `wallId`, `side`, `distanceMm`                | G1. Só o que está em `changed`. Ligações iguais                                                                                                 |
+| `room-name`        | `roomId`, `name`                              | Só o nome. Ao menos um caractere que não seja espaço                                                                                            |
+| `project-name`     | `name`                                        | Só o nome do projeto, com as regras do `room-name`                                                                                              |
+| `dimension-value`  | `dimensionId`, `valueMm`                      | Só essa cota, com origem `user` e não confirmada                                                                                                |
+| `confirm`          | `items`: referência e o **valor mostrado**    | Aceita também cotas. Só `status`. Recusa tudo se um valor diferir, não existir ou já estiver confirmado                                         |
+| `wall-color`       | `targets`: trechos, e `color` ou `null`       | Só a aparência. `null` restaura o padrão. Vários trechos são um passo                                                                           |
+| `floor-color`      | `roomId`, `color` ou `null`                   | Só a aparência                                                                                                                                  |
 
 ## `proposeEdit(house, edit): EditResult`
 
@@ -42,6 +44,8 @@ edit ─► faixa e forma ─► candidato ─► validateProject ─► analyze
 - **Sem efeito**: um valor igual devolve `{ ok: true, unchanged: true }`, e nada entra no histórico.
 - `effects`: `kind` (`geometry`, `data` ou `appearance`), ambientes com área diferente, aberturas recalculadas, medidas que perderam a confirmação e cotas que passaram a divergir.
 - `rejection`: `reason`, elemento em conflito, limite quando houver, e `issues` completas do Geometry Core para diagnóstico.
+
+`proposeEdit` não tem efeito: a prévia do deslocamento é a mesma chamada, sem registrar o resultado. As distâncias antes e depois vêm de `clearancesOf`, sobre a casa atual e a proposta.
 
 A aplicação ainda gera a cena quando `kind` é `geometry`, e só então registra o passo (FR-085).
 

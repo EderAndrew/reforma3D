@@ -69,6 +69,7 @@ interface Clearance {
 
 - Um item por lado e ambiente. Ambientes ligados por limite virtual são um só espaço, e o item diz o ambiente da face.
 - Escolhe a face vista pelo maior trecho e, em empate, a mais próxima e a de menor identificador. Pedaços do mesmo lado no mesmo ambiente são somados.
+- Serve à lista de revisão e à prévia do deslocamento, chamada com o projeto atual e com o proposto. Quem compara casa os itens por lado e ambiente e, se a parede oposta mudar, mostra as duas.
 - É medida derivada. Não é cota, não confirma nada e não serve para encaixe de móveis.
 
 ## G4 — `pendingPositionsOf(project: Project, wallId: string): readonly PendingPosition[]`

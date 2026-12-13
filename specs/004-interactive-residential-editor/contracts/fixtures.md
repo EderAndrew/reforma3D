@@ -105,7 +105,7 @@ Cada um também é entregue direto ao Geometry Core, sem as regras, e **precisa*
 | `laundry-passage` | `bedroom-north` | 0,40      | `bath-window`    | `bedroom-north` | 0,90      |
 | `kitchen-window`  | `north`         | 0,40      |                  |                 |           |
 
-## E9 — Confirmar posição (SC-024)
+## E9 — Confirmar posição, na tela "Revisar posição" (SC-024)
 
 **Uma parede**: depois do E1, a lista de `middle`:
 
@@ -125,6 +125,26 @@ Nenhuma outra parede tem outra ponta pendente, e por isso não há aviso adicion
 fim dessa parede também está pendente. Confirmar todos os itens de `middle` deixa pendentes o fim de `bedroom-north` e o início de `bath-west`.
 
 **Desatualizada**: montar a lista, desfazer o segundo deslocamento e confirmar a lista antiga. Recusa tudo, porque o início de `bedroom-north` mudou.
+
+## E12 — Altura em todas as paredes, Fixture F
+
+| Partida                          | Pedido | Mudam  | Esperado                                                                                                         |
+| -------------------------------- | ------ | ------ | ---------------------------------------------------------------------------------------------------------------- |
+| Todas com 2,70                   | 3,00   | 8 de 8 | Áreas úteis iguais. Trecho do quarto em `middle`: 3,50 × 3,00 = 10,50 m² brutos. As oito alturas não confirmadas |
+| `middle` com 3,00 **confirmada** | 3,00   | 7 de 8 | Intervalo de 2,70 a 3,00. `middle` continua confirmada                                                           |
+| Todas com 2,70                   | 2,70   | 0      | Ação indisponível e nenhum passo                                                                                 |
+| Todas com 2,70                   | 2,00   | 0      | Recusada inteira. As nove aberturas chegam a 2,10. Cita três e mais seis                                         |
+
+## E13 — Prévia do deslocamento
+
+Distâncias livres da parede deslocada, antes e depois, sem nenhuma mudança no projeto:
+
+| Deslocamento                          | Antes → depois                                                                    |
+| ------------------------------------- | --------------------------------------------------------------------------------- |
+| E1: `middle`, 0,10 para o quarto      | Quarto 4,00 → 3,90. Lavanderia 1,90 → 1,80. Sala 5,90 → 6,00. Cozinha 5,90 → 6,00 |
+| E2: `south`, 0,20 para fora           | Quarto 3,50 → 3,70. Sala, até `north`: 6,10 → 6,30                                |
+| E3: `bath-west`, 0,10 para o banheiro | Banheiro 2,00 → 1,90. Lavanderia 1,90 → 2,00                                      |
+| Os quatro de E4                       | A mesma recusa de aplicar, e nenhuma distância                                    |
 
 ## E10 — Cores
 

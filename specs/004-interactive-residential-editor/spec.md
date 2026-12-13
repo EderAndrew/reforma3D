@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-13
 
-**Status**: Draft. Pontos de produto P-01 a P-28 decididos em 2026-12-13. Clarificação encerrada formalmente pelo responsável em 2026-12-13. Plano aprovado em 2026-12-13
+**Status**: Draft. Pontos de produto P-01 a P-39 decididos em 2026-12-13. Clarificação encerrada formalmente pelo responsável em 2026-12-13. Plano aprovado em 2026-12-13
 
 **Input**: User description: "SPEC-004 — Interactive Residential Editor: transformar a visualização residencial 3D existente em um editor interativo, em que a pessoa seleciona, inspeciona, modifica e personaliza elementos da residência de maneira simples, segura, determinística e dimensionalmente consistente." (descrição completa, seções 1–23, fornecida via `/speckit-specify`)
 
@@ -79,6 +79,24 @@
 - Q: O que acontece com um dado danificado se a pessoa continuar? → A: A gravação fica desligada, e o dado, intacto (EC-73).
 - Q: E com vários campos digitados? → A: Cada um mantém o seu valor (EC-13).
 
+### Session 2026-12-13 (revisão do entendimento, três rodadas)
+
+- Q: Uma edição corrige a casa ou planeja uma mudança? → A: O editor guarda **um só estado**. Não compara a situação atual com a proposta, e diz isso. Aplicar uma hipótese não a revisa, e é
+  possível explorar e salvar com medidas pendentes. Comparação e orçamento diferencial ficam para outra spec.
+- Q: Para quem é esta versão? → A: É fundação e demonstração. A Fixture F aparece como "Casa de exemplo", sempre visível, e a tela fala em "este projeto". Abrir um arquivo é reabrir um projeto do
+  editor, e não ler uma planta. Gravação, arquivos e análise de ameaças continuam.
+- Q: Há aviso ao mover paredes? → A: Sim, fixo, acessível e sem bloquear: "O editor não verifica se a parede pode ser movida na obra. Consulte um profissional habilitado."
+- Q: A pessoa vê o resultado antes de mover? → A: Sim, em texto, com as distâncias livres antes e depois, pelas mesmas regras de aplicar e sem efeito no projeto. O cálculo ocorre 500 ms depois da última
+  tecla ou ao sair do campo, uma vez por combinação. Se o último passou de 100 ms, só ao sair do campo ou ao aplicar.
+- Q: E mudar a altura da casa toda? → A: Ação separada, "Aplicar esta altura a todas as paredes", sem janela, tudo ou nada, em um passo.
+- Q: Como a tela chama "confirmar"? → A: "Marcar como revisada", "Revisar posição" e "Medidas do modelo revisadas", sem "por você". Os dados continuam com `confirmed`. Revisar não substitui medir no local.
+- Q: E a cota que diverge por uma hipótese? → A: Aviso neutro, que cobre mudança em teste e medida a corrigir. Revisar não o apaga.
+- Q: Como reconhecer um projeto? → A: O nome do projeto é editável. Ao trocar, a tela identifica "Projeto atual" e "Projeto do arquivo" e mostra o nome do arquivo.
+- Q: Como mostrar a origem de uma medida? → A: "Informada no projeto", "Recalculada pelo editor", "Lida da planta" e "Estimada". "Restaurar a casa original" vira "Voltar ao exemplo original".
+- Q: Qual o nome do arquivo exportado? → A: `casa-reforma3d-AAAA-MM-DD-HHmm.json`, em horário local, sem dado do projeto e sem garantia de ser único no mesmo minuto.
+- Q: Quando ouvir alguém de fora? → A: Em 15 minutos, depois do PR 2, com quatro critérios. Sem participante, fica pendente, sem bloquear e sem declarar sucesso. O SC-014 continua à parte.
+- Q: Como entregar? → A: Nos PRs já aprovados, com revisão de tamanho também no PR 2.
+
 ## Contexto e Valor
 
 | Pergunta da Constitution           | Resposta                                                                                                                                                        |
@@ -93,26 +111,29 @@
 
 Continuam valendo os termos da [SPEC-002](../002-geometry-core/spec.md#vocabulário) e da [SPEC-003](../003-procedural-3d-rendering/spec.md#vocabulário). Aqui se acrescentam:
 
-| Termo                | Significado                                                                                                                                          |
-| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Elemento             | O que pode ser selecionado: parede, lado de parede no trecho voltado para um ambiente ou para fora, ambiente (com o piso), porta, janela ou passagem |
-| Face                 | Um dos dois lados de uma parede. Um lado pode dar para vários ambientes                                                                              |
-| Trecho de face       | A parte de uma face voltada para um só ambiente ou para o exterior                                                                                   |
-| Alteração            | Mudança no projeto pedida pela pessoa. Está **pendente** enquanto é digitada, e depois é **confirmada** ou **rejeitada**                             |
-| Estado candidato     | Cópia do projeto com a alteração aplicada, ainda não aceita                                                                                          |
-| Alteração confirmada | Aceita pela validação completa. Substitui o projeto atual e entra no histórico. **Não** quer dizer que a medida foi confirmada                       |
-| Medida confirmada    | Medida que a pessoa declarou ter revisado (SPEC-002). É outra coisa, e a interface não pode confundir as duas                                        |
-| Cota                 | Distância informada entre duas faces do mesmo ambiente. Serve para conferir o desenho e nunca o altera (SPEC-002)                                    |
-| Distância livre      | Distância entre as faces de duas paredes, como uma trena mediria. Descreve a posição de uma parede                                                   |
-| Posição pendente     | Ponta de parede ou de limite virtual, ou posição de abertura, ainda não confirmada                                                                   |
-| Ponta compartilhada  | Ponta de parede em um encontro com outra parede. A posição dela depende das duas                                                                     |
-| Operação simples     | Muda uma propriedade de um elemento sem mover a ponta de nenhuma parede: altura, espessura, medidas e posição de uma abertura, nome e cor            |
-| Operação de planta   | Move pontas de paredes, e com isso ambientes, encontros, limites virtuais e aberturas                                                                |
-| Mudança de topologia | Cria, remove, une ou divide paredes, ambientes ou aberturas, ou muda que paredes limitam um ambiente                                                 |
-| Aparência            | Cores escolhidas pela pessoa. Faz parte do projeto, separada da geometria                                                                            |
-| Intenção             | O que uma operação declara que muda. Um resultado válido que mude outra coisa não corresponde à intenção e é rejeitado                               |
-| Parede ligada        | Parede com uma ponta apoiada na parede que se desloca                                                                                                |
-| Histórico            | Sequência de alterações confirmadas que podem ser desfeitas e refeitas                                                                               |
+| Termo                  | Significado                                                                                                                                                                          |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Elemento               | O que pode ser selecionado: parede, lado de parede no trecho voltado para um ambiente ou para fora, ambiente (com o piso), porta, janela ou passagem                                 |
+| Face                   | Um dos dois lados de uma parede. Um lado pode dar para vários ambientes                                                                                                              |
+| Trecho de face         | A parte de uma face voltada para um só ambiente ou para o exterior                                                                                                                   |
+| Alteração              | Mudança no projeto pedida pela pessoa. Está **pendente** enquanto é digitada, e depois é **confirmada** ou **rejeitada**                                                             |
+| Estado candidato       | Cópia do projeto com a alteração aplicada, ainda não aceita                                                                                                                          |
+| Alteração confirmada   | Aceita pela validação completa. Substitui o projeto atual e entra no histórico. **Não** quer dizer que a medida foi confirmada                                                       |
+| Medida confirmada      | Medida cujo valor atual alguém declarou ter revisado (SPEC-002, `confirmed`). **Na tela, chama-se "revisada"**. Não quer dizer que foi medida no local, nem que combina com as cotas |
+| Revisar                | Na tela, o ato de confirmar uma medida: registra a revisão do valor atual, sem mudá-lo                                                                                               |
+| Prévia do deslocamento | Texto com as distâncias livres antes e depois, calculado sem mudar o projeto                                                                                                         |
+| Casa de exemplo        | A Fixture F e tudo o que se edita a partir dela nesta versão                                                                                                                         |
+| Cota                   | Distância informada entre duas faces do mesmo ambiente. Serve para conferir o desenho e nunca o altera (SPEC-002)                                                                    |
+| Distância livre        | Distância entre as faces de duas paredes, como uma trena mediria. Descreve a posição de uma parede                                                                                   |
+| Posição pendente       | Ponta de parede ou de limite virtual, ou posição de abertura, ainda não confirmada                                                                                                   |
+| Ponta compartilhada    | Ponta de parede em um encontro com outra parede. A posição dela depende das duas                                                                                                     |
+| Operação simples       | Muda uma propriedade de um elemento sem mover a ponta de nenhuma parede: altura, espessura, medidas e posição de uma abertura, nome e cor                                            |
+| Operação de planta     | Move pontas de paredes, e com isso ambientes, encontros, limites virtuais e aberturas                                                                                                |
+| Mudança de topologia   | Cria, remove, une ou divide paredes, ambientes ou aberturas, ou muda que paredes limitam um ambiente                                                                                 |
+| Aparência              | Cores escolhidas pela pessoa. Faz parte do projeto, separada da geometria                                                                                                            |
+| Intenção               | O que uma operação declara que muda. Um resultado válido que mude outra coisa não corresponde à intenção e é rejeitado                                                               |
+| Parede ligada          | Parede com uma ponta apoiada na parede que se desloca                                                                                                                                |
+| Histórico              | Sequência de alterações confirmadas que podem ser desfeitas e refeitas                                                                                                               |
 
 ## User Scenarios & Testing _(mandatory)_
 
@@ -193,6 +214,9 @@ Como usuário, quero mudar uma medida e ver a casa atualizada, para testar uma i
    silêncio.
 9. **Given** uma cota confirmada de 4,00 m e 3,90 m no desenho, **When** a pessoa muda a cota para 4,05 m, **Then** nenhuma parede se move, a cota passa a não confirmada, e o
    aviso principal continua a dizer que ela difere do desenho, agora em 0,15 m.
+10. **Given** oito paredes de 2,70 m, **When** a pessoa digita 3,00 m na altura de uma delas e escolhe "Aplicar esta altura a todas as paredes", **Then** lê antes quantas mudam, as oito
+    mudam em um só passo, e só as alturas mudadas deixam de ser revisadas.
+11. **Given** a mesma altura digitada, **When** a pessoa tecla `Enter` no campo, **Then** só a parede selecionada muda.
 
 ---
 
@@ -275,6 +299,8 @@ Como usuário, quero mudar a posição e o tamanho de uma abertura e o nome de u
 4. **Given** um ambiente, **When** a pessoa o renomeia, **Then** o novo nome aparece na cena, na lista e nos avisos, e é o mesmo ambiente, com cores e
    medidas preservadas.
 5. **Given** um nome vazio, só com espaços ou longo demais, **When** a pessoa aplica, **Then** é recusado com o motivo.
+6. **Given** o projeto aberto, **When** a pessoa muda o nome dele, **Then** o novo nome aparece na barra, na gravação e no arquivo, em um passo que pode ser desfeito, e o rótulo "Casa de
+   exemplo" continua.
 
 ---
 
@@ -301,13 +327,17 @@ e aviso de cota.
 6. **Given** uma divisória parcial, uma parede diagonal ou uma parede com vizinha fora das regras, **When** a pessoa a seleciona, **Then** o painel diz que ela
    não pode ser deslocada e por quê, sem oferecer o campo.
 7. **Given** um deslocamento confirmado, **When** a pessoa desfaz, **Then** paredes, limites virtuais, aberturas, cotas e confirmações voltam juntos.
-8. **Given** a parede deslocada, **When** a pessoa abre "Confirmar posição", **Then** vê cada medida pendente com valor atual e origem, em distâncias livres, ajusta
+8. **Given** a parede deslocada, **When** a pessoa abre "Revisar posição", **Then** vê cada medida pendente com valor atual e origem, em distâncias livres, ajusta
    a seleção e confirma as que revisou em uma só ação. O que não marcou continua pendente.
-9. **Given** só a parede central deslocada, sem outra ponta pendente nas paredes que ela encontra, **When** a pessoa abre "Confirmar posição", **Then** toda ponta compartilhada
+9. **Given** só a parede central deslocada, sem outra ponta pendente nas paredes que ela encontra, **When** a pessoa abre "Revisar posição", **Then** toda ponta compartilhada
    aparece desmarcada, com as distâncias às duas paredes, e só é confirmada se a pessoa a marcar.
-10. **Given** a parede central deslocada e, depois, a parede acima do quarto, **When** a pessoa recarrega a página e abre "Confirmar posição" da central, **Then** a ponta comum às
+10. **Given** a parede central deslocada e, depois, a parede acima do quarto, **When** a pessoa recarrega a página e abre "Revisar posição" da central, **Then** a ponta comum às
     duas também aparece desmarcada, com as duas distâncias e o aviso de que a outra parede tem outra ponta pendente.
 11. **Given** uma confirmação de posição, **When** a pessoa a desfaz, **Then** as medidas voltam a pendentes, e a parede continua onde está.
+12. **Given** a parede central selecionada, **When** a pessoa digita 0,10 m, escolhe o lado do quarto e para de digitar, **Then** lê "Quarto: 4,00 → 3,90 m" e as demais distâncias, e projeto,
+    cena, histórico e gravação não mudam.
+13. **Given** uma prévia à vista, **When** a pessoa muda o valor ou o lado, **Then** ela some na hora. Se o novo deslocamento não for possível, aparece o motivo.
+14. **Given** o campo de mover parede, **When** ele aparece, **Then** o aviso de consultar um profissional habilitado está ao lado dele e é lido por leitor de tela, sem impedir a ação.
 
 ---
 
@@ -318,7 +348,7 @@ Como usuário, quero fechar o navegador e encontrar minhas mudanças depois, par
 **Why this priority**: evita perda de trabalho, que a Constitution manda prevenir. Exportar é a única cópia que não depende do navegador.
 
 **Independent Test**: editar, fechar, reabrir e comparar geometria, nomes e cores. Depois, danificar o dado gravado e reabrir. Exportar,
-restaurar a casa original e importar o arquivo.
+voltar ao exemplo original e importar o arquivo.
 
 **Acceptance Scenarios**:
 
@@ -337,6 +367,8 @@ restaurar a casa original e importar o arquivo.
 9. **Given** a página recarregada, **When** a pessoa olha desfazer e refazer, **Then** estão indisponíveis, e a casa é a última salva.
 10. **Given** uma importação ou restauração confirmada, **When** a gravação falha, **Then** a casa, o histórico e a gravação anteriores continuam, e a pessoa só segue com a nova
     casa sem salvar depois de uma segunda confirmação explícita.
+11. **Given** um arquivo cujo projeto tem o mesmo nome do atual, **When** a pessoa o abre, **Then** distingue "Projeto atual" de "Projeto do arquivo", lê o nome do arquivo e é avisada da
+    substituição do mesmo jeito.
 
 ---
 
@@ -374,21 +406,21 @@ Como desenvolvedor, quero um contrato de edição independente da interface, par
 
 **Seleção**
 
-| #     | Situação                                                                                                   | Comportamento esperado                                                                                                                                                                                                                                    |
-| ----- | ---------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| EC-01 | Vários elementos sob o ponteiro                                                                            | Vale o visível mais próximo                                                                                                                                                                                                                               |
-| EC-02 | Clique no vidro ou na moldura                                                                              | Seleciona a janela ou a porta, e não o que está atrás                                                                                                                                                                                                     |
-| EC-03 | Passagem, que não tem moldura                                                                              | Selecionável pelas superfícies do vão, pela soleira e pela lista                                                                                                                                                                                          |
-| EC-04 | Clique no topo de uma parede ou na marca de uma parede oculta                                              | Seleciona a parede inteira                                                                                                                                                                                                                                |
-| EC-05 | Parede oculta escolhida na lista                                                                           | Selecionada. A marca no chão é destacada, e o painel diz que ela está oculta e como mostrá-la                                                                                                                                                             |
-| EC-06 | Parede selecionada que some ao girar a câmera                                                              | Continua selecionada, como no EC-05                                                                                                                                                                                                                       |
-| EC-07 | Elemento fora do ambiente atual, na visão interna                                                          | Selecionável pela lista. A câmera não muda sozinha, e o painel diz que ele pode não estar à vista                                                                                                                                                         |
-| EC-08 | Clique fora da casa                                                                                        | Cancela a seleção                                                                                                                                                                                                                                         |
-| EC-09 | Divisória parcial, com os dois lados no mesmo ambiente                                                     | Os dois lados são distinguíveis na lista e na cena, apesar do mesmo ambiente                                                                                                                                                                              |
-| EC-10 | Parede com lado voltado para espaço fechado sem ambiente declarado                                         | O lado é descrito assim, sem inventar nome, e mantém a cor padrão                                                                                                                                                                                         |
-| EC-11 | Elementos com a mesma descrição, como duas janelas do mesmo quarto                                         | Diferenciados em texto, sempre na mesma ordem                                                                                                                                                                                                             |
-| EC-12 | Ambientes com o mesmo nome                                                                                 | Aceito. São diferenciados na lista                                                                                                                                                                                                                        |
-| EC-13 | Ação que perderia valores pendentes: trocar ou cancelar a seleção, exportar, importar, restaurar ou apagar | A pessoa escolhe aplicar, descartar ou continuar editando. Passar de um campo a outro do mesmo painel e mover a câmera não perguntam nada, e cada campo mantém o seu valor. Com mais de um, "Aplicar" segue a ordem do painel e para no primeiro recusado |
+| #     | Situação                                                                                                   | Comportamento esperado                                                                                                                                                                                                                                                                                                                                |
+| ----- | ---------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| EC-01 | Vários elementos sob o ponteiro                                                                            | Vale o visível mais próximo                                                                                                                                                                                                                                                                                                                           |
+| EC-02 | Clique no vidro ou na moldura                                                                              | Seleciona a janela ou a porta, e não o que está atrás                                                                                                                                                                                                                                                                                                 |
+| EC-03 | Passagem, que não tem moldura                                                                              | Selecionável pelas superfícies do vão, pela soleira e pela lista                                                                                                                                                                                                                                                                                      |
+| EC-04 | Clique no topo de uma parede ou na marca de uma parede oculta                                              | Seleciona a parede inteira                                                                                                                                                                                                                                                                                                                            |
+| EC-05 | Parede oculta escolhida na lista                                                                           | Selecionada. A marca no chão é destacada, e o painel diz que ela está oculta e como mostrá-la                                                                                                                                                                                                                                                         |
+| EC-06 | Parede selecionada que some ao girar a câmera                                                              | Continua selecionada, como no EC-05                                                                                                                                                                                                                                                                                                                   |
+| EC-07 | Elemento fora do ambiente atual, na visão interna                                                          | Selecionável pela lista. A câmera não muda sozinha, e o painel diz que ele pode não estar à vista                                                                                                                                                                                                                                                     |
+| EC-08 | Clique fora da casa                                                                                        | Cancela a seleção                                                                                                                                                                                                                                                                                                                                     |
+| EC-09 | Divisória parcial, com os dois lados no mesmo ambiente                                                     | Os dois lados são distinguíveis na lista e na cena, apesar do mesmo ambiente                                                                                                                                                                                                                                                                          |
+| EC-10 | Parede com lado voltado para espaço fechado sem ambiente declarado                                         | O lado é descrito assim, sem inventar nome, e mantém a cor padrão                                                                                                                                                                                                                                                                                     |
+| EC-11 | Elementos com a mesma descrição, como duas janelas do mesmo quarto                                         | Diferenciados em texto, sempre na mesma ordem                                                                                                                                                                                                                                                                                                         |
+| EC-12 | Ambientes com o mesmo nome                                                                                 | Aceito. São diferenciados na lista                                                                                                                                                                                                                                                                                                                    |
+| EC-13 | Ação que perderia valores pendentes: trocar ou cancelar a seleção, exportar, importar, restaurar ou apagar | A pessoa escolhe aplicar, descartar ou continuar editando. Vale também para o nome do projeto e para as cotas. Passar de um campo a outro que continue na tela e mover a câmera não perguntam nada, e cada campo mantém o seu valor. Com mais de um, "Aplicar" segue a ordem da tela, primeiro a barra e depois o painel, e para no primeiro recusado |
 
 **Valores digitados**
 
@@ -422,6 +454,13 @@ Como desenvolvedor, quero um contrato de edição independente da interface, par
 | EC-55 | Posição de uma porta mudada para outro trecho da mesma parede                                                     | Rejeitado se ela passar a ligar outros ambientes, mesmo com planta válida. Na Fixture F, a porta do quarto poderia ir parar entre cozinha e lavanderia                                                                           |
 | EC-56 | Parede externa deslocada                                                                                          | Aceito pelas mesmas regras. A casa muda de tamanho, e a câmera não salta                                                                                                                                                         |
 | EC-57 | Parede ligada que encolheria até sumir ou inverter o sentido                                                      | Rejeitado                                                                                                                                                                                                                        |
+| EC-74 | Altura para todas em que uma abertura não cabe                                                                    | Nenhuma parede muda. A recusa cita a parede e a abertura que impedem                                                                                                                                                             |
+| EC-75 | Altura para todas, com paredes de alturas diferentes                                                              | O resumo destaca o intervalo atual e que pode haver uma mureta. Não há janela de confirmação                                                                                                                                     |
+| EC-76 | Altura para todas igual à atual de todas                                                                          | Ação indisponível, com o motivo. Nenhum passo                                                                                                                                                                                    |
+| EC-77 | Prévia de um deslocamento recusado                                                                                | Mostra o mesmo motivo que aplicar mostraria. Nenhuma distância anterior fica à vista                                                                                                                                             |
+| EC-78 | Valor, lado, parede ou projeto muda com uma prévia à espera ou à vista                                            | Ela é cancelada ou apagada na hora. Um resultado de outra combinação nunca aparece                                                                                                                                               |
+| EC-79 | Projeto pesado, com o último cálculo acima de 100 ms                                                              | A prévia só ocorre ao sair do campo ou ao aplicar. O primeiro cálculo e a saída do campo ainda podem parar a página por um instante                                                                                              |
+| EC-80 | Aplicar com a prévia da mesma combinação pronta                                                                   | O resultado é aproveitado, e há uma só aplicação. Sair do campo nunca aplica                                                                                                                                                     |
 | EC-72 | Edição que deixa uma parede a menos de 300 mm da câmera da visão interna, com o ambiente ainda visível por dentro | A câmera vai ao novo ponto de observação do mesmo ambiente, e a pessoa é avisada. O modo e o ambiente não mudam. Com 300 mm ou mais, a câmera não se move                                                                        |
 
 **Medidas confirmadas**
@@ -439,6 +478,8 @@ Como desenvolvedor, quero um contrato de edição independente da interface, par
 | EC-68 | Distância livre que depende de uma espessura não confirmada                                | A lista diz isso. Confirmar a posição não confirma a espessura                                                                               |
 | EC-69 | Cota editada que passa a contradizer outra do mesmo trecho                                 | Aceita. As duas são mostradas, e a outra não muda                                                                                            |
 | EC-70 | Cotas divergentes confirmadas e não confirmadas ao mesmo tempo                             | Os dois avisos principais aparecem, cada um com o seu texto                                                                                  |
+| EC-81 | Cota que difere do desenho por uma mudança em teste                                        | Aviso neutro, com trecho, valores, diferença e se foi revisada. Revisar a cota não o apaga                                                   |
+| EC-82 | Casa de exemplo recém-aberta, com tudo revisado nos dados                                  | "Medidas do modelo revisadas", sem dizer por quem                                                                                            |
 
 **Aparência e histórico**
 
@@ -474,6 +515,8 @@ Como desenvolvedor, quero um contrato de edição independente da interface, par
 | EC-65 | Exportar quando a gravação local falhou                                   | Funciona, e é a saída sugerida no aviso de falha                                                                                                                                                                                            |
 | EC-71 | Casa nova validada, mas o navegador não consegue gravar                   | Por padrão, fica tudo como estava. Com a segunda confirmação, a casa nova abre sem salvar, o histórico é limpo, e o aviso de falha permanece. A casa anterior continua gravada até uma gravação posterior dar certo, e a pessoa é informada |
 | EC-73 | Dado gravado danificado, e a pessoa escolhe continuar sem salvar          | Nenhuma alteração é gravada, e o dado danificado fica intacto. Importar ou restaurar avisa, na confirmação, que ele será substituído. É diferente do EC-71, em que a próxima gravação substitui a casa anterior                             |
+| EC-83 | Dois arquivos exportados no mesmo minuto                                  | Podem ter o mesmo nome. Quem os separa é o navegador ou a pessoa                                                                                                                                                                            |
+| EC-84 | Nome de arquivo longo ou com marcação                                     | Aparece só como texto, cortado se preciso. Não é prova do conteúdo                                                                                                                                                                          |
 
 ## Requirements _(mandatory)_
 
@@ -500,6 +543,10 @@ Convenção: **DEVE** = obrigatório; **DEVERIA** = recomendação forte, com de
 - **FR-012**: A região "Verificação" DEVE sair do editor e ficar em endereço próprio, só para testes, sem gravar nada no navegador. (US-001)
 - **FR-013**: A página de diagnóstico DEVE continuar funcionando sem mudança.
 - **FR-014**: A identidade visual DEVE seguir a SPEC-003 e o [design system](../../docs/design-system.md). O protótipo do Figma é direção, e não requisito (C-6).
+- **FR-015**: O rótulo "Casa de exemplo" DEVE ficar sempre visível nesta versão, inclusive depois de editar, reabrir ou abrir um arquivo. Os textos DEVEM falar em "este projeto", e não na casa da
+  pessoa. (US-001, US-009)
+- **FR-016**: A interface DEVE dizer que há uma só versão do projeto, sem comparação entre a situação atual e a proposta. Nada DEVE impedir ou desencorajar explorar e salvar com medidas
+  pendentes. (US-003)
 
 **Seleção**
 
@@ -528,16 +575,16 @@ Convenção: **DEVE** = obrigatório; **DEVERIA** = recomendação forte, com de
 
 - **FR-040**: O painel DEVE mostrar, para o elemento selecionado: (US-002)
 
-| Elemento | Editáveis                                         | Só leitura                                                                                     |
-| -------- | ------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| Parede   | Altura, espessura. Deslocamento, quando suportado | Comprimento, ambientes de cada lado, aberturas, situação de confirmação                        |
-| Lado     | Cor, se der para um ambiente ou para fora         | Parede a que pertence, ambiente para onde dá, comprimento e área bruta, de aberturas e líquida |
-| Ambiente | Nome, cor do piso, cor de todas as paredes        | Área útil, perímetro com a parte de parede e a virtual, aberturas, situação de confirmação     |
-| Porta    | Largura, altura, posição                          | Tipo, parede, ambientes que liga, área do vão                                                  |
-| Janela   | Largura, altura, posição, distância do chão       | Tipo, parede, ambientes de cada lado, área do vão                                              |
-| Passagem | Largura, altura, posição                          | Tipo, parede, ambientes que liga, área do vão                                                  |
+| Elemento | Editáveis                                                                         | Só leitura                                                                                     |
+| -------- | --------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| Parede   | Altura, também para todas as paredes, e espessura. Deslocamento, quando suportado | Comprimento, ambientes de cada lado, aberturas, situação de confirmação                        |
+| Lado     | Cor, se der para um ambiente ou para fora                                         | Parede a que pertence, ambiente para onde dá, comprimento e área bruta, de aberturas e líquida |
+| Ambiente | Nome, cor do piso, cor de todas as paredes                                        | Área útil, perímetro com a parte de parede e a virtual, aberturas, situação de confirmação     |
+| Porta    | Largura, altura, posição                                                          | Tipo, parede, ambientes que liga, área do vão                                                  |
+| Janela   | Largura, altura, posição, distância do chão                                       | Tipo, parede, ambientes de cada lado, área do vão                                              |
+| Passagem | Largura, altura, posição                                                          | Tipo, parede, ambientes que liga, área do vão                                                  |
 
-Cada medida de entrada da tabela também DEVE mostrar origem e confirmação e oferecer a ação de confirmar. A parede oferece ainda "Confirmar posição" (FR-078).
+Cada medida de entrada da tabela também DEVE mostrar origem e confirmação e oferecer a ação de confirmar. A parede oferece ainda "Revisar posição" (FR-078).
 
 - **FR-041**: Campos editáveis e valores só de leitura DEVEM ser distinguíveis pela forma e pelo nome acessível, e não só pela cor. (US-002)
 - **FR-042**: Cada medida DEVE ter nome em linguagem comum e unidade visível. Áreas DEVEM usar m². Comprimentos DEVEM ser lidos e digitados em
@@ -584,10 +631,18 @@ Cada medida de entrada da tabela também DEVE mostrar origem e confirmação e o
 - **FR-088**: O deslocamento DEVE ser informado por distância e lado, com o lado em termos da casa, como "0,10 m para o lado do Quarto" ou "para fora". Antes de aplicar, a direção
   DEVE aparecer na cena e em texto, com os ambientes que mudam. Arrastar na cena e digitar a largura final do ambiente NÃO DEVEM ser oferecidos. (US-008)
 - **FR-089**: Se o limite de deslocamento de um lado for mostrado, DEVE vir do Geometry Core e ser exato: até ele é aceito, e além é recusado. Mostrá-lo é opcional (P-28). (US-008)
+- **FR-106**: Antes de aplicar um deslocamento, a interface DEVE mostrar em texto as distâncias livres da parede antes e depois, por ambiente, e os trechos ou a parede oposta quando houver dúvida. O
+  resultado DEVE ser o mesmo que aplicar daria, inclusive a recusa. Única exceção: a prévia não
+  gera a cena, e uma falha só dela (FR-085) aparece ao aplicar. (US-008, EC-77)
+- **FR-107**: A prévia DEVE ser calculada com valor e lado válidos, 500 ms depois da última tecla ou ao sair do campo, o que vier primeiro, e uma só vez por projeto, parede, lado e valor. Se o último cálculo de
+  deslocamento daquele projeto passou de 100 ms, DEVE ocorrer só ao sair do campo ou ao aplicar. NÃO DEVE mudar projeto, cena, histórico ou gravação. (US-008, EC-78 a EC-80)
+- **FR-108**: Junto a "Mover parede" DEVE haver o aviso fixo e não bloqueante "O editor não verifica se a parede pode ser movida na obra. Consulte um profissional habilitado." (US-008)
 - **FR-062**: O comprimento de uma parede DEVE ser só leitura. Ele muda apenas como consequência do deslocamento de outra. (EC-24)
 - **FR-063**: Ao mudar a largura, o início da abertura, no sentido próprio da parede, DEVE ficar parado. Ao mudar a altura, a parte de baixo DEVE ficar parada. Antes de aplicar, a
   interface DEVE destacar na cena a ponta fixa e o sentido de crescimento, e dizê-los em texto, em termos da casa. (US-003)
 - **FR-069**: Uma alteração de abertura que não caiba DEVE ser rejeitada, sem deslocar nem reduzir outras. (US-003, EC-54)
+- **FR-105**: DEVE existir a ação "Aplicar esta altura a todas as paredes", junto ao campo de altura e separada da edição individual, com a altura de destino, quantas paredes mudam e o intervalo atual.
+  Ela DEVE ser tudo ou nada, em um passo, e só as alturas mudadas DEVEM deixar de ser confirmadas. NÃO DEVE abrir janela de confirmação. (US-003, EC-74 a EC-76)
 - **FR-064**: A posição de uma abertura DEVE ser informada a partir de uma referência que a pessoa reconhece na casa, sem coordenadas nem "início da
   parede". (US-007)
 - **FR-065**: Portas e passagens DEVEM continuar na base da parede. O tipo de uma abertura NÃO DEVE mudar por edição. Sentido de abertura, folha e outras
@@ -602,7 +657,7 @@ Cada medida de entrada da tabela também DEVE mostrar origem e confirmação e o
 - **FR-071**: O editor NÃO DEVE confirmar nenhuma medida por conta própria. A pessoa DEVE poder confirmar por uma ação explícita, separada de aplicar, sem mudar
   valor nem origem. (US-003)
 - **FR-077**: Confirmar DEVE significar que a pessoa revisou o valor atual. Altura, espessura, medidas de aberturas e cotas DEVEM ser confirmadas uma a uma. (US-003)
-- **FR-078**: "Confirmar posição" DEVE listar, antes de confirmar, todas as posições pendentes ligadas à parede: as pontas dela, as pontas de paredes e limites virtuais apoiadas
+- **FR-078**: "Revisar posição" DEVE listar, antes de confirmar, todas as posições pendentes ligadas à parede: as pontas dela, as pontas de paredes e limites virtuais apoiadas
   nela e as posições das aberturas contadas a partir dessas pontas, mesmo que a ponta já esteja confirmada. Cada item DEVE mostrar valor atual e origem, em distâncias livres e linguagem comum. (US-008)
 - **FR-079**: A pessoa DEVE poder marcar itens um a um ou todos, e confirmar os marcados em uma só ação explícita. Nada fora da lista, ou não marcado, DEVE ser confirmado. (US-008)
 - **FR-086**: Toda ponta compartilhada DEVE começar desmarcada e mostrar as distâncias às duas paredes, mesmo quando a outra parede não tiver outra ponta pendente. Se tiver, a lista
@@ -616,11 +671,14 @@ Cada medida de entrada da tabela também DEVE mostrar origem e confirmação e o
   apresentada. (US-008, EC-35)
 - **FR-102**: A pessoa DEVE poder ver todas as cotas e mudar à mão o valor das existentes, com valor informado, valor no desenho, diferença e confirmação visíveis. Mudar uma cota NÃO
   DEVE mover a geometria nem alterar outra cota. Criar, remover e adotar o valor calculado com um comando NÃO DEVEM ser oferecidos. (US-003, EC-69)
-- **FR-103**: Uma cota divergente DEVE aparecer no aviso principal, confirmada ou não, com texto próprio para cada caso. A divergência DEVE vir da classificação da cota, e não só dos
-  problemas que o Geometry Core aponta, que se limitam às confirmadas (L-16). (US-003, EC-70)
+- **FR-103**: Uma cota divergente DEVE aparecer no aviso principal, revisada ou não, com texto neutro, que cubra uma mudança em teste e uma medida a corrigir, e com trecho, valores, diferença e
+  situação de revisão. Revisar NÃO DEVE apagá-lo. A divergência DEVE vir da classificação da cota, e não só dos problemas que o Geometry Core aponta, que se limitam às confirmadas (L-16). (US-003,
+  EC-70, EC-81)
 - **FR-074**: Os avisos de medidas DEVEM ser atualizados a cada alteração, e a pessoa DEVE ser avisada quando uma alteração criar uma divergência
   nova. (US-008)
-- **FR-075**: Os textos DEVEM tratar "alteração aplicada", "medida confirmada" e "difere do desenho" como três informações separadas. (US-003)
+- **FR-075**: Os textos DEVEM tratar "alteração aplicada", "medida revisada" e "difere do desenho" como três informações separadas. (US-003)
+- **FR-104**: A tela DEVE usar "revisada", "Marcar como revisada", "Revisar posição" e "Medidas do modelo revisadas", também nos nomes acessíveis e anúncios, sem dizer quem revisou. DEVE explicar que a
+  revisão não substitui a medição no local. O formato e as regras do Geometry Core NÃO DEVEM mudar. (US-003, EC-82)
 
 **Cena**
 
@@ -655,6 +713,7 @@ Cada medida de entrada da tabela também DEVE mostrar origem e confirmação e o
 
 - **FR-100**: A pessoa DEVE poder mudar o nome de um ambiente, de 1 a 100 caracteres, com ao menos um que não seja espaço. Nomes repetidos são aceitos. (US-007)
 - **FR-101**: Renomear DEVE preservar a identidade do ambiente e tudo o que está ligado a ele. (US-007)
+- **FR-109**: A pessoa DEVE poder mudar o nome do projeto, com as regras do FR-100. Só uma mudança real DEVE virar passo do histórico. (US-007)
 
 **Histórico**
 
@@ -701,21 +760,24 @@ Cada medida de entrada da tabela também DEVE mostrar origem e confirmação e o
 - **FR-134**: Salvar DEVE ser atômico. A situação DEVE estar sempre visível em texto: salvo, salvando, com mudanças ainda não salvas ou falha. (US-009, EC-47)
 - **FR-135**: Uma falha de gravação NÃO DEVE interromper a edição nem ser silenciosa, e DEVE permitir tentar de novo ou exportar. (US-009, EC-48, EC-65)
 - **FR-136**: A pessoa DEVE ser informada de que os dados ficam só neste navegador e podem ser perdidos. Nenhum texto DEVE prometer recuperação. (US-009)
-- **FR-137**: A pessoa DEVE poder apagar o que foi gravado, com confirmação. Depois disso, a tela DEVE voltar à casa original com o histórico limpo, e nada DEVE ser gravado de novo
+- **FR-137**: A pessoa DEVE poder apagar o que foi gravado, com confirmação. Depois disso, a tela DEVE voltar ao exemplo original com o histórico limpo, e nada DEVE ser gravado de novo
   até a próxima alteração. (US-009)
 - **FR-138**: Uma aba NÃO DEVE sobrescrever em silêncio o que outra gravou. (EC-46)
 - **FR-139**: Versões futuras do formato DEVEM poder ler ou recusar com clareza as anteriores. (US-009)
-- **FR-140**: A pessoa DEVE poder exportar a casa para um arquivo versionado com o mesmo conteúdo do FR-131. (US-009)
+- **FR-140**: A pessoa DEVE poder exportar o projeto para um arquivo versionado com o mesmo conteúdo do FR-131, com o nome `casa-reforma3d-AAAA-MM-DD-HHmm.json`, em horário local de 24 horas e
+  sem dado do projeto. (US-009, EC-83)
 - **FR-141**: A pessoa DEVE poder importar um arquivo exportado. Ele DEVE ser validado por inteiro, geometria, aparência e referências, antes de qualquer mudança no
   projeto atual. (US-009)
 - **FR-142**: Importar DEVE seguir esta ordem: validar por inteiro, mostrar que casa será trocada e que o histórico será limpo, sugerir exportar a atual, pedir confirmação, gravar, e
   só então trocar a casa e limpar o histórico. Uma recusa, um cancelamento ou uma falha DEVE preservar casa, histórico e gravação. Se outra aba tiver gravado, a troca DEVE parar
   com o aviso dela, sem oferecer o FR-145. (US-009, EC-46, EC-61)
-- **FR-144**: Na primeira visita, a casa DEVE ser uma cópia da Fixture F, e depois, a última salva. "Restaurar a casa original" DEVE seguir a ordem do FR-142. Há uma só
+- **FR-144**: Na primeira visita, a casa DEVE ser uma cópia da Fixture F, e depois, a última salva. "Voltar ao exemplo original" DEVE seguir a ordem do FR-142. Há uma só
   casa, sem lista de projetos. (US-009)
 - **FR-145**: Só quando a casa nova for válida e a gravação falhar, a interface DEVE oferecer continuar sem salvar, com uma segunda confirmação explícita de que o histórico será
   perdido e a nova casa pode ser perdida. (US-009, EC-71)
 - **FR-143**: Exportar e importar em seguida DEVE devolver um projeto idêntico. (US-009)
+- **FR-146**: A ação de importar DEVE se chamar "Abrir projeto salvo em arquivo" e dizer que não lê plantas, imagens nem PDF. Ela DEVE ser distinta da gravação neste navegador. (US-009)
+- **FR-147**: A confirmação de troca DEVE identificar "Projeto atual" e "Projeto do arquivo" e mostrar o nome do arquivo como texto, mesmo quando os nomes dos projetos forem iguais. (US-009, EC-84)
 
 **Fixtures, testes e documentação**
 
@@ -843,7 +905,7 @@ substitui os valores feitos à mão do FR-152.
 | L-06 | Paredes e aberturas não têm nome                                                                                                                                                                                            | A descrição precisa ser montada                                                                                                                                                                                                                | FR-027, D-05                                                           |
 | L-07 | As mensagens são fixas e genéricas. Elementos e limites vêm à parte                                                                                                                                                         | Mostrar só a mensagem não ajuda a corrigir                                                                                                                                                                                                     | FR-056                                                                 |
 | L-08 | Válido não é o mesmo que pretendido. Nenhuma consulta compara antes e depois                                                                                                                                                | Validação sozinha não protege a pessoa                                                                                                                                                                                                         | FR-053, FR-067 e D-01                                                  |
-| L-09 | O Geometry Core não muda a confirmação. Trocar só o valor mantém "confirmada"                                                                                                                                               | A casa continuaria "Medidas confirmadas" depois de editada                                                                                                                                                                                     | FR-070                                                                 |
+| L-09 | O Geometry Core não muda a confirmação. Trocar só o valor mantém "confirmada"                                                                                                                                               | A casa continuaria "Medidas do modelo revisadas" depois de editada                                                                                                                                                                             | FR-070                                                                 |
 | L-10 | Uma cota confirmada a até 1 cm mantém confirmada a distância, mesmo com a espessura editada e não confirmada                                                                                                                | Comportamento correto do domínio, mas que pode parecer contraditório                                                                                                                                                                           | EC-34 e textos do painel                                               |
 | L-11 | Hoje, qualquer projeto novo refaz a cena inteira e devolve modo e câmera ao início                                                                                                                                          | Contraria o FR-081                                                                                                                                                                                                                             | D-04 e C-3                                                             |
 | L-12 | O centro da casa é a origem da cena. Mover uma parede externa muda esse centro                                                                                                                                              | A imagem pode saltar sob a câmera parada                                                                                                                                                                                                       | D-04                                                                   |
@@ -874,41 +936,53 @@ substitui os valores feitos à mão do FR-152.
 | D-13 | Como reconhecer que uma lista de confirmação ficou desatualizada                                           | FR-087 e EC-66, inclusive com outra aba                                                                          |
 | D-14 | Como obter as distâncias livres de cada item da lista de confirmação                                       | FR-002, FR-078 e FR-086. Sem cálculo geométrico na interface. Se a análise não bastar, é candidata à etapa 004.0 |
 | D-15 | Teto de memória do histórico                                                                               | FR-115 e SEC-004, medido na Fixture F e no projeto no limite                                                     |
+| D-16 | Quando e onde calcular a prévia, e como reaproveitá-la ao aplicar                                          | FR-106, FR-107 e EC-77 a EC-80, sem segunda regra geométrica                                                     |
 
 ### Decisões de Produto
 
 Todas foram tomadas pelo responsável em 2026-12-13.
 
-| #    | Pergunta                                     | Decisão                                                                                               | Onde está                       |
-| ---- | -------------------------------------------- | ----------------------------------------------------------------------------------------------------- | ------------------------------- |
-| P-01 | Deslocar paredes                             | Sim, em paralelo, ortogonais e em configurações suportadas                                            | FR-061, regras R-01 a R-09      |
-| P-02 | Gravação local                               | Automática, só de estados confirmados, com situação visível                                           | FR-130 a FR-138                 |
-| P-03 | Alcance de uma cor                           | O trecho voltado para cada ambiente                                                                   | FR-090, FR-099                  |
-| P-04 | O que um clique seleciona                    | O lado. Há ação para a parede inteira, e o piso seleciona o ambiente                                  | FR-021                          |
-| P-05 | Unidade digitada                             | Metros em tudo. Centímetros são evolução futura                                                       | FR-042                          |
-| P-06 | Aplicar e valor pendente                     | Enter ou "Aplicar". Ao perder o valor: aplicar, descartar ou continuar editando. Prévia só de cor     | FR-055, FR-059, EC-44           |
-| P-07 | O que fica parado na largura                 | O início da abertura, no sentido da parede                                                            | FR-063                          |
-| P-08 | Para que lado a espessura cresce             | Metade para cada lado                                                                                 | EC-21                           |
-| P-09 | Confirmar medidas                            | Sim, por ação explícita                                                                               | FR-071, FR-077                  |
-| P-10 | Pintar o ambiente inteiro                    | Sim, em um só passo                                                                                   | FR-093                          |
-| P-11 | Criar e remover elementos                    | Não                                                                                                   | FR-054                          |
-| P-12 | Transformar porta em passagem, e o contrário | Não                                                                                                   | FR-065                          |
-| P-13 | Cor da soleira                               | Continua neutra                                                                                       | FR-094                          |
-| P-14 | Tamanho do histórico                         | 100 passos, sujeitos ao teto de memória, só na sessão                                                 | FR-115, SC-006, SC-023          |
-| P-15 | Exportar e importar                          | Os dois                                                                                               | FR-140 a FR-143                 |
-| P-16 | Celular                                      | Edição funcional a partir de 360 px                                                                   | NFR-004, SC-025                 |
-| P-17 | Que casa é editada                           | Cópia da Fixture F, depois a última salva, com "Restaurar a casa original"                            | FR-144                          |
-| P-18 | Região "Verificação"                         | Endereço próprio, só para testes, sem gravar                                                          | FR-012                          |
-| P-19 | Avisos de valores incomuns                   | Não nesta versão                                                                                      | EC-20                           |
-| P-20 | Histórico ao importar ou restaurar           | Limpo, só depois de gravar. Exceção com segunda confirmação                                           | FR-142, FR-145                  |
-| P-21 | Aberturas das paredes ligadas                | Paradas na casa. Só perde a confirmação o que mudou                                                   | R-06, EC-26, FR-072             |
-| P-22 | Regras de deslocamento                       | R-01 a R-09 aceitas, inclusive esticar ou encolher uma divisória apoiada na parede que se move        | FR-061, SC-019                  |
-| P-23 | O que se confirma em uma posição             | Os valores atuais listados e marcados, em distâncias livres                                           | FR-077 a FR-079, FR-086, FR-087 |
-| P-24 | Editar cotas                                 | Só o valor das existentes, à mão. Sem adotar o valor calculado. Divergência sempre no aviso principal | FR-102, FR-103                  |
-| P-25 | Superfícies sem ambiente                     | Lados externos personalizáveis, um trecho por lado. O resto, padrão                                   | FR-090                          |
-| P-26 | Porta mudar de ambientes pela posição        | Não                                                                                                   | FR-067, EC-55                   |
-| P-27 | O que é "ortogonal"                          | Alinhada aos eixos da planta                                                                          | R-01                            |
-| P-28 | Como informar o deslocamento                 | Distância e lado, com a direção na cena e em texto. Mostrar o limite por lado é opcional              | FR-088, FR-089                  |
+| #    | Pergunta                                     | Decisão                                                                                                      | Onde está                       |
+| ---- | -------------------------------------------- | ------------------------------------------------------------------------------------------------------------ | ------------------------------- |
+| P-01 | Deslocar paredes                             | Sim, em paralelo, ortogonais e em configurações suportadas                                                   | FR-061, regras R-01 a R-09      |
+| P-02 | Gravação local                               | Automática, só de estados confirmados, com situação visível                                                  | FR-130 a FR-138                 |
+| P-03 | Alcance de uma cor                           | O trecho voltado para cada ambiente                                                                          | FR-090, FR-099                  |
+| P-04 | O que um clique seleciona                    | O lado. Há ação para a parede inteira, e o piso seleciona o ambiente                                         | FR-021                          |
+| P-05 | Unidade digitada                             | Metros em tudo. Centímetros são evolução futura                                                              | FR-042                          |
+| P-06 | Aplicar e valor pendente                     | Enter ou "Aplicar". Ao perder o valor: aplicar, descartar ou continuar editando. Prévia só de cor            | FR-055, FR-059, EC-44           |
+| P-07 | O que fica parado na largura                 | O início da abertura, no sentido da parede                                                                   | FR-063                          |
+| P-08 | Para que lado a espessura cresce             | Metade para cada lado                                                                                        | EC-21                           |
+| P-09 | Confirmar medidas                            | Sim, por ação explícita. Na tela, "Marcar como revisada" (P-35)                                              | FR-071, FR-077, FR-104          |
+| P-10 | Pintar o ambiente inteiro                    | Sim, em um só passo                                                                                          | FR-093                          |
+| P-11 | Criar e remover elementos                    | Não                                                                                                          | FR-054                          |
+| P-12 | Transformar porta em passagem, e o contrário | Não                                                                                                          | FR-065                          |
+| P-13 | Cor da soleira                               | Continua neutra                                                                                              | FR-094                          |
+| P-14 | Tamanho do histórico                         | 100 passos, sujeitos ao teto de memória, só na sessão                                                        | FR-115, SC-006, SC-023          |
+| P-15 | Exportar e importar                          | Os dois                                                                                                      | FR-140 a FR-143                 |
+| P-16 | Celular                                      | Edição funcional a partir de 360 px                                                                          | NFR-004, SC-025                 |
+| P-17 | Que casa é editada                           | Cópia da Fixture F, depois a última salva, com "Voltar ao exemplo original"                                  | FR-144                          |
+| P-18 | Região "Verificação"                         | Endereço próprio, só para testes, sem gravar                                                                 | FR-012                          |
+| P-19 | Avisos de valores incomuns                   | Não nesta versão                                                                                             | EC-20                           |
+| P-20 | Histórico ao importar ou restaurar           | Limpo, só depois de gravar. Exceção com segunda confirmação                                                  | FR-142, FR-145                  |
+| P-21 | Aberturas das paredes ligadas                | Paradas na casa. Só perde a confirmação o que mudou                                                          | R-06, EC-26, FR-072             |
+| P-22 | Regras de deslocamento                       | R-01 a R-09 aceitas, inclusive esticar ou encolher uma divisória apoiada na parede que se move               | FR-061, SC-019                  |
+| P-23 | O que se confirma em uma posição             | Os valores atuais listados e marcados, em distâncias livres                                                  | FR-077 a FR-079, FR-086, FR-087 |
+| P-24 | Editar cotas                                 | Só o valor das existentes, à mão. Sem adotar o valor calculado. Divergência sempre no aviso principal        | FR-102, FR-103                  |
+| P-25 | Superfícies sem ambiente                     | Lados externos personalizáveis, um trecho por lado. O resto, padrão                                          | FR-090                          |
+| P-26 | Porta mudar de ambientes pela posição        | Não                                                                                                          | FR-067, EC-55                   |
+| P-27 | O que é "ortogonal"                          | Alinhada aos eixos da planta                                                                                 | R-01                            |
+| P-28 | Como informar o deslocamento                 | Distância e lado, com a direção na cena e em texto, e a prévia do P-32. Mostrar o limite por lado é opcional | FR-088, FR-089, FR-106          |
+| P-29 | Corrigir ou planejar                         | Um só estado editável, sem comparação, dito na tela                                                          | FR-016                          |
+| P-30 | Para quem é esta versão                      | Fundação e demonstração, com "Casa de exemplo" sempre visível                                                | FR-015                          |
+| P-31 | Aviso ao mover paredes                       | Fixo, não bloqueante, com o texto aprovado                                                                   | FR-108                          |
+| P-32 | Prévia do deslocamento                       | Distâncias antes e depois, por pausa de 500 ms ou saída do campo. Acima de 100 ms, só na saída ou ao aplicar | FR-106, FR-107                  |
+| P-33 | Altura em todas as paredes                   | Ação separada, sem janela, tudo ou nada                                                                      | FR-105                          |
+| P-34 | Sessão depois do PR 2                        | 15 minutos, quatro critérios, sem bloquear por falta de participante                                         | FR-163, SC-031                  |
+| P-35 | Nome de "confirmar" na tela                  | "Revisada", sem dizer por quem. Dados sem mudança                                                            | FR-104                          |
+| P-36 | Aviso de divergência                         | Neutro, e revisar não o apaga                                                                                | FR-103                          |
+| P-37 | Reconhecer um projeto                        | Nome editável, e a troca distingue atual e arquivo                                                           | FR-109, FR-146, FR-147          |
+| P-38 | Origem das medidas na tela                   | Quatro rótulos neutros, e "Voltar ao exemplo original"                                                       | FR-104, FR-144                  |
+| P-39 | Nome do arquivo                              | Data, hora e minuto locais                                                                                   | FR-140                          |
 
 **Opcionais ou futuras, e não requisitos desta versão**: limite de deslocamento por lado (opcional); cópia de recuperação ao importar ou restaurar, avisos de valores incomuns,
 centímetros, outras pontas fixas e adoção do valor calculado (futuras).
@@ -916,7 +990,7 @@ centímetros, outras pontas fixas e adoção do valor calculado (futuras).
 ### Consequências das Decisões
 
 1. **Deslocar uma parede tira a confirmação de boa parte da casa.** Na Fixture F, mover `middle` deixa os cinco ambientes não confirmados. É o comportamento correto do domínio.
-   "Confirmar posição" é o caminho de volta (FR-078).
+   "Revisar posição" é o caminho de volta (FR-078).
 2. **Uma cota confirmada que diverge precisa de saída.** Cotas são preservadas, e o aviso permanece até a pessoa corrigir a cota,
    fazer outra edição geométrica que devolva a diferença a até 1 cm ou desfazer.
 3. **O início fixo da abertura tem um lado invisível.** Duas portas de aparência igual podem crescer para lados opostos, conforme o sentido da parede. A interface precisa
@@ -946,6 +1020,8 @@ centímetros, outras pontas fixas e adoção do valor calculado (futuras).
   lado em termos da casa.
 - **C-10 — Aviso de divergência da SPEC-003.** Lá, o aviso principal só cita cotas confirmadas, e o painel só lista as que têm problema. O FR-102 e o FR-103 ampliam os dois. Os testes
   afetados seguem o FR-154.
+- **C-11 — "Confirmar" × "revisar".** O domínio e as specs anteriores usam "confirmada", e a tela passa a usar "revisada", inclusive nos textos herdados da SPEC-003. O FR-104 substitui aqueles textos, e os
+  testes seguem o FR-154. Nesta spec, "confirmada" continua a ser o termo do domínio.
 
 ### Dependências e Pendências Herdadas
 
@@ -969,6 +1045,8 @@ inteira **pode** bastar, o que o D-04 precisa confirmar.
   verde. A divisão definitiva é do plano.
 - **FR-161**: Uma extensão do Geometry Core, se necessária, DEVE vir em um PR 0 isolado, aprovado antes do código e integrado antes dos demais.
 - **FR-162**: A SPEC-005 só DEVE começar depois do encerramento formal desta.
+- **FR-163**: Depois do PR 2 e antes do PR 3, DEVERIA haver uma sessão de 15 minutos com uma pessoa sem formação técnica, sem ajuda, conforme o SC-031. Uma falha DEVE levar a rever o fluxo e, quando possível,
+  repetir. A falta de participante DEVE ficar registrada como pendência, sem bloquear e sem ser declarada sucesso. Não substitui o SC-014.
 
 As etapas e os PRs propostos são viáveis. Recomendações ao plano:
 
@@ -983,22 +1061,25 @@ As etapas e os PRs propostos são viáveis. Recomendações ao plano:
 
 ### Riscos
 
-| Risco                                                              | Tratamento                                                     |
-| ------------------------------------------------------------------ | -------------------------------------------------------------- |
-| Mudança válida, mas não pretendida                                 | FR-053, FR-058 e desfazer                                      |
-| Regras geométricas crescerem na interface                          | FR-002, D-01 e verificação automática de fronteiras            |
-| Deslocar paredes virar um solucionador de restrições               | Regras R-01 a R-09 fechadas, e recusa fora delas               |
-| Casa editada continuar "confirmada"                                | FR-070, com teste próprio                                      |
-| Confirmar sem querer o que outra mudança alterou                   | FR-078, FR-086, FR-087 e SC-024                                |
-| Divergência sumir do aviso ao editar a cota                        | FR-103 e SC-026                                                |
-| Projeto, aparência, cena e histórico divergirem                    | FR-001, FR-120 e teste de desfazer tudo                        |
-| Cores perdidas ou trocadas quando a geometria muda                 | FR-097, FR-099 e EC-37                                         |
-| Vazamento de memória ou de recursos gráficos por edições repetidas | SEC-004, NFR-006 e a conferência de recursos da SPEC-003       |
-| Perda de dados atribuída ao produto                                | FR-134 a FR-136 e exportação                                   |
-| Arquivo importado hostil ou danificado substituir a casa           | FR-141, FR-142, SEC-009 e SEC-013                              |
-| Configurações não suportadas parecerem defeito                     | Cenário 6 da US-008: o painel diz por que a parede não se move |
-| Clique e arraste se confundirem                                    | FR-025 e D-06, com mouse, trackpad e toque reais               |
-| Escopo crescer para CAD, móveis ou orçamento                       | "Fora do Escopo"                                               |
+| Risco                                                              | Tratamento                                                                                  |
+| ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------- |
+| Mudança válida, mas não pretendida                                 | FR-053, FR-058 e desfazer                                                                   |
+| Regras geométricas crescerem na interface                          | FR-002, D-01 e verificação automática de fronteiras                                         |
+| Deslocar paredes virar um solucionador de restrições               | Regras R-01 a R-09 fechadas, e recusa fora delas                                            |
+| Casa editada continuar "confirmada"                                | FR-070, com teste próprio                                                                   |
+| Confirmar sem querer o que outra mudança alterou                   | FR-078, FR-086, FR-087 e SC-024                                                             |
+| Divergência sumir do aviso ao editar a cota                        | FR-103 e SC-026                                                                             |
+| Hipótese revisada ser lida como medida real                        | FR-016, FR-104 e SC-030. O orçamento futuro não pode tratar "revisada" como medida no local |
+| Prévia e aplicação darem resultados diferentes                     | FR-106, com a mesma função nas duas, e SC-029                                               |
+| PR 2 crescer demais                                                | Revisão de tamanho antes de abrir                                                           |
+| Projeto, aparência, cena e histórico divergirem                    | FR-001, FR-120 e teste de desfazer tudo                                                     |
+| Cores perdidas ou trocadas quando a geometria muda                 | FR-097, FR-099 e EC-37                                                                      |
+| Vazamento de memória ou de recursos gráficos por edições repetidas | SEC-004, NFR-006 e a conferência de recursos da SPEC-003                                    |
+| Perda de dados atribuída ao produto                                | FR-134 a FR-136 e exportação                                                                |
+| Arquivo importado hostil ou danificado substituir a casa           | FR-141, FR-142, SEC-009 e SEC-013                                                           |
+| Configurações não suportadas parecerem defeito                     | Cenário 6 da US-008: o painel diz por que a parede não se move                              |
+| Clique e arraste se confundirem                                    | FR-025 e D-06, com mouse, trackpad e toque reais                                            |
+| Escopo crescer para CAD, móveis ou orçamento                       | "Fora do Escopo"                                                                            |
 
 ### Limitações Conhecidas
 
@@ -1006,6 +1087,9 @@ As etapas e os PRs propostos são viáveis. Recomendações ao plano:
 - A parede sempre engrossa para os dois lados, sem manter uma das faces parada.
 - Só paredes ortogonais em configurações suportadas se deslocam. Ambientes com paredes diagonais mudam de tamanho só pelas paredes que se encaixam nas regras.
 - O histórico se perde ao recarregar a página.
+- Há um só estado. O editor não sabe se uma edição corrige a casa ou testa uma mudança, e por isso nenhum valor dele prova como a casa é hoje.
+- Só se edita a casa de exemplo, ou um projeto salvo a partir dela. Ninguém consegue ainda colocar a própria casa.
+- A prévia do deslocamento é síncrona. Em projetos pesados, pode parar a página por até cerca de 0,5 s.
 - O arquivo exportado não é cifrado.
 - O editor não diz que operação deixou uma medida pendente.
 - Não há cópia de recuperação da casa trocada por importação ou restauração. A exportação sugerida antes é a única.
@@ -1020,6 +1104,7 @@ As etapas e os PRs propostos são viáveis. Recomendações ao plano:
 - **Simulação**: encaixe de móveis, física, gravidade, navegação livre com colisões, análise estrutural, instalações, fotorrealismo.
 - **Custos**: quantidades de materiais, preços e orçamentos.
 - **Geometria**: múltiplos pavimentos e o que o Geometry Core não suporta. Edição direta de limites virtuais. Criar e remover cotas, e adotar nelas o valor calculado. Elevação da base das paredes.
+- **Comparação**: situação atual e proposta lado a lado, versões do projeto e orçamento diferencial.
 - **Conveniências**: entrada em centímetros, outras pontas fixas ao redimensionar, avisos de valores incomuns e cópia de recuperação automática.
 - **Plataforma**: IA, upload e interpretação de plantas, NestJS, PostgreSQL, Redis, BullMQ, S3, MinIO, autenticação, nuvem, colaboração, pagamentos e assinaturas.
 
@@ -1077,10 +1162,16 @@ As etapas e os PRs propostos são viáveis. Recomendações ao plano:
 - **SC-025**: Em uma tela de 360 px, 100% das etapas do NFR-004 são concluídas, sem rolagem lateral da página.
 - **SC-026**: 100% das cotas com mais de 1 cm de diferença aparecem no aviso principal, confirmadas ou não, e editar cotas move zero paredes.
 - **SC-027**: Em 100% dos cancelamentos, recusas e falhas de importar ou restaurar, casa, histórico e gravação ficam idênticos, exceto com a segunda confirmação do FR-145.
+- **SC-028**: A altura em todas as paredes muda 100% das que diferem ou nenhuma, em um passo, e zero alturas iguais perdem a confirmação.
+- **SC-029**: Em 100% dos casos de teste, a prévia mostra as mesmas distâncias e a mesma recusa que aplicar produz, salvo a exceção do FR-106, com zero mudanças em projeto, cena, histórico e gravação, zero aplicações ao sair do campo e zero
+  cálculos repetidos para a mesma combinação.
+- **SC-030**: Zero textos da interface, visíveis ou acessíveis, dizem que uma medida foi "confirmada", "informada por você" ou que o projeto é a casa da pessoa, e "Casa de exemplo" aparece em 100% dos estados com um projeto aberto.
+- **SC-031**: A sessão do FR-163 registra se a pessoa, sem ajuda: selecionou uma porta, mudou a largura, explicou a diferença entre aplicar e marcar como revisada, com palavras equivalentes, e desfez. Ou registra a
+  pendência.
 
 ### Definition of Done
 
-1. Todos os pontos P-01 a P-28 foram decididos pelo responsável e registrados, e a clarificação foi encerrada por ele.
+1. Todos os pontos P-01 a P-39 foram decididos pelo responsável e registrados, e a clarificação foi encerrada por ele.
 2. Requisitos e critérios de aceitação aprovados têm teste ou evidência, e a rastreabilidade está completa.
 3. Formatação, lint, tipos, testes, build, testes de ponta a ponta, auditoria e licenças aprovados, com CI verde em cada PR.
 4. Valores esperados feitos à mão antes do código, e os das specs anteriores sem mudança.
@@ -1098,7 +1189,7 @@ As etapas e os PRs propostos são viáveis. Recomendações ao plano:
 - Desktop com mouse ou trackpad e teclado é o ambiente principal, sem impedir a edição em telas a partir de 360 px. Os navegadores são os já previstos no README.
 - A interface é em português e em tema claro.
 - A seleção é de um só elemento. Pintar um ambiente inteiro é uma ação do ambiente, e não seleção múltipla.
-- Mudar a altura vale para uma parede por vez. Mudar todas de uma vez não foi pedido.
+- Editar a altura vale para uma parede, salvo pela ação explícita para todas (P-33).
 - O computador de referência das medições é o mesmo da SPEC-003, um Apple M4, sem que isso prove desempenho em outras máquinas.
 - O SC-014 depende de uma pessoa de fora. Sem ela, fica pendente, e não aprovado.
 - A revisão segue o modelo anterior: auto-revisão assistida, CI obrigatória e aprovação do responsável pelo produto.

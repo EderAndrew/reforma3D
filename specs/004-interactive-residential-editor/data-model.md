@@ -17,17 +17,17 @@ House                      sempre válida em conjunto
 
 ## Estados da aplicação (FR-120)
 
-| Estado                        | Dono                       | Conteúdo                                                                                             | Dura                             |
-| ----------------------------- | -------------------------- | ---------------------------------------------------------------------------------------------------- | -------------------------------- |
-| Casa                          | Store                      | `House`, situação para os avisos e cena gerada                                                       | Gravada, menos o derivado        |
-| Casa aberta                   | Store                      | Um número que muda ao abrir, importar, restaurar ou apagar, e a origem da cena                       | Enquanto a casa está aberta      |
-| Histórico                     | Store                      | Passos para desfazer e refazer                                                                       | Sessão                           |
-| Seleção                       | Store                      | `Selection` ou `null`                                                                                | Sessão                           |
-| Visualização                  | Store, com `view-state.ts` | Modo, ambiente, ocultação e sombras                                                                  | Sessão                           |
-| Edição temporária             | Store                      | Valores pendentes do elemento selecionado, um por campo: texto e erro. Itens marcados para confirmar | Até aplicar, descartar ou perder |
-| Gravação                      | Store                      | `SaveStatus`                                                                                         | Sessão                           |
-| Câmera, paredes ocultas       | Cena                       | —                                                                                                    | Enquanto a casa está aberta      |
-| Sob o ponteiro, prévia de cor | Cena                       | —                                                                                                    | Um gesto                         |
+| Estado                        | Dono                       | Conteúdo                                                                                                | Dura                             |
+| ----------------------------- | -------------------------- | ------------------------------------------------------------------------------------------------------- | -------------------------------- |
+| Casa                          | Store                      | `House`, situação para os avisos e cena gerada                                                          | Gravada, menos o derivado        |
+| Casa aberta                   | Store                      | Um número que muda ao abrir, importar, restaurar ou apagar, e a origem da cena                          | Enquanto a casa está aberta      |
+| Histórico                     | Store                      | Passos para desfazer e refazer                                                                          | Sessão                           |
+| Seleção                       | Store                      | `Selection` ou `null`                                                                                   | Sessão                           |
+| Visualização                  | Store, com `view-state.ts` | Modo, ambiente, ocultação e sombras                                                                     | Sessão                           |
+| Edição temporária             | Store                      | Valores pendentes dos campos abertos na tela, um por campo: texto e erro. Itens marcados para confirmar | Até aplicar, descartar ou perder |
+| Gravação                      | Store                      | `SaveStatus`                                                                                            | Sessão                           |
+| Câmera, paredes ocultas       | Cena                       | —                                                                                                       | Enquanto a casa está aberta      |
+| Sob o ponteiro, prévia de cor | Cena                       | —                                                                                                       | Um gesto                         |
 
 ## Seleção
 
@@ -39,6 +39,23 @@ House                      sempre válida em conjunto
 | `opening` | `openingId`                        | Moldura, vidro, soleira, vão, lista     |
 
 Nenhuma operação remove elementos, e por isso a seleção sobrevive a toda alteração. Ela é limpa ao trocar a casa.
+
+## Prévia do deslocamento
+
+| Campo               | Regra                                                                                                                        |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `Prévia.combinação` | Projeto atual, parede, lado e valor em milímetros. Dois textos com o mesmo valor, como `0,1` e `0.10`, são a mesma           |
+| `Prévia.situação`   | `nenhuma`, `à espera`, `pronta`, com distâncias antes e depois, ou `recusada`, com o motivo                                  |
+| `Prévia.resultado`  | O de `proposeEdit`, guardado só para a combinação atual e aproveitado por "Aplicar"                                          |
+| `Prévia.modoLento`  | Ligado quando o último cálculo de deslocamento do projeto aberto passou de 100 ms. Recomeça desligado ao abrir outro projeto |
+
+```text
+entrada muda ─► nenhuma ─► (valor e lado válidos) à espera ─┬─ 500 ms, fora do modo lento ─┬─► calcula uma vez ─► pronta ou recusada
+                                                            └─ sair do campo ──────────────┘
+Aplicar ou Enter ─► cancela a espera ─► usa o resultado da combinação, ou calcula ─► uma aplicação
+```
+
+Vive na store, fora do projeto, do histórico e da gravação. Sair do campo nunca aplica.
 
 ## Ciclo de uma alteração
 
@@ -56,7 +73,7 @@ digitando ─► pendente ─┬─ Aplicar ─► candidato ─┬─► confir
 | Descartar          | Acontece                                                       |
 | Continuar editando | Não acontece                                                   |
 
-Pode haver um valor pendente por campo do elemento selecionado. "Aplicar" no aviso os aplica na ordem do painel, cada um como uma alteração e um passo. No primeiro recusado, para: os já aceitos ficam, os demais continuam pendentes, e a ação pedida não acontece. "Descartar" descarta todos.
+Pode haver um valor pendente por campo aberto: o nome do projeto, as cotas e os campos do elemento selecionado. "Aplicar" no aviso os aplica na ordem da tela, primeiro a barra e depois o painel, cada um como uma alteração e um passo. No primeiro recusado, para: os já aceitos ficam, os demais continuam pendentes, e a ação pedida não acontece. "Descartar" descarta todos.
 
 Ações que perderiam o valor: trocar ou cancelar a seleção, desfazer, refazer, exportar, importar, restaurar e apagar.
 
@@ -75,18 +92,18 @@ Ações que perderiam o valor: trocar ou cancelar a seleção, desfazer, refazer
 | Confirmar                        | Igual    | Igual     | Confirmada     |
 | Desfazer e refazer               | Do passo | Do passo  | Do passo       |
 
-Cotas nunca recebem `derived`: o formato não aceita.
+Cotas nunca recebem `derived`: o formato não aceita. Na tela, `confirmed` é "revisada", e as origens têm os rótulos de [ui-editor.md](contracts/ui-editor.md#vocabulário-da-tela). Nada disso é gravado.
 
 ## Avisos principais
 
 Estende `noticesOf` da SPEC-003. Os textos estão em [ui-editor.md](contracts/ui-editor.md#avisos-de-medidas).
 
-| Aviso                            | Condição                                                               |
-| -------------------------------- | ---------------------------------------------------------------------- |
-| Diverge, com cota confirmada     | Como hoje: `dimension.divergent` ou `dimension.conflict`               |
-| Diverge, com cota não confirmada | Alguma cota não confirmada com `classification: "divergent"`. **Novo** |
-| Há medidas não confirmadas       | Como hoje                                                              |
-| Medidas confirmadas              | Nenhum dos anteriores, e casa não vazia                                |
+| Aviso                                    | Condição                                                               |
+| ---------------------------------------- | ---------------------------------------------------------------------- |
+| Difere do desenho, com cota revisada     | Como hoje: `dimension.divergent` ou `dimension.conflict`               |
+| Difere do desenho, com cota não revisada | Alguma cota não confirmada com `classification: "divergent"`. **Novo** |
+| Há medidas não revisadas                 | Como hoje                                                              |
+| Medidas do modelo revisadas              | Nenhum dos anteriores, e casa não vazia                                |
 
 ## Situação da gravação (`SaveStatus`)
 
@@ -98,7 +115,7 @@ sem mudanças ─► não salva ─► salvando ─► salva ─► não salva �
 desligada ─► apagar e começar, ou trocar de casa com confirmação ─► sem mudanças ou salva
 ```
 
-`sem mudanças` é a casa original, ainda não gravada. `desligada` só ocorre depois de abrir a página com um dado danificado e escolher continuar sem salvar: nenhuma alteração a tira desse estado (EC-73). Com `outra aba`, nada é gravado até a pessoa escolher. "Manter esta" grava por cima, por escolha explícita.
+`sem mudanças` é o exemplo original, ainda não gravada. `desligada` só ocorre depois de abrir a página com um dado danificado e escolher continuar sem salvar: nenhuma alteração a tira desse estado (EC-73). Com `outra aba`, nada é gravado até a pessoa escolher. "Manter esta" grava por cima, por escolha explícita.
 
 ## Abertura da página
 
@@ -118,5 +135,6 @@ desligada ─► apagar e começar, ou trocar de casa com confirmação ─► s
 | `MAX_HOUSE_FILE_BYTES`, `MAX_HOUSE_CHARACTERS` | 4.194.304 e 2.097.152   | SEC-013         |
 | `MAX_COLORS`                                   | 5.000                   | SEC-004         |
 | Movimento que ainda é clique                   | 5 px, ou 10 px no toque | FR-025          |
+| Pausa antes da prévia, e limite do modo lento  | 500 ms e 100 ms         | FR-107          |
 
 São limites de segurança e de uso, e não capacidade comprovada.

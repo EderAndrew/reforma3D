@@ -13,6 +13,7 @@
 | D-06 Ponteiro                     | R-07       | D-14 Distâncias livres     | R-03       |
 | D-07 Destaque                     | R-08       | D-15 Teto de memória       | R-04       |
 | D-08 Estado do editor             | R-15       | SEC-009 Análise de ameaças | R-16       |
+| D-16 Prévia do deslocamento       | R-19       | Vocabulário da tela        | R-20       |
 
 ## R-01 — Quem faz o quê (D-01)
 
@@ -193,14 +194,14 @@ verificação de design exigida pelo projeto pode ajustar tons, mantendo os 3:1.
 
 **Decisão**: IndexedDB, com a API nativa, sem biblioteca. Um banco, um depósito, um registro: `{ revision, text }`, em que `text` é **o mesmo texto do arquivo exportado**. Há um só formato e um só caminho de leitura.
 
-| Necessidade         | Como                                                                                                                                                                   |
-| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Atômico (FR-134)    | Uma transação. Só conta como salvo no evento `complete`, com durabilidade `strict`                                                                                     |
-| Duas abas (FR-138)  | Na mesma transação, lê `revision` e compara com a última conhecida. Se diferir, ou se o registro sumiu, não grava e avisa                                              |
-| Sequência rápida    | Uma gravação por vez. Enquanto ela corre, só o estado mais novo espera                                                                                                 |
-| Ler (FR-132)        | O mesmo `readHouse` da importação                                                                                                                                      |
-| Danificado (FR-133) | Nada é apagado. A pessoa escolhe: baixar os dados guardados, apagar e começar com a casa original, ou continuar com a gravação desligada, que nenhuma alteração religa |
-| Apagar (FR-137)     | Remove o registro, limpa o histórico, volta à casa original e não grava até a próxima alteração                                                                        |
+| Necessidade         | Como                                                                                                                                                                      |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Atômico (FR-134)    | Uma transação. Só conta como salvo no evento `complete`, com durabilidade `strict`                                                                                        |
+| Duas abas (FR-138)  | Na mesma transação, lê `revision` e compara com a última conhecida. Se diferir, ou se o registro sumiu, não grava e avisa                                                 |
+| Sequência rápida    | Uma gravação por vez. Enquanto ela corre, só o estado mais novo espera                                                                                                    |
+| Ler (FR-132)        | O mesmo `readHouse` da importação                                                                                                                                         |
+| Danificado (FR-133) | Nada é apagado. A pessoa escolhe: baixar os dados guardados, apagar e começar com o exemplo original, ou continuar com a gravação desligada, que nenhuma alteração religa |
+| Apagar (FR-137)     | Remove o registro, limpa o histórico, volta ao exemplo original e não grava até a próxima alteração                                                                       |
 
 **Alternativas**: _`localStorage`_ bloqueia a página, tem cerca de 5 MB e não tem transação. _Biblioteca para IndexedDB_ pouparia poucas linhas em um uso de três operações. _Pedir armazenamento persistente_ pode abrir um pedido de permissão, e nenhum texto
 promete recuperação.
@@ -214,7 +215,7 @@ Ordem da leitura: bytes do arquivo → caracteres → JSON → marca e versão �
 **Troca da casa** (importar e restaurar): validar → gerar a cena → confirmar, com sugestão de exportar → gravar → trocar e limpar o histórico. Se só a gravação falhar, a casa atual fica, e uma segunda confirmação permite seguir sem salvar (FR-145). Nesse caso o registro
 antigo não é tocado, e a próxima gravação que funcionar o substitui (EC-71).
 
-**Exportar**: um arquivo gerado no navegador. O nome é fixo, com a data, e não leva o nome da casa (SEC-008).
+**Exportar**: um arquivo gerado no navegador. O nome é fixo, com data, hora e minuto locais, e não leva dado do projeto (SEC-008). A hora é lida no app: `packages/editor` continua sem relógio.
 
 ## R-13 — Desempenho (D-10)
 
@@ -263,23 +264,23 @@ Regra de negócio nenhuma fica na store: ela chama `@repo/editor`. `HouseViewer`
 
 **Ativos**: a planta da casa, a integridade do projeto e a disponibilidade da página. **Fronteiras novas**: campo digitado, dado do IndexedDB e arquivo importado.
 
-| #    | Ameaça                                                   | Controle                                                                                                               | Risco residual                                                      |
-| ---- | -------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
-| T-01 | Número malicioso ou ambíguo em um campo                  | Leitura própria e fechada, sem `eval` nem `Number` sobre texto livre. Faixa do Geometry Core antes do candidato        | —                                                                   |
-| T-02 | Nome com marcação, ou texto que engana                   | Só texto do React, em todas as regiões. Até 100 caracteres                                                             | Um nome pode imitar uma mensagem. Aparece sempre como nome          |
-| T-03 | Cor que injeta estilo                                    | Só `#rrggbb`, por expressão fechada                                                                                    | —                                                                   |
-| T-04 | Arquivo enorme, aninhado ou com itens demais             | 4 MiB antes de ler, 2.097.152 caracteres antes de interpretar, barreiras da SPEC-002, 5.000 cores, uma leitura por vez | Um arquivo válido no pior caso bloqueia a página por cerca de 0,5 s |
-| T-05 | Arquivo com tipo ou extensão falsa                       | Nome e tipo são ignorados. Valem a marca, a versão e a validação                                                       | —                                                                   |
-| T-06 | `__proto__`, campo a mais ou referência inexistente      | Schemas estritos e conferência de referências. Nada é descartado em silêncio                                           | Chave repetida no JSON vale pela última (SPEC-002)                  |
-| T-07 | Importação que apaga a casa da pessoa                    | Validar, confirmar e gravar antes de trocar. Sugestão de exportar                                                      | Quem confirma sem exportar perde a casa anterior                    |
-| T-08 | Dado gravado adulterado por outro código da mesma origem | O mesmo leitor da importação. Sem confiança na marca                                                                   | Uma adulteração que gere uma casa válida não é detectada            |
-| T-09 | Outra pessoa no mesmo computador lê a planta             | Aviso de onde os dados ficam e ação de apagar                                                                          | O dado não é cifrado. Quem usa o perfil do navegador o lê           |
-| T-10 | Arquivo exportado vazar                                  | Aviso ao exportar. Nome do arquivo sem dado da casa                                                                    | Fora do controle do produto                                         |
-| T-11 | Duas abas se sobrescreverem                              | Revisão conferida na mesma transação                                                                                   | A pessoa pode escolher sobrescrever                                 |
-| T-12 | Memória ou GPU sem limite                                | Teto do histórico, recursos liberados a cada cena, uma gravação por vez                                                | Dispositivo fraco pode ficar lento                                  |
-| T-13 | Vazamento por rede, console ou endereço                  | Sem rede. E2E reprova outra origem e erro no console. Nada da casa na URL                                              | —                                                                   |
-| T-14 | Casa editada parecer confirmada ou segura para obra      | FR-070, FR-103 e textos. Aviso geral de conferir antes de contratar                                                    | Uma captura só da cena perde o aviso                                |
-| T-15 | CSP enfraquecida por download ou seletor de cor          | Recursos nativos, sem exceção nova. Conferir em cada navegador                                                         | —                                                                   |
+| #    | Ameaça                                                   | Controle                                                                                                                | Risco residual                                                      |
+| ---- | -------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| T-01 | Número malicioso ou ambíguo em um campo                  | Leitura própria e fechada, sem `eval` nem `Number` sobre texto livre. Faixa do Geometry Core antes do candidato         | —                                                                   |
+| T-02 | Nome com marcação, ou texto que engana                   | Só texto do React, em todas as regiões. Até 100 caracteres. Vale para o nome do projeto e para o nome do arquivo aberto | Um nome pode imitar uma mensagem. Aparece sempre como nome          |
+| T-03 | Cor que injeta estilo                                    | Só `#rrggbb`, por expressão fechada                                                                                     | —                                                                   |
+| T-04 | Arquivo enorme, aninhado ou com itens demais             | 4 MiB antes de ler, 2.097.152 caracteres antes de interpretar, barreiras da SPEC-002, 5.000 cores, uma leitura por vez  | Um arquivo válido no pior caso bloqueia a página por cerca de 0,5 s |
+| T-05 | Arquivo com tipo ou extensão falsa                       | Nome e tipo são ignorados. Valem a marca, a versão e a validação                                                        | —                                                                   |
+| T-06 | `__proto__`, campo a mais ou referência inexistente      | Schemas estritos e conferência de referências. Nada é descartado em silêncio                                            | Chave repetida no JSON vale pela última (SPEC-002)                  |
+| T-07 | Importação que apaga a casa da pessoa                    | Validar, confirmar e gravar antes de trocar. Sugestão de exportar                                                       | Quem confirma sem exportar perde a casa anterior                    |
+| T-08 | Dado gravado adulterado por outro código da mesma origem | O mesmo leitor da importação. Sem confiança na marca                                                                    | Uma adulteração que gere uma casa válida não é detectada            |
+| T-09 | Outra pessoa no mesmo computador lê a planta             | Aviso de onde os dados ficam e ação de apagar                                                                           | O dado não é cifrado. Quem usa o perfil do navegador o lê           |
+| T-10 | Arquivo exportado vazar                                  | Aviso ao exportar. Nome do arquivo sem dado da casa                                                                     | Fora do controle do produto                                         |
+| T-11 | Duas abas se sobrescreverem                              | Revisão conferida na mesma transação                                                                                    | A pessoa pode escolher sobrescrever                                 |
+| T-12 | Memória ou GPU sem limite                                | Teto do histórico, recursos liberados a cada cena, uma gravação por vez                                                 | Dispositivo fraco pode ficar lento                                  |
+| T-13 | Vazamento por rede, console ou endereço                  | Sem rede. E2E reprova outra origem e erro no console. Nada da casa na URL                                               | —                                                                   |
+| T-14 | Casa editada parecer confirmada ou segura para obra      | FR-016, FR-070, FR-103, FR-104, FR-108 e textos. Aviso geral de conferir antes de contratar                             | Uma captura só da cena perde o aviso                                |
+| T-15 | CSP enfraquecida por download ou seletor de cor          | Recursos nativos, sem exceção nova. Conferir em cada navegador                                                          | —                                                                   |
 
 Referências: ASVS (validação, proteção de dados e arquivos) e Cheat Sheets de validação de entrada, upload e armazenamento no navegador, nas versões vigentes na implementação.
 
@@ -301,3 +302,26 @@ Referências: ASVS (validação, proteção de dados e arquivos) e Cheat Sheets 
 ## R-18 — Dependências
 
 Nenhuma nova no repositório. `packages/editor` usa `zod`, `fast-check` e Vitest, nas versões atuais. A configuração `jitless` do Zod já é feita ao carregar a validação do Geometry Core, e o pacote a repete para não depender da ordem dos imports.
+
+## R-19 — Prévia do deslocamento (D-16)
+
+**Decisão**: a prévia é `proposeEdit` sem registrar o resultado, mais `clearancesOf` antes e depois. Não há segunda regra nem acréscimo ao Geometry Core além de G3.
+
+- **Quando**: 500 ms depois da última tecla ou ao sair do campo, com valor e lado válidos. Uma vez por combinação de projeto, parede, lado e valor em milímetros. O projeto é comparado pela própria referência, que muda a cada alteração.
+- **Aplicar**: aproveita o resultado da mesma combinação. Clicar em "Aplicar" tira o foco do campo e dispara o cálculo, e por isso o aproveitamento evita fazê-lo duas vezes.
+- **Modo lento**: a conta é síncrona. Se a última do projeto passou de 100 ms, a pausa deixa de dispará-la, para não parar a página no meio da digitação. O primeiro cálculo e a saída do campo continuam podendo parar, por até cerca de 0,5 s na grade. É mitigação, e não
+  solução, e os dois casos são medidos.
+- **Resultado atrasado**: com conta síncrona, só o temporizador pode ficar obsoleto, e ele é cancelado a cada mudança. A combinação é conferida antes de mostrar, o que também serviria a uma conta assíncrona.
+- **Cena**: a prévia não gera a cena. Um projeto recusado só por ela (FR-085) aparece como recusa ao aplicar. Os limites do Geometry Core tornam o caso improvável, e ele é a única exceção, prevista no FR-106.
+
+**Alternativas**: _botão "Ver resultado"_ é previsível, mas acrescenta um passo. _Calcular a cada tecla_ foi proibido. _Web Worker_ exigiria medição que o justificasse.
+
+**Metas a conferir na 004.4**: prévia na saída do campo e aplicar, com e sem resultado aproveitado, nas metas de aplicar da R-13: 100 ms na Fixture F e 250 ms no limite, p95. A primeira prévia do projeto e a grade são só registradas.
+
+## R-20 — Vocabulário da tela
+
+**Decisão**: um só módulo de textos traduz situação e origem, usado pelo painel, pelos avisos, pela lista e por `/verificacao`. Os dados e o Geometry Core não mudam. Um teste percorre a tela em cada estado e reprova as palavras proibidas do contrato.
+
+**Motivo**: "confirmada" soa como garantia de medição, e as medidas da casa de exemplo já vêm confirmadas e com origem `user` sem que ninguém as tenha digitado.
+
+**Efeito nos testes anteriores**: os textos da SPEC-003 mudam em `measurement-notices`, `measurement-panel` e `house-summary`, com o registro do FR-154.

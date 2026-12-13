@@ -64,4 +64,4 @@ Banco `reforma3d`, versão 1, depósito `houses`, chave `current`, registro `{ r
 
 ## Arquivo
 
-Nome `casa-reforma3d-AAAA-MM-DD.json`, sem o nome da casa. Codificação UTF-8. O nome e o tipo do arquivo recebido não são conferidos nem mostrados como prova de nada.
+Nome `casa-reforma3d-AAAA-MM-DD-HHmm.json`, em horário local de 24 horas, sem o nome nem outro dado do projeto. Não é único no mesmo minuto. Codificação UTF-8. O tipo do arquivo recebido não é conferido. O nome aparece na confirmação, só como texto, e não é prova do conteúdo.

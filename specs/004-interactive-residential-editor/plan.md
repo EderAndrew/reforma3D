@@ -63,10 +63,10 @@ _GATE: avaliado antes da Phase 0 e reavaliado após a Phase 1._ Constitution **1
 ```text
 specs/004-interactive-residential-editor/
 ├── spec.md · plan.md
-├── research.md            # Phase 0: D-01 a D-15 e ameaças
+├── research.md            # Phase 0: D-01 a D-16 e ameaças
 ├── data-model.md          # Phase 1: casa, estados e transições
 ├── delivery-stages.md     # etapas 004.0 a 004.7 e seis PRs
-├── quickstart.md          # Phase 1: roteiro V1 a V18
+├── quickstart.md          # Phase 1: roteiro V1 a V21
 ├── contracts/
 │   ├── geometry-extension.md   # G1 a G5, aprovadas
 │   ├── editor-api.md           # @repo/editor e acréscimos do renderer
@@ -137,17 +137,30 @@ Apresentados com o plano e aceitos em 2026-12-13.
 4. **Testes que mudam de endereço.** Os E2E que abrem casas de teste passam a usar `/verificacao`. As verificações não mudam, e cada arquivo é registrado (FR-154).
 5. **Depois do EC-71**, a próxima alteração tenta salvar de novo e, se conseguir, substitui a casa anterior. A segunda confirmação diz isso.
 
+## Decisões acrescentadas depois da aprovação
+
+Em 2026-12-13, três rodadas de revisão acrescentaram os pontos P-29 a P-39 da spec. Eles **não** mudam a arquitetura, os pacotes, os acréscimos aprovados nem a quantidade de PRs.
+
+| O que entra                                                        | PR  | Onde                                          |
+| ------------------------------------------------------------------ | --- | --------------------------------------------- |
+| Distâncias antes e depois, só como casos de teste de G3            | 0   | [fixtures.md](contracts/fixtures.md), E13     |
+| "Revisada", origens neutras, "Casa de exemplo" e "este projeto"    | 1   | [ui-editor.md](contracts/ui-editor.md), R-20  |
+| Altura em todas as paredes, nome do projeto, aviso neutro e sessão | 2   | [editor-api.md](contracts/editor-api.md), E12 |
+| Prévia do deslocamento e aviso do profissional                     | 3   | R-19                                          |
+| Textos de abrir arquivo, identificação na troca e nome com hora    | 4   | [house-file.md](contracts/house-file.md)      |
+
 ## Riscos
 
-| Risco                                                        | Tratamento                                                                        |
-| ------------------------------------------------------------ | --------------------------------------------------------------------------------- |
-| Configuração de parede não prevista nas regras               | Propriedades com plantas geradas. A validação e G2 recusam o que escapar          |
-| Abertura da página passar de 500 ms                          | Medir na 004.1 e na 004.2. Carga sob demanda. Acima da meta, volta ao responsável |
-| Recursos gráficos vazarem a cada edição                      | Sonda de buffers da SPEC-003, com 100 alterações, já na 004.2                     |
-| Câmera que se move ao editar                                 | Origem fixa, chaves separadas e teste da posição nos três modos                   |
-| IndexedDB diferente entre navegadores e em navegação privada | Conferir Chrome, Firefox e Safari na 004.5. Edge, se houver acesso                |
-| Grade de 1.000 junções: cerca de 0,5 s por edição            | Limitação aceita. Medir e registrar                                               |
-| PR 1 e PR 3 grandes                                          | Ponto de divisão em [delivery-stages.md](delivery-stages.md)                      |
+| Risco                                                        | Tratamento                                                                         |
+| ------------------------------------------------------------ | ---------------------------------------------------------------------------------- |
+| Configuração de parede não prevista nas regras               | Propriedades com plantas geradas. A validação e G2 recusam o que escapar           |
+| Abertura da página passar de 500 ms                          | Medir na 004.1 e na 004.2. Carga sob demanda. Acima da meta, volta ao responsável  |
+| Recursos gráficos vazarem a cada edição                      | Sonda de buffers da SPEC-003, com 100 alterações, já na 004.2                      |
+| Câmera que se move ao editar                                 | Origem fixa, chaves separadas e teste da posição nos três modos                    |
+| IndexedDB diferente entre navegadores e em navegação privada | Conferir Chrome, Firefox e Safari na 004.5. Edge, se houver acesso                 |
+| Grade de 1.000 junções: cerca de 0,5 s por edição            | Limitação aceita. Medir e registrar                                                |
+| Prévia parar a página ao digitar                             | Modo lento acima de 100 ms (R-19). O primeiro cálculo ainda pode parar, e é medido |
+| PR 1, PR 2 e PR 3 grandes                                    | Ponto de divisão em [delivery-stages.md](delivery-stages.md)                       |
 
 ## Complexity Tracking
 

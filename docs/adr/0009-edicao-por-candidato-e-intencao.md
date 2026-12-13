@@ -39,6 +39,7 @@ Onde ficam as alterações, como impedir um resultado indesejado e como desfazer
 - O monorepo passa a ter três pacotes de produto.
 - Configurações fora das regras são recusadas, mesmo quando haveria um resultado possível.
 - Cada alteração geométrica refaz validação, análise e cena.
+- A prévia do deslocamento usa o mesmo candidato, sem registrá-lo, e por isso não pode divergir do que aplicar faz.
 - Em aparelhos sem WebGL, o módulo que gera a cena é baixado na primeira alteração geométrica. É uma exceção à [ADR-0002](0002-integracao-da-stack-3d.md), que continua valendo para o desenho.
 
 ## Riscos

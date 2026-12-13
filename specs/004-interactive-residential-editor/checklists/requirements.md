@@ -37,6 +37,8 @@
 - **Coerência conferida**: todo identificador citado existe e é único, e nenhum texto trata um ponto decidido como aberto. Foram corrigidas contradições entre o FR-050 e o FR-083 (validar
   ao renomear), o EC-44 e o P-06 (valor pendente), o SC-006 e o limite do histórico, e o FR-021 e o P-03 (lado e trecho).
 - **Clarificação encerrada em 2026-12-13** pelo responsável, que aprovou os quatro detalhes derivados: FR-086 corrigido, EC-44, FR-137 e EC-71.
+- **Reexecutado depois dos pontos P-29 a P-39**, decididos em três rodadas de revisão. Os 16 itens passam. O vocabulário da tela ("revisada") foi separado do termo do domínio
+  ("confirmada"), e a spec diz onde cada um vale (C-11).
 - **Melhorias opcionais** estão listadas em "Decisões de Produto" e não viraram requisito. O limite de deslocamento por lado só tem regra para o caso de ser mostrado (FR-089).
 - **Tecnologias citadas**: só em "Restrições Tecnológicas Impostas", nas tabelas do contrato atual, nas decisões delegadas e nos conflitos, porque a solicitação pediu a inspeção do
   repositório.
