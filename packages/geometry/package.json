@@ -11,8 +11,13 @@
   },
   "exports": {
     "./analysis": "./src/measurement/analyze.ts",
+    "./equivalence": "./src/serialization/equivalence.ts",
+    "./fixtures/dimensions": "./src/fixtures/dimensions.ts",
+    "./fixtures/draft": "./src/fixtures/draft.ts",
     "./fixtures/integrated": "./src/fixtures/integrated.ts",
+    "./fixtures/invalid": "./src/fixtures/invalid.ts",
     "./fixtures/openings": "./src/fixtures/openings.ts",
+    "./fixtures/reference-house": "./src/fixtures/reference-house.ts",
     "./fixtures/rooms": "./src/fixtures/rooms.ts",
     "./issues": "./src/issues.ts",
     "./limits": "./src/limits.ts",
@@ -20,8 +25,10 @@
     "./project": "./src/project/types.ts",
     "./relations": "./src/math/relations.ts",
     "./reverse-wall": "./src/project/reverse-wall.ts",
+    "./serialization": "./src/serialization/serialize.ts",
     "./shapes": "./src/math/shapes.ts",
-    "./units": "./src/units.ts"
+    "./units": "./src/units.ts",
+    "./validation": "./src/serialization/validate.ts"
   },
   "dependencies": {
     "zod": "4.6.7"

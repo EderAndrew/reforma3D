@@ -19,7 +19,7 @@ function codesOf(result: Result<unknown>) {
 
 const base = s(0, 0, 1000, 0);
 
-describe("relação entre segmentos", () => {
+describe("relação entre segmentos (FR-032, EC-07)", () => {
   it.each([
     ["sem interseção", s(0, 500, 1000, 600), { kind: "disjoint" }],
     ["paralelos", s(0, 500, 1000, 500), { kind: "disjoint" }],

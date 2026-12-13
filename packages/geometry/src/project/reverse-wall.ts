@@ -1,5 +1,5 @@
 import { createIssue, failure, type Result } from "../issues.ts";
-import type { Project, WallSide } from "./types.ts";
+import type { Project, WallFace, WallSide } from "./types.ts";
 import { distanceBetween } from "../math/planar.ts";
 
 const OPPOSITE = { left: "right", right: "left" } as const satisfies Record<
@@ -8,8 +8,8 @@ const OPPOSITE = { left: "right", right: "left" } as const satisfies Record<
 >;
 
 /**
- * Cópia do projeto com uma parede no sentido oposto. Troca também o lado nos ambientes que a citam e a
- * posição das aberturas dela, para a casa continuar a mesma (EC-14, FR-071). Fazer só a primeira parte
+ * Cópia do projeto com uma parede no sentido oposto. Troca também o lado nos ambientes e nas cotas que a
+ * citam e a posição das aberturas dela, para a casa continuar a mesma (EC-14, FR-071). Fazer só a primeira parte
  * trocaria os ambientes de lado e moveria as aberturas.
  */
 export function reverseWall(project: Project, wallId: string): Result<Project> {
@@ -22,6 +22,8 @@ export function reverseWall(project: Project, wallId: string): Result<Project> {
         entityId: wallId,
       }),
     ]);
+  const swap = (face: WallFace): WallFace =>
+    face.wallId === wallId ? { ...face, side: OPPOSITE[face.side] } : face;
   return {
     ok: true,
     value: {
@@ -33,11 +35,7 @@ export function reverseWall(project: Project, wallId: string): Result<Project> {
       ),
       rooms: project.rooms.map((room) => ({
         ...room,
-        walls: room.walls.map((face) =>
-          face.wallId === wallId
-            ? { ...face, side: OPPOSITE[face.side] }
-            : face,
-        ),
+        walls: room.walls.map(swap),
       })),
       // A borda mais próxima do novo início era a mais distante do antigo (R-07).
       openings: project.openings.map((opening) =>
@@ -54,6 +52,11 @@ export function reverseWall(project: Project, wallId: string): Result<Project> {
             }
           : opening,
       ),
+      dimensions: project.dimensions.map((dimension) => ({
+        ...dimension,
+        from: swap(dimension.from),
+        to: swap(dimension.to),
+      })),
     },
   };
 }

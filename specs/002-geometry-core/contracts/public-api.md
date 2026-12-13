@@ -30,7 +30,17 @@ etapas. `Room`, `WallFace` e `VirtualBoundary` entraram na 002.3. `/fixtures/int
 `expected`.
 
 `/analysis` entrou em `exports` no fim da 002.3 (parte 3b), quando o vazio interno passou a ser recusado. A 002.5 acrescentou
-`surfaces`, `openings` e `totalUsableArea`. `dimensions`, `dimensionallyConfirmed` e a confirmação entram na 002.6.
+`surfaces`, `openings` e `totalUsableArea`. A 002.6 acrescentou `dimensions`, `dimensionallyConfirmed` e a confirmação das medidas, além de
+`/fixtures/dimensions`, com `dimensionedRoom` (I).
+
+A parte 7a da 002.7 abriu `/validation` (`validateProject`), `/serialization` (`serializeProject` e `deserializeProject`) e
+`/equivalence`. A parte 7b acrescentou `validateDraft`, `serializeDraft`, `deserializeDraft`, a análise de rascunhos e `/fixtures/draft`, com
+`unfinishedHouse` (L), que tem `draft` e `expected`.
+
+A 002.8 abriu `/fixtures/reference-house`, com `referenceHouse` (F), que tem `project` e `expected`, e `/fixtures/invalid`, com
+`invalidCases` (G). Cada caso tem `name`, `expected` (código, categoria e entidade do único erro) e a entrada, conforme `kind`:
+`project` (`input`, para `validateProject`), `json` (`text`, para `deserializeProject`) ou `polygon` (`polygon`, para `validatePolygon`).
+
 `reverseWall(project, wallId)` devolve `Result<Project>`.
 
 As funções de `/units`, `/primitives` e `/relations` conferem a entrada e devolvem `Result`. `distance` é também o
@@ -76,22 +86,39 @@ Cada item de `surfaces` tem `wallId`, `kind` (`face` ou `free-end`), `side`, `sp
 `available: true`, as medidas, `areaMm2` e `deductions`, com a superfície e a área descontada dela. Uma abertura com erro deixa sem
 medida as faces da parede dela. `partialUsableAreaMm2` é `null` quando nenhum ambiente tem medida.
 
-Em um rascunho, só os ambientes sem inconsistência têm medidas. Nenhum campo se chama "área construída".
+Cada item de `dimensions` tem `id`, `from`, `to`, `declaredMm`, `source`, `status` e `conflictingIds`. Com `available: true`, tem
+`calculatedMm`, `divergenceMm` (declarada − calculada), `absoluteDivergenceMm`, `classification` (`within-tolerance` ou `divergent`) e
+`isCalculatedConfirmed`. `dimension.ambiguous_reference` traz em `details` as faces e `reason`: `not-parallel`, `not-facing` ou
+`no-shared-room`.
+
+A confirmação está em `walls[].isReferenceLengthConfirmed`, `rooms[].isConfirmed`, `virtualBoundaries[].isConfirmed` e
+`surfaces[].confirmed`, com `length`, `gross` e `net`. Exceto na parede, só existe quando há medida. As regras estão em
+[data-model.md](../data-model.md#confirmação-das-medidas-derivadas).
+
+Em um rascunho, só os ambientes sem inconsistência têm medidas. Sem um ponto ou a espessura de uma parede, nenhum é medido, porque não dá para
+saber onde ela interfere. `walls[].referenceLengthMm` só depende dos dois pontos: existe mesmo com `available: false`, e é `null` quando um ponto
+é desconhecido. O rascunho já precisa ter passado por `validateDraft`. Nenhum campo se chama "área construída".
 
 ## `validateProject(input: unknown): ProjectResult`
 
 - Único caminho de dados desconhecidos, ou de um rascunho, para `Project`. Roda os cinco níveis.
 - Um rascunho só vira projeto quando o consumidor troca `kind` e chama esta função. Não há promoção automática.
-- Quando só faltam medidas, `outcome` é `"incomplete"`. Nos demais casos, é `"invalid"`.
-- `validateDraft(input: unknown): Result<Draft>` confere a estrutura mínima e os limites.
+- Quando só faltam medidas, `outcome` é `"incomplete"`. Nos demais casos, é `"invalid"`. Um projeto incompleto ainda pode ter erros que
+  só aparecem com as medidas: sem a espessura de uma parede, por exemplo, nenhum ambiente é conferido.
+- Devolve uma cópia. Aceita divergência e conflito entre cotas, que só aparecem na análise.
+- O tipo `ProjectResult` fica em `/validation`.
+- `validateDraft(input: unknown): Result<Draft>` confere a estrutura mínima e os limites. Devolve uma cópia. Aceitar não é validar.
 
 ## Serialização
 
 - `serializeProject` e `deserializeProject` **sempre validam de novo**. O tipo TypeScript não é prova de validade.
 - `serializeDraft` e `deserializeDraft` conferem só a estrutura mínima. O retorno continua sendo `Draft`.
 - `deserializeProject` rejeita `kind: "draft"`, e `deserializeDraft` rejeita `kind: "project"`.
-- Dados derivados nunca são gravados.
-- `areEquivalent` ignora a ordem dos campos, das coleções e das faces do ambiente, além da ordem de `from` e `to`.
+- Dados derivados nunca são gravados. Um campo a mais reprova a gravação, em vez de ser descartado.
+- `serializeProject` devolve `Result<string>`, sem `outcome`. Um texto acima do limite de leitura não é gravado, nem como
+  rascunho.
+- `areEquivalent` ignora a ordem dos campos, das coleções e das faces do ambiente, além da ordem de `from` e `to` e
+  dos dois ambientes de um limite virtual. A comparação é exata, sem tolerância.
   **Não** considera iguais paredes em sentidos opostos: elas têm as mesmas medidas, mas são dados diferentes.
 
 ## Contrato para a SPEC-003

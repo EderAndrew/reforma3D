@@ -14,7 +14,7 @@ import {
   relateSegments,
 } from "../math/planar.ts";
 import type { Point, Segment, SegmentRelation } from "../math/shapes.ts";
-import type { VirtualBoundary, Wall } from "../project/types.ts";
+import type { DraftVirtualBoundary, DraftWall } from "../project/types.ts";
 import type { WallGeometry } from "./contours.ts";
 import {
   type Cut,
@@ -22,6 +22,7 @@ import {
   type FreeStretch,
   lengthOfCut,
 } from "./cuts.ts";
+import { findUnknown, hasKnownPlan } from "./known.ts";
 
 /**
  * Regras dos limites virtuais (FR-066 a FR-068) e preparação do corte. A correspondência com os ambientes
@@ -68,16 +69,18 @@ interface LooseEnd {
 
 /** `geometry` precisa vir das mesmas `walls`, ainda sem corte. */
 export function checkVirtualBoundaries(
-  boundaries: readonly VirtualBoundary[],
+  boundaries: readonly DraftVirtualBoundary[],
   roomIds: ReadonlySet<string>,
-  walls: readonly Wall[],
+  walls: readonly DraftWall[],
   geometry: WallGeometry,
 ): BoundaryCheck {
-  const withCauses = (causes: readonly Issue[]): BoundaryStatus[] =>
-    boundaries.map(({ id, roomIds: cited }) => ({
+  const withCauses = (
+    causesOf: (index: number) => readonly Issue[],
+  ): BoundaryStatus[] =>
+    boundaries.map(({ id, roomIds: cited }, index) => ({
       id,
       roomIds: cited,
-      causes,
+      causes: causesOf(index),
       isCut: false,
       lengthMm: 0,
     }));
@@ -89,15 +92,15 @@ export function checkVirtualBoundaries(
       field: "virtualBoundaries",
       details: { count: boundaries.length, maximum: MAX_VIRTUAL_BOUNDARIES },
     });
-    return { cuts: [], boundaries: withCauses([issue]), issues: [issue] };
+    return { cuts: [], boundaries: withCauses(() => [issue]), issues: [issue] };
   }
-  if (!geometry.isComplete)
-    return { cuts: [], boundaries: withCauses(geometry.issues), issues: [] };
 
-  const lines: Segment[] = boundaries.map(({ start, end }) => ({
-    start: start.value,
-    end: end.value,
-  }));
+  /** `undefined` quando falta um dos pontos. */
+  const lines = boundaries.map(({ start, end }): Segment | undefined =>
+    start.value && end.value
+      ? { start: start.value, end: end.value }
+      : undefined,
+  );
   const causes: Issue[][] = boundaries.map(() => []);
   const blocked = new Set<number>();
   const issues: Issue[] = [];
@@ -113,11 +116,19 @@ export function checkVirtualBoundaries(
     entityId: boundaries[index]?.id ?? null,
   });
 
-  boundaries.forEach(({ roomIds: cited }, index) => {
+  const unknowns: Issue[] = [];
+  boundaries.forEach(({ id, start, end, roomIds: cited }, index) => {
+    const path = `virtualBoundaries[${String(index)}]`;
+    for (const issue of findUnknown("virtualBoundary", id, path, {
+      start,
+      end,
+    })) {
+      unknowns.push(issue);
+      report([index], issue);
+    }
     const line = lines[index];
-    if (!line) return;
-    const lengthMm = distanceBetween(line.start, line.end);
-    if (lengthMm < MIN_VIRTUAL_BOUNDARY_LENGTH_MM)
+    const lengthMm = line && distanceBetween(line.start, line.end);
+    if (lengthMm !== undefined && lengthMm < MIN_VIRTUAL_BOUNDARY_LENGTH_MM)
       report(
         [index],
         createIssue({
@@ -126,7 +137,7 @@ export function checkVirtualBoundaries(
           details: { lengthMm, minimumMm: MIN_VIRTUAL_BOUNDARY_LENGTH_MM },
         }),
       );
-    const field = `virtualBoundaries[${String(index)}].roomIds`;
+    const field = `${path}.roomIds`;
     if (cited[0] === cited[1])
       report(
         [index],
@@ -176,8 +187,18 @@ export function checkVirtualBoundaries(
       );
     }
 
+  // Daqui em diante, tudo depende das paredes. Os erros próprios de cada limite já foram informados.
+  if (!geometry.isComplete)
+    return {
+      cuts: [],
+      boundaries: withCauses((index) => [
+        ...new Set([...(causes[index] ?? []), ...geometry.issues]),
+      ]),
+      issues,
+    };
+
   // Cada limite com as paredes.
-  const axes = walls.map(({ id, start, end }) => ({
+  const axes = walls.filter(hasKnownPlan).map(({ id, start, end }) => ({
     id,
     start: start.value,
     end: end.value,
@@ -195,6 +216,12 @@ export function checkVirtualBoundaries(
         isPointOnSegment(point, segment),
       );
       if (isHeld) continue;
+      // A ponta pode encontrar um limite cuja posição ainda falta: não dá para dizer que está solta.
+      if (unknowns.length > 0) {
+        causes[index]?.push(...unknowns);
+        blocked.add(index);
+        continue;
+      }
       const [nearest] = axes
         .map(({ id, ...axis }) => ({
           nearestWallId: id,
@@ -317,7 +344,7 @@ export function checkVirtualBoundaries(
 }
 
 const idsOf = (
-  boundaries: readonly VirtualBoundary[],
+  boundaries: readonly DraftVirtualBoundary[],
   indexes: readonly number[],
 ): string[] => indexes.map((index) => boundaries[index]?.id ?? "").sort();
 

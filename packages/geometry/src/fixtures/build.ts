@@ -1,11 +1,13 @@
 import type { Point } from "../math/shapes.ts";
 import type {
+  Dimension,
   Opening,
   OpeningType,
   Project,
   Room,
   VirtualBoundary,
   Wall,
+  WallFace,
   WallSide,
 } from "../project/types.ts";
 
@@ -82,6 +84,21 @@ export const buildOpening = (
   elevation: confirmed(elevationMm),
 });
 
+/** Cota confirmada pelo usuário, entre duas faces escritas como `left:west`. */
+export const buildDimension = (
+  id: string,
+  from: `${WallSide}:${string}`,
+  to: `${WallSide}:${string}`,
+  valueMm: number,
+): Dimension => ({
+  id,
+  from: toFace(from),
+  to: toFace(to),
+  value: valueMm,
+  source: "user",
+  status: "confirmed",
+});
+
 export const buildProject = (
   id: string,
   name: string,
@@ -99,6 +116,12 @@ export const buildProject = (
   rooms,
   openings,
   virtualBoundaries,
+  dimensions: [],
+});
+
+const toFace = (face: `${WallSide}:${string}`): WallFace => ({
+  side: face.startsWith("left:") ? "left" : "right",
+  wallId: face.slice(face.indexOf(":") + 1),
 });
 
 const toPoint = ([x, y]: readonly [x: number, y: number]): Point => ({ x, y });

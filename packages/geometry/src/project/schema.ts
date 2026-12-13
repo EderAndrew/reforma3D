@@ -9,6 +9,7 @@ import {
 } from "../issues.ts";
 import {
   MAX_COORDINATE_MM,
+  MAX_DIMENSIONS,
   MAX_FACES_PER_ROOM,
   MAX_ID_LENGTH,
   MAX_NAME_LENGTH,
@@ -19,7 +20,7 @@ import {
 } from "../limits.ts";
 
 /**
- * Formato do projeto. Contrato: specs/002-geometry-core/contracts/project-schema.md.
+ * Formato do projeto e do rascunho. Contrato: specs/002-geometry-core/contracts/project-schema.md.
  *
  * Aqui ficam só as regras estruturais e os limites, que valem também para rascunhos. Medidas
  * desconhecidas e fora da faixa passam por este schema e são recusadas no nível semântico.
@@ -57,13 +58,16 @@ const WallSchema = z.strictObject({
   baseElevation: measurementOf(z.number()),
 });
 
+const WallFaceSchema = z.strictObject({
+  wallId: Id,
+  side: z.enum(["left", "right"]),
+});
+
 /** Sem polígono: o limite é derivado das faces citadas, que são um conjunto sem ordem (FR-060). */
 const RoomSchema = z.strictObject({
   id: Id,
   name: Name,
-  walls: z
-    .array(z.strictObject({ wallId: Id, side: z.enum(["left", "right"]) }))
-    .max(MAX_FACES_PER_ROOM),
+  walls: z.array(WallFaceSchema).max(MAX_FACES_PER_ROOM),
 });
 
 /**
@@ -88,6 +92,19 @@ const VirtualBoundarySchema = z.strictObject({
   roomIds: z.tuple([Id, Id]),
 });
 
+/**
+ * Distância declarada entre duas faces (D-12). Sempre tem valor: uma medida desconhecida é ausência de cota
+ * (FR-091, EC-48). Não alimenta nenhum cálculo. Faixa e referências são conferidas na análise.
+ */
+const DimensionSchema = z.strictObject({
+  id: Id,
+  from: WallFaceSchema,
+  to: WallFaceSchema,
+  value: z.number(),
+  source: z.enum(["plan", "user", "inferred"]),
+  status: z.enum(["confirmed", "unconfirmed"]),
+});
+
 const ProjectSchema = z.strictObject({
   schemaVersion: z.literal(1),
   kind: z.literal("project"),
@@ -98,24 +115,40 @@ const ProjectSchema = z.strictObject({
   rooms: z.array(RoomSchema).max(MAX_ROOMS),
   openings: z.array(OpeningSchema).max(MAX_OPENINGS),
   virtualBoundaries: z.array(VirtualBoundarySchema).max(MAX_VIRTUAL_BOUNDARIES),
+  dimensions: z.array(DimensionSchema).max(MAX_DIMENSIONS),
 });
+
+/** A mesma forma, para as duas evoluírem juntas (ADR-0006). Só a marca muda. */
+const DraftSchema = ProjectSchema.extend({ kind: z.literal("draft") });
 
 /** Projeto com a forma certa, mas ainda não validado. */
 export type ProjectDocument = z.infer<typeof ProjectSchema>;
+export type DraftDocument = z.infer<typeof DraftSchema>;
+
+export const parseProjectDocument = (input: unknown): Result<ProjectDocument> =>
+  parseDocument(ProjectSchema, input);
+
+/** Um rascunho só passa por este nível. Os demais erros aparecem na análise (FR-106). */
+export const parseDraftDocument = (input: unknown): Result<DraftDocument> =>
+  parseDocument(DraftSchema, input);
 
 /** Nível estrutural: forma, tipos, valores finitos, limites e identificadores únicos. */
-export function parseProjectDocument(input: unknown): Result<ProjectDocument> {
-  const result = ProjectSchema.safeParse(input);
+function parseDocument<Document extends ProjectDocument | DraftDocument>(
+  schema: z.ZodType<Document>,
+  input: unknown,
+): Result<Document> {
+  const result = schema.safeParse(input);
   if (!result.success)
     return failure(
       result.error.issues.flatMap((issue) => toIssues(issue, input)),
     );
-  const { walls, rooms, openings, virtualBoundaries } = result.data;
+  const { walls, rooms, openings, virtualBoundaries, dimensions } = result.data;
   const repeated = [
     ...findDuplicateIds("walls", walls),
     ...findDuplicateIds("rooms", rooms),
     ...findDuplicateIds("openings", openings),
     ...findDuplicateIds("virtualBoundaries", virtualBoundaries),
+    ...findDuplicateIds("dimensions", dimensions),
     ...rooms.flatMap(findRepeatedFaces),
   ];
   if (repeated.length > 0) return failure(repeated);
@@ -128,6 +161,7 @@ const COLLECTIONS = {
   rooms: "room",
   openings: "opening",
   virtualBoundaries: "virtualBoundary",
+  dimensions: "dimension",
 } as const satisfies Record<string, IssueEntity>;
 type Collection = keyof typeof COLLECTIONS;
 
@@ -198,7 +232,9 @@ function toIssues(issue: z.core.$ZodIssue, input: unknown): Issue[] {
 
 function codeOf(issue: z.core.$ZodIssue, received: unknown): IssueCode {
   if (issue.code === "unrecognized_keys") return "schema.unexpected_field";
-  if (received === undefined) return "schema.missing_field";
+  // Sem caminho, é a própria entrada, e não um campo dela.
+  if (received === undefined && issue.path.length > 0)
+    return "schema.missing_field";
   if (typeof received === "number" && !Number.isFinite(received))
     return "number.not_finite";
   if (issue.code === "invalid_type") return "schema.invalid_type";
@@ -244,7 +280,7 @@ const isCollection = (key: PropertyKey): key is Collection =>
   Object.hasOwn(COLLECTIONS, key);
 
 /** `["walls", 3, "thickness"]` → `walls[3].thickness`. */
-const formatPath = (path: Path): string =>
+export const formatPath = (path: Path): string =>
   path
     .map((key) =>
       typeof key === "number" ? `[${String(key)}]` : `.${String(key)}`,

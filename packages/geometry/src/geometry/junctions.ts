@@ -18,7 +18,7 @@ import {
   subtract,
 } from "../math/planar.ts";
 import type { Point, Segment, Vector } from "../math/shapes.ts";
-import type { Wall, WallSide } from "../project/types.ts";
+import type { WallPlan, WallSide } from "../project/types.ts";
 import type { WallConflicts } from "./conflicts.ts";
 
 /**
@@ -55,7 +55,7 @@ export interface Ray {
   readonly reverse: Ray;
 }
 
-export function axisOf({ id, start, end, thickness }: Wall): Axis {
+export function axisOf({ id, start, end, thickness }: WallPlan): Axis {
   const along = subtract(end.value, start.value);
   const lengthMm = distanceBetween(start.value, end.value);
   return {

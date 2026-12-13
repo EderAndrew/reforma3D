@@ -10,17 +10,24 @@ import {
 } from "../limits.ts";
 import { distanceBetween } from "../math/planar.ts";
 import type { Bounds, Segment } from "../math/shapes.ts";
-import type { Wall } from "../project/types.ts";
+import type { DraftWall, Wall } from "../project/types.ts";
 import type { Contour, WallEdge } from "./contours.ts";
+import { findUnknown } from "./known.ts";
 
 /** Regras de cada parede, sem comparar paredes entre si. Uso interno. */
 
 /** Comprimento do eixo, entre os pontos informados. Não é o comprimento de uma face (FR-053). */
-export const referenceLengthMm = ({ start, end }: Wall): number =>
+export const referenceLengthMm = ({
+  start,
+  end,
+}: Pick<Wall, "start" | "end">): number =>
   distanceBetween(start.value, end.value);
 
-/** Precisa vir antes de `deriveWallGeometry`, que supõe paredes já conferidas aqui. */
-export function checkWalls(walls: readonly Wall[]): Issue[] {
+/**
+ * Precisa vir antes de `deriveWallGeometry`, que supõe paredes já conferidas aqui. Uma medida desconhecida
+ * tem erro próprio e não passa pelas faixas.
+ */
+export function checkWalls(walls: readonly DraftWall[]): Issue[] {
   // Antes de qualquer comparação entre pares (SEC-003).
   if (walls.length > MAX_WALLS)
     return [
@@ -32,10 +39,27 @@ export function checkWalls(walls: readonly Wall[]): Issue[] {
       }),
     ];
   return walls.flatMap((wall, index) => [
+    ...checkUnknown(wall, index),
     ...checkLength(wall),
     ...RANGES.flatMap((range) => checkRange(wall, index, range)),
   ]);
 }
+
+/** Altura e base não mudam a planta, erradas ou desconhecidas: só as regras verticais dependem delas. */
+export const isAboutElevation = ({ field }: Issue): boolean =>
+  field !== null && /\.(?:height|baseElevation)\.value$/.test(field);
+
+const checkUnknown = (
+  { id, start, end, thickness, height, baseElevation }: DraftWall,
+  index: number,
+): Issue[] =>
+  findUnknown("wall", id, `walls[${String(index)}]`, {
+    start,
+    end,
+    thickness,
+    height,
+    baseElevation,
+  });
 
 const RANGES = [
   {
@@ -64,12 +88,13 @@ const RANGES = [
 }[];
 
 function checkRange(
-  wall: Wall,
+  wall: DraftWall,
   index: number,
   { field, code, minimumMm, maximumMm }: (typeof RANGES)[number],
 ): Issue[] {
   const valueMm = wall[field].value;
-  if (valueMm >= minimumMm && valueMm <= maximumMm) return [];
+  if (valueMm === null || (valueMm >= minimumMm && valueMm <= maximumMm))
+    return [];
   return [
     createIssue({
       code,
@@ -81,14 +106,15 @@ function checkRange(
   ];
 }
 
-function checkLength(wall: Wall): Issue[] {
-  const lengthMm = referenceLengthMm(wall);
+function checkLength({ id, start, end }: DraftWall): Issue[] {
+  if (start.value === null || end.value === null) return [];
+  const lengthMm = distanceBetween(start.value, end.value);
   if (lengthMm >= MIN_WALL_LENGTH_MM) return [];
   return [
     createIssue({
       code: "wall.too_short",
       entity: "wall",
-      entityId: wall.id,
+      entityId: id,
       details: { lengthMm, minimumMm: MIN_WALL_LENGTH_MM },
     }),
   ];

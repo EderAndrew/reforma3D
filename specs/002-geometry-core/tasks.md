@@ -245,21 +245,21 @@ description: "Task list for SPEC-002 — Geometry Core"
 
 ### Modelo e dados
 
-- [ ] T071 [US9] Escrever o teste em `packages/geometry/src/project/schema.test.ts` e depois acrescentar a `packages/geometry/src/project/schema.ts` a cota, citando `data-model.md`: `Cota.id`, `Cota.from`, `Cota.to`, `Cota.value`, `Cota.source` e `Cota.status` (FR-096, D-12)
-- [ ] T072 [US9] Criar a Fixture I em `packages/geometry/src/fixtures/dimensions.ts` (FR-130)
+- [x] T071 [US9] Escrever o teste em `packages/geometry/src/project/schema.test.ts` e depois acrescentar a `packages/geometry/src/project/schema.ts` a cota, citando `data-model.md`: `Cota.id`, `Cota.from`, `Cota.to`, `Cota.value`, `Cota.source` e `Cota.status` (FR-096, D-12)
+- [x] T072 [US9] Criar a Fixture I em `packages/geometry/src/fixtures/dimensions.ts` (FR-130)
 
 ### Tests
 
-- [ ] T073 [P] [US9] Escrever testes em `packages/geometry/src/measurement/dimensions.test.ts` com a Fixture I, diferenças de 0,003, 0,010 e 0,011 m e EC-43 a EC-48, EC-60 e EC-61: sinal, valor absoluto, classificação e geometria inalterada (FR-024, FR-095 a FR-099, SC-018)
-- [ ] T074 [P] [US9] Escrever testes em `packages/geometry/src/measurement/confirmation.test.ts`: tabela de `data-model.md § Confirmação das medidas derivadas`, EC-59 mesmo com todas as entradas confirmadas, confirmação que preserva valor e origem, cota confirmada que não confirma área nem coordenada, medida inferida nunca confirmada sozinha (FR-090 a FR-093, FR-095)
-- [ ] T075 [P] [US9] Acrescentar a `packages/geometry/src/project/reverse-wall.test.ts` a troca dos lados das cotas (EC-14, EC-47)
+- [x] T073 [P] [US9] Escrever testes em `packages/geometry/src/measurement/dimensions.test.ts` com a Fixture I, diferenças de 0,003, 0,010 e 0,011 m e EC-43 a EC-48, EC-60 e EC-61: sinal, valor absoluto, classificação e geometria inalterada (FR-024, FR-095 a FR-099, SC-018)
+- [x] T074 [P] [US9] Escrever testes em `packages/geometry/src/measurement/confirmation.test.ts`: tabela de `data-model.md § Confirmação das medidas derivadas`, EC-59 mesmo com todas as entradas confirmadas, confirmação que preserva valor e origem, cota confirmada que não confirma área nem coordenada, medida inferida nunca confirmada sozinha (FR-090 a FR-093, FR-095)
+- [x] T075 [P] [US9] Acrescentar a `packages/geometry/src/project/reverse-wall.test.ts` a troca dos lados das cotas (EC-14, EC-47)
 
 ### Implementation
 
-- [ ] T076 [US9] Implementar `packages/geometry/src/measurement/dimensions.ts`: referências válidas, medida calculada, divergência, classificação e conflito (FR-096 a FR-099)
-- [ ] T077 [US9] Implementar `packages/geometry/src/measurement/confirmation.ts` e incluir `dimensions` e `dimensionallyConfirmed` em `packages/geometry/src/measurement/analyze.ts` (FR-092, FR-095, FR-097)
-- [ ] T078 [US9] Estender `packages/geometry/src/project/reverse-wall.ts` para trocar os lados das cotas (EC-14, EC-47, D-12)
-- [ ] T079 [US9] Documentar cotas e confirmação em `packages/geometry/README.md` e registrar a etapa 002.6 em `specs/002-geometry-core/validation/stage-6.md` (FR-160, FR-171)
+- [x] T076 [US9] Implementar `packages/geometry/src/measurement/dimensions.ts`: referências válidas, medida calculada, divergência, classificação e conflito (FR-096 a FR-099)
+- [x] T077 [US9] Implementar `packages/geometry/src/measurement/confirmation.ts` e incluir `dimensions` e `dimensionallyConfirmed` em `packages/geometry/src/measurement/analyze.ts` (FR-092, FR-095, FR-097)
+- [x] T078 [US9] Estender `packages/geometry/src/project/reverse-wall.ts` para trocar os lados das cotas (EC-14, EC-47, D-12)
+- [x] T079 [US9] Documentar cotas e confirmação em `packages/geometry/README.md` e registrar a etapa 002.6 em `specs/002-geometry-core/validation/stage-6.md` (FR-160, FR-171)
 
 **Checkpoint**: divergências visíveis, sem corrigir nada.
 
@@ -273,17 +273,17 @@ description: "Task list for SPEC-002 — Geometry Core"
 
 ### Tests
 
-- [ ] T080 [P] [US7] Escrever testes em `packages/geometry/src/serialization/input-guard.test.ts`: tamanho, profundidade, total de valores, coleções, referência circular, _getter_, classe própria, `__proto__`, `constructor` e JSON malformado, sempre antes do schema (EC-32 a EC-34, SEC-001 a SEC-004)
-- [ ] T081 [P] [US7] Escrever testes em `packages/geometry/src/serialization/validate.test.ts`: ordem dos níveis, vários erros independentes em uma execução, sem cascata, lista truncada, EC-28, `outcome` "incomplete" só quando faltam apenas medidas e "invalid" nos demais casos (US-009), EC-30, EC-31 e projeto com cota divergente aceito (FR-101, FR-102, FR-111, FR-112)
-- [ ] T082 [P] [US8] Escrever testes em `packages/geometry/src/serialization/serialize.test.ts`: ida e volta com medidas iguais, EC-01 e EC-09, nenhum dado derivado no JSON, projeto inválido não gravado e marca falsa de projeto rejeitada (FR-003, FR-103, FR-104, SC-008)
-- [ ] T083 [P] [US8] Escrever testes em `packages/geometry/src/serialization/equivalence.test.ts`: ordem de campos e coleções, e diferença real detectada (FR-105)
+- [x] T080 [P] [US7] Escrever testes em `packages/geometry/src/serialization/input-guard.test.ts`: tamanho, profundidade, total de valores, coleções, referência circular, _getter_, classe própria, `__proto__`, `constructor` e JSON malformado, sempre antes do schema (EC-32 a EC-34, SEC-001 a SEC-004)
+- [x] T081 [P] [US7] Escrever testes em `packages/geometry/src/serialization/validate.test.ts`: ordem dos níveis, vários erros independentes em uma execução, sem cascata, lista truncada, EC-28, `outcome` "incomplete" só quando faltam apenas medidas e "invalid" nos demais casos (US-009), EC-30, EC-31 e projeto com cota divergente aceito (FR-101, FR-102, FR-111, FR-112)
+- [x] T082 [P] [US8] Escrever testes em `packages/geometry/src/serialization/serialize.test.ts`: ida e volta com medidas iguais, EC-01 e EC-09, nenhum dado derivado no JSON, projeto inválido não gravado e marca falsa de projeto rejeitada (FR-003, FR-103, FR-104, SC-008)
+- [x] T083 [P] [US8] Escrever testes em `packages/geometry/src/serialization/equivalence.test.ts`: ordem de campos e coleções, e diferença real detectada (FR-105)
 
 ### Implementation
 
-- [ ] T084 [US7] Implementar `packages/geometry/src/serialization/input-guard.ts`: varredura iterativa com os limites de `data-model.md § Limites` (SEC-001 a SEC-004)
-- [ ] T085 [US7] Implementar `validateProject` em `packages/geometry/src/serialization/validate.ts`: versão primeiro, cinco níveis na ordem da FR-101, com `outcome` conforme `data-model.md § Incompleto ou inválido`, reutilizando as regras do PR 2 sem reescrevê-las (FR-022, FR-101, FR-102, FR-111, FR-112)
-- [ ] T086 [US8] Implementar `serializeProject` e `deserializeProject` em `packages/geometry/src/serialization/serialize.ts`, sempre validando de novo (FR-103, FR-104)
-- [ ] T087 [US8] Implementar `areEquivalent` em `packages/geometry/src/serialization/equivalence.ts`, conforme `contracts/public-api.md` (FR-105)
+- [x] T084 [US7] Implementar `packages/geometry/src/serialization/input-guard.ts`: varredura iterativa com os limites de `data-model.md § Limites` (SEC-001 a SEC-004)
+- [x] T085 [US7] Implementar `validateProject` em `packages/geometry/src/serialization/validate.ts`: versão primeiro, cinco níveis na ordem da FR-101, com `outcome` conforme `data-model.md § Incompleto ou inválido`, reutilizando as regras do PR 2 sem reescrevê-las (FR-022, FR-101, FR-102, FR-111, FR-112)
+- [x] T086 [US8] Implementar `serializeProject` e `deserializeProject` em `packages/geometry/src/serialization/serialize.ts`, sempre validando de novo (FR-103, FR-104)
+- [x] T087 [US8] Implementar `areEquivalent` em `packages/geometry/src/serialization/equivalence.ts`, conforme `contracts/public-api.md` (FR-105)
 
 **Checkpoint 7a**: projeto validado, gravado e lido. A parte 7b só começa depois disso.
 
@@ -297,20 +297,20 @@ description: "Task list for SPEC-002 — Geometry Core"
 
 ### Modelo e dados
 
-- [ ] T088 [US8] Escrever o teste em `packages/geometry/src/project/schema.test.ts` e depois acrescentar `kind: "draft"` a `packages/geometry/src/project/schema.ts`, com a mesma forma do projeto e cotas de valor finito não positivo preservadas, conforme `contracts/project-schema.md` e `data-model.md` (FR-094, FR-106, D-08)
-- [ ] T089 [US8] Criar a Fixture L em `packages/geometry/src/fixtures/draft.ts` (FR-134)
+- [x] T088 [US8] Escrever o teste em `packages/geometry/src/project/schema.test.ts` e depois acrescentar `kind: "draft"` a `packages/geometry/src/project/schema.ts`, com a mesma forma do projeto e cotas de valor finito não positivo preservadas, conforme `contracts/project-schema.md` e `data-model.md` (FR-094, FR-106, D-08)
+- [x] T089 [US8] Criar a Fixture L em `packages/geometry/src/fixtures/draft.ts` (FR-134)
 
 ### Tests
 
-- [ ] T090 [P] [US8] Escrever testes em `packages/geometry/src/serialization/draft.test.ts` com a Fixture L, EC-56, EC-57, EC-58, EC-28 e identificadores repetidos com todas as ocorrências. Conferir que `deserializeProject` rejeita rascunho e que o inverso também é rejeitado (FR-094, FR-106 a FR-108, SC-019)
-- [ ] T091 [P] [US9] Escrever testes em `packages/geometry/src/measurement/analyze-draft.test.ts`: todas as inconsistências informadas, medidas só nos ambientes não afetados, total parcial identificado e, acima de 1.000 junções, `limit.exceeded` com todas as medidas indisponíveis (FR-064, FR-083, FR-094, FR-134)
-- [ ] T092 [US8] Acrescentar a `packages/geometry/src/serialization/draft.test.ts` a propriedade de ida e volta de rascunhos gerados, com semente fixa (FR-107, FR-142)
+- [x] T090 [P] [US8] Escrever testes em `packages/geometry/src/serialization/draft.test.ts` com a Fixture L, EC-56, EC-57, EC-58, EC-28 e identificadores repetidos com todas as ocorrências. Conferir que `deserializeProject` rejeita rascunho e que o inverso também é rejeitado (FR-094, FR-106 a FR-108, SC-019)
+- [x] T091 [P] [US9] Escrever testes em `packages/geometry/src/measurement/analyze-draft.test.ts`: todas as inconsistências informadas, medidas só nos ambientes não afetados, total parcial identificado e, acima de 1.000 junções, `limit.exceeded` com todas as medidas indisponíveis (FR-064, FR-083, FR-094, FR-134)
+- [x] T092 [US8] Acrescentar a `packages/geometry/src/serialization/draft.test.ts` a propriedade de ida e volta de rascunhos gerados, com semente fixa (FR-107, FR-142)
 
 ### Implementation
 
-- [ ] T093 [US8] Implementar `validateDraft` em `packages/geometry/src/serialization/validate.ts` e `serializeDraft` e `deserializeDraft` em `packages/geometry/src/serialization/serialize.ts` (FR-106 a FR-108)
-- [ ] T094 [US9] Estender `packages/geometry/src/measurement/analyze.ts` para aceitar rascunho, com medida indisponível e causas, nunca zero (EC-58, FR-064, FR-091)
-- [ ] T095 [US8] Documentar validação, schema, erros e rascunhos em `packages/geometry/README.md`, atualizar `SECURITY.md` com os controles existentes e registrar a etapa 002.7 em `specs/002-geometry-core/validation/stage-7.md` (FR-100, FR-160, FR-162, FR-171)
+- [x] T093 [US8] Implementar `validateDraft` em `packages/geometry/src/serialization/validate.ts` e `serializeDraft` e `deserializeDraft` em `packages/geometry/src/serialization/serialize.ts` (FR-106 a FR-108)
+- [x] T094 [US9] Estender `packages/geometry/src/measurement/analyze.ts` para aceitar rascunho, com medida indisponível e causas, nunca zero (EC-58, FR-064, FR-091)
+- [x] T095 [US8] Documentar validação, schema, erros e rascunhos em `packages/geometry/README.md`, atualizar `SECURITY.md` com os controles existentes e registrar a etapa 002.7 em `specs/002-geometry-core/validation/stage-7.md` (FR-100, FR-160, FR-162, FR-171)
 
 **Checkpoint 7b**: nenhum rascunho é aceito como projeto sem validação completa.
 
@@ -324,19 +324,19 @@ description: "Task list for SPEC-002 — Geometry Core"
 
 ### Modelo e dados
 
-- [ ] T096 [US10] Criar `packages/geometry/src/fixtures/reference-house.ts` com paredes, ambientes, limite virtual, aberturas e cota de `contracts/fixtures.md`, e expô-la em `@repo/geometry/fixtures/reference-house` (FR-130, FR-131, FR-133)
-- [ ] T097 [US7] Criar `packages/geometry/src/fixtures/invalid.ts` com um caso por linha da tabela da Fixture G (FR-132)
+- [x] T096 [US10] Criar `packages/geometry/src/fixtures/reference-house.ts` com paredes, ambientes, limite virtual, aberturas e cota de `contracts/fixtures.md`, e expô-la em `@repo/geometry/fixtures/reference-house` (FR-130, FR-131, FR-133)
+- [x] T097 [US7] Criar `packages/geometry/src/fixtures/invalid.ts` com um caso por linha da tabela da Fixture G (FR-132)
 
 ### Tests
 
-- [ ] T098 [P] [US10] Escrever `packages/geometry/tests/reference-house.test.ts` com os valores de `contracts/fixtures.md`: áreas, perímetros, parcela virtual, superfícies, aberturas por tipo, divisória, cota e ida e volta (FR-131, SC-010, SC-021)
-- [ ] T099 [P] [US7] Escrever `packages/geometry/tests/invalid-projects.test.ts` com todos os casos da Fixture G e o código e a categoria esperados (FR-132, SC-003)
-- [ ] T100 [P] [US10] Escrever `packages/geometry/tests/public-contract.test.ts`, que importa só `@repo/geometry/*`, confere os subcaminhos de `contracts/public-api.md`, a falha ao importar um caminho interno e os dados de que a SPEC-003 precisa (FR-131, FR-152)
+- [x] T098 [P] [US10] Escrever `packages/geometry/tests/reference-house.test.ts` com os valores de `contracts/fixtures.md`: áreas, perímetros, parcela virtual, superfícies, aberturas por tipo, divisória, cota e ida e volta (FR-131, SC-010, SC-021)
+- [x] T099 [P] [US7] Escrever `packages/geometry/tests/invalid-projects.test.ts` com todos os casos da Fixture G e o código e a categoria esperados (FR-132, SC-003)
+- [x] T100 [P] [US10] Escrever `packages/geometry/tests/public-contract.test.ts`, que importa só `@repo/geometry/*`, confere os subcaminhos de `contracts/public-api.md`, a falha ao importar um caminho interno e os dados de que a SPEC-003 precisa (FR-131, FR-152)
 
 ### Verificação
 
-- [ ] T101 [US10] Executar V11 de `quickstart.md`: Fixture F em um navegador, com a CSP de produção, a partir de uma pasta temporária, e registrar em `specs/002-geometry-core/validation/stage-8.md` (NFR-002, SEC-005)
-- [ ] T102 [US10] Executar todas as fixtures em conjunto, refazer à mão a conta de dois ambientes da F e registrar em `specs/002-geometry-core/validation/stage-8.md` (NFR-001, SC-002, SC-005)
+- [x] T101 [US10] Executar V11 de `quickstart.md`: Fixture F em um navegador, com a CSP de produção, a partir de uma pasta temporária, e registrar em `specs/002-geometry-core/validation/stage-8.md` (NFR-002, SEC-005)
+- [x] T102 [US10] Executar todas as fixtures em conjunto, refazer à mão a conta de dois ambientes da F e registrar em `specs/002-geometry-core/validation/stage-8.md` (NFR-001, SC-002, SC-005)
 
 **Checkpoint**: casa de referência pronta para a SPEC-003, sem renderização.
 
@@ -346,15 +346,15 @@ description: "Task list for SPEC-002 — Geometry Core"
 
 **Purpose**: comprovar limites e desempenho e encerrar a spec com evidência.
 
-- [ ] T103 [P] Escrever `packages/geometry/tests/limits.test.ts`: para cada limite, o valor máximo é aceito e o seguinte é rejeitado com erro estruturado (SEC-002, SC-009)
-- [ ] T104 [P] Completar `packages/geometry/bench/analyze.bench.ts` com a Fixture F e um projeto no limite, incluindo leitura e validação, e registrar ambiente, método e medianas em `specs/002-geometry-core/validation/performance.md`, sem prometer desempenho (NFR-004, SEC-008, SC-015)
-- [ ] T105 Criar `specs/002-geometry-core/validation/traceability.md`, que liga cada FR, SEC, NFR, SC e EC-01 a EC-62 ao seu teste ou evidência, e completar o que faltar (FR-141, SC-011)
-- [ ] T106 Fazer a revisão consolidada de segurança contra a R-14, inclusive sob a CSP atual sem novas exceções, e atualizar `SECURITY.md` (SEC-001 a SEC-010, FR-162)
-- [ ] T107 Conferir o README do pacote item a item contra o FR-160 e criar a Fixture A só com ele. Conferir as ADRs em `docs/adr/` e atualizar `docs/architecture.md` e `CLAUDE.md` (FR-160 a FR-162, SC-014)
-- [ ] T108 Revisar a entrega contra "Fora do Escopo" e contra abstrações sem uso, e confirmar que `apps/web` não mudou, registrando em `specs/002-geometry-core/validation/stage-9.md` (FR-043, FR-085, FR-086, FR-153, NFR-005, SC-016). Conferir também que nada sugere requisito estrutural (FR-075)
-- [ ] T109 Executar o roteiro completo V1 a V11 de `quickstart.md` e registrar em `specs/002-geometry-core/validation/stage-9.md` (FR-143, FR-151, SC-001, SC-012, SC-013)
-- [ ] T110 Executar `/speckit-converge`, concluir as tarefas que ele acrescentar em `specs/002-geometry-core/tasks.md` e registrar o resultado em `specs/002-geometry-core/validation/stage-9.md`
-- [ ] T111 Com autorização do responsável, abrir o PR 3 e só propor o merge com os três jobs verdes. Registrar o link em `specs/002-geometry-core/validation/stage-9.md` (FR-170, FR-171, SC-022)
+- [x] T103 [P] Escrever `packages/geometry/tests/limits.test.ts`: para cada limite, o valor máximo é aceito e o seguinte é rejeitado com erro estruturado (SEC-002, SC-009)
+- [x] T104 [P] Completar `packages/geometry/bench/analyze.bench.ts` com a Fixture F e um projeto no limite, incluindo leitura e validação, e registrar ambiente, método e medianas em `specs/002-geometry-core/validation/performance.md`, sem prometer desempenho (NFR-004, SEC-008, SC-015)
+- [x] T105 Criar `specs/002-geometry-core/validation/traceability.md`, que liga cada FR, SEC, NFR, SC e EC-01 a EC-62 ao seu teste ou evidência, e completar o que faltar (FR-141, SC-011)
+- [x] T106 Fazer a revisão consolidada de segurança contra a R-14, inclusive sob a CSP atual sem novas exceções, e atualizar `SECURITY.md` (SEC-001 a SEC-010, FR-162)
+- [x] T107 Conferir o README do pacote item a item contra o FR-160 e criar a Fixture A só com ele. Conferir as ADRs em `docs/adr/` e atualizar `docs/architecture.md` e `CLAUDE.md` (FR-160 a FR-162, SC-014)
+- [x] T108 Revisar a entrega contra "Fora do Escopo" e contra abstrações sem uso, e confirmar que `apps/web` não mudou, registrando em `specs/002-geometry-core/validation/stage-9.md` (FR-043, FR-085, FR-086, FR-153, NFR-005, SC-016). Conferir também que nada sugere requisito estrutural (FR-075)
+- [x] T109 Executar o roteiro completo V1 a V11 de `quickstart.md` e registrar em `specs/002-geometry-core/validation/stage-9.md` (FR-143, FR-151, SC-001, SC-012, SC-013)
+- [x] T110 Executar `/speckit-converge`, concluir as tarefas que ele acrescentar em `specs/002-geometry-core/tasks.md` e registrar o resultado em `specs/002-geometry-core/validation/stage-9.md`
+- [x] T111 Com autorização do responsável, abrir o PR 3 e só propor o merge com os três jobs verdes. Registrar o link em `specs/002-geometry-core/validation/stage-9.md` (FR-170, FR-171, SC-022)
 - [ ] T112 Pedir ao responsável a aprovação formal da SPEC-002 e registrá-la em `specs/002-geometry-core/validation/stage-9.md`. A SPEC-003 só começa depois disso (FR-172, SC-022)
 
 ---
@@ -395,3 +395,8 @@ T014  math/properties.test.ts
 3. **PR 3**: confiabilidade dos dados, casa de referência e encerramento.
 
 O MVP de produto, uma casa calculada, só existe ao fim do PR 2. Antes da primeira tarefa é obrigatório executar `/speckit-analyze`.
+
+## Phase 14: Convergence
+
+- [x] T113 Corrigir `README.md`, que nega a existência do pacote de geometria, e `specs/002-geometry-core/quickstart.md`, que diz que nada foi executado, per FR-162 e FR-171 (contradicts)
+- [x] T114 Provar em `packages/geometry/src/serialization/validate.test.ts` que parede curva e segundo pavimento são recusados, sem aproximação, per US1/AC4 e FR-141 (partial)

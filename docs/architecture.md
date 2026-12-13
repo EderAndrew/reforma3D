@@ -1,7 +1,7 @@
 # Arquitetura
 
-Estado atual do Reforma3D: a fundação ([SPEC-001](../specs/001-project-foundation/spec.md)) e a base matemática do
-Geometry Core ([SPEC-002](../specs/002-geometry-core/spec.md), em andamento).
+Estado atual do Reforma3D: a fundação ([SPEC-001](../specs/001-project-foundation/spec.md)) e o Geometry Core
+([SPEC-002](../specs/002-geometry-core/spec.md), implementado e à espera da aprovação formal).
 Este documento descreve o que existe. As decisões e seus motivos estão nas [ADRs](adr/).
 
 ## Organização do monorepo
@@ -88,8 +88,23 @@ Camadas em `src/`, da base para o topo. Cada uma só importa a si mesma, as ante
 math → project → geometry → measurement → serialization → fixtures
 ```
 
-Hoje existem `math`, `project` (paredes, ambientes, limites virtuais e aberturas), `geometry` (faces, junções, ambientes, limites
-virtuais e aberturas), `measurement` (superfícies, totais e análise, pública em `/analysis`) e `fixtures`. As demais entram com as próximas etapas da SPEC-002.
+| Camada          | Responsabilidade                                                                          |
+| --------------- | ----------------------------------------------------------------------------------------- |
+| `math`          | Primitivas e relações entre segmentos, pontos e polígonos                                 |
+| `project`       | Schema, tipos derivados dele e inversão de parede                                         |
+| `geometry`      | Faces, junções, contornos, ambientes, limites virtuais e aberturas                        |
+| `measurement`   | Superfícies, totais, cotas, confirmação e a análise, pública em `/analysis`               |
+| `serialization` | Fronteira com dados externos: barreiras, validação, gravação, leitura e comparação        |
+| `fixtures`      | Plantas fictícias com resultados feitos à mão, como a casa em `/fixtures/reference-house` |
+
+Fluxo dos dados. Só entradas são gravadas, e tudo o que é medida sai da análise:
+
+```text
+JSON ou objeto ──► barreiras ──► schema ──► regras ──► Project ──► analyzeProject ──► medidas, superfícies e erros
+                                    └─ rascunho: para aqui ──► Draft ──► analyzeProject ──► só o que não tem problema
+```
+
+Um rascunho só vira projeto por `validateProject`. A análise e a validação partem das mesmas regras, em `measurement/check.ts`.
 
 - **Sem build**: o pacote expõe o TypeScript. O `tsconfig` de quem o consumir precisa de `allowImportingTsExtensions`.
 - **Interface pública**: só os subcaminhos de `exports`, como `@repo/geometry/primitives`. Cada um aponta para o arquivo
