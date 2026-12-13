@@ -312,7 +312,7 @@ depende da página, que é da 003.8. A proteção da US9 (nunca desenhar projeto
 - [x] T099 [P] Atualizar `docs/architecture.md`, `README.md` e `CLAUDE.md` com o estado final (FR-181, FR-182, SC-022)
 - [x] T100 Escrever `specs/003-procedural-3d-rendering/validation/traceability.md`, de cada FR, SEC, NFR, SC e EC para o teste ou a evidência
 - [x] T101 Conferir "Fora do Escopo", simplicidade e símbolos sem uso, a ausência de seleção e edição, e os testes anteriores sem enfraquecimento, e registrar em `specs/003-procedural-3d-rendering/validation/stage-9.md` (FR-073, FR-136, FR-177, SC-023, NFR-007)
-- [ ] T102 Pedir ao responsável uma pessoa de fora para o V14. Sem ela, registrar o SC-026 como pendente em `specs/003-procedural-3d-rendering/validation/stage-9.md`
+- [x] T102 Pedir ao responsável uma pessoa de fora para o V14. Sem ela, registrar o SC-026 como pendente em `specs/003-procedural-3d-rendering/validation/stage-9.md`
 - [x] T103 Executar o roteiro V1 a V14 de `specs/003-procedural-3d-rendering/quickstart.md` por inteiro, conferir os critérios de cada etapa do `delivery-stages.md` e a CI verde dos PRs anteriores, e registrar em `specs/003-procedural-3d-rendering/validation/stage-9.md` (FR-191, FR-192, SC-021)
 - [x] T104 Executar `/speckit-converge`, concluir os achados e registrar em `specs/003-procedural-3d-rendering/validation/stage-9.md`
 - [ ] T105 Com autorização, abrir o PR 4 e registrar a CI em `specs/003-procedural-3d-rendering/validation/stage-9.md`. Depois do merge, apresentar pendências e pedir a aprovação formal, sem a qual a SPEC-004 não começa (FR-193)

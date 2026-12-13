@@ -1,6 +1,6 @@
 # Etapa 003.9 — Convergência
 
-**Status**: em 2026-12-13, tudo o que não depende do responsável está concluído. O [PR 4](https://github.com/EderAndrew/reforma3D/pull/14) foi aberto com autorização, com a CI verde. Faltam a pessoa de fora (T102, SC-026), o merge e a aprovação formal (T105, FR-193).
+**Status**: em 2026-12-13, tudo o que não depende do responsável está concluído. O [PR 4](https://github.com/EderAndrew/reforma3D/pull/14) foi aberto com autorização, com a CI verde. Faltam a pessoa de fora (SC-026), o merge e a aprovação formal (T105, FR-193).
 
 ## Phase 15 — Consumo extensível (US-012)
 
@@ -32,7 +32,7 @@ mais, um identificador aleatório na origem, trechos deslocados e a origem de ou
 | T099   | `docs/architecture.md`, `README.md` e `CLAUDE.md` no estado final                                                                                                                                                                                                              |
 | T100   | [Rastreabilidade](traceability.md): 202 identificadores, com cada teste citado procurado entre os aprovados                                                                                                                                                                    |
 | T101   | Revisão de escopo abaixo                                                                                                                                                                                                                                                       |
-| T102   | **Pendente**: falta uma pessoa de fora                                                                                                                                                                                                                                         |
+| T102   | Pedido feito ao responsável, que autorizou encerrar a tarefa em 2026-12-13. Sem registro de uma pessoa de fora, o **SC-026 continua pendente**                                                                                                                                 |
 | T103   | Roteiro abaixo                                                                                                                                                                                                                                                                 |
 | T104   | `/speckit-converge`: três achados, todos concluídos na Phase 17                                                                                                                                                                                                                |
 | T105   | [PR 4](https://github.com/EderAndrew/reforma3D/pull/14) aberto com autorização. `quality`, `e2e` e `security` aprovados no commit `c68711b` ([execução 49156256541](https://github.com/EderAndrew/reforma3D/actions/runs/49156256541)). **Pendente**: merge e aprovação formal |
@@ -56,24 +56,24 @@ Dependências: o lockfile só ganhou os dois pacotes do workspace e versões que
 
 ### Revisão de escopo (T101)
 
-| Item                                  | Conferência                                                                                                                                                                                       |
-| ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Seleção, realce e edição (FR-073)     | A cena não tem nenhum tratador de clique nem busca por raio. Só a câmera responde ao ponteiro                                                                                                     |
-| Histórico e gravação (FR-130, FR-136) | Nenhum. O estado é um `useReducer` com quatro campos                                                                                                                                              |
-| Fora do Escopo (FR-164, SC-023)       | Nenhum item da lista está presente                                                                                                                                                                |
-| Independência das fixtures (FR-165)   | Só `verification/` importa fixtures, e só a página importa `verification/`                                                                                                                        |
-| Símbolos sem uso (NFR-007)            | Nenhuma função sem uso. `toProject` só é usada em testes, mas o FR-021 a exige. Os demais são tipos de retorno                                                                                    |
-| Linguagem (NFR-008)                   | Textos lidos por inteiro: português, sem nome de biblioteca nem termo de computação gráfica. "3D" é o único termo técnico                                                                         |
-| Testes anteriores (FR-177, SC-020)    | Comparados com o fim da SPEC-002 (`f69ca33`). Em `geometry`, só há linhas novas. Em `apps/web/e2e`, a sonda de WebGL saiu de `scene.spec.ts` para um arquivo comum, sem mudar nenhuma verificação |
-| Valores feitos à mão (FR-170)         | `fixtures.md` da SPEC-002 sem mudança. Só o contrato da interface pública dela mudou, com a extensão aprovada                                                                                     |
-| ADRs antes do código (SC-022)         | ADR-0007 e ADR-0008 entraram em `4c099d6`, antes do primeiro código                                                                                                                               |
+| Item                                  | Conferência                                                                                                                                                                                                              |
+| ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Seleção, realce e edição (FR-073)     | A cena não tem nenhum tratador de clique nem busca por raio. Só a câmera responde ao ponteiro                                                                                                                            |
+| Histórico e gravação (FR-130, FR-136) | Nenhum. O estado é um `useReducer` com quatro campos                                                                                                                                                                     |
+| Fora do Escopo (FR-164, SC-023)       | Nenhum item da lista está presente                                                                                                                                                                                       |
+| Independência das fixtures (FR-165)   | Só `verification/` importa fixtures, e só a página importa `verification/`                                                                                                                                               |
+| Símbolos sem uso (NFR-007)            | Nenhuma função sem uso. `toProject` só é usada em testes, mas o FR-021 a exige. Os demais são tipos de retorno                                                                                                           |
+| Linguagem (NFR-008)                   | Textos lidos por inteiro: português, sem nome de biblioteca nem termo de computação gráfica. "3D" é o único termo técnico                                                                                                |
+| Testes anteriores (FR-177, SC-020)    | Comparados com o fim da SPEC-002 (`f69ca33`). Em `geometry`, só há linhas novas nos testes da SPEC-002. Em `apps/web/e2e`, a sonda de WebGL saiu de `scene.spec.ts` para um arquivo comum, sem mudar nenhuma verificação |
+| Valores feitos à mão (FR-170)         | `fixtures.md` da SPEC-002 sem mudança. Só o contrato da interface pública dela mudou, com a extensão aprovada                                                                                                            |
+| ADRs antes do código (SC-022)         | ADR-0007 e ADR-0008 entraram em `4c099d6`, antes do primeiro código                                                                                                                                                      |
 
 ### Roteiro V1 a V14 (T103)
 
 | #   | Resultado                                                                                                                                     |
 | --- | --------------------------------------------------------------------------------------------------------------------------------------------- |
 | V1  | Formatação, lint, tipos, testes e build aprovados, sem avisos: 1.060 testes em `geometry`, 681 em `renderer` e 147 em `web`                   |
-| V2  | Testes aprovados. `packages/geometry` não mudou desde o PR 0, e por isso vale o `bench` da [etapa 003.0](stage-0.md)                          |
+| V2  | Testes aprovados. O código de produção de `packages/geometry` não mudou desde o PR 0, e por isso vale o `bench` da [etapa 003.0](stage-0.md)  |
 | V3  | Os dois imports são reprovados, por `tests/boundaries.test.ts`                                                                                |
 | V4  | Aprovado, inclusive os 15,1065 m³ da Fixture F                                                                                                |
 | V5  | 137 testes E2E aprovados                                                                                                                      |
@@ -85,9 +85,11 @@ Dependências: o lockfile só ganhou os dois pacotes do workspace e versões que
 | V11 | [Medições](performance.md)                                                                                                                    |
 | V12 | [Navegadores](browsers.md). Edge não verificado                                                                                               |
 | V13 | Auditoria e licenças aprovadas                                                                                                                |
-| V14 | **Pendente** (T102)                                                                                                                           |
+| V14 | **Pendente** (SC-026)                                                                                                                         |
 
 **Etapas e CI**: as etapas 003.0 a 003.8 estão encerradas nos seus arquivos. Os PRs [#10](https://github.com/EderAndrew/reforma3D/pull/10), [#11](https://github.com/EderAndrew/reforma3D/pull/11), [#12](https://github.com/EderAndrew/reforma3D/pull/12) e [#13](https://github.com/EderAndrew/reforma3D/pull/13) estão integrados, com `quality`, `e2e` e `security` aprovados no último commit de cada um.
+
+**Falha de tempo na CI do PR 4**: no commit `e2e2aa2`, só de documentação, o `quality` falhou porque um teste de `wall-bodies.properties.test.ts`, do PR 0, levou 5,2 s e o limite era de 5 s. Ele já levava 3,6 a 4,1 s na CI, contra 0,4 s localmente. O limite dos três testes do arquivo passou a 30 s, com as mesmas 1.500 plantas e as mesmas conferências.
 
 A aparência da página não mudou nesta etapa, e por isso a verificação de design com as três ferramentas, feita na [Phase 14](stage-8.md), não foi repetida.
 
