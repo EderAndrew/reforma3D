@@ -5,6 +5,7 @@ import {
   lShapedRoom,
   rectangularRoom,
 } from "../fixtures/rooms.ts";
+import { doorAndWindow, passage } from "../fixtures/openings.ts";
 import { analyzeProject } from "../measurement/analyze.ts";
 import { reverseWall } from "./reverse-wall.ts";
 import type { Project } from "./types.ts";
@@ -41,10 +42,11 @@ describe("reverseWall (EC-14)", () => {
         { wallId: "shared", side: "left" },
       ],
     ]);
-    expect({ ...result, walls: [], rooms: [] }).toEqual({
+    expect({ ...result, walls: [], rooms: [], openings: [] }).toEqual({
       ...project,
       walls: [],
       rooms: [],
+      openings: [],
     });
   });
 
@@ -75,6 +77,66 @@ describe("reverseWall (EC-14)", () => {
         );
       }
     }
+  });
+
+  describe("aberturas (FR-071, US-005 cenário 6)", () => {
+    /** Onde a abertura fica de fato, em x, já que `south` é horizontal. */
+    const occupiedX = (project: Project) =>
+      project.openings.map(({ id, wallId, offset, width }) => {
+        const wall = project.walls.find(({ id }) => id === wallId);
+        if (!wall) throw new Error(`${wallId} não existe`);
+        const { x: startX } = wall.start.value;
+        const direction = Math.sign(wall.end.value.x - startX);
+        const edges = [
+          startX + direction * offset.value,
+          startX + direction * (offset.value + width.value),
+        ];
+        return { id, fromX: Math.min(...edges), toX: Math.max(...edges) };
+      });
+
+    it("a posição vira comprimento − posição − largura, e o resto fica igual", () => {
+      const result = reversed(doorAndWindow.project, "south");
+      expect(result.openings).toEqual([
+        {
+          ...doorAndWindow.project.openings[0],
+          offset: {
+            value: 4150 - 575 - 800,
+            source: "user",
+            status: "confirmed",
+          },
+        },
+        {
+          ...doorAndWindow.project.openings[1],
+          offset: {
+            value: 4150 - 2275 - 1200,
+            source: "user",
+            status: "confirmed",
+          },
+        },
+      ]);
+    });
+
+    it.each([
+      ["E", doorAndWindow.project],
+      ["K", passage.project],
+    ])(
+      "Fixture %s: as aberturas ocupam o mesmo lugar e continuam válidas",
+      (_, project) => {
+        const result = reversed(project, "south");
+        expect(occupiedX(result)).toEqual(occupiedX(project));
+        expect(analyzeProject(result).issues).toEqual([]);
+      },
+    );
+
+    it("não mexe nas aberturas das outras paredes", () => {
+      const result = reversed(doorAndWindow.project, "west");
+      expect(result.openings).toEqual(doorAndWindow.project.openings);
+    });
+
+    it("inverter duas vezes volta ao início", () => {
+      const { project } = doorAndWindow;
+      expect(reversed(reversed(project, "south"), "south")).toEqual(project);
+    });
   });
 
   it("informa uma parede inexistente", () => {

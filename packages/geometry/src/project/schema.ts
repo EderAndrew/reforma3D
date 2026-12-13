@@ -12,6 +12,7 @@ import {
   MAX_FACES_PER_ROOM,
   MAX_ID_LENGTH,
   MAX_NAME_LENGTH,
+  MAX_OPENINGS,
   MAX_ROOMS,
   MAX_VIRTUAL_BOUNDARIES,
   MAX_WALLS,
@@ -65,6 +66,20 @@ const RoomSchema = z.strictObject({
     .max(MAX_FACES_PER_ROOM),
 });
 
+/**
+ * Vão retangular que atravessa a parede. `offset` vai do início da parede à borda mais próxima, no eixo
+ * (R-07). Faixas, elevação e posição são regras semânticas e geométricas, conferidas na análise.
+ */
+const OpeningSchema = z.strictObject({
+  id: Id,
+  type: z.enum(["door", "window", "passage"]),
+  wallId: Id,
+  offset: measurementOf(z.number()),
+  width: measurementOf(z.number()),
+  height: measurementOf(z.number()),
+  elevation: measurementOf(z.number()),
+});
+
 /** Só o limite virtual cita os ambientes. Eles não o citam de volta (FR-066, R-06). */
 const VirtualBoundarySchema = z.strictObject({
   id: Id,
@@ -81,6 +96,7 @@ const ProjectSchema = z.strictObject({
   unit: z.literal("mm"),
   walls: z.array(WallSchema).max(MAX_WALLS),
   rooms: z.array(RoomSchema).max(MAX_ROOMS),
+  openings: z.array(OpeningSchema).max(MAX_OPENINGS),
   virtualBoundaries: z.array(VirtualBoundarySchema).max(MAX_VIRTUAL_BOUNDARIES),
 });
 
@@ -94,10 +110,11 @@ export function parseProjectDocument(input: unknown): Result<ProjectDocument> {
     return failure(
       result.error.issues.flatMap((issue) => toIssues(issue, input)),
     );
-  const { walls, rooms, virtualBoundaries } = result.data;
+  const { walls, rooms, openings, virtualBoundaries } = result.data;
   const repeated = [
     ...findDuplicateIds("walls", walls),
     ...findDuplicateIds("rooms", rooms),
+    ...findDuplicateIds("openings", openings),
     ...findDuplicateIds("virtualBoundaries", virtualBoundaries),
     ...rooms.flatMap(findRepeatedFaces),
   ];
@@ -109,6 +126,7 @@ export function parseProjectDocument(input: unknown): Result<ProjectDocument> {
 const COLLECTIONS = {
   walls: "wall",
   rooms: "room",
+  openings: "opening",
   virtualBoundaries: "virtualBoundary",
 } as const satisfies Record<string, IssueEntity>;
 type Collection = keyof typeof COLLECTIONS;

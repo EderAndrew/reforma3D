@@ -5,6 +5,7 @@ import {
   MAX_FACES_PER_ROOM,
   MAX_ID_LENGTH,
   MAX_NAME_LENGTH,
+  MAX_OPENINGS,
   MAX_ROOMS,
   MAX_VIRTUAL_BOUNDARIES,
 } from "../limits.ts";
@@ -35,6 +36,17 @@ const room = (changes: object = {}) => ({
   ...changes,
 });
 
+const opening = (changes: object = {}) => ({
+  id: "o1",
+  type: "door",
+  wallId: "w1",
+  offset: measurement(375),
+  width: measurement(900),
+  height: measurement(2100),
+  elevation: measurement(0),
+  ...changes,
+});
+
 const boundary = (changes: object = {}) => ({
   id: "v1",
   start: measurement({ x: 3500, y: -75 }),
@@ -51,6 +63,7 @@ const project = (changes: object = {}) => ({
   unit: "mm",
   walls: [] as unknown[],
   rooms: [] as unknown[],
+  openings: [] as unknown[],
   virtualBoundaries: [] as unknown[],
   ...changes,
 });
@@ -319,6 +332,84 @@ describe("ambientes (FR-060)", () => {
           details: { fields: ["rooms[0].id", "rooms[1].id"] },
         },
       ],
+    });
+  });
+});
+
+describe("aberturas (FR-070)", () => {
+  const withOpening = (changes: object) =>
+    problems(project({ openings: [opening(changes)] }));
+
+  it.each(["door", "window", "passage"])(
+    "guardam o tipo %s sem convertê-lo (FR-076)",
+    (type) => {
+      const input = project({ openings: [opening({ type })] });
+      expect(parseProjectDocument(input)).toEqual({ ok: true, value: input });
+    },
+  );
+
+  it.each(["gate", "Door", "", 1, null])(
+    "recusam o tipo %j sem convertê-lo em porta (EC-55)",
+    (type) => {
+      expect(withOpening({ type })).toEqual([
+        ["schema.invalid_value", "openings[0].type"],
+      ]);
+    },
+  );
+
+  it.each([
+    [{ wallId: undefined }, "schema.missing_field", "wallId"],
+    [{ wallId: "" }, "schema.invalid_value", "wallId"],
+    [{ offset: measurement(Infinity) }, "number.not_finite", "offset.value"],
+    [{ width: measurement("900") }, "schema.invalid_type", "width.value"],
+    [{ height: undefined }, "schema.missing_field", "height"],
+    [{ elevation: measurement(NaN) }, "number.not_finite", "elevation.value"],
+    [
+      { start: measurement({ x: 0, y: 0 }) },
+      "schema.unexpected_field",
+      "start",
+    ],
+  ])("recusam %j", (changes, code, field) => {
+    expect(withOpening(changes)).toEqual([[code, `openings[0].${field}`]]);
+  });
+
+  it("deixam faixas, elevação e posição para os níveis seguintes", () => {
+    expect(
+      withOpening({
+        offset: measurement(-10),
+        width: measurement(0),
+        height: measurement(-1),
+        elevation: measurement(1000),
+      }),
+    ).toEqual([]);
+  });
+
+  it("têm limite de quantidade e identificador único entre si (SEC-002)", () => {
+    const many = (count: number) =>
+      Array.from({ length: count }, (_, index) =>
+        opening({ id: `o${String(index)}` }),
+      );
+    const at = (openings: object[]) => problems(project({ openings }));
+    expect(at(many(MAX_OPENINGS))).toEqual([]);
+    expect(at(many(MAX_OPENINGS + 1))).toEqual([
+      ["limit.exceeded", "openings"],
+    ]);
+    expect(
+      parseProjectDocument(project({ openings: [opening(), opening()] })),
+    ).toMatchObject({
+      ok: false,
+      issues: [
+        { code: "entity.duplicate_id", entity: "opening", entityId: "o1" },
+      ],
+    });
+  });
+
+  it("identificam a abertura nos erros", () => {
+    expect(
+      parseProjectDocument(project({ openings: [opening({ type: "gate" })] })),
+    ).toMatchObject({
+      ok: false,
+      issues: [{ entity: "opening", entityId: "o1" }],
     });
   });
 });

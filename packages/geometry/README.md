@@ -4,9 +4,10 @@ Núcleo geométrico do Reforma3D. Calcula comprimentos, áreas e relações a pa
 navegador ou servidor. É a única fonte das medidas do produto
 ([SPEC-002](../../specs/002-geometry-core/spec.md)).
 
-**Estado atual**: base matemática (etapa 002.1), paredes e junções (002.2), ambientes, limites virtuais e divisórias (002.3).
-A análise do projeto, `analyzeProject`, é pública em `/analysis`, ainda sem superfícies e aberturas. Aberturas, áreas de
-superfície, cotas, validação completa e leitura de projetos ainda não existem.
+**Estado atual**: base matemática (etapa 002.1), paredes e junções (002.2), ambientes, limites virtuais e divisórias (002.3), e
+portas, janelas e passagens (002.4). A análise do projeto, `analyzeProject`, é pública em `/analysis`: confere as aberturas, mas
+ainda não calcula superfícies nem desconta aberturas. Áreas de superfície, cotas, validação completa e leitura de projetos ainda
+não existem.
 
 ## Responsabilidades
 
@@ -50,11 +51,12 @@ if (area.ok) {
 | `/relations`           | Relação entre dois segmentos e entre ponto e polígono                                 |
 | `/issues`              | `Result`, `Issue` e os códigos de erro                                                |
 | `/limits`              | Limites de segurança e tolerâncias                                                    |
-| `/project`             | Tipos do modelo: `Project`, `Draft`, `Wall`, `Room`, `WallFace`, `Measurement`        |
+| `/project`             | Tipos do modelo: `Project`, `Draft`, `Wall`, `Room`, `Opening`, `WallFace`, etc.      |
 | `/reverse-wall`        | Inverter o sentido de uma parede sem mudar a casa                                     |
-| `/analysis`            | `analyzeProject`: paredes, ambientes, limites virtuais e limites espaciais            |
+| `/analysis`            | `analyzeProject`: paredes, ambientes, limites virtuais, aberturas e limites espaciais |
 | `/fixtures/rooms`      | Ambientes fictícios de referência, com resultados calculados à mão                    |
 | `/fixtures/integrated` | Fixtures H (ambientes integrados) e J (divisória), com resultados feitos à mão        |
+| `/fixtures/openings`   | Fixtures E (porta e janela) e K (passagem), com resultados feitos à mão               |
 
 Toda função confere a entrada e devolve `Result`: `{ ok: true, value }` ou `{ ok: false, issues, truncated }`. Nenhuma
 altera a entrada nem lança exceção por dado inválido. O [contrato completo](../../specs/002-geometry-core/contracts/)
@@ -167,14 +169,51 @@ aberturas.
 Um limite com erro deixa sem medida os ambientes que ele cita e os que ficam dos lados dele. Um limite encadeado a outro com erro
 herda a causa, sem erro novo.
 
+## Aberturas
+
+Porta (`door`), janela (`window`) ou passagem (`passage`), sempre em uma parede. O vão é retangular e atravessa a parede toda.
+
+```ts
+{ id: "front-door", type: "door", wallId: "south", offset, width, height, elevation } // medidas em mm
+```
+
+- **Posição**: `offset` é a distância, no eixo, do início da parede até a borda mais próxima do vão. Não depende da face nem do
+  ambiente. Ao inverter a parede, `reverseWall` troca o valor por `comprimento − offset − largura`, e o vão fica no mesmo lugar.
+- **Elevação**: medida a partir da base da parede. Porta e passagem ficam em zero. Uma janela fica em zero ou acima.
+- **Passagem**: é um vão sem porta. Segue as regras da porta, mas continua `passage` no modelo, nos erros e nas consultas. Nunca
+  vira porta nem é contada como uma. Também não é limite virtual: os dois ambientes continuam separados pela parede.
+- **Horizontal**: o vão cabe no eixo e em um trecho de **cada** face, entre junções. Tocar a junção, a ponta livre ou o fim da
+  parede é válido. Invadir o encontro com outra parede é erro, mesmo dentro do comprimento, porque o vão ficaria obstruído. Um limite
+  virtual que encosta no vão não o obstrui.
+- **Vertical**: de `elevation` a `elevation + height`, dentro da altura da parede. Tocar a base ou o topo é válido.
+- **Sobreposição**: duas aberturas na mesma parede só se sobrepõem quando os vãos se cruzam na horizontal **e** na vertical.
+  Tocar-se é válido.
+- **Sem regra de obra**: o pacote não sugere vergas, larguras mínimas nem outros requisitos estruturais (FR-075).
+
+| Situação                                               | Erro                                                    |
+| ------------------------------------------------------ | ------------------------------------------------------- |
+| Tipo diferente dos três                                | `schema.invalid_value`. Não é convertido em porta       |
+| Largura ou altura zero, negativa ou acima de 20.000 mm | `opening.invalid_size`                                  |
+| Posição negativa                                       | `opening.invalid_offset`                                |
+| Janela com elevação negativa                           | `opening.invalid_elevation`                             |
+| Porta ou passagem com elevação diferente de zero       | `opening.elevation_not_zero`, com o tipo. Sem correção  |
+| Parede inexistente                                     | `reference.not_found`                                   |
+| Identificador de limite virtual no lugar da parede     | `opening.virtual_boundary_host`                         |
+| Além do fim da parede ou acima do topo                 | `opening.out_of_bounds`, com `direction` e o limite     |
+| Invade uma junção                                      | `opening.junction_conflict`, com as paredes do encontro |
+| Cruza outra abertura na horizontal e na vertical       | `opening.overlap`, com os dois identificadores          |
+
+Um erro não gera outros em cascata. Uma abertura com medida inválida não passa pelas regras geométricas, e as aberturas de uma
+parede com erro próprio, ou de encontro com outra parede, não são conferidas contra ela.
+
 ## Tolerâncias
 
 Cada uma tem um só uso. Não reaproveite em outra finalidade.
 
 | Constante                           | Valor      | Uso                                                      |
 | ----------------------------------- | ---------- | -------------------------------------------------------- |
-| `COMPUTATION_EPSILON_MM`            | 10⁻⁶ mm    | Absorver o erro binário das contas                       |
-| `COINCIDENCE_TOLERANCE_MM`          | 1 mm       | Pontos coincidentes e ponto sobre segmento               |
+| `COMPUTATION_EPSILON_MM`            | 10⁻⁶ mm    | Erro binário, elevação zero, toque entre aberturas       |
+| `COINCIDENCE_TOLERANCE_MM`          | 1 mm       | Pontos coincidentes, ponto sobre segmento, vão na junção |
 | `PARALLEL_TOLERANCE_RAD`            | 0,001 rad  | Segmentos paralelos, junto com a distância de 1 mm       |
 | `MIN_SHARED_STRETCH_MM`             | 10 mm      | Separar sobreposição de canto, quando não há paralelismo |
 | `MIN_JUNCTION_ANGLE_RAD`            | 15°        | Menor ângulo entre paredes vizinhas                      |
@@ -188,15 +227,16 @@ Dois pontos a até 1 mm são o mesmo ponto. Um segmento desse tamanho não tem d
 
 ## Custo
 
-| Operação                                                       | Custo                                  |
-| -------------------------------------------------------------- | -------------------------------------- |
-| Pontos, vetores, segmentos e `classifySegments`                | Constante                              |
-| `boundsOf`                                                     | O(n)                                   |
-| Polígonos e `classifyPointInPolygon`, com a validação incluída | O(n²), até 1.000 vértices              |
-| Faces e junções de todas as paredes                            | O(n²), até 200 paredes e 1.000 junções |
-| Ambientes                                                      | O(ambientes × faces dos contornos)     |
-| Limites virtuais                                               | O(limites² + limites × lados), até 50  |
-| Vazios internos                                                | O(contornos² × vértices)               |
+| Operação                                                       | Custo                                      |
+| -------------------------------------------------------------- | ------------------------------------------ |
+| Pontos, vetores, segmentos e `classifySegments`                | Constante                                  |
+| `boundsOf`                                                     | O(n)                                       |
+| Polígonos e `classifyPointInPolygon`, com a validação incluída | O(n²), até 1.000 vértices                  |
+| Faces e junções de todas as paredes                            | O(n²), até 200 paredes e 1.000 junções     |
+| Ambientes                                                      | O(ambientes × faces dos contornos)         |
+| Limites virtuais                                               | O(limites² + limites × lados), até 50      |
+| Aberturas                                                      | O(aberturas² + aberturas × lados), até 200 |
+| Vazios internos                                                | O(contornos² × vértices)                   |
 
 Cada função de polígono valida de novo, porque pode receber qualquer dado. Os limites protegem contra entradas
 abusivas e **não** prometem desempenho. As medições formais entram nas etapas 002.5 e 002.9.
@@ -221,6 +261,7 @@ geometry/junctions, contours   encontros e percurso das faces
 geometry/walls, conflicts      regras de cada parede, ligação das faces com os ambientes e erros entre paredes
 geometry/virtual-boundaries    regras dos limites virtuais
 geometry/cuts                  corte dos contornos pelos limites virtuais
+geometry/openings              regras das aberturas: medidas, limites da parede, junções e sobreposição
 geometry/rooms                 correspondência entre ambientes e contornos, vazios e vizinhos dos limites
 project/reverse-wall           inversão de uma parede
 measurement/analyze            tudo o que é derivado do projeto

@@ -32,6 +32,7 @@ it("o schema não gera código dinamicamente", () => {
     unit: "mm",
     walls: [],
     rooms: [],
+    openings: [],
     virtualBoundaries: [],
   };
   expect(parseProjectDocument(input).ok).toBe(true);

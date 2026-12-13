@@ -73,15 +73,15 @@ interno: nenhuma função pública **lê projetos ou JSON**, e nenhuma parte do 
 | Até 200 paredes, conferidas antes de comparar pares, e 1.000 junções, contadas durante a busca | SEC-002, SEC-003 | `src/geometry/`                                               |
 | Até 50 ambientes e 400 faces por ambiente, e até 1.000 vértices por contorno                   | SEC-002, SEC-003 | `src/project/schema.ts`, `src/geometry/rooms.ts`              |
 | Até 50 limites virtuais, conferidos antes das comparações entre pares                          | SEC-002, SEC-003 | `src/project/schema.ts`, `src/geometry/virtual-boundaries.ts` |
+| Até 200 aberturas, conferidas antes das comparações entre pares, e vãos de até 20.000 mm       | SEC-002, SEC-003 | `src/project/schema.ts`, `src/geometry/openings.ts`           |
 | Erros sem stack, com textos de até 64 caracteres e no máximo 100 itens                         | SEC-006          | `src/issues.ts`                                               |
 | Sem rede, log, relógio, aleatoriedade ou APIs do navegador e do Node, por lint e tipos         | SEC-005, SEC-007 | `packages/config/eslint/geometry.js`                          |
 
 **Ainda faltam**, previstos para as próximas etapas:
 
-| Controle                                                          | Requisito         | Etapa         |
-| ----------------------------------------------------------------- | ----------------- | ------------- |
-| Limites de limites virtuais e de aberturas                        | SEC-002, SEC-003  | 002.3 e 002.4 |
-| Tamanho do texto, profundidade e total de valores antes do schema | SEC-001 a SEC-003 | 002.7         |
+| Controle                                                          | Requisito         | Etapa |
+| ----------------------------------------------------------------- | ----------------- | ----- |
+| Tamanho do texto, profundidade e total de valores antes do schema | SEC-001 a SEC-003 | 002.7 |
 
 Os limites são de segurança e **não** representam capacidade comprovada (SEC-008). O principal risco residual é o uso de
 funções internas sem validação por quem importar o arquivo por fora de `exports`.

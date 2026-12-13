@@ -188,20 +188,20 @@ description: "Task list for SPEC-002 — Geometry Core"
 
 ### Modelo e dados
 
-- [ ] T054 [US5] Escrever o teste em `packages/geometry/src/project/schema.test.ts` e depois acrescentar a `packages/geometry/src/project/schema.ts` a abertura, citando `data-model.md`: `Abertura.id`, `Abertura.type`, `Abertura.wallId`, `Abertura.offset`, `Abertura.width`, `Abertura.height` e `Abertura.elevation` (FR-070, D-07)
-- [ ] T055 [US5] Criar as Fixtures E e K em `packages/geometry/src/fixtures/openings.ts` (FR-130)
+- [x] T054 [US5] Escrever o teste em `packages/geometry/src/project/schema.test.ts` e depois acrescentar a `packages/geometry/src/project/schema.ts` a abertura, citando `data-model.md`: `Abertura.id`, `Abertura.type`, `Abertura.wallId`, `Abertura.offset`, `Abertura.width`, `Abertura.height` e `Abertura.elevation` (FR-070, D-07)
+- [x] T055 [US5] Criar as Fixtures E e K em `packages/geometry/src/fixtures/openings.ts` (FR-130)
 
 ### Tests
 
-- [ ] T056 [P] [US5] Escrever testes em `packages/geometry/src/geometry/openings.test.ts`: EC-23 a EC-27, EC-53 a EC-55 e EC-62, sobreposição horizontal e vertical, parede inexistente, junção no meio da parede (FR-070 a FR-077, SC-007)
-- [ ] T057 [P] [US5] Escrever testes em `packages/geometry/src/geometry/openings-host.test.ts`: abertura de cada tipo associada a limite virtual (EC-40), e passagem que nunca vira porta (FR-071, FR-076, SC-021)
-- [ ] T058 [P] [US5] Acrescentar a `packages/geometry/src/project/reverse-wall.test.ts` a posição das aberturas depois da inversão (FR-071, EC-14)
+- [x] T056 [P] [US5] Escrever testes em `packages/geometry/src/geometry/openings.test.ts`: EC-23 a EC-27, EC-53 a EC-55 e EC-62, sobreposição horizontal e vertical, parede inexistente, junção no meio da parede (FR-070 a FR-077, SC-007)
+- [x] T057 [P] [US5] Escrever testes em `packages/geometry/src/geometry/openings-host.test.ts`: abertura de cada tipo associada a limite virtual (EC-40), e passagem que nunca vira porta (FR-071, FR-076, SC-021)
+- [x] T058 [P] [US5] Acrescentar a `packages/geometry/src/project/reverse-wall.test.ts` a posição das aberturas depois da inversão (FR-071, EC-14)
 
 ### Implementation
 
-- [ ] T059 [US5] Implementar `packages/geometry/src/geometry/openings.ts`: limites, junções, sobreposição e elevação zero de portas e passagens, com a quantidade conferida antes das comparações (FR-071 a FR-077, SEC-003)
-- [ ] T060 [US5] Estender `packages/geometry/src/project/reverse-wall.ts` para recalcular a posição das aberturas (FR-071, EC-14)
-- [ ] T061 [US5] Documentar o modelo de aberturas em `packages/geometry/README.md` e registrar a etapa 002.4 em `specs/002-geometry-core/validation/stage-4.md` (FR-160, FR-171)
+- [x] T059 [US5] Implementar `packages/geometry/src/geometry/openings.ts`: limites, junções, sobreposição e elevação zero de portas e passagens, com a quantidade conferida antes das comparações (FR-071 a FR-077, SEC-003)
+- [x] T060 [US5] Estender `packages/geometry/src/project/reverse-wall.ts` para recalcular a posição das aberturas (FR-071, EC-14)
+- [x] T061 [US5] Documentar o modelo de aberturas em `packages/geometry/README.md` e registrar a etapa 002.4 em `specs/002-geometry-core/validation/stage-4.md` (FR-160, FR-171)
 
 **Checkpoint**: aberturas válidas aceitas e inválidas rejeitadas (SC-007).
 

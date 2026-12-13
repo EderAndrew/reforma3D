@@ -26,6 +26,11 @@ export type Wall = Project["walls"][number];
 
 export type Room = Project["rooms"][number];
 
+/** Porta, janela ou passagem em uma parede. A passagem nunca é tratada como porta (FR-076). */
+export type Opening = Project["openings"][number];
+
+export type OpeningType = Opening["type"];
+
 /** Separa dois ambientes sem parede. Não tem espessura nem altura (FR-067). */
 export type VirtualBoundary = Project["virtualBoundaries"][number];
 

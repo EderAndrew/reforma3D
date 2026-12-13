@@ -5,6 +5,7 @@ import {
   incompleteGeometry,
   type Junction,
 } from "../geometry/contours.ts";
+import { checkOpenings } from "../geometry/openings.ts";
 import {
   type BoundaryMeasures,
   measureRooms,
@@ -61,6 +62,7 @@ const isAboutElevation = ({ code }: Issue): boolean =>
 export function analyzeProject({
   walls,
   rooms,
+  openings,
   virtualBoundaries,
 }: Project): Analysis {
   const wallIssues = checkWalls(walls);
@@ -88,6 +90,13 @@ export function analyzeProject({
           ),
         }
       : walled;
+  const openingIssues = checkOpenings(
+    openings,
+    walls,
+    new Set(virtualBoundaries.map(({ id }) => id)),
+    wallIssues,
+    walled,
+  );
   const measured = measureRooms(rooms, walls, geometry, boundaries.boundaries);
   const facesByWall = linkFaces(
     geometry.contours,
@@ -99,6 +108,7 @@ export function analyzeProject({
     ...collectIssues([
       ...elevationIssues,
       ...boundaries.issues,
+      ...openingIssues,
       ...measured.issues,
     ]),
     bounds:

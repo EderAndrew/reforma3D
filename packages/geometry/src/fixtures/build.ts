@@ -1,5 +1,7 @@
 import type { Point } from "../math/shapes.ts";
 import type {
+  Opening,
+  OpeningType,
   Project,
   Room,
   VirtualBoundary,
@@ -54,12 +56,39 @@ export const buildVirtualBoundary = (
   roomIds,
 });
 
+/** Medidas em milímetros. `offset` vai do início da parede à borda mais próxima, no eixo (R-07). */
+export const buildOpening = (
+  id: string,
+  type: OpeningType,
+  wallId: string,
+  {
+    offsetMm,
+    widthMm,
+    heightMm,
+    elevationMm = 0,
+  }: {
+    readonly offsetMm: number;
+    readonly widthMm: number;
+    readonly heightMm: number;
+    readonly elevationMm?: number;
+  },
+): Opening => ({
+  id,
+  type,
+  wallId,
+  offset: confirmed(offsetMm),
+  width: confirmed(widthMm),
+  height: confirmed(heightMm),
+  elevation: confirmed(elevationMm),
+});
+
 export const buildProject = (
   id: string,
   name: string,
   walls: readonly Wall[],
   rooms: readonly Room[] = [],
   virtualBoundaries: readonly VirtualBoundary[] = [],
+  openings: readonly Opening[] = [],
 ): Project => ({
   schemaVersion: 1,
   kind: "project",
@@ -68,6 +97,7 @@ export const buildProject = (
   unit: "mm",
   walls,
   rooms,
+  openings,
   virtualBoundaries,
 });
 
