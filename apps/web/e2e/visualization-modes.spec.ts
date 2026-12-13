@@ -18,7 +18,8 @@ const room = (page: Page, name: string) =>
   controls(page)
     .getByRole("radiogroup", { name: "Ambiente" })
     .getByRole("radio", { name });
-const status = (page: Page) => controls(page).getByRole("status");
+const status = (page: Page) =>
+  controls(page).getByRole("status").filter({ hasText: "Modo atual" });
 
 /** O grupo de rádio só escolhe com a tecla ainda pressionada quando o foco muda, como numa pessoa digitando. */
 const arrow = (page: Page, key: "ArrowDown" | "ArrowUp") =>

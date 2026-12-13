@@ -6,6 +6,7 @@ import { useId, useMemo, useReducer, useRef, useState } from "react";
 import { SceneSlot, type SceneLoader } from "@/components/scene/scene-slot";
 
 import { CameraControls } from "./camera-controls";
+import { DisplayControls } from "./display-controls";
 import { formatRoomCount } from "./format";
 import { HouseSummary } from "./house-summary";
 import { ModeControls } from "./mode-controls";
@@ -129,6 +130,11 @@ export function HouseViewer({ project }: { project: unknown }) {
               mode={view.mode}
               disabled={!hasScene}
               onCommand={(command) => camera.current?.(command)}
+            />
+            <DisplayControls
+              view={view}
+              disabled={!hasScene}
+              onAction={dispatch}
             />
           </section>
 

@@ -27,7 +27,14 @@ const GROUND_COLOR = "#9e9c96";
 
 const SHADOW_MAP_SIZE = 2048;
 
-export function SceneLights({ scene }: { scene: HouseScene }) {
+export function SceneLights({
+  scene,
+  shadows,
+}: {
+  scene: HouseScene;
+  /** A pessoa pode desligá-las. A luz continua a mesma (FR-091). */
+  shadows: boolean;
+}) {
   const { min, max } = scene.bounds;
   // A cena é centrada na origem em planta: esta esfera contém a casa, de qualquer direção.
   const radius = Math.hypot(max[0], Math.max(max[1], -min[1]), max[2]);
@@ -44,7 +51,7 @@ export function SceneLights({ scene }: { scene: HouseScene }) {
         key={radius}
         position={[x * radius * 2, y * radius * 2, z * radius * 2]}
         intensity={DIRECTIONAL}
-        castShadow
+        castShadow={shadows}
         shadow-mapSize={[SHADOW_MAP_SIZE, SHADOW_MAP_SIZE]}
         shadow-normalBias={0.02}
       >
@@ -53,16 +60,22 @@ export function SceneLights({ scene }: { scene: HouseScene }) {
           args={[-radius, radius, radius, -radius, radius * 0.9, radius * 3.1]}
         />
       </directionalLight>
-      <StillShadows scene={scene} />
+      <StillShadows scene={scene} shadows={shadows} />
     </>
   );
 }
 
 /**
- * O mapa de sombras só é refeito quando a casa muda, porque nada se move (R-07, NFR-005). A ocultação de paredes, na
- * etapa 003.7, também passa a pedi-lo. Uma perda de contexto apaga o mapa, e por isso a volta dele também o refaz.
+ * O mapa de sombras só é refeito quando a casa muda ou as sombras são religadas, porque nada se move (R-07, NFR-005). A
+ * ocultação de paredes também o pede. Uma perda de contexto apaga o mapa, e por isso a volta dele também o refaz.
  */
-function StillShadows({ scene }: { scene: HouseScene }) {
+function StillShadows({
+  scene,
+  shadows,
+}: {
+  scene: HouseScene;
+  shadows: boolean;
+}) {
   const get = useThree((state) => state.get);
 
   useLayoutEffect(() => {
@@ -78,7 +91,7 @@ function StillShadows({ scene }: { scene: HouseScene }) {
     return () => {
       gl.domElement.removeEventListener("webglcontextrestored", redraw);
     };
-  }, [get, scene]);
+  }, [get, scene, shadows]);
 
   return null;
 }

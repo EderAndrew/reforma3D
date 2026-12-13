@@ -1,23 +1,29 @@
 "use client";
 
 import type { HouseScene } from "@repo/renderer/house-scene";
-import { useMemo } from "react";
+import { useMemo, type Ref } from "react";
 import { Color, type Material } from "three";
 
 import { colorOfMark, colorOfPart } from "./palette";
 import type { SceneMaterials } from "./scene-materials";
+import { ShownWhen, WallHiding, type RestartHiding } from "./wall-hiding";
 
 type PartMesh = HouseScene["floors"];
 type FloorColors = ReadonlyMap<string, string>;
 
 /**
  * A casa: um objeto por parede para o que é opaco, um para as molduras e um para os vidros dela. Pisos e soleiras são
- * um objeto cada (R-08). Os contatos e as marcas no chão só existem com uma parede oculta, e chegam na etapa 003.7.
+ * um objeto cada (R-08).
+ *
+ * Uma parede oculta some inteira e deixa a marca no chão. Cada vizinha visível mostra então o contato que ela cobria, e
+ * termina no corte diagonal da ADR-0008, sem buraco (FR-122).
  */
 export function HouseModel({
   scene: { floors, thresholds, walls },
   openingMarks,
   showOpeningMarks,
+  hidesWalls,
+  hiding,
   floorColors,
   materials: { opaque, glass: transparent },
 }: {
@@ -25,6 +31,9 @@ export function HouseModel({
   openingMarks: PartMesh;
   /** Só na vista superior. A marca existe desde o início, e o modo só a mostra (FR-134). */
   showOpeningMarks: boolean;
+  /** Só na visão 3D, e quando a pessoa quer (FR-123, FR-125). */
+  hidesWalls: boolean;
+  hiding: Ref<RestartHiding>;
   floorColors: FloorColors;
   materials: SceneMaterials;
 }) {
@@ -41,20 +50,35 @@ export function HouseModel({
           castShadow={false}
         />
       </group>
-      {walls.map((wall) => (
-        <group key={wall.wallId}>
-          <Part {...solid} mesh={wall.solid} />
-          {wall.frames && <Part {...solid} mesh={wall.frames} />}
-          {wall.glass && (
-            <Part
-              {...solid}
-              mesh={wall.glass}
-              material={transparent}
-              castShadow={false}
-            />
-          )}
-        </group>
-      ))}
+      <WallHiding walls={walls} isOn={hidesWalls} ref={hiding}>
+        {walls.map((wall) => (
+          <group key={wall.wallId}>
+            <ShownWhen rule={(ids) => !ids.has(wall.wallId)}>
+              <Part {...solid} mesh={wall.solid} />
+              {wall.frames && <Part {...solid} mesh={wall.frames} />}
+              {wall.glass && (
+                <Part
+                  {...solid}
+                  mesh={wall.glass}
+                  material={transparent}
+                  castShadow={false}
+                />
+              )}
+              {wall.contacts.map((contact) => (
+                <ShownWhen
+                  key={contact.neighborId}
+                  rule={(ids) => ids.has(contact.neighborId)}
+                >
+                  <Part {...solid} mesh={contact} />
+                </ShownWhen>
+              ))}
+            </ShownWhen>
+            <ShownWhen rule={(ids) => ids.has(wall.wallId)}>
+              <Part {...solid} mesh={wall.footprint} castShadow={false} />
+            </ShownWhen>
+          </group>
+        ))}
+      </WallHiding>
     </>
   );
 }

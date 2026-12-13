@@ -24,9 +24,12 @@ import type { CommandCamera } from "./camera-commands";
  */
 export function OverviewCamera({
   bounds,
+  onStart,
   ref,
 }: {
   bounds: HouseScene["bounds"];
+  /** A câmera acaba de ir ao início do modo, ao abrir ou ao restaurar. Deve ter identidade estável. */
+  onStart: () => void;
   ref: Ref<CommandCamera>;
 }) {
   const size = useThree((state) => state.size);
@@ -56,9 +59,10 @@ export function OverviewCamera({
       view.position
         .copy(orbit.target)
         .addScaledVector(seen, distance / previous);
+    else onStart();
     orbit.update();
     invalidate();
-  }, [camera, framing, invalidate]);
+  }, [camera, framing, invalidate, onStart]);
 
   useImperativeHandle(
     ref,
@@ -76,10 +80,11 @@ export function OverviewCamera({
           break;
         case "restore":
           orbit.reset();
+          onStart();
           break;
       }
     },
-    [],
+    [onStart],
   );
 
   return (

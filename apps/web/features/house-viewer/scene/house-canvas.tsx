@@ -2,7 +2,7 @@
 
 import { Canvas } from "@react-three/fiber";
 import { buildHouseScene } from "@repo/renderer/house-scene";
-import { Fragment, useEffect, useMemo, useRef } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useRef } from "react";
 import { MathUtils } from "three";
 
 import {
@@ -23,6 +23,7 @@ import { RoomLabelLayer, RoomLabelTracker } from "./room-labels";
 import { SceneLights } from "./scene-lights";
 import { useSceneMaterials } from "./scene-materials";
 import { TopCamera } from "./top-camera";
+import type { RestartHiding } from "./wall-hiding";
 
 /**
  * A casa no modo escolhido, desenhada sob demanda (FR-150). `flat` desliga o tone mapping, para as cores saírem como na
@@ -38,6 +39,8 @@ export function HouseCanvas(contextLoss: ContextLossHandlers) {
   const viewpoint = view.roomId ? viewpoints.get(view.roomId) : undefined;
   const materials = useSceneMaterials();
   const labelLayer = useRef<HTMLDivElement>(null);
+  const hiding = useRef<RestartHiding>(null);
+  const restartHiding = useCallback(() => hiding.current?.(), []);
 
   useEffect(() => {
     onSceneChange(true);
@@ -50,19 +53,25 @@ export function HouseCanvas(contextLoss: ContextLossHandlers) {
     <>
       <Canvas frameloop="demand" dpr={[1, 2]} flat shadows="percentage">
         <color attach="background" args={[BACKGROUND]} />
-        <SceneLights scene={scene} />
+        <SceneLights scene={scene} shadows={view.shadows} />
         {/* Outra casa, outro modelo e outra câmera. Uma chave só: repetida entre irmãos, a casa anterior ficaria na cena. */}
         <Fragment key={key}>
           <HouseModel
             scene={scene}
             openingMarks={openingMarks}
             showOpeningMarks={view.mode === "top"}
+            hidesWalls={view.mode === "overview" && view.hideWalls}
+            hiding={hiding}
             floorColors={floorColors}
             materials={materials}
           />
           <RoomLabelTracker labels={labels} layer={labelLayer} />
           {view.mode === "overview" && (
-            <OverviewCamera ref={camera} bounds={scene.bounds} />
+            <OverviewCamera
+              ref={camera}
+              bounds={scene.bounds}
+              onStart={restartHiding}
+            />
           )}
           {view.mode === "top" && (
             <TopCamera ref={camera} bounds={scene.bounds} />
