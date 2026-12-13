@@ -1,13 +1,33 @@
 import { expect, type Locator, type Page } from "@playwright/test";
 
+/** Recursos gráficos contados, pelo sufixo de `create…` e `delete…` no WebGL 2. */
+export type Resource = "Buffer" | "Texture" | "Program";
+type Counts = Record<Resource, number>;
+
+interface Probe {
+  draws: number;
+  contexts: WebGL2RenderingContext[];
+  /** Desde que a página abriu, em todos os contextos. */
+  created: Counts;
+  deleted: Counts;
+  /** Os que cada contexto criou e ainda não apagou. */
+  live: Map<WebGL2RenderingContext, Record<Resource, Set<unknown>>>;
+}
+
 /**
  * Instrumentação caixa-preta do WebGL 2 (research R-08, contracts § Ganchos de teste permitidos).
- * Conta chamadas de desenho e guarda os contextos criados, para saber quantos seguem vivos.
- * Só usa APIs públicas do navegador; a aplicação não expõe nada para os testes.
+ * Conta chamadas de desenho, guarda os contextos criados, para saber quantos seguem vivos, e conta buffers, texturas e
+ * programas criados e apagados. Só usa APIs públicas do navegador; a aplicação não expõe nada para os testes.
  */
 export function instrumentWebGL() {
-  const probe = { draws: 0, contexts: [] as WebGL2RenderingContext[] };
-  (window as unknown as { __webglProbe: typeof probe }).__webglProbe = probe;
+  const probe: Probe = {
+    draws: 0,
+    contexts: [],
+    created: { Buffer: 0, Texture: 0, Program: 0 },
+    deleted: { Buffer: 0, Texture: 0, Program: 0 },
+    live: new Map(),
+  };
+  (window as unknown as { __webglProbe: Probe }).__webglProbe = probe;
 
   const proto = WebGL2RenderingContext.prototype;
   for (const name of [
@@ -28,6 +48,45 @@ export function instrumentWebGL() {
       value: function (this: WebGL2RenderingContext, ...args: unknown[]) {
         probe.draws += 1;
         original.apply(this, args);
+      },
+    });
+  }
+
+  for (const resource of ["Buffer", "Texture", "Program"] as const) {
+    const liveOf = (context: WebGL2RenderingContext) => {
+      const live = probe.live.get(context) ?? {
+        Buffer: new Set(),
+        Texture: new Set(),
+        Program: new Set(),
+      };
+      probe.live.set(context, live);
+      return live[resource];
+    };
+    const create = Reflect.get(proto, `create${resource}`) as (
+      this: WebGL2RenderingContext,
+    ) => unknown;
+    const remove = Reflect.get(proto, `delete${resource}`) as (
+      this: WebGL2RenderingContext,
+      item: unknown,
+    ) => void;
+    Object.defineProperty(proto, `create${resource}`, {
+      configurable: true,
+      writable: true,
+      value: function (this: WebGL2RenderingContext) {
+        const item = create.call(this);
+        if (item) {
+          probe.created[resource] += 1;
+          liveOf(this).add(item);
+        }
+        return item;
+      },
+    });
+    Object.defineProperty(proto, `delete${resource}`, {
+      configurable: true,
+      writable: true,
+      value: function (this: WebGL2RenderingContext, item: unknown) {
+        if (liveOf(this).delete(item)) probe.deleted[resource] += 1;
+        remove.call(this, item);
       },
     });
   }
@@ -55,19 +114,32 @@ interface ProbeSnapshot {
   draws: number;
   created: number;
   alive: number;
+  /** Criados e apagados desde que a página abriu, e os em uso nos contextos vivos. */
+  resources: { created: Counts; deleted: Counts; inUse: Counts };
 }
 
 export function readProbe(page: Page): Promise<ProbeSnapshot> {
   return page.evaluate(() => {
-    const probe = (
-      window as unknown as {
-        __webglProbe: { draws: number; contexts: WebGL2RenderingContext[] };
-      }
-    ).__webglProbe;
+    const probe = (window as unknown as { __webglProbe: Probe }).__webglProbe;
+    const alive = probe.contexts.filter((c) => !c.isContextLost());
+    const inUse = (resource: Resource) =>
+      alive.reduce(
+        (sum, c) => sum + (probe.live.get(c)?.[resource].size ?? 0),
+        0,
+      );
     return {
       draws: probe.draws,
       created: probe.contexts.length,
-      alive: probe.contexts.filter((c) => !c.isContextLost()).length,
+      alive: alive.length,
+      resources: {
+        created: { ...probe.created },
+        deleted: { ...probe.deleted },
+        inUse: {
+          Buffer: inUse("Buffer"),
+          Texture: inUse("Texture"),
+          Program: inUse("Program"),
+        },
+      },
     };
   });
 }

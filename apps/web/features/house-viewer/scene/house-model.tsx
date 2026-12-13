@@ -2,7 +2,7 @@
 
 import type { HouseScene } from "@repo/renderer/house-scene";
 import { useMemo, type Ref } from "react";
-import { Color, type Material } from "three";
+import { BufferAttribute, Color, type Material } from "three";
 
 import { colorOfMark, colorOfPart } from "./palette";
 import type { SceneMaterials } from "./scene-materials";
@@ -84,8 +84,9 @@ export function HouseModel({
 }
 
 /**
- * A geometria é filha declarada, e por isso o R3F a descarta junto com o objeto (R-10). Sem nenhum trecho, como nos
- * pisos de um projeto sem ambientes, não há objeto.
+ * A geometria é filha declarada, e por isso o R3F a descarta junto com o objeto (R-10). Os atributos chegam a ela por
+ * propriedade: como filhos, o R3F os soltaria antes do descarte, e o Three.js não acharia os buffers para apagar
+ * (SC-016). Sem nenhum trecho, como nos pisos de um projeto sem ambientes, não há objeto.
  */
 function Part({
   mesh,
@@ -100,21 +101,18 @@ function Part({
   castShadow: boolean;
   colorOf?: typeof colorOfPart;
 }) {
-  const colors = useMemo(
-    () => vertexColorsOf(mesh, floorColors, colorOf),
+  const attributes = useMemo(
+    () => ({
+      position: new BufferAttribute(mesh.positions, 3),
+      normal: new BufferAttribute(mesh.normals, 3),
+      color: new BufferAttribute(vertexColorsOf(mesh, floorColors, colorOf), 3),
+    }),
     [mesh, floorColors, colorOf],
   );
   if (mesh.parts.length === 0) return null;
   return (
     <mesh material={material} castShadow={castShadow} receiveShadow>
-      <bufferGeometry>
-        <bufferAttribute
-          attach="attributes-position"
-          args={[mesh.positions, 3]}
-        />
-        <bufferAttribute attach="attributes-normal" args={[mesh.normals, 3]} />
-        <bufferAttribute attach="attributes-color" args={[colors, 3]} />
-      </bufferGeometry>
+      <bufferGeometry attributes={attributes} />
     </mesh>
   );
 }
