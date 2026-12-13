@@ -249,9 +249,9 @@ depende da página, que é da 003.8. A proteção da US9 (nunca desenhar projeto
 
 **Independent Test**: abrir F, I e P e comparar os avisos.
 
-- [ ] T081 [US8] Escrever testes em `apps/web/features/house-viewer/measurement-notices.test.ts` e implementar `apps/web/features/house-viewer/measurement-notices.ts`: de `data-model.md` `OpenedProject.hasInconsistency`, `OpenedProject.hasUnconfirmed` e `OpenedProject.isEmpty` e das cotas para textos e valores em metros, inclusive conflito e divergência não confirmada (FR-010, FR-012, P-08)
-- [ ] T082 [US8] Implementar `apps/web/features/house-viewer/measurement-panel.tsx`: resumo com ícone e texto sempre visível e detalhe por cota que abre e fecha (US-008, NFR-003)
-- [ ] T083 [US8] Escrever em `apps/web/e2e/visualization-notices.spec.ts` os textos de F, I e P e de uma casa com os dois problemas, com os dois avisos, a casa desenhada em todos os casos, e a ausência de "inválido" nos avisos (SC-024)
+- [x] T081 [US8] Escrever testes em `apps/web/features/house-viewer/measurement-notices.test.ts` e implementar `apps/web/features/house-viewer/measurement-notices.ts`: de `data-model.md` `OpenedProject.hasInconsistency`, `OpenedProject.hasUnconfirmed` e `OpenedProject.isEmpty` e das cotas para textos e valores em metros, inclusive conflito e divergência não confirmada (FR-010, FR-012, P-08)
+- [x] T082 [US8] Implementar `apps/web/features/house-viewer/measurement-panel.tsx`: resumo com ícone e texto sempre visível e detalhe por cota que abre e fecha (US-008, NFR-003)
+- [x] T083 [US8] Escrever em `apps/web/e2e/visualization-notices.spec.ts` os textos de F, I e P e de uma casa com os dois problemas, com os dois avisos, a casa desenhada em todos os casos, e a ausência de "inválido" nos avisos (SC-024)
 
 **Checkpoint**: avisos corretos fora da cena.
 

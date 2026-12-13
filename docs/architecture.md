@@ -137,6 +137,7 @@ unknown ──► openProject ──► ready ──► dados de cena ──► 
 - **Estado atual**: `buildHouseScene`, em `/house-scene`, gera a casa inteira, `frameOverview` e `frameTop`, em `/framing`, calculam as câmeras que a mostram por completo, e `viewpointOf`, em `/viewpoint`, o ponto da visão interna de cada ambiente. O modo escolhido fica em `house-viewer.tsx`, e a câmera, só na cena: os botões chamam a câmera do modo por uma referência, com os comandos de `scene/camera-commands.ts`.
   `/visualizacao` mostra a casa de referência com a aparência definitiva, os nomes dos ambientes e as áreas em texto. São três modos, com a câmera movida por ponteiro e por botões. Na visão 3D,
   `hiddenWalls`, em `/wall-hiding`, decide que paredes externas ficam ocultas, e a cena só muda a visibilidade dos objetos, a cada quadro, sem passar pela interface. As [medições](../specs/003-procedural-3d-rendering/validation/performance.md) têm método e limites.
+- **Medidas**: `measurement-notices.ts` traduz a situação e as cotas em avisos, sem recalcular nada, e `measurement-panel.tsx` os mostra fora da cena. A pasta `verification/` é temporária e entrega casas de teste a `HouseViewer`. Nada fora dela, além da página, a usa.
 - **Desenho**: `HouseViewer` recebe o projeto por propriedade e o entrega à cena por `HouseContext`. As geometrias são descartadas pelo R3F, e os dois materiais, por `useSceneMaterials`.
 
 ## Fluxo de imports
