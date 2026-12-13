@@ -1,17 +1,29 @@
 import { describe, expect, test } from "vitest";
 import {
+  buildDimension,
   buildOpening,
   buildProject,
   buildRoom,
   buildVirtualBoundary,
   buildWall,
 } from "../src/fixtures/build.ts";
-import { MAX_OPENINGS, MAX_ROOMS, MAX_WALLS } from "../src/limits.ts";
+import { referenceHouse } from "../src/fixtures/reference-house.ts";
+import {
+  MAX_DIMENSIONS,
+  MAX_OPENINGS,
+  MAX_ROOMS,
+  MAX_WALLS,
+} from "../src/limits.ts";
 import { analyzeProject } from "../src/measurement/analyze.ts";
 import type { Project } from "../src/project/types.ts";
+import {
+  deserializeProject,
+  serializeProject,
+} from "../src/serialization/serialize.ts";
+import { validateProject } from "../src/serialization/validate.ts";
 
 /**
- * Medição de `analyzeProject` (NFR-004). Não há meta: os números valem só para a máquina e o método
+ * Medição da análise, da validação, da gravação e da leitura (NFR-004). Não há meta: os números valem só para a máquina e o método
  * registrados em specs/002-geometry-core/validation/performance.md (SEC-008).
  */
 
@@ -100,6 +112,27 @@ function planAtLimit(): Project {
   );
 }
 
+/** A planta no limite, com o máximo de cotas: seis da largura interna de cada ambiente, sem divergência. */
+function projectAtLimit(): Project {
+  const plan = planAtLimit();
+  return {
+    ...plan,
+    dimensions: range(MAX_DIMENSIONS).map((index) => {
+      const room = Math.floor(index / 6);
+      const [row, column] = [
+        Math.floor(Math.floor(room / 2) / 10),
+        Math.floor(room / 2) % 10,
+      ];
+      return buildDimension(
+        `d${String(index)}`,
+        `right:v-${String(row)}-${String(column)}`,
+        `left:v-${String(row)}-${String(column + 1)}`,
+        2850,
+      );
+    }),
+  };
+}
+
 /** Grade adversa de 31 × 32 paredes, com 992 junções e 930 espaços, sem ambiente declarado. */
 function grid(): Project {
   const spacingMm = 1000;
@@ -134,23 +167,50 @@ const junctionsOf = (project: Project): number =>
     ),
   ).size;
 
+const HOUSE = {
+  name: "casa de referência (Fixture F)",
+  project: referenceHouse.project,
+  counts: { walls: 8, rooms: 5, openings: 9, dimensions: 1, junctions: 11 },
+};
+const LIMIT = {
+  name: "projeto no limite: 200 paredes, 50 ambientes, 200 aberturas, 300 cotas",
+  project: projectAtLimit(),
+  counts: {
+    walls: MAX_WALLS,
+    rooms: MAX_ROOMS,
+    openings: MAX_OPENINGS,
+    dimensions: MAX_DIMENSIONS,
+    junctions: 111,
+  },
+};
 const PLANS = [
+  HOUSE,
+  LIMIT,
   {
-    name: "planta no limite: 200 paredes, 50 ambientes, 200 aberturas",
+    name: "o mesmo, sem cotas",
     project: planAtLimit(),
-    counts: {
-      walls: MAX_WALLS,
-      rooms: MAX_ROOMS,
-      openings: MAX_OPENINGS,
-      junctions: 111,
-    },
+    counts: { ...LIMIT.counts, dimensions: 0 },
   },
   {
     name: "grade: 63 paredes, 992 junções",
     project: grid(),
-    counts: { walls: 63, rooms: 0, openings: 0, junctions: 992 },
+    counts: { walls: 63, rooms: 0, openings: 0, dimensions: 0, junctions: 992 },
   },
 ];
+
+/** A tabela do Vitest não traz a mediana. */
+const report = (
+  name: string,
+  {
+    p50,
+    p99,
+    samplesCount,
+  }: { p50: number; p99: number; samplesCount: number },
+) => {
+  console.log(
+    `${name}: mediana ${p50.toFixed(2)} ms, p99 ${p99.toFixed(2)} ms, ${String(samplesCount)} amostras`,
+  );
+};
 
 describe("analyzeProject", () => {
   test.for(PLANS)("$name", async ({ name, project, counts }, { bench }) => {
@@ -162,15 +222,34 @@ describe("analyzeProject", () => {
       walls: project.walls.length,
       rooms: project.rooms.length,
       openings: project.openings.length,
+      dimensions: project.dimensions.length,
       junctions: junctionsOf(project),
     }).toEqual(counts);
 
     const { latency } = await bench(name, () => {
       analyzeProject(project);
     }).run(OPTIONS);
-    // A tabela do Vitest não traz a mediana.
-    console.log(
-      `${name}: mediana ${latency.p50.toFixed(2)} ms, p99 ${latency.p99.toFixed(2)} ms, ${String(latency.samplesCount)} amostras`,
-    );
+    report(name, latency);
+  });
+});
+
+describe("validação, gravação e leitura", () => {
+  test.for([HOUSE, LIMIT])("$name", async ({ name, project }, { bench }) => {
+    const written = serializeProject(project);
+    if (!written.ok) throw new Error("O projeto deveria ser gravado.");
+    expect(deserializeProject(written.value).ok).toBe(true);
+    console.log(`${name}: ${String(written.value.length)} caracteres`);
+
+    const operations = {
+      validateProject: () => validateProject(project),
+      serializeProject: () => serializeProject(project),
+      deserializeProject: () => deserializeProject(written.value),
+    };
+    for (const [operation, run] of Object.entries(operations)) {
+      const { latency } = await bench(operation, () => {
+        run();
+      }).run(OPTIONS);
+      report(`${operation}, ${name}`, latency);
+    }
   });
 });

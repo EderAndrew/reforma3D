@@ -346,14 +346,14 @@ description: "Task list for SPEC-002 — Geometry Core"
 
 **Purpose**: comprovar limites e desempenho e encerrar a spec com evidência.
 
-- [ ] T103 [P] Escrever `packages/geometry/tests/limits.test.ts`: para cada limite, o valor máximo é aceito e o seguinte é rejeitado com erro estruturado (SEC-002, SC-009)
-- [ ] T104 [P] Completar `packages/geometry/bench/analyze.bench.ts` com a Fixture F e um projeto no limite, incluindo leitura e validação, e registrar ambiente, método e medianas em `specs/002-geometry-core/validation/performance.md`, sem prometer desempenho (NFR-004, SEC-008, SC-015)
-- [ ] T105 Criar `specs/002-geometry-core/validation/traceability.md`, que liga cada FR, SEC, NFR, SC e EC-01 a EC-62 ao seu teste ou evidência, e completar o que faltar (FR-141, SC-011)
-- [ ] T106 Fazer a revisão consolidada de segurança contra a R-14, inclusive sob a CSP atual sem novas exceções, e atualizar `SECURITY.md` (SEC-001 a SEC-010, FR-162)
-- [ ] T107 Conferir o README do pacote item a item contra o FR-160 e criar a Fixture A só com ele. Conferir as ADRs em `docs/adr/` e atualizar `docs/architecture.md` e `CLAUDE.md` (FR-160 a FR-162, SC-014)
-- [ ] T108 Revisar a entrega contra "Fora do Escopo" e contra abstrações sem uso, e confirmar que `apps/web` não mudou, registrando em `specs/002-geometry-core/validation/stage-9.md` (FR-043, FR-085, FR-086, FR-153, NFR-005, SC-016). Conferir também que nada sugere requisito estrutural (FR-075)
-- [ ] T109 Executar o roteiro completo V1 a V11 de `quickstart.md` e registrar em `specs/002-geometry-core/validation/stage-9.md` (FR-143, FR-151, SC-001, SC-012, SC-013)
-- [ ] T110 Executar `/speckit-converge`, concluir as tarefas que ele acrescentar em `specs/002-geometry-core/tasks.md` e registrar o resultado em `specs/002-geometry-core/validation/stage-9.md`
+- [x] T103 [P] Escrever `packages/geometry/tests/limits.test.ts`: para cada limite, o valor máximo é aceito e o seguinte é rejeitado com erro estruturado (SEC-002, SC-009)
+- [x] T104 [P] Completar `packages/geometry/bench/analyze.bench.ts` com a Fixture F e um projeto no limite, incluindo leitura e validação, e registrar ambiente, método e medianas em `specs/002-geometry-core/validation/performance.md`, sem prometer desempenho (NFR-004, SEC-008, SC-015)
+- [x] T105 Criar `specs/002-geometry-core/validation/traceability.md`, que liga cada FR, SEC, NFR, SC e EC-01 a EC-62 ao seu teste ou evidência, e completar o que faltar (FR-141, SC-011)
+- [x] T106 Fazer a revisão consolidada de segurança contra a R-14, inclusive sob a CSP atual sem novas exceções, e atualizar `SECURITY.md` (SEC-001 a SEC-010, FR-162)
+- [x] T107 Conferir o README do pacote item a item contra o FR-160 e criar a Fixture A só com ele. Conferir as ADRs em `docs/adr/` e atualizar `docs/architecture.md` e `CLAUDE.md` (FR-160 a FR-162, SC-014)
+- [x] T108 Revisar a entrega contra "Fora do Escopo" e contra abstrações sem uso, e confirmar que `apps/web` não mudou, registrando em `specs/002-geometry-core/validation/stage-9.md` (FR-043, FR-085, FR-086, FR-153, NFR-005, SC-016). Conferir também que nada sugere requisito estrutural (FR-075)
+- [x] T109 Executar o roteiro completo V1 a V11 de `quickstart.md` e registrar em `specs/002-geometry-core/validation/stage-9.md` (FR-143, FR-151, SC-001, SC-012, SC-013)
+- [x] T110 Executar `/speckit-converge`, concluir as tarefas que ele acrescentar em `specs/002-geometry-core/tasks.md` e registrar o resultado em `specs/002-geometry-core/validation/stage-9.md`
 - [ ] T111 Com autorização do responsável, abrir o PR 3 e só propor o merge com os três jobs verdes. Registrar o link em `specs/002-geometry-core/validation/stage-9.md` (FR-170, FR-171, SC-022)
 - [ ] T112 Pedir ao responsável a aprovação formal da SPEC-002 e registrá-la em `specs/002-geometry-core/validation/stage-9.md`. A SPEC-003 só começa depois disso (FR-172, SC-022)
 
@@ -395,3 +395,8 @@ T014  math/properties.test.ts
 3. **PR 3**: confiabilidade dos dados, casa de referência e encerramento.
 
 O MVP de produto, uma casa calculada, só existe ao fim do PR 2. Antes da primeira tarefa é obrigatório executar `/speckit-analyze`.
+
+## Phase 14: Convergence
+
+- [x] T113 Corrigir `README.md`, que nega a existência do pacote de geometria, e `specs/002-geometry-core/quickstart.md`, que diz que nada foi executado, per FR-162 e FR-171 (contradicts)
+- [x] T114 Provar em `packages/geometry/src/serialization/validate.test.ts` que parede curva e segundo pavimento são recusados, sem aproximação, per US1/AC4 e FR-141 (partial)

@@ -4,9 +4,8 @@ Núcleo geométrico do Reforma3D. Calcula comprimentos, áreas e relações a pa
 navegador ou servidor. É a única fonte das medidas do produto
 ([SPEC-002](../../specs/002-geometry-core/spec.md)).
 
-**Estado atual**: base matemática (etapa 002.1), paredes e junções (002.2), ambientes, limites virtuais e divisórias (002.3),
-portas, janelas e passagens (002.4), superfícies e totais (002.5), cotas e confirmação de medidas (002.6), validação, gravação e leitura
-de projetos e rascunhos (002.7), e casa de referência e projetos inválidos (002.8). A análise, `analyzeProject`, é pública em `/analysis` e aceita os dois.
+**Estado atual**: completo para uma residência de um pavimento, com paredes, ambientes, limites virtuais, aberturas, superfícies, cotas,
+rascunhos, validação, gravação e leitura. Nenhuma parte do produto o usa ainda: a primeira será a visualização 3D, na SPEC-003.
 
 ## Responsabilidades
 
@@ -41,6 +40,76 @@ if (area.ok) {
   area.issues; // código, campo, mensagem em pt-BR e detalhes
 }
 ```
+
+### Criar um projeto
+
+Não há construtores: monte um objeto com a forma do [schema](../../specs/002-geometry-core/contracts/project-schema.md) e passe-o por
+`validateProject`. Todos os campos são obrigatórios, inclusive as listas vazias. Quem cria os dados escolhe os identificadores.
+
+Um depósito de 3,00 × 2,50 m por dentro, com paredes de 100 mm. Os pontos ficam no eixo, a 50 mm de cada face:
+
+```ts
+import { analyzeProject } from "@repo/geometry/analysis";
+import { validateProject } from "@repo/geometry/validation";
+
+// De onde a medida veio (`plan`, `user`, `inferred` ou `derived`) e se foi confirmada
+const measured = <Value>(value: Value) => ({
+  value,
+  source: "user",
+  status: "unconfirmed",
+});
+const wall = (
+  id: string,
+  [x1, y1]: [number, number],
+  [x2, y2]: [number, number],
+) => ({
+  id,
+  start: measured({ x: x1, y: y1 }),
+  end: measured({ x: x2, y: y2 }),
+  thickness: measured(100),
+  height: measured(2700),
+  baseElevation: measured(0),
+});
+
+const result = validateProject({
+  schemaVersion: 1,
+  kind: "project",
+  id: "storage",
+  name: "Depósito",
+  unit: "mm",
+  // No sentido anti-horário, o lado de dentro é sempre o esquerdo
+  walls: [
+    wall("south", [-50, -50], [3050, -50]),
+    wall("east", [3050, -50], [3050, 2550]),
+    wall("north", [3050, 2550], [-50, 2550]),
+    wall("west", [-50, 2550], [-50, -50]),
+  ],
+  rooms: [
+    {
+      id: "storage",
+      name: "Depósito",
+      walls: ["south", "east", "north", "west"].map((wallId) => ({
+        wallId,
+        side: "left",
+      })),
+    },
+  ],
+  openings: [],
+  virtualBoundaries: [],
+  dimensions: [],
+});
+
+if (result.ok) {
+  const [room] = analyzeProject(result.value).rooms;
+  if (room?.available) {
+    room.usableAreaMm2; // 7_500_000: 3,00 × 2,50 m
+    room.perimeterMm; // 11_000
+    room.isConfirmed; // false: nenhuma medida foi confirmada
+  }
+}
+```
+
+### Interface pública
 
 | Subcaminho                  | Conteúdo                                                                                              |
 | --------------------------- | ----------------------------------------------------------------------------------------------------- |
@@ -438,6 +507,34 @@ Cada uma tem um só uso. Não reaproveite em outra finalidade.
 Dois pontos a até 1 mm são o mesmo ponto. Um segmento desse tamanho não tem direção, e a operação devolve
 `segment.zero_length`.
 
+## Limites de segurança
+
+Recusam entradas abusivas antes dos cálculos. **Não** são capacidade comprovada. Os valores estão em `/limits`, e o `tests/limits.test.ts`
+confere cada um no máximo e logo além.
+
+| Item                                         | Limite                                              |
+| -------------------------------------------- | --------------------------------------------------- |
+| Coordenada                                   | −100.000 a 100.000 mm em cada eixo                  |
+| Paredes, aberturas                           | 200 de cada                                         |
+| Ambientes, limites virtuais                  | 50 de cada                                          |
+| Cotas                                        | 300                                                 |
+| Faces por ambiente                           | 400                                                 |
+| Junções                                      | 1.000, contadas durante a busca                     |
+| Vértices de um polígono ou contorno          | 1.000                                               |
+| Comprimento de parede e de limite virtual    | Ao menos 10 mm                                      |
+| Espessura e altura de parede                 | 10 a 1.000 mm, e 100 a 10.000 mm                    |
+| Elevação da base da parede                   | 0 a 10.000 mm                                       |
+| Largura ou altura de abertura, valor de cota | Até 20.000 mm, e até 300.000 mm                     |
+| Identificador, nome                          | 1 a 64 caracteres, e 1 a 100                        |
+| Estrutura                                    | 10 níveis e 50.000 valores                          |
+| Texto JSON                                   | 1.048.576 caracteres                                |
+| Erros devolvidos                             | 100, com `truncated`, e textos de até 64 caracteres |
+
+Em um rascunho, as faixas de comprimento, espessura, altura, elevação, abertura e cota não impedem salvar: o erro aparece na análise.
+
+`analyzeProject`, `reverseWall` e `areEquivalent` esperam dados que já passaram por `validateProject` ou `validateDraft`. O conteúdo das
+plantas é privado: nomes e identificadores podem aparecer nos erros, e quem os exibir ou registrar responde por isso.
+
 ## Custo
 
 | Operação                                                       | Custo                                      |
@@ -455,7 +552,7 @@ Dois pontos a até 1 mm são o mesmo ponto. Um segmento desse tamanho não tem d
 | Barreiras antes do schema                                      | O(valores), até 50.000                     |
 
 Cada função de polígono valida de novo, porque pode receber qualquer dado. Os limites protegem contra entradas
-abusivas e **não** prometem desempenho. A primeira medição, com máquina e método, está em
+abusivas e **não** prometem desempenho. As medições, com máquina e método, estão em
 [performance.md](../../specs/002-geometry-core/validation/performance.md). Para repetir: `pnpm --filter @repo/geometry bench`.
 
 ## Limitações
@@ -509,4 +606,5 @@ pnpm --filter @repo/geometry test
 ```
 
 Os valores esperados são feitos à mão. As propriedades, como a área não mudar com rotação, usam entradas variadas com
-semente fixa.
+semente fixa. Os testes ao lado do código conferem cada módulo, e os de `tests/`, só a interface pública. A ligação de cada requisito ao seu
+teste está em [traceability.md](../../specs/002-geometry-core/validation/traceability.md).

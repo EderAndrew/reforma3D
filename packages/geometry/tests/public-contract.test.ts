@@ -7,6 +7,8 @@ import {
   partitionedRoom,
 } from "@repo/geometry/fixtures/integrated";
 import { doorAndWindow, passage } from "@repo/geometry/fixtures/openings";
+import { unfinishedHouse } from "@repo/geometry/fixtures/draft";
+import { invalidCases } from "@repo/geometry/fixtures/invalid";
 import { referenceHouse } from "@repo/geometry/fixtures/reference-house";
 import {
   adjacentRooms,
@@ -34,8 +36,11 @@ import type {
   WallFace,
   WallSide,
 } from "@repo/geometry/project";
+import { reverseWall } from "@repo/geometry/reverse-wall";
 import {
+  deserializeDraft,
   deserializeProject,
+  serializeDraft,
   serializeProject,
 } from "@repo/geometry/serialization";
 import type {
@@ -48,14 +53,21 @@ import type {
   SegmentRelation,
   Vector,
 } from "@repo/geometry/shapes";
-import { type ProjectResult, validateProject } from "@repo/geometry/validation";
+import {
+  type ProjectResult,
+  validateDraft,
+  validateProject,
+} from "@repo/geometry/validation";
 
 /**
  * O que os outros módulos podem usar (FR-131, FR-152). Este arquivo só importa `@repo/geometry/*`, como um
  * consumidor. Contrato: specs/002-geometry-core/contracts/public-api.md.
  */
 
-/** Símbolos que existem em execução, por subcaminho. `/shapes` e `/project` só têm tipos. */
+/**
+ * Todos os símbolos que existem em execução, por subcaminho. `/shapes` e `/project` só têm tipos. As constantes de
+ * `/limits` são conferidas uma a uma em limits.test.ts.
+ */
 const SUBPATHS: Readonly<Record<string, readonly string[]>> = {
   units: ["toMillimeters", "fromMillimeters", "toSquareMeters"],
   shapes: [],
@@ -74,8 +86,7 @@ const SUBPATHS: Readonly<Record<string, readonly string[]>> = {
     "boundsOf",
   ],
   relations: ["classifySegments", "classifyPointInPolygon"],
-  issues: ["ISSUE_CODES"],
-  limits: ["MAX_WALLS", "DIMENSION_DIVERGENCE_TOLERANCE_MM"],
+  issues: ["ISSUE_CODES", "createIssue", "collectIssues", "failure"],
   project: [],
   "reverse-wall": ["reverseWall"],
   analysis: ["analyzeProject"],
@@ -107,11 +118,10 @@ const load = (specifier: string): Promise<Record<string, unknown>> =>
 
 describe("subcaminhos", () => {
   it.each(Object.entries(SUBPATHS))(
-    "/%s traz os símbolos do contrato",
+    "/%s traz os símbolos do contrato, e nenhum outro",
     async (subpath, symbols) => {
       const loaded = await load(`@repo/geometry/${subpath}`);
-      for (const symbol of symbols)
-        expect(loaded[symbol], symbol).toBeDefined();
+      expect(Object.keys(loaded).sort()).toEqual([...symbols].sort());
     },
   );
 
@@ -284,5 +294,51 @@ describe("dados de que a SPEC-003 precisa, na casa de referência", () => {
 
   it("a saída da análise é só dados, pronta para outro módulo", () => {
     expect(structuredClone(analysis)).toEqual(analysis);
+  });
+});
+
+describe("a entrada nunca é alterada, e repetir dá o mesmo resultado (FR-120, FR-121)", () => {
+  /** Em um módulo, alterar um objeto congelado lança exceção. */
+  const frozen = <Value>(value: Value): Value => {
+    if (typeof value === "object" && value !== null) {
+      Object.values(value).forEach(frozen);
+      Object.freeze(value);
+    }
+    return value;
+  };
+  const expectPure = (operations: readonly (() => unknown)[]) => {
+    for (const run of operations) expect(run()).toEqual(run());
+  };
+
+  it("com a casa de referência", () => {
+    const project = frozen(structuredClone(referenceHouse.project));
+    expectPure([
+      () => analyzeProject(project),
+      () => validateProject(project),
+      () => serializeProject(project),
+      () => reverseWall(project, "middle"),
+      () => areEquivalent(project, project),
+    ]);
+  });
+
+  it("com um rascunho com erros", () => {
+    const draft = frozen(structuredClone(unfinishedHouse.draft));
+    expectPure([
+      () => analyzeProject(draft),
+      () => validateDraft(draft),
+      () => validateProject(draft),
+      () => serializeDraft(draft),
+      () => areEquivalent(draft, draft),
+    ]);
+    const text = serializeDraft(draft);
+    expectPure([() => deserializeDraft(text.ok ? text.value : "")]);
+  });
+
+  it("com os projetos inválidos", () => {
+    for (const item of invalidCases)
+      if (item.kind === "project") {
+        const input = frozen(structuredClone(item.input));
+        expectPure([() => validateProject(input)]);
+      }
   });
 });

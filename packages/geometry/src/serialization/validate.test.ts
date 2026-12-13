@@ -202,6 +202,26 @@ describe("ordem dos níveis (FR-101)", () => {
   });
 });
 
+describe("geometria fora do escopo (US-001 cenário 4)", () => {
+  const { project } = rectangularRoom;
+  const [first, ...others] = project.walls;
+
+  it.each([
+    [
+      "parede curva",
+      { walls: [{ ...first, radius: 500 }, ...others] },
+      "walls[0].radius",
+    ],
+    ["segundo pavimento", { floors: [{ walls: project.walls }] }, "floors"],
+  ])("%s é recusada, sem aproximação", (_, change, field) => {
+    expect(validateProject({ ...project, ...change })).toMatchObject({
+      ok: false,
+      outcome: "invalid",
+      issues: [{ code: "schema.unexpected_field", field }],
+    });
+  });
+});
+
 describe("erros independentes em uma execução (FR-111)", () => {
   it("informa três, em entidades diferentes", () => {
     let input = change(integrated, "walls", "east", {

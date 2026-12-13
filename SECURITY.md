@@ -1,7 +1,7 @@
 # Segurança
 
-Estado da segurança do Reforma3D: a fundação ([SPEC-001](specs/001-project-foundation/spec.md)) e a base do
-Geometry Core ([SPEC-002](specs/002-geometry-core/spec.md), em andamento). Códigos `SEC` sem indicação são da SPEC-001. Este documento descreve os controles que existem
+Estado da segurança do Reforma3D: a fundação ([SPEC-001](specs/001-project-foundation/spec.md)) e o
+Geometry Core ([SPEC-002](specs/002-geometry-core/spec.md)). Códigos `SEC` sem indicação são da SPEC-001. Este documento descreve os controles que existem
 hoje e os riscos conhecidos. Ele **não declara conformidade** com OWASP, LGPD ou qualquer outra norma.
 
 ## Como reportar uma vulnerabilidade
@@ -29,7 +29,8 @@ aplicação não coleta dados pessoais, não usa cookies nem analytics e não fa
 | ------------------------------- | ------------------------------------------- | ---------------------------------------------------------------------------------- |
 | Navegador → servidor Next.js    | URL e cabeçalhos da requisição              | Nenhum valor é usado em lógica. `proxy.ts` sobrescreve `x-nonce` e a CSP           |
 | Controles da página → store     | Cor, visibilidade e interação               | Tratados como `unknown` e validados com Zod antes de alterar o estado              |
-| Chamador → `@repo/geometry`     | Pontos, segmentos e polígonos               | Números finitos, limites de coordenada e de vértices conferidos antes dos cálculos |
+| Chamador → `@repo/geometry`     | Projetos e rascunhos, em JSON ou objeto     | `unknown` até passar por barreiras de tamanho, schema estrito e regras             |
+| Chamador → primitivas do pacote | Pontos, segmentos e polígonos               | Números finitos, limites de coordenada e de vértices conferidos antes dos cálculos |
 | Registro npm → máquina de build | Código de dependências                      | Lockfile com integridade, versões exatas, auditoria e conferência de licenças      |
 | Pull request → CI               | Código de terceiros, inclusive de forks     | Evento `pull_request`, token somente leitura e nenhum segredo no workflow          |
 | Ambiente → build                | Variáveis de ambiente (nenhuma em uso hoje) | Declaração obrigatória no `turbo.json`. Prefixo público documentado                |
@@ -82,14 +83,24 @@ grava e lê projetos e rascunhos em JSON, mas nenhuma parte do produto o usa.
 | Gravar e ler sempre validam tudo de novo: o tipo e a marca de projeto não são prova                    | SEC-001          | `src/serialization/`                                          |
 | Rascunhos passam pelas mesmas barreiras e limites, e só viram projeto pela validação completa          | SEC-001, SEC-002 | `src/serialization/validate.ts`                               |
 | Erros sem stack, com textos de até 64 caracteres e no máximo 100 itens                                 | SEC-006          | `src/issues.ts`                                               |
+| Cada limite testado no valor máximo e logo além, e nenhuma entrada alterada                            | SEC-002          | `tests/limits.test.ts`, `tests/public-contract.test.ts`       |
 | Sem rede, log, relógio, aleatoriedade ou APIs do navegador e do Node, por lint e tipos                 | SEC-005, SEC-007 | `packages/config/eslint/geometry.js`                          |
 
 Um rascunho lido **não** é um dado validado: pode ter valores absurdos e referências inexistentes. Quem o usar deve passar por
 `analyzeProject`, que não apresenta medida afetada, ou por `validateProject`.
 
-Os limites são de segurança e **não** representam capacidade comprovada (SEC-008). A chamada é síncrona: quem a usar no navegador
-com projetos no limite deve medir antes ([primeira medição](specs/002-geometry-core/validation/performance.md)). O principal risco residual é o uso de
-funções internas sem validação por quem importar o arquivo por fora de `exports`.
+A [revisão consolidada](specs/002-geometry-core/validation/stage-9.md) conferiu cada ameaça da R-14. O pacote roda sob a CSP atual, sem
+exceção nova. Os limites são de segurança e **não** representam capacidade comprovada (SEC-008).
+
+**Riscos residuais**:
+
+- **Chamada síncrona**: um projeto no limite ocupa a thread por dezenas de milissegundos, e um feito para ser lento levou 161 ms na mesma
+  máquina ([medições](specs/002-geometry-core/validation/performance.md)). Quem usar o pacote no navegador com projetos grandes deve medir antes.
+- **Funções que esperam dados validados**: `analyzeProject`, `reverseWall` e `areEquivalent` confiam no tipo. Um dado externo precisa passar antes
+  por `validateProject` ou `validateDraft`. O mesmo vale para funções internas importadas por fora de `exports`.
+- **Chave repetida no JSON**: `JSON.parse` mantém a última, sem aviso.
+- **`Proxy` em memória**: não há como reconhecê-lo, e ele executa código de quem o criou. Dados lidos de texto nunca têm um.
+- **Privacidade nos erros**: nomes e identificadores da planta podem aparecer, em até 64 caracteres. Quem os exibir ou registrar responde por isso.
 
 ## Integração contínua
 

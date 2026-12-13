@@ -1,6 +1,6 @@
 # Quickstart: como validar a SPEC-002
 
-Roteiro para executar **depois** da implementação. Nada aqui foi executado ainda. Formas e valores estão nos
+Roteiro executado por inteiro em 2026-12-13, com o resultado na [etapa 9](validation/stage-9.md). Formas e valores estão nos
 [contratos](contracts/) e no [modelo de dados](data-model.md).
 
 ## Pré-requisitos

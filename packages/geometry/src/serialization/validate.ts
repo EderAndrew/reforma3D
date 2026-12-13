@@ -64,7 +64,7 @@ function checkBarriers(input: unknown): Issue[] {
 }
 
 /** A classificação usa todos os erros, e não só os que cabem na lista devolvida. */
-export const rejectProject = (
+const rejectProject = (
   issues: readonly Issue[],
 ): Extract<ProjectResult, { ok: false }> => ({
   ok: false,

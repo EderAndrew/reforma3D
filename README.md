@@ -162,6 +162,7 @@ apps/
     e2e/               testes Playwright
 packages/
   config/              @repo/config: tsconfigs e configs do ESLint compartilhados
+  geometry/            @repo/geometry: medidas e validação da planta, ainda sem uso no app
 scripts/               verificações da raiz (licenças)
 docs/
   architecture.md      organização, fronteiras, imports e convenções de código
@@ -172,8 +173,8 @@ specs/                 especificações, planos, tarefas e evidências (Spec Kit
 .specify/              constituição e templates do Spec Kit
 ```
 
-Pacotes de domínio, geometria ou renderização ainda não existem. Eles só serão criados quando uma
-spec trouxer a primeira necessidade concreta.
+O uso do pacote de geometria está no [README dele](packages/geometry/README.md). Pacotes de domínio ou renderização
+ainda não existem. Eles só serão criados quando uma spec trouxer a primeira necessidade concreta.
 
 ## Documentação
 
