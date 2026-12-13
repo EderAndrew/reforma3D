@@ -22,6 +22,7 @@ import {
   type OpeningAnalysis,
   type SurfaceAnalysis,
 } from "./surfaces.ts";
+import { outlineBodies, type WallBody } from "./wall-bodies.ts";
 
 /** Geometria derivada e medidas de um projeto ou rascunho. Contrato: specs/002-geometry-core/contracts/public-api.md. */
 
@@ -77,6 +78,11 @@ export interface Analysis extends IssueList {
   /** Trechos de face e extremidades livres, na ordem de `walls`. Vazio quando a planta não foi calculada. */
   readonly surfaces: readonly SurfaceAnalysis[];
   readonly openings: readonly OpeningAnalysis[];
+  /**
+   * Corpo de cada parede em planta, com cada lado ligado a uma superfície ou ao contato com outra parede (SPEC-003,
+   * contrato E1). Vazio quando a planta não foi calculada ou alguma parede tem erro. Não é a área ocupada por paredes.
+   */
+  readonly wallBodies: readonly WallBody[];
   readonly totalUsableArea: TotalUsableArea;
   readonly dimensions: readonly DimensionAnalysis[];
   /**
@@ -179,6 +185,12 @@ export function analyzeProject(document: Project | Draft): Analysis {
     ),
     surfaces,
     openings: openingAnalyses,
+    wallBodies:
+      geometry.isComplete &&
+      geometry.issues.length === 0 &&
+      wallIssues.length === 0
+        ? outlineBodies(geometry.bodies, geometry.junctions, surfaces)
+        : [],
     totalUsableArea: sumUsableAreas(roomAnalyses),
     dimensions,
     dimensionallyConfirmed:

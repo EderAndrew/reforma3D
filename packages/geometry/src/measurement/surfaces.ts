@@ -14,7 +14,6 @@ import type { Point } from "../math/shapes.ts";
 import type {
   DraftOpening,
   DraftWall,
-  Opening,
   OpeningType,
   WallSide,
 } from "../project/types.ts";
@@ -59,6 +58,9 @@ export type SurfaceAnalysis = {
 export interface OpeningDeduction {
   readonly surface: SurfaceAnalysis;
   readonly areaMm2: number;
+  /** Onde o vão começa e termina neste trecho, sobre a face e no sentido dela (SPEC-003, contrato E2). */
+  readonly start: Point;
+  readonly end: Point;
 }
 
 export type OpeningAnalysis = {
@@ -98,6 +100,8 @@ interface Piece {
   readonly edge: WallEdge;
   readonly contour: Contour;
   readonly span: Interval;
+  /** Posição de um ponto no eixo da parede. */
+  readonly along: (point: Point) => number;
 }
 
 /** Custo: O(trechos × aberturas da mesma parede). */
@@ -143,12 +147,19 @@ export function measureSurfaces({
     const heightMm = wall.height.value;
 
     return (piecesByWall.get(wall.id) ?? []).map(
-      ({ edge, contour, span }): SurfaceAnalysis => {
+      ({ edge, contour, span, along }): SurfaceAnalysis => {
         const { kind, wallId, side, start, end, lengthMm } = edge;
         // Uma extremidade livre não tem extensão no eixo, e nenhuma abertura a alcança.
         const parts = checked.flatMap((opening) => {
-          const areaMm2 = deductedArea(opening, span);
-          return areaMm2 > 0 ? [{ opening, areaMm2 }] : [];
+          const overlap = overlapOf(horizontalOf(opening), span);
+          if (!overlap) return [];
+          return [
+            {
+              opening,
+              areaMm2: (overlap.to - overlap.from) * opening.height.value,
+              ...stretchOn(edge, along, overlap),
+            },
+          ];
         });
         const causes = new Set([
           ...(causesByContour.get(contour) ?? []),
@@ -175,10 +186,10 @@ export function measureSurfaces({
                 confirmed: confirmation.ofSurface(edge, contour),
               }),
         };
-        for (const { opening, areaMm2 } of parts) {
+        for (const { opening, ...deduction } of parts) {
           const items = deductions.get(opening) ?? [];
           deductions.set(opening, items);
-          items.push({ surface, areaMm2 });
+          items.push({ surface, ...deduction });
         }
         return surface;
       },
@@ -281,7 +292,7 @@ function piecesOf(
       if (along)
         pieces
           .get(edge.wallId)
-          ?.push({ edge, contour, span: spanAlong(edge, along) });
+          ?.push({ edge, contour, span: spanAlong(edge, along), along });
     }
   for (const items of pieces.values())
     items.sort(
@@ -315,12 +326,38 @@ function groupByOpening(
   );
 }
 
-/** Área de uma abertura dentro de um trecho (EC-41). Zero quando ela não o alcança. */
-const deductedArea = (opening: Opening, face: Interval): number =>
-  overlapOf(horizontalOf(opening), face) * opening.height.value;
+/**
+ * Parte de uma abertura dentro de um trecho, no eixo (EC-41). `null` quando ela não o alcança. Uma sobra do erro
+ * binário é só toque, e não parte do trecho.
+ */
+function overlapOf(a: Interval, b: Interval): Interval | null {
+  const from = Math.max(a.from, b.from);
+  const to = Math.min(a.to, b.to);
+  return to - from > COMPUTATION_EPSILON_MM ? { from, to } : null;
+}
 
-/** Uma sobra do erro binário é só toque, e não parte do trecho. */
-function overlapOf(a: Interval, b: Interval): number {
-  const lengthMm = Math.min(a.to, b.to) - Math.max(a.from, b.from);
-  return lengthMm > COMPUTATION_EPSILON_MM ? lengthMm : 0;
+/** Pontos da face nas posições `from` e `to` do eixo, na ordem do sentido da face. */
+function stretchOn(
+  { start, end }: WallEdge,
+  along: (point: Point) => number,
+  { from, to }: Interval,
+): { start: Point; end: Point } {
+  const [a, b] = [along(start), along(end)];
+  const sense = a < b ? 1 : -1;
+  const lengthMm = Math.hypot(end.x - start.x, end.y - start.y);
+  // Pela direção unitária, uma face alinhada a um eixo dá posições exatas.
+  const unit = {
+    x: (end.x - start.x) / lengthMm,
+    y: (end.y - start.y) / lengthMm,
+  };
+  const pointAt = (offsetMm: number): Point => {
+    const distanceMm = (offsetMm - a) * sense;
+    return {
+      x: start.x + unit.x * distanceMm,
+      y: start.y + unit.y * distanceMm,
+    };
+  };
+  return a < b
+    ? { start: pointAt(from), end: pointAt(to) }
+    : { start: pointAt(to), end: pointAt(from) };
 }

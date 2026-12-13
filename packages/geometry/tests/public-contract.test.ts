@@ -84,6 +84,7 @@ const SUBPATHS: Readonly<Record<string, readonly string[]>> = {
     "polygonOrientation",
     "validatePolygon",
     "boundsOf",
+    "innermostPoint",
   ],
   relations: ["classifySegments", "classifyPointInPolygon"],
   issues: ["ISSUE_CODES", "createIssue", "collectIssues", "failure"],
