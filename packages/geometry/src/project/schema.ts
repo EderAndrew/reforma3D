@@ -13,6 +13,7 @@ import {
   MAX_ID_LENGTH,
   MAX_NAME_LENGTH,
   MAX_ROOMS,
+  MAX_VIRTUAL_BOUNDARIES,
   MAX_WALLS,
 } from "../limits.ts";
 
@@ -64,6 +65,14 @@ const RoomSchema = z.strictObject({
     .max(MAX_FACES_PER_ROOM),
 });
 
+/** Só o limite virtual cita os ambientes. Eles não o citam de volta (FR-066, R-06). */
+const VirtualBoundarySchema = z.strictObject({
+  id: Id,
+  start: measurementOf(Position),
+  end: measurementOf(Position),
+  roomIds: z.tuple([Id, Id]),
+});
+
 const ProjectSchema = z.strictObject({
   schemaVersion: z.literal(1),
   kind: z.literal("project"),
@@ -72,6 +81,7 @@ const ProjectSchema = z.strictObject({
   unit: z.literal("mm"),
   walls: z.array(WallSchema).max(MAX_WALLS),
   rooms: z.array(RoomSchema).max(MAX_ROOMS),
+  virtualBoundaries: z.array(VirtualBoundarySchema).max(MAX_VIRTUAL_BOUNDARIES),
 });
 
 /** Projeto com a forma certa, mas ainda não validado. */
@@ -84,10 +94,11 @@ export function parseProjectDocument(input: unknown): Result<ProjectDocument> {
     return failure(
       result.error.issues.flatMap((issue) => toIssues(issue, input)),
     );
-  const { walls, rooms } = result.data;
+  const { walls, rooms, virtualBoundaries } = result.data;
   const repeated = [
     ...findDuplicateIds("walls", walls),
     ...findDuplicateIds("rooms", rooms),
+    ...findDuplicateIds("virtualBoundaries", virtualBoundaries),
     ...rooms.flatMap(findRepeatedFaces),
   ];
   if (repeated.length > 0) return failure(repeated);
@@ -95,10 +106,11 @@ export function parseProjectDocument(input: unknown): Result<ProjectDocument> {
 }
 
 /** Coleção do documento → tipo de entidade usado nos erros. */
-const COLLECTIONS = { walls: "wall", rooms: "room" } as const satisfies Record<
-  string,
-  IssueEntity
->;
+const COLLECTIONS = {
+  walls: "wall",
+  rooms: "room",
+  virtualBoundaries: "virtualBoundary",
+} as const satisfies Record<string, IssueEntity>;
 type Collection = keyof typeof COLLECTIONS;
 
 function findDuplicateIds(
@@ -172,6 +184,8 @@ function codeOf(issue: z.core.$ZodIssue, received: unknown): IssueCode {
   if (typeof received === "number" && !Number.isFinite(received))
     return "number.not_finite";
   if (issue.code === "invalid_type") return "schema.invalid_type";
+  // `roomIds` tem sempre dois itens: outra quantidade é forma errada, e não limite de segurança (EC-39).
+  if (issue.path.at(-1) === "roomIds") return "schema.invalid_value";
   // O único mínimo de texto é não ser vazio. Os demais mínimos e máximos são limites de segurança.
   if (
     issue.code === "too_big" ||

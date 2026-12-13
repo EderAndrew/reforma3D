@@ -6,6 +6,7 @@ import {
   MAX_ID_LENGTH,
   MAX_NAME_LENGTH,
   MAX_ROOMS,
+  MAX_VIRTUAL_BOUNDARIES,
 } from "../limits.ts";
 import { parseProjectDocument } from "./schema.ts";
 import type { Draft, Project } from "./types.ts";
@@ -34,6 +35,14 @@ const room = (changes: object = {}) => ({
   ...changes,
 });
 
+const boundary = (changes: object = {}) => ({
+  id: "v1",
+  start: measurement({ x: 3500, y: -75 }),
+  end: measurement({ x: 3500, y: 4075 }),
+  roomIds: ["living", "kitchen"],
+  ...changes,
+});
+
 const project = (changes: object = {}) => ({
   schemaVersion: 1,
   kind: "project",
@@ -42,6 +51,7 @@ const project = (changes: object = {}) => ({
   unit: "mm",
   walls: [] as unknown[],
   rooms: [] as unknown[],
+  virtualBoundaries: [] as unknown[],
   ...changes,
 });
 
@@ -74,15 +84,21 @@ describe("projeto", () => {
     expect(parseProjectDocument(input)).toEqual({ ok: true, value: input });
   });
 
-  it.each(["schemaVersion", "kind", "id", "name", "unit", "walls", "rooms"])(
-    "exige %s",
-    (field) => {
-      const input: Record<string, unknown> = project();
-      // eslint-disable-next-line @typescript-eslint/no-dynamic-delete -- o teste remove cada campo
-      delete input[field];
-      expect(problems(input)).toEqual([["schema.missing_field", field]]);
-    },
-  );
+  it.each([
+    "schemaVersion",
+    "kind",
+    "id",
+    "name",
+    "unit",
+    "walls",
+    "rooms",
+    "virtualBoundaries",
+  ])("exige %s", (field) => {
+    const input: Record<string, unknown> = project();
+    // eslint-disable-next-line @typescript-eslint/no-dynamic-delete -- o teste remove cada campo
+    delete input[field];
+    expect(problems(input)).toEqual([["schema.missing_field", field]]);
+  });
 
   it.each([
     ["kind", "outro", "schema.invalid_value"],
@@ -301,6 +317,79 @@ describe("ambientes (FR-060)", () => {
           entity: "room",
           entityId: "r1",
           details: { fields: ["rooms[0].id", "rooms[1].id"] },
+        },
+      ],
+    });
+  });
+});
+
+describe("limites virtuais (FR-066)", () => {
+  const withBoundary = (changes: object) =>
+    problems(project({ virtualBoundaries: [boundary(changes)] }));
+
+  it("guardam dois pontos e os dois ambientes", () => {
+    const input = project({ virtualBoundaries: [boundary()] });
+    expect(parseProjectDocument(input)).toEqual({ ok: true, value: input });
+  });
+
+  it.each(["thickness", "height", "lengthMm", "wallId"])(
+    "não são paredes: recusam o campo %s",
+    (field) => {
+      expect(withBoundary({ [field]: 0 })).toEqual([
+        ["schema.unexpected_field", `virtualBoundaries[0].${field}`],
+      ]);
+    },
+  );
+
+  it.each([
+    [{ roomIds: [] }, "schema.invalid_value", "roomIds"],
+    [{ roomIds: ["living"] }, "schema.invalid_value", "roomIds"],
+    [{ roomIds: ["a", "b", "c"] }, "schema.invalid_value", "roomIds"],
+    [{ roomIds: undefined }, "schema.missing_field", "roomIds"],
+    [{ roomIds: ["living", ""] }, "schema.invalid_value", "roomIds[1]"],
+    [{ id: "" }, "schema.invalid_value", "id"],
+    [
+      { start: measurement({ x: NaN, y: 0 }) },
+      "number.not_finite",
+      "start.value.x",
+    ],
+    [
+      { end: measurement({ x: 0, y: MAX_COORDINATE_MM + 1 }) },
+      "limit.exceeded",
+      "end.value.y",
+    ],
+  ])("recusam %j (EC-39)", (changes, code, field) => {
+    expect(withBoundary(changes)).toEqual([
+      [code, `virtualBoundaries[0].${field}`],
+    ]);
+  });
+
+  it("deixam o mesmo ambiente nos dois lados para o nível semântico", () => {
+    expect(withBoundary({ roomIds: ["living", "living"] })).toEqual([]);
+  });
+
+  it("têm limite de quantidade e identificador único entre si (SEC-002)", () => {
+    const many = (count: number) =>
+      Array.from({ length: count }, (_, index) =>
+        boundary({ id: `v${String(index)}` }),
+      );
+    const at = (virtualBoundaries: object[]) =>
+      problems(project({ virtualBoundaries }));
+    expect(at(many(MAX_VIRTUAL_BOUNDARIES))).toEqual([]);
+    expect(at(many(MAX_VIRTUAL_BOUNDARIES + 1))).toEqual([
+      ["limit.exceeded", "virtualBoundaries"],
+    ]);
+    expect(
+      parseProjectDocument(
+        project({ virtualBoundaries: [boundary(), boundary()] }),
+      ),
+    ).toMatchObject({
+      ok: false,
+      issues: [
+        {
+          code: "entity.duplicate_id",
+          entity: "virtualBoundary",
+          entityId: "v1",
         },
       ],
     });

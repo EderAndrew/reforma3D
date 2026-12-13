@@ -64,16 +64,17 @@ interno: nenhuma função pública **lê projetos ou JSON**, e nenhuma parte do 
 
 **Já existem** (códigos da SPEC-002):
 
-| Controle                                                                                       | Requisito        | Onde                                             |
-| ---------------------------------------------------------------------------------------------- | ---------------- | ------------------------------------------------ |
-| Valores não finitos e coordenadas fora do limite são recusados, sem exceção nem `NaN`          | SEC-001, SEC-002 | `src/units.ts`, `src/math/`                      |
-| Quantidade de vértices conferida antes das comparações entre lados                             | SEC-003          | `src/math/checks.ts`                             |
-| Schema estrito: campos inesperados, `__proto__` e identificadores repetidos são recusados      | SEC-004          | `src/project/schema.ts`                          |
-| Zod sem geração de código, com teste de que `Function` não é chamada                           | SEC-005          | `src/project/schema.ts`                          |
-| Até 200 paredes, conferidas antes de comparar pares, e 1.000 junções, contadas durante a busca | SEC-002, SEC-003 | `src/geometry/`                                  |
-| Até 50 ambientes e 400 faces por ambiente, e até 1.000 vértices por contorno                   | SEC-002, SEC-003 | `src/project/schema.ts`, `src/geometry/rooms.ts` |
-| Erros sem stack, com textos de até 64 caracteres e no máximo 100 itens                         | SEC-006          | `src/issues.ts`                                  |
-| Sem rede, log, relógio, aleatoriedade ou APIs do navegador e do Node, por lint e tipos         | SEC-005, SEC-007 | `packages/config/eslint/geometry.js`             |
+| Controle                                                                                       | Requisito        | Onde                                                          |
+| ---------------------------------------------------------------------------------------------- | ---------------- | ------------------------------------------------------------- |
+| Valores não finitos e coordenadas fora do limite são recusados, sem exceção nem `NaN`          | SEC-001, SEC-002 | `src/units.ts`, `src/math/`                                   |
+| Quantidade de vértices conferida antes das comparações entre lados                             | SEC-003          | `src/math/checks.ts`                                          |
+| Schema estrito: campos inesperados, `__proto__` e identificadores repetidos são recusados      | SEC-004          | `src/project/schema.ts`                                       |
+| Zod sem geração de código, com teste de que `Function` não é chamada                           | SEC-005          | `src/project/schema.ts`                                       |
+| Até 200 paredes, conferidas antes de comparar pares, e 1.000 junções, contadas durante a busca | SEC-002, SEC-003 | `src/geometry/`                                               |
+| Até 50 ambientes e 400 faces por ambiente, e até 1.000 vértices por contorno                   | SEC-002, SEC-003 | `src/project/schema.ts`, `src/geometry/rooms.ts`              |
+| Até 50 limites virtuais, conferidos antes das comparações entre pares                          | SEC-002, SEC-003 | `src/project/schema.ts`, `src/geometry/virtual-boundaries.ts` |
+| Erros sem stack, com textos de até 64 caracteres e no máximo 100 itens                         | SEC-006          | `src/issues.ts`                                               |
+| Sem rede, log, relógio, aleatoriedade ou APIs do navegador e do Node, por lint e tipos         | SEC-005, SEC-007 | `packages/config/eslint/geometry.js`                          |
 
 **Ainda faltam**, previstos para as próximas etapas:
 

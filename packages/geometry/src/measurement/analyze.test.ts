@@ -75,6 +75,7 @@ describe("analyzeProject", () => {
       bounds: null,
       walls: [],
       rooms: [],
+      virtualBoundaries: [],
     });
   });
 

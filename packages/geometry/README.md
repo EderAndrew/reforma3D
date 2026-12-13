@@ -4,9 +4,9 @@ Núcleo geométrico do Reforma3D. Calcula comprimentos, áreas e relações a pa
 navegador ou servidor. É a única fonte das medidas do produto
 ([SPEC-002](../../specs/002-geometry-core/spec.md)).
 
-**Estado atual**: base matemática (etapa 002.1), paredes e junções (002.2) e ambientes delimitados só por paredes (002.3, parte
-3a). A análise do projeto, `analyzeProject`, ainda é interna. Ela será pública quando recusar paredes isoladas dentro de um
-ambiente (parte 3b). Limites virtuais, aberturas, cotas, validação completa e leitura de projetos ainda não existem.
+**Estado atual**: base matemática (etapa 002.1), paredes e junções (002.2), ambientes, limites virtuais e divisórias (002.3).
+A análise do projeto, `analyzeProject`, é pública em `/analysis`, ainda sem superfícies e aberturas. Aberturas, áreas de
+superfície, cotas, validação completa e leitura de projetos ainda não existem.
 
 ## Responsabilidades
 
@@ -42,17 +42,19 @@ if (area.ok) {
 }
 ```
 
-| Subcaminho        | Conteúdo                                                                              |
-| ----------------- | ------------------------------------------------------------------------------------- |
-| `/units`          | Conversão entre mm, cm e m, e de mm² para m²                                          |
-| `/shapes`         | Tipos: ponto, vetor, segmento, polígono, limites e relações                           |
-| `/primitives`     | Distância, ponto médio, direção, ângulo, projeção, colinearidade, polígonos e limites |
-| `/relations`      | Relação entre dois segmentos e entre ponto e polígono                                 |
-| `/issues`         | `Result`, `Issue` e os códigos de erro                                                |
-| `/limits`         | Limites de segurança e tolerâncias                                                    |
-| `/project`        | Tipos do modelo: `Project`, `Draft`, `Wall`, `Room`, `WallFace`, `Measurement`        |
-| `/reverse-wall`   | Inverter o sentido de uma parede sem mudar a casa                                     |
-| `/fixtures/rooms` | Ambientes fictícios de referência, com resultados calculados à mão                    |
+| Subcaminho             | Conteúdo                                                                              |
+| ---------------------- | ------------------------------------------------------------------------------------- |
+| `/units`               | Conversão entre mm, cm e m, e de mm² para m²                                          |
+| `/shapes`              | Tipos: ponto, vetor, segmento, polígono, limites e relações                           |
+| `/primitives`          | Distância, ponto médio, direção, ângulo, projeção, colinearidade, polígonos e limites |
+| `/relations`           | Relação entre dois segmentos e entre ponto e polígono                                 |
+| `/issues`              | `Result`, `Issue` e os códigos de erro                                                |
+| `/limits`              | Limites de segurança e tolerâncias                                                    |
+| `/project`             | Tipos do modelo: `Project`, `Draft`, `Wall`, `Room`, `WallFace`, `Measurement`        |
+| `/reverse-wall`        | Inverter o sentido de uma parede sem mudar a casa                                     |
+| `/analysis`            | `analyzeProject`: paredes, ambientes, limites virtuais e limites espaciais            |
+| `/fixtures/rooms`      | Ambientes fictícios de referência, com resultados calculados à mão                    |
+| `/fixtures/integrated` | Fixtures H (ambientes integrados) e J (divisória), com resultados feitos à mão        |
 
 Toda função confere a entrada e devolve `Result`: `{ ok: true, value }` ou `{ ok: false, issues, truncated }`. Nenhuma
 altera a entrada nem lança exceção por dado inválido. O [contrato completo](../../specs/002-geometry-core/contracts/)
@@ -119,8 +121,51 @@ derivados das paredes, e mover uma parede atualiza o ambiente ou gera erro.
 | Dois ambientes no mesmo contorno                      | `room.overlap`                                                  |
 | Área de até 100 cm², ou paredes que consomem o espaço | `room.degenerate`                                               |
 | Parede inexistente                                    | `reference.not_found`                                           |
+| Parede, grupo ou pilar isolado dentro dele            | `room.hole_unsupported`, com as paredes e o ambiente            |
 
-Um ambiente com erro não tem área nem perímetro: traz as causas, inclusive quando o erro é de uma parede.
+Um ambiente com erro não tem área nem perímetro: traz as causas, inclusive quando o erro é de uma parede ou de um limite virtual.
+
+### Divisórias
+
+Uma parede que sai do limite e termina dentro do ambiente não precisa de regra própria. O ambiente cita as duas faces dela, `left` e
+`right`. A área desconta só o corpo da divisória, e o perímetro inclui as duas faces e a ponta livre, sem contar a junção duas vezes.
+Na Fixture J, 19,80 m² e 22,00 m. Uma divisória em L tem só uma ponta livre. Uma que encosta nas duas paredes deixa de ser divisória
+e separa dois espaços.
+
+Uma parede ou um pilar isolado dentro de um ambiente criaria um vazio interno, que não é aceito. O pilar não tem entidade própria: é
+uma parede curta e grossa. Fora de qualquer ambiente declarado, a parede isolada é aceita.
+
+## Limites virtuais
+
+Separam dois ambientes sem parede, como sala e cozinha integradas. Não têm espessura nem altura, não geram superfície e não aceitam
+aberturas.
+
+```ts
+{ id: "living-kitchen", start: /* medida de ponto */, end: /* medida de ponto */, roomIds: ["living", "kitchen"] }
+```
+
+- **Pontas**: ficam no eixo de uma parede, que pode ser a ponta livre dela, ou na ponta de outro limite virtual. A medida começa
+  onde a linha sai do corpo das paredes: na Fixture H, 4,15 m entre eixos dão 4,00 m de limite.
+- **Ambientes**: o limite cita os dois. O ambiente **não** o cita de volta. Para o ambiente, o conjunto é as faces que ele declara
+  mais os limites que o citam.
+- **Perímetro**: o ambiente informa `perimeterMm`, a parte com parede em `wallPerimeterMm` e a virtual em `virtualPerimeterMm`.
+- **Nada é criado sozinho**: um lado sem parede e sem limite declarado deixa o ambiente aberto.
+
+| Situação                                                     | Erro                                                         |
+| ------------------------------------------------------------ | ------------------------------------------------------------ |
+| Mais curto que 10 mm                                         | `virtual_boundary.zero_length`                               |
+| Igual a outro, em qualquer sentido                           | `virtual_boundary.duplicate`                                 |
+| Sobre parte de outro limite                                  | `virtual_boundary.overlaps_virtual`                          |
+| Todo dentro do corpo das paredes, ou rente a uma face        | `virtual_boundary.overlaps_wall`                             |
+| Cruza outro limite, termina no meio dele ou atravessa parede | `virtual_boundary.crossing`                                  |
+| Ponta fora de parede e de outro limite                       | `virtual_boundary.dangling`, com a parede mais próxima       |
+| Pontas soltas próximas que não coincidem todas entre si      | `junction.ambiguous`                                         |
+| O mesmo ambiente dos dois lados                              | `virtual_boundary.same_room`                                 |
+| Ambiente inexistente                                         | `reference.not_found`                                        |
+| Não separa os dois ambientes citados                         | `virtual_boundary.room_mismatch`, com os vizinhos de verdade |
+
+Um limite com erro deixa sem medida os ambientes que ele cita e os que ficam dos lados dele. Um limite encadeado a outro com erro
+herda a causa, sem erro novo.
 
 ## Tolerâncias
 
@@ -150,13 +195,15 @@ Dois pontos a até 1 mm são o mesmo ponto. Um segmento desse tamanho não tem d
 | Polígonos e `classifyPointInPolygon`, com a validação incluída | O(n²), até 1.000 vértices              |
 | Faces e junções de todas as paredes                            | O(n²), até 200 paredes e 1.000 junções |
 | Ambientes                                                      | O(ambientes × faces dos contornos)     |
+| Limites virtuais                                               | O(limites² + limites × lados), até 50  |
+| Vazios internos                                                | O(contornos² × vértices)               |
 
 Cada função de polígono valida de novo, porque pode receber qualquer dado. Os limites protegem contra entradas
 abusivas e **não** prometem desempenho. As medições formais entram nas etapas 002.5 e 002.9.
 
 ## Limitações
 
-- Uma parede isolada dentro de um ambiente ainda não é recusada, e a área não a desconta. Entra na parte 3b da 002.3.
+- Ambientes com vazio interno não são aceitos (FR-058).
 - Só polígonos simples, com lados retos e sem vazios.
 - Coordenadas de até 100 m da origem, em cada eixo.
 - Duas paredes seguidas, de espessuras diferentes, só se alinham pelo eixo, e não por uma das faces.
@@ -172,7 +219,9 @@ math/primitives, math/relations
 project/schema, project/types  formato do projeto, com Zod, e os tipos derivados dele
 geometry/junctions, contours   encontros e percurso das faces
 geometry/walls, conflicts      regras de cada parede, ligação das faces com os ambientes e erros entre paredes
-geometry/rooms                 correspondência entre ambientes e contornos
+geometry/virtual-boundaries    regras dos limites virtuais
+geometry/cuts                  corte dos contornos pelos limites virtuais
+geometry/rooms                 correspondência entre ambientes e contornos, vazios e vizinhos dos limites
 project/reverse-wall           inversão de uma parede
 measurement/analyze            tudo o que é derivado do projeto
 fixtures/                      ambientes de referência

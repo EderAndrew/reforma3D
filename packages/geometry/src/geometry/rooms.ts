@@ -7,12 +7,14 @@ import {
 import {
   areCoincident,
   distanceToSegment,
+  locatePoint,
   signedArea,
 } from "../math/planar.ts";
 import type { Polygon } from "../math/shapes.ts";
 import type { Room, Wall, WallFace } from "../project/types.ts";
 import { wallsIn } from "./conflicts.ts";
 import { type Contour, polygonOf, type WallGeometry } from "./contours.ts";
+import type { BoundaryStatus } from "./virtual-boundaries.ts";
 
 /**
  * Ambientes (ADR-0005, R-06). Cada um declara um conjunto de faces e é válido quando exatamente um
@@ -25,7 +27,10 @@ export type RoomMeasures =
       /** Limite interno, no sentido anti-horário. */
       readonly polygon: Polygon;
       readonly usableAreaMm2: number;
+      /** Total: `wallPerimeterMm` + `virtualPerimeterMm`. */
       readonly perimeterMm: number;
+      readonly wallPerimeterMm: number;
+      readonly virtualPerimeterMm: number;
     }
   | { readonly available: false; readonly causes: readonly Issue[] };
 
@@ -36,9 +41,18 @@ export interface RoomGeometry {
   readonly measures: RoomMeasures;
 }
 
+export type BoundaryMeasures = { readonly id: string } & (
+  | { readonly available: true; readonly lengthMm: number }
+  | { readonly available: false; readonly causes: readonly Issue[] }
+);
+
 export interface RoomsGeometry {
   /** Na ordem de `rooms`. */
   readonly rooms: readonly RoomGeometry[];
+  /** Na ordem dos limites recebidos. */
+  readonly boundaries: readonly BoundaryMeasures[];
+  /** Contorno de um grupo isolado → o contorno interno que o contém. */
+  readonly containers: ReadonlyMap<Contour, Contour>;
   /** Erros dos ambientes e das paredes, sem os que `room.degenerate` substitui. */
   readonly issues: readonly Issue[];
 }
@@ -55,18 +69,39 @@ interface Finding {
 }
 
 const keyOf = ({ wallId, side }: WallFace): string => `${side}:${wallId}`;
+const virtualKeyOf = (id: string): string => `virtual:${id}`;
 
-/** Contorno interno com as faces em forma de conjunto, para comparar. */
+/** Faces e limites virtuais do contorno. */
+const keysOf = ({ faces, virtualBoundaryIds }: Contour): ReadonlySet<string> =>
+  new Set([...faces.map(keyOf), ...[...virtualBoundaryIds].map(virtualKeyOf)]);
+
+/** Contorno interno com as referências em forma de conjunto, para comparar. */
 interface Candidate {
   readonly contour: Contour;
+  /** Faces e limites virtuais. */
   readonly faces: ReadonlySet<string>;
+  /** Com as referências dos grupos isolados dentro dele, que o ambiente também pode citar. */
+  readonly withHoles: ReadonlySet<string>;
+  readonly wallFaces: ReadonlySet<string>;
+  readonly wallFacesWithHoles: ReadonlySet<string>;
 }
 
-/** Compara cada ambiente com cada contorno. `geometry` precisa vir das mesmas `walls`. */
+/** Contorno de cada ambiente. `isExact` é falso quando só as faces de parede coincidem. */
+interface Assignment {
+  readonly exact: readonly Contour[];
+  readonly contour: Contour | null;
+  readonly isExact: boolean;
+}
+
+/**
+ * Compara cada ambiente com cada contorno. `geometry` precisa vir das mesmas `walls`, já cortada pelos
+ * limites virtuais de `boundaries`.
+ */
 export function measureRooms(
   rooms: readonly Room[],
   walls: readonly Wall[],
   geometry: WallGeometry,
+  boundaries: readonly BoundaryStatus[] = [],
 ): RoomsGeometry {
   // Antes das comparações (SEC-003).
   if (rooms.length > MAX_ROOMS) {
@@ -78,41 +113,97 @@ export function measureRooms(
     });
     return {
       rooms: rooms.map(({ id }) => unavailable(id, null, [issue])),
+      boundaries: boundaries.map(({ id, causes }) => ({
+        id,
+        available: false,
+        causes: causes.length > 0 ? causes : [issue],
+      })),
+      containers: new Map(),
       issues: [...geometry.issues, issue],
     };
   }
 
   const wallIds = new Set(walls.map(({ id }) => id));
+  const containers = findContainers(geometry.contours);
+  const holesOf = new Map<Contour, Contour[]>();
+  for (const [hole, container] of containers)
+    holesOf.set(container, [...(holesOf.get(container) ?? []), hole]);
   const candidates = geometry.contours
     .filter(({ isInner }) => isInner)
-    .map((contour) => ({ contour, faces: facesOf(contour.faces) }));
-  const matches = rooms.map((room) => {
-    const declared = facesOf(room.walls);
-    return candidates
-      .filter(({ faces }) => areEqual(faces, declared))
+    .map((contour): Candidate => {
+      const holes = holesOf.get(contour) ?? [];
+      const wallFaces = facesOf(contour.faces);
+      return {
+        contour,
+        faces: keysOf(contour),
+        withHoles: new Set([contour, ...holes].flatMap((c) => [...keysOf(c)])),
+        wallFaces,
+        wallFacesWithHoles: new Set(
+          [contour, ...holes].flatMap(({ faces }) => faces.map(keyOf)),
+        ),
+      };
+    });
+
+  // Os limites virtuais de um ambiente são os que o citam (data-model.md).
+  const citing = new Map<string, string[]>();
+  for (const { id, roomIds } of boundaries)
+    for (const roomId of new Set(roomIds))
+      citing.set(roomId, [...(citing.get(roomId) ?? []), virtualKeyOf(id)]);
+  const declaredOf = (room: Room): ReadonlySet<string> =>
+    new Set([...room.walls.map(keyOf), ...(citing.get(room.id) ?? [])]);
+
+  const assignments = rooms.map((room): Assignment => {
+    const declared = declaredOf(room);
+    const exact = candidates
+      .filter(
+        ({ faces, withHoles }) =>
+          areEqual(faces, declared) || areEqual(withHoles, declared),
+      )
       .map(({ contour }) => contour);
+    if (exact.length > 0)
+      return {
+        exact,
+        contour: exact.length === 1 ? (exact[0] ?? null) : null,
+        isExact: true,
+      };
+    // Só as paredes coincidem: serve para achar o limite virtual errado, e nunca para medir.
+    const wallFaces = facesOf(room.walls);
+    const similar = candidates.filter(
+      (candidate) =>
+        areEqual(candidate.wallFaces, wallFaces) ||
+        areEqual(candidate.wallFacesWithHoles, wallFaces),
+    );
+    return {
+      exact,
+      contour: similar.length === 1 ? (similar[0]?.contour ?? null) : null,
+      isExact: false,
+    };
   });
-  const overlaps = findOverlaps(rooms, matches);
+  const overlaps = findOverlaps(
+    rooms,
+    assignments.map(({ contour }) => (contour ? [contour] : [])),
+  );
+
+  const {
+    measures: boundaryMeasures,
+    blamed,
+    mismatches,
+  } = matchBoundaries(boundaries, rooms, assignments, containers, geometry);
 
   const findings = rooms.map((room, index): Finding => {
     const missing = checkReferences(room, index, wallIds);
     if (missing.length > 0) return { contour: null, found: missing };
     if (!geometry.isComplete)
       return { contour: null, inherited: geometry.issues };
+    // O erro do limite virtual já explica o ambiente.
+    const blame = blamed.get(room.id);
+    if (blame) return { contour: null, inherited: [...new Set(blame)] };
 
-    const [contour, ...others] = matches[index] ?? [];
-    if (!contour) {
-      const cited = new Set(room.walls.map(({ wallId }) => wallId));
-      const inherited = issuesAbout(cited, geometry.issues);
-      if (inherited.length > 0) return { contour: null, inherited };
-      const claimed = facesOf(
-        rooms.filter((other) => other !== room).flatMap((other) => other.walls),
-      );
-      const issue =
-        explainMismatch(room, candidates, claimed) ??
-        describeOpening(room, walls, geometry);
-      return { contour: null, found: [issue] };
-    }
+    const {
+      exact: [, ...others],
+      contour,
+      isExact,
+    } = assignments[index] ?? { exact: [], contour: null, isExact: false };
     if (others.length > 0) {
       const issue = createIssue({
         code: "room.boundary_ambiguous",
@@ -122,11 +213,169 @@ export function measureRooms(
       });
       return { contour: null, found: [issue] };
     }
-    const overlap = overlaps.get(contour);
+    const overlap = contour && overlaps.get(contour);
     if (overlap) return { contour: null, found: [overlap] };
+    if (!contour || !isExact) {
+      const cited = new Set(room.walls.map(({ wallId }) => wallId));
+      const inherited = issuesAbout(cited, geometry.issues);
+      if (inherited.length > 0) return { contour: null, inherited };
+      const claimed = facesOf(
+        rooms.filter((other) => other !== room).flatMap((other) => other.walls),
+      );
+      // Um contorno que outro ambiente já ocupa por inteiro não é deste.
+      const free = candidates.filter(
+        (candidate) =>
+          !assignments.some(
+            (other, otherIndex) =>
+              otherIndex !== index &&
+              other.isExact &&
+              other.contour === candidate.contour,
+          ),
+      );
+      const issue =
+        explainMismatch(room, declaredOf(room), free, claimed) ??
+        describeOpening(room, walls, geometry);
+      return { contour: null, found: [issue] };
+    }
+    const holes = holesOf.get(contour) ?? [];
+    if (holes.length > 0) {
+      // Um grupo com parede errada já tem o erro dela, que basta como causa.
+      const broken = holes.flatMap(({ isReliable, wallIds }) =>
+        isReliable ? [] : [...wallIds],
+      );
+      return {
+        contour,
+        found: holes
+          .filter(({ isReliable }) => isReliable)
+          .map((hole) => holeIssue(room.id, hole)),
+        inherited: issuesAbout(new Set(broken), geometry.issues),
+      };
+    }
     return inspectContour(room.id, contour, geometry.issues);
   });
-  return conclude(rooms, findings, geometry.issues);
+  const concluded = conclude(rooms, findings, geometry.issues);
+  return {
+    ...concluded,
+    boundaries: boundaryMeasures,
+    containers,
+    issues: [...concluded.issues, ...mismatches],
+  };
+}
+
+/** Grupo de paredes ou de limites isolado dentro de um ambiente (FR-058, EC-20). */
+const holeIssue = (roomId: string, hole: Contour): Issue =>
+  createIssue({
+    code: "room.hole_unsupported",
+    entity: "room",
+    entityId: roomId,
+    details: {
+      wallIds: [...hole.wallIds].sort(),
+      virtualBoundaryIds: [...hole.virtualBoundaryIds].sort(),
+    },
+  });
+
+/**
+ * Contorno externo de um grupo isolado → o menor contorno interno que o contém. O(contornos² ×
+ * vértices), mas quase todos os contornos são internos.
+ */
+function findContainers(
+  contours: readonly Contour[],
+): ReadonlyMap<Contour, Contour> {
+  const inner = contours
+    .filter(({ isInner }) => isInner)
+    .map((contour) => {
+      const polygon = polygonOf(contour);
+      return { contour, polygon, areaMm2: signedArea(polygon) };
+    });
+  const containers = new Map<Contour, Contour>();
+  for (const hole of contours) {
+    if (hole.isInner) continue;
+    const points = polygonOf(hole);
+    const [container] = inner
+      .filter(({ polygon }) => {
+        // Um grupo encostado na face tem pontos no limite, mas nenhum fora.
+        const locations = points.map((point) => locatePoint(point, polygon));
+        return locations.includes("inside") && !locations.includes("outside");
+      })
+      .sort((a, b) => a.areaMm2 - b.areaMm2);
+    if (container) containers.set(hole, container.contour);
+  }
+  return containers;
+}
+
+/**
+ * Confere se cada limite separa os dois ambientes que cita (FR-068). Um lado é o ambiente do contorno,
+ * o exterior ou desconhecido, quando nenhum ou mais de um ambiente corresponde a ele: nesse caso, o erro
+ * já está no ambiente, e o limite não é culpado.
+ */
+function matchBoundaries(
+  boundaries: readonly BoundaryStatus[],
+  rooms: readonly Room[],
+  assignments: readonly Assignment[],
+  containers: ReadonlyMap<Contour, Contour>,
+  { contours, issues }: WallGeometry,
+): {
+  measures: BoundaryMeasures[];
+  blamed: ReadonlyMap<string, Issue[]>;
+  mismatches: Issue[];
+} {
+  const roomsOn = new Map<Contour, string[]>();
+  assignments.forEach(({ contour }, index) => {
+    const id = rooms[index]?.id;
+    if (contour && id !== undefined)
+      roomsOn.set(contour, [...(roomsOn.get(contour) ?? []), id]);
+  });
+  /** `null` é o exterior, e `undefined`, desconhecido. */
+  const sideOf = (contour: Contour): string | null | undefined => {
+    const space = containers.get(contour) ?? contour;
+    if (!space.isInner) return null;
+    const ids = roomsOn.get(space) ?? [];
+    return ids.length === 1 ? ids[0] : undefined;
+  };
+
+  const blamed = new Map<string, Issue[]>();
+  const mismatches: Issue[] = [];
+  const measures = boundaries.map(
+    ({ id, roomIds, causes, isCut, lengthMm }): BoundaryMeasures => {
+      const sides = contours.filter(({ virtualBoundaryIds }) =>
+        virtualBoundaryIds.has(id),
+      );
+      const known = sides.map(sideOf);
+      const adjacentRoomIds = [
+        ...new Set(known.filter((side) => typeof side === "string")),
+      ].sort();
+      let found = causes;
+      if (isCut && found.length === 0) {
+        const expected = [...new Set(roomIds)].sort();
+        const isKnown = !known.includes(undefined);
+        if (
+          sides.length < 2 ||
+          (isKnown && expected.join("\n") !== adjacentRoomIds.join("\n"))
+        ) {
+          const issue = createIssue({
+            code: "virtual_boundary.room_mismatch",
+            entity: "virtualBoundary",
+            entityId: id,
+            details: { roomIds: expected, adjacentRoomIds },
+          });
+          mismatches.push(issue);
+          found = [issue];
+        } else {
+          const crossed = new Set(
+            sides
+              .filter(({ isReliable }) => !isReliable)
+              .flatMap(({ wallIds }) => [...wallIds]),
+          );
+          found = issuesAbout(crossed, issues);
+        }
+      }
+      if (found.length === 0) return { id, available: true, lengthMm };
+      for (const roomId of new Set([...roomIds, ...adjacentRoomIds]))
+        blamed.set(roomId, [...(blamed.get(roomId) ?? []), ...found]);
+      return { id, available: false, causes: found };
+    },
+  );
+  return { measures, blamed, mismatches };
 }
 
 const facesOf = (faces: readonly WallFace[]): ReadonlySet<string> =>
@@ -162,7 +411,7 @@ function conclude(
   rooms: readonly Room[],
   findings: readonly Finding[],
   wallIssues: readonly Issue[],
-): RoomsGeometry {
+): Pick<RoomsGeometry, "rooms" | "issues"> {
   // Erro de parede → erro de ambiente que o explica. Vale também para os vizinhos que usam a parede.
   const replacements = new Map<Issue, Issue>();
   const explanations = findings
@@ -209,6 +458,12 @@ const unavailable = (
 
 function measured(roomId: string, contour: Contour): RoomGeometry {
   const polygon = polygonOf(contour);
+  const sumOf = (isVirtual: boolean) =>
+    contour.edges
+      .filter(({ kind }) => (kind === "virtual") === isVirtual)
+      .reduce((sum, { lengthMm }) => sum + lengthMm, 0);
+  const wallPerimeterMm = sumOf(false);
+  const virtualPerimeterMm = sumOf(true);
   return {
     roomId,
     contour,
@@ -216,10 +471,9 @@ function measured(roomId: string, contour: Contour): RoomGeometry {
       available: true,
       polygon,
       usableAreaMm2: signedArea(polygon),
-      perimeterMm: contour.edges.reduce(
-        (sum, { lengthMm }) => sum + lengthMm,
-        0,
-      ),
+      perimeterMm: wallPerimeterMm + virtualPerimeterMm,
+      wallPerimeterMm,
+      virtualPerimeterMm,
     },
   };
 }
@@ -312,10 +566,10 @@ function inspectContour(
  */
 function explainMismatch(
   { id, walls }: Room,
+  declared: ReadonlySet<string>,
   candidates: readonly Candidate[],
   claimed: ReadonlySet<string>,
 ): Issue | null {
-  const declared = facesOf(walls);
   const cited = new Set(walls.map(({ wallId }) => wallId));
   const isFullyCited = ({ contour }: Candidate) =>
     contour.faces.every(({ wallId }) => cited.has(wallId));

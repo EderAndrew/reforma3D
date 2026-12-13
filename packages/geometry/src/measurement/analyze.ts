@@ -1,9 +1,16 @@
+import { cutContours } from "../geometry/cuts.ts";
+import { wallsIn } from "../geometry/conflicts.ts";
 import {
   deriveWallGeometry,
   incompleteGeometry,
   type Junction,
 } from "../geometry/contours.ts";
-import { measureRooms, type RoomMeasures } from "../geometry/rooms.ts";
+import {
+  type BoundaryMeasures,
+  measureRooms,
+  type RoomMeasures,
+} from "../geometry/rooms.ts";
+import { checkVirtualBoundaries } from "../geometry/virtual-boundaries.ts";
 import {
   boundsOfWalls,
   checkWalls,
@@ -31,11 +38,15 @@ export type WallAnalysis = {
 
 export type RoomAnalysis = { readonly id: string } & RoomMeasures;
 
+/** `lengthMm` conta só a parte fora das paredes (R-06). Um limite virtual nunca gera superfície. */
+export type VirtualBoundaryAnalysis = BoundaryMeasures;
+
 export interface Analysis extends IssueList {
   /** `null` sem paredes, ou quando um erro impede o cálculo. */
   readonly bounds: SpatialBounds | null;
   readonly walls: readonly WallAnalysis[];
   readonly rooms: readonly RoomAnalysis[];
+  readonly virtualBoundaries: readonly VirtualBoundaryAnalysis[];
 }
 
 /** Não mudam a planta: só as alturas deixam de valer. */
@@ -43,23 +54,53 @@ const isAboutElevation = ({ code }: Issue): boolean =>
   code === "wall.invalid_height" || code === "wall.invalid_base_elevation";
 
 /**
- * Percorre as paredes uma só vez e devolve tudo o que é derivado. Não grava nada no projeto (FR-002).
- * Custo: O(n²) no número de paredes, dentro dos limites de `limits.ts`.
+ * Percorre as paredes uma só vez, corta os contornos pelos limites virtuais e devolve tudo o que é
+ * derivado. Não grava nada no projeto (FR-002). Custo: O(n²) no número de paredes, dentro dos limites
+ * de `limits.ts`.
  */
-export function analyzeProject({ walls, rooms }: Project): Analysis {
+export function analyzeProject({
+  walls,
+  rooms,
+  virtualBoundaries,
+}: Project): Analysis {
   const wallIssues = checkWalls(walls);
   const elevationIssues = wallIssues.filter(isAboutElevation);
   const planIssues = wallIssues.filter((issue) => !isAboutElevation(issue));
 
-  const geometry =
+  const walled =
     planIssues.length > 0
       ? incompleteGeometry(planIssues)
       : deriveWallGeometry(walls);
-  const measured = measureRooms(rooms, walls, geometry);
-  const facesByWall = linkFaces(geometry.contours, measured.rooms);
+  const boundaries = checkVirtualBoundaries(
+    virtualBoundaries,
+    new Set(rooms.map(({ id }) => id)),
+    walls,
+    walled,
+  );
+  const geometry =
+    boundaries.cuts.length > 0
+      ? {
+          ...walled,
+          contours: cutContours(
+            walled.contours,
+            boundaries.cuts,
+            new Set(walled.issues.flatMap(wallsIn)),
+          ),
+        }
+      : walled;
+  const measured = measureRooms(rooms, walls, geometry, boundaries.boundaries);
+  const facesByWall = linkFaces(
+    geometry.contours,
+    measured.rooms,
+    measured.containers,
+  );
 
   return {
-    ...collectIssues([...elevationIssues, ...measured.issues]),
+    ...collectIssues([
+      ...elevationIssues,
+      ...boundaries.issues,
+      ...measured.issues,
+    ]),
     bounds:
       wallIssues.length > 0 ? null : boundsOfWalls(walls, geometry.contours),
     walls: walls.map((wall): WallAnalysis => {
@@ -82,5 +123,6 @@ export function analyzeProject({ walls, rooms }: Project): Analysis {
       id: roomId,
       ...measures,
     })),
+    virtualBoundaries: measured.boundaries,
   };
 }

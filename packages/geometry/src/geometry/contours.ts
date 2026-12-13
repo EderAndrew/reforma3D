@@ -27,23 +27,33 @@ import {
 /** Percurso das faces de todas as paredes, que forma contornos fechados (ADR-0005). Uso interno. */
 
 interface EdgeBase extends Segment {
-  readonly wallId: string;
   readonly lengthMm: number;
 }
 
 /** Trecho de uma face entre dois cantos. */
 interface FaceEdge extends EdgeBase {
   readonly kind: "face";
+  readonly wallId: string;
   readonly side: WallSide;
 }
 
 /** Ponta da parede, ou a sobra da parede mais grossa em um degrau. */
 interface FreeEndEdge extends EdgeBase {
   readonly kind: "free-end";
+  readonly wallId: string;
   readonly side: null;
 }
 
-export type ContourEdge = FaceEdge | FreeEndEdge;
+/** Parte livre de um limite virtual. Não pertence a nenhuma parede (FR-067). */
+export interface VirtualEdge extends EdgeBase {
+  readonly kind: "virtual";
+  readonly virtualBoundaryId: string;
+  readonly wallId: null;
+  readonly side: null;
+}
+
+export type WallEdge = FaceEdge | FreeEndEdge;
+export type ContourEdge = WallEdge | VirtualEdge;
 
 export interface Contour {
   /**
@@ -58,6 +68,7 @@ export interface Contour {
   readonly faces: readonly WallFace[];
   /** Todas as paredes do percurso. */
   readonly wallIds: ReadonlySet<string>;
+  readonly virtualBoundaryIds: ReadonlySet<string>;
   /** Verdadeiro se envolve um espaço. Vale pelos eixos, mesmo quando a espessura consome o espaço. */
   readonly isInner: boolean;
   /** Falso se alguma parede do contorno tem um erro: as medidas dele não valem. */
@@ -118,6 +129,7 @@ export function deriveWallGeometry(walls: readonly Wall[]): WallGeometry {
       edges,
       faces,
       wallIds: new Set(path.map(({ axis }) => axis.wallId)),
+      virtualBoundaryIds: new Set<string>(),
       isInner: signedArea(path.map(({ to }) => to.point)) > AREA_EPSILON_MM2,
       isReliable: !path.some(({ axis }) => conflicts.involves(axis.wallId)),
     })),
@@ -166,7 +178,7 @@ const isSameFace = (a: Ray, b: Ray): boolean =>
 function edgesOfPath(
   path: readonly Ray[],
   conflicts: WallConflicts,
-): Pick<Contour, "edges" | "faces"> {
+): { edges: WallEdge[]; faces: WallFace[] } {
   // Uma parede ligada do outro lado não divide esta face.
   const faces = path.filter(
     (ray, index) => !isSameFace(ray, cyclic(path, index - 1)),
@@ -182,7 +194,7 @@ function edgesOfPath(
     if (!start) return [];
     const previous = cyclic(faces, index - 1).axis;
     const next = cyclic(faces, index + 1).axis;
-    const edges: ContourEdge[] = [];
+    const edges: WallEdge[] = [];
     const lengthMm = dot(subtract(end, start), face.direction);
     const { side } = face;
     const { wallId } = face.axis;
@@ -245,7 +257,7 @@ function cyclic<T>(items: readonly T[], index: number): T {
 
 /** Lado de contorno com as faixas que ele ocupa. */
 interface Side {
-  readonly edge: ContourEdge;
+  readonly edge: WallEdge;
   readonly minX: number;
   readonly maxX: number;
   readonly minY: number;
@@ -257,7 +269,7 @@ interface Side {
  * mas a ordem em X descarta quase todos.
  */
 function findInvasions(
-  contours: readonly (readonly ContourEdge[])[],
+  contours: readonly (readonly WallEdge[])[],
   conflicts: WallConflicts,
 ): void {
   const sides = contours
@@ -286,7 +298,7 @@ function findInvasions(
   }
 }
 
-function areInvading(a: ContourEdge, b: ContourEdge): boolean {
+function areInvading(a: WallEdge, b: WallEdge): boolean {
   const { kind } = relateSegments(a, b);
   switch (kind) {
     case "crossing":

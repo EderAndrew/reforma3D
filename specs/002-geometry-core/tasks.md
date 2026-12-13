@@ -160,21 +160,21 @@ description: "Task list for SPEC-002 — Geometry Core"
 
 ### Modelo e dados
 
-- [ ] T045 [US3] Escrever o teste em `packages/geometry/src/project/schema.test.ts` e depois acrescentar a `packages/geometry/src/project/schema.ts` o limite virtual, citando `data-model.md`: `Limite virtual.id`, `Limite virtual.start`, `Limite virtual.end` e `Limite virtual.roomIds` (FR-066)
-- [ ] T046 [US3] Criar as Fixtures H e J em `packages/geometry/src/fixtures/integrated.ts` (FR-130)
+- [x] T045 [US3] Escrever o teste em `packages/geometry/src/project/schema.test.ts` e depois acrescentar a `packages/geometry/src/project/schema.ts` o limite virtual, citando `data-model.md`: `Limite virtual.id`, `Limite virtual.start`, `Limite virtual.end` e `Limite virtual.roomIds` (FR-066)
+- [x] T046 [US3] Criar as Fixtures H e J em `packages/geometry/src/fixtures/integrated.ts` (FR-130)
 
 ### Tests
 
-- [ ] T047 [P] [US3] Escrever testes em `packages/geometry/src/geometry/virtual-boundaries.test.ts` com a Fixture H e EC-36 a EC-39 e EC-42: nenhum limite é criado sem declaração e nenhum gera superfície (FR-066 a FR-069, SC-017)
-- [ ] T048 [P] [US3] Escrever testes em `packages/geometry/src/geometry/partitions.test.ts` com a Fixture J e EC-21, EC-49 a EC-52, com os valores feitos à mão da R-06 e da tabela do protótipo em `research.md` (FR-056, FR-057)
-- [ ] T049 [P] [US3] Escrever testes em `packages/geometry/src/geometry/unsupported.test.ts`: parede, grupo e pilar isolados e ambiente dentro de outro, com parede e ambiente identificados (EC-20, FR-058, SC-020)
+- [x] T047 [P] [US3] Escrever testes em `packages/geometry/src/geometry/virtual-boundaries.test.ts` com a Fixture H e EC-36 a EC-39 e EC-42: nenhum limite é criado sem declaração e nenhum gera superfície (FR-066 a FR-069, SC-017)
+- [x] T048 [P] [US3] Escrever testes em `packages/geometry/src/geometry/partitions.test.ts` com a Fixture J e EC-21, EC-49 a EC-52, com os valores feitos à mão da R-06 e da tabela do protótipo em `research.md` (FR-056, FR-057)
+- [x] T049 [P] [US3] Escrever testes em `packages/geometry/src/geometry/unsupported.test.ts`: parede, grupo e pilar isolados e ambiente dentro de outro, com parede e ambiente identificados (EC-20, FR-058, SC-020)
 
 ### Implementation
 
-- [ ] T050 [US3] Estender `packages/geometry/src/geometry/contours.ts` para cortar o contorno das paredes onde o limite virtual sai dele, inclusive em pontas livres e limites encadeados (FR-067, D-06)
-- [ ] T051 [US3] Implementar `packages/geometry/src/geometry/virtual-boundaries.ts`: validações de limite nulo, duplicado, solto, sobreposto, com cruzamento e sem correspondência com os dois ambientes (FR-066 a FR-068)
-- [ ] T052 [US3] Estender `packages/geometry/src/geometry/rooms.ts` com vazios internos não suportados e limites virtuais no conjunto do ambiente (FR-056, FR-058, FR-062)
-- [ ] T053 [US3] Documentar ambientes, limites virtuais e divisórias em `packages/geometry/README.md` e registrar a etapa 002.3 em `specs/002-geometry-core/validation/stage-3.md`. Reavaliar com o responsável se o PR 2 ainda é revisável (FR-160, FR-171)
+- [x] T050 [US3] Estender `packages/geometry/src/geometry/contours.ts` para cortar o contorno das paredes onde o limite virtual sai dele, inclusive em pontas livres e limites encadeados (FR-067, D-06)
+- [x] T051 [US3] Implementar `packages/geometry/src/geometry/virtual-boundaries.ts`: validações de limite nulo, duplicado, solto, sobreposto, com cruzamento e sem correspondência com os dois ambientes (FR-066 a FR-068)
+- [x] T052 [US3] Estender `packages/geometry/src/geometry/rooms.ts` com vazios internos não suportados e limites virtuais no conjunto do ambiente (FR-056, FR-058, FR-062)
+- [x] T053 [US3] Documentar ambientes, limites virtuais e divisórias em `packages/geometry/README.md` e registrar a etapa 002.3 em `specs/002-geometry-core/validation/stage-3.md`. Reavaliar com o responsável se o PR 2 ainda é revisável (FR-160, FR-171)
 
 **Checkpoint 3b**: todos os tipos de ambiente suportados têm área e perímetro corretos.
 

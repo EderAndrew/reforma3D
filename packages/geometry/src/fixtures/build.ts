@@ -1,5 +1,11 @@
 import type { Point } from "../math/shapes.ts";
-import type { Project, Room, Wall, WallSide } from "../project/types.ts";
+import type {
+  Project,
+  Room,
+  VirtualBoundary,
+  Wall,
+  WallSide,
+} from "../project/types.ts";
 
 /** Montagem das fixtures. Uso interno: não faz parte da interface pública. */
 
@@ -35,11 +41,25 @@ export const buildRoom = (
   ],
 });
 
+/** Os pontos ficam no eixo de uma parede, em ponta livre ou na ponta de outro limite virtual. */
+export const buildVirtualBoundary = (
+  id: string,
+  start: readonly [x: number, y: number],
+  end: readonly [x: number, y: number],
+  roomIds: readonly [string, string],
+): VirtualBoundary => ({
+  id,
+  start: confirmed(toPoint(start)),
+  end: confirmed(toPoint(end)),
+  roomIds,
+});
+
 export const buildProject = (
   id: string,
   name: string,
   walls: readonly Wall[],
   rooms: readonly Room[] = [],
+  virtualBoundaries: readonly VirtualBoundary[] = [],
 ): Project => ({
   schemaVersion: 1,
   kind: "project",
@@ -48,6 +68,7 @@ export const buildProject = (
   unit: "mm",
   walls,
   rooms,
+  virtualBoundaries,
 });
 
 const toPoint = ([x, y]: readonly [x: number, y: number]): Point => ({ x, y });

@@ -11,7 +11,7 @@ import {
 import { distanceBetween } from "../math/planar.ts";
 import type { Bounds, Segment } from "../math/shapes.ts";
 import type { Wall } from "../project/types.ts";
-import type { Contour, ContourEdge } from "./contours.ts";
+import type { Contour, WallEdge } from "./contours.ts";
 
 /** Regras de cada parede, sem comparar paredes entre si. Uso interno. */
 
@@ -105,21 +105,25 @@ type Linked<Edge> = Edge & {
   /** Falso se o contorno passa por uma parede com erro: o comprimento não vale. */
   readonly isReliable: boolean;
 };
-export type LinkedFace = Linked<Extract<ContourEdge, { kind: "face" }>>;
-export type LinkedFreeEnd = Linked<Extract<ContourEdge, { kind: "free-end" }>>;
+export type LinkedFace = Linked<Extract<WallEdge, { kind: "face" }>>;
+export type LinkedFreeEnd = Linked<Extract<WallEdge, { kind: "free-end" }>>;
 
 export interface WallFaces {
   readonly faces: readonly LinkedFace[];
   readonly freeEnds: readonly LinkedFreeEnd[];
 }
 
-/** Trechos de cada parede. Um lado pode dar para mais de um ambiente (FR-052). */
+/**
+ * Trechos de cada parede. Um lado pode dar para mais de um ambiente (FR-052). Limites virtuais não são
+ * superfície e ficam de fora (FR-067). `containers` liga o contorno de um grupo isolado ao que o contém.
+ */
 export function linkFaces(
   contours: readonly Contour[],
   rooms: readonly {
     readonly roomId: string;
     readonly contour: Contour | null;
   }[],
+  containers: ReadonlyMap<Contour, Contour> = new Map(),
 ): ReadonlyMap<string, WallFaces> {
   const roomIds = new Map(
     rooms.map(({ roomId, contour }) => [contour, roomId]),
@@ -129,13 +133,16 @@ export function linkFaces(
     { faces: LinkedFace[]; freeEnds: LinkedFreeEnd[] }
   >();
   for (const contour of contours) {
-    const roomId = roomIds.get(contour);
-    const { isReliable, isInner } = contour;
+    const { isReliable } = contour;
+    const container = containers.get(contour) ?? contour;
+    const { isInner } = container;
+    const roomId = roomIds.get(container);
     const space: Space =
       roomId === undefined
         ? { kind: isInner ? "unassigned" : "exterior" }
         : { kind: "room", roomId };
     for (const edge of contour.edges) {
+      if (edge.kind === "virtual") continue;
       const wall = linked.get(edge.wallId) ?? { faces: [], freeEnds: [] };
       linked.set(edge.wallId, wall);
       if (edge.kind === "face") wall.faces.push({ ...edge, space, isReliable });
@@ -150,7 +157,10 @@ export interface SpatialBounds extends Bounds {
   readonly maxElevationMm: number;
 }
 
-/** Envolve as paredes pelas faces de fora, e não pelos eixos (FR-044). `null` sem paredes. */
+/**
+ * Envolve as paredes pelas faces de fora, e não pelos eixos, e também os limites virtuais (FR-044).
+ * `null` sem paredes.
+ */
 export function boundsOfWalls(
   walls: readonly Wall[],
   contours: readonly { readonly edges: readonly Segment[] }[],

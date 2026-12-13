@@ -26,6 +26,9 @@ export type Wall = Project["walls"][number];
 
 export type Room = Project["rooms"][number];
 
+/** Separa dois ambientes sem parede. Não tem espessura nem altura (FR-067). */
+export type VirtualBoundary = Project["virtualBoundaries"][number];
+
 /** Medida de entrada com valor, origem e confirmação. Comprimentos em milímetros. */
 export type Measurement = Wall["thickness"];
 

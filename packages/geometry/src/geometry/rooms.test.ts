@@ -96,6 +96,7 @@ describe("o ambiente acompanha as paredes", () => {
 
   it("nenhum ambiente é criado sem declaração (FR-065)", () => {
     const { walls } = adjacentRooms.project;
-    expect(measure({ walls, rooms: [] })).toEqual({ rooms: [], issues: [] });
+    const { rooms, issues } = measure({ walls, rooms: [] });
+    expect({ rooms, issues }).toEqual({ rooms: [], issues: [] });
   });
 });
