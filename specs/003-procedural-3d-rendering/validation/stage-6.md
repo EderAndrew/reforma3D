@@ -1,6 +1,6 @@
 # Evidência: etapa 003.6 — Visual identity (PR 3)
 
-**Status**: tarefas T054 a T063 concluídas em 2026-12-13, na branch `003-pr3-residential-visualization`. Sem commit, push ou PR: dependem de autorização. O PR 3 só abre no fim da etapa 003.7.
+**Status**: tarefas T054 a T063 concluídas em 2026-12-13, na branch `003-pr3-residential-visualization`. Commits `fc26e76`, `f190db2` e `b082720`, com push autorizado. O PR 3 só abre no fim da etapa 003.7.
 
 **Ambiente**: MacBook Air, Apple M4, macOS 27.2.1, Node.js 26.15.0, pnpm 11.29.1. Chrome com GPU real (ANGLE Metal, Apple M4).
 
@@ -74,4 +74,4 @@ As duas últimas vêm de uma página provisória, já apagada. Nela, trocar da F
 | V5: `pnpm test:e2e`                                       | 46 aprovados. Diagnóstico sem mudança nos testes                                     |
 | V6, sem a ocultação                                       | Casa inteira, com a paleta da R-07                                                   |
 | V13: `pnpm run audit` e `pnpm licenses:check`             | Aprovados                                                                            |
-| CI                                                        | Não executada: não houve push                                                        |
+| CI                                                        | Não executada: só roda em PR e na `main`                                             |

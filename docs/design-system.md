@@ -106,6 +106,7 @@ foscas, sem textura. A origem é a [R-07 da SPEC-003](../specs/003-procedural-3d
 | Moldura de porta e janela | `#505a52`                                                   | Ao menos 3:1 com faces e pisos                                            |
 | Vidro                     | `#9fc3cf`, a 35%                                            | Sempre com a moldura                                                      |
 
+- Na vista superior, uma marca mostra cada vão sobre o topo da parede: porta e passagem com a cor da soleira, janela com a do vidro, sem transparência. Ambas têm ao menos 3:1 com o topo.
 - A cor do piso se repete na lista de ambientes, sempre ao lado do nome: a cor nunca é a única informação.
 - Os nomes na cena usam `text-foreground` sobre `bg-card/85`, com 13 px, e são ocultos de leitores de tela, porque a lista já os traz.
 - As luzes ficam em `scene-lights.tsx`. Ao mudá-las, meça de novo na tela o contraste do topo, inclusive com as faces e os pisos na sombra.

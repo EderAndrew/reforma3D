@@ -56,6 +56,10 @@ Sem 3D no navegador, a região da cena mostra "Seu navegador ou dispositivo não
 
 Na visão 3D e na vista superior, o nome de cada ambiente aparece sobre o piso, no ponto de observação, ou no centro do maior triângulo se não houver ponto. São ocultos de leitores de tela, porque a lista já os traz.
 
+## Vãos na vista superior
+
+O topo da parede cobre portas, passagens e janelas com verga. Só nesse modo, uma marca do tamanho do vão em planta aparece sobre o topo: porta e passagem com a cor da soleira, janela com a do vidro.
+
 ## Nunca
 
 Nomes de bibliotecas, códigos de erro, stack, "área total" ou "área construída", promessa de circulação ou de acessibilidade física, e vidro ou moldura descritos como produto.

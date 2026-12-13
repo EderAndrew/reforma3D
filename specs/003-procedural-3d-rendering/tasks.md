@@ -197,12 +197,12 @@ depende da página, que é da 003.8. A proteção da US9 (nunca desenhar projeto
 
 **Independent Test**: passar pelos três modos só com o teclado.
 
-- [ ] T064 [US5] Escrever testes em `packages/renderer/src/viewpoint.test.ts` e implementar `packages/renderer/src/viewpoint.ts`: ponto dentro da área útil e a ao menos 300 mm das paredes em todos os ambientes das fixtures, altura de 1,60 m, direção inicial determinística e `too-narrow` em ambiente estreito, sem classificar como erro (FR-113, FR-119, EC-36, EC-52, SC-029)
-- [ ] T065 [P] [US5] Escrever testes em `apps/web/features/house-viewer/view-state.test.ts` e implementar `apps/web/features/house-viewer/view-state.ts` com `data-model.md` `ViewState.mode`, `ViewState.roomId`, `ViewState.hideWalls` e `ViewState.shadows` e as ações da tabela, inclusive casa sem ambientes e sem ponto válido (FR-130, FR-131, R-09, EC-35, EC-37)
-- [ ] T066 [US5] Acrescentar a vista superior a `packages/renderer/src/framing.ts` e implementar `apps/web/features/house-viewer/scene/top-camera.tsx`: ortográfica, Y para cima, sem rotação, com deslocamento preso aos limites (FR-112, P-06)
-- [ ] T067 [US5] Implementar `apps/web/features/house-viewer/scene/interior-camera.tsx`: giro de 360°, inclinação de ±60°, sem deslocar nem aproximar (FR-114, FR-118)
-- [ ] T068 [US5] Implementar `apps/web/features/house-viewer/mode-controls.tsx`: grupo de modos e grupo de ambientes, com todos os ambientes listados, os indisponíveis desabilitados e a explicação acessível do contrato da página, sem tom de erro, a visão interna desabilitada quando nenhum ambiente serve, e o modo anunciado. Ligar a `apps/web/features/house-viewer/house-viewer.tsx` (FR-110, FR-119, `contracts/ui-visualization.md`)
-- [ ] T069 [US5] Escrever em `apps/web/e2e/visualization-modes.spec.ts` a troca entre os três modos e ambientes por teclado, com mudança real da imagem e modo em texto (SC-010)
+- [x] T064 [US5] Escrever testes em `packages/renderer/src/viewpoint.test.ts` e implementar `packages/renderer/src/viewpoint.ts`: ponto dentro da área útil e a ao menos 300 mm das paredes em todos os ambientes das fixtures, altura de 1,60 m, direção inicial determinística e `too-narrow` em ambiente estreito, sem classificar como erro (FR-113, FR-119, EC-36, EC-52, SC-029)
+- [x] T065 [P] [US5] Escrever testes em `apps/web/features/house-viewer/view-state.test.ts` e implementar `apps/web/features/house-viewer/view-state.ts` com `data-model.md` `ViewState.mode`, `ViewState.roomId`, `ViewState.hideWalls` e `ViewState.shadows` e as ações da tabela, inclusive casa sem ambientes e sem ponto válido (FR-130, FR-131, R-09, EC-35, EC-37)
+- [x] T066 [US5] Acrescentar a vista superior a `packages/renderer/src/framing.ts` e implementar `apps/web/features/house-viewer/scene/top-camera.tsx`: ortográfica, Y para cima, sem rotação, com deslocamento preso aos limites (FR-112, P-06)
+- [x] T067 [US5] Implementar `apps/web/features/house-viewer/scene/interior-camera.tsx`: giro de 360°, inclinação de ±60°, sem deslocar nem aproximar (FR-114, FR-118)
+- [x] T068 [US5] Implementar `apps/web/features/house-viewer/mode-controls.tsx`: grupo de modos e grupo de ambientes, com todos os ambientes listados, os indisponíveis desabilitados e a explicação acessível do contrato da página, sem tom de erro, a visão interna desabilitada quando nenhum ambiente serve, e o modo anunciado. Ligar a `apps/web/features/house-viewer/house-viewer.tsx` (FR-110, FR-119, `contracts/ui-visualization.md`)
+- [x] T069 [US5] Escrever em `apps/web/e2e/visualization-modes.spec.ts` a troca entre os três modos e ambientes por teclado, com mudança real da imagem e modo em texto (SC-010)
 
 **Checkpoint**: três modos utilizáveis.
 
