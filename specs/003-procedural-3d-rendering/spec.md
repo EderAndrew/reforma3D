@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-13
 
-**Status**: Draft
+**Status**: Aprovada e concluída em 2026-12-13
 
 **Input**: User description: "SPEC-003 — Procedural 3D Rendering: camada de renderização tridimensional procedural que transforma projetos residenciais geometricamente válidos, vindos do Geometry Core, em ambientes 3D compreensíveis, dimensionalmente fiéis e eficientes, sem modelos externos, IA ou serviços remotos, com a casa de referência visualizável por inteiro em um navegador." (descrição completa, seções 1–50, fornecida via `/speckit-specify`)
 

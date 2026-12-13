@@ -8,7 +8,7 @@ Liga cada requisito da [spec](../spec.md) ao teste ou à evidência que o compro
 **Como foi conferido**: um script avulso comparou os identificadores com os da spec e procurou cada trecho entre os testes aprovados na última execução. São 102 FR, 10 SEC,
 8 NFR, 30 SC e 52 casos de borda, e nenhum ficou de fora. Ele prova que o teste existe e passa. Que o teste cobre o requisito foi conferido por leitura.
 
-**Pendentes**: FR-193 (aprovação formal), FR-194 (merge do PR 4) e SC-026 (pessoa de fora). O FR-140 está atendido, com o Edge declarado como não verificado.
+**Pendente**: SC-026 (pessoa de fora), informado na aprovação formal. O FR-140 está atendido, com o Edge declarado como não verificado.
 
 ## Requisitos funcionais
 
@@ -114,8 +114,8 @@ Liga cada requisito da [spec](../spec.md) ao teste ou à evidência que o compro
 | FR-190 | [etapas](../delivery-stages.md). [etapa 9](stage-9.md)                                                                                                                                                                                      |
 | FR-191 | [etapas](../delivery-stages.md). [etapa 9](stage-9.md)                                                                                                                                                                                      |
 | FR-192 | [etapas](../delivery-stages.md). [etapa 9](stage-9.md)                                                                                                                                                                                      |
-| FR-193 | **Pendente**: a aprovação formal depende do responsável, depois do PR 4                                                                                                                                                                     |
-| FR-194 | **Pendente**: PRs 0 a 3 integrados. O PR 4 está aberto, à espera do merge. [etapa 9](stage-9.md)                                                                                                                                            |
+| FR-193 | Aprovação formal, na [etapa 9](stage-9.md)                                                                                                                                                                                                  |
+| FR-194 | PRs 0 a 4 integrados. [etapa 9](stage-9.md)                                                                                                                                                                                                 |
 
 ## Segurança e privacidade
 
