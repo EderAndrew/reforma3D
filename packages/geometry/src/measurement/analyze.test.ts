@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { buildProject, buildRoom, buildWall } from "../fixtures/build.ts";
+import { unfinishedHouse } from "../fixtures/draft.ts";
+import { integratedRooms } from "../fixtures/integrated.ts";
+import { referenceHouse } from "../fixtures/reference-house.ts";
 import { adjacentRooms, rectangularRoom } from "../fixtures/rooms.ts";
 import type { Project, Wall } from "../project/types.ts";
 import { analyzeProject } from "./analyze.ts";
@@ -78,6 +81,7 @@ describe("analyzeProject", () => {
       virtualBoundaries: [],
       surfaces: [],
       openings: [],
+      wallBodies: [],
       totalUsableArea: { complete: true, usableAreaMm2: 0 },
       dimensions: [],
       dimensionallyConfirmed: true,
@@ -188,5 +192,63 @@ describe("medidas indisponíveis (FR-064)", () => {
         [{ kind: "room", roomId: "smaller" }, true],
       ]),
     );
+  });
+});
+
+describe("corpos das paredes (SPEC-003, contrato E1)", () => {
+  const usesOf = (project: Project) => {
+    const analysis = analyzeProject(project);
+    const uses = new Map(analysis.surfaces.map((surface) => [surface, 0]));
+    for (const { outline } of analysis.wallBodies)
+      for (const edge of outline)
+        if (edge.kind === "surface")
+          uses.set(edge.surface, (uses.get(edge.surface) ?? 0) + 1);
+    return [...uses.values()];
+  };
+
+  it("cada superfície está em exatamente um lado, também as divididas por limite virtual (Fixtures F e H)", () => {
+    for (const project of [referenceHouse.project, integratedRooms.project]) {
+      const uses = usesOf(project);
+      expect(uses.length).toBeGreaterThan(0);
+      expect(uses.every((count) => count === 1)).toBe(true);
+    }
+  });
+
+  it("o lado de uma superfície tem as mesmas pontas dela, em sentido oposto", () => {
+    for (const { outline } of analyzeProject(integratedRooms.project)
+      .wallBodies)
+      for (const edge of outline)
+        if (edge.kind === "surface") {
+          expect(edge.start).toEqual(edge.surface.end);
+          expect(edge.end).toEqual(edge.surface.start);
+        }
+  });
+
+  it("não muda o restante da análise", () => {
+    const { wallBodies, ...rest } = analyzeProject(referenceHouse.project);
+    expect(wallBodies).toHaveLength(8);
+    expect(rest.issues).toEqual([]);
+    expect(rest.totalUsableArea).toEqual({
+      complete: true,
+      usableAreaMm2: 59_620_000,
+    });
+  });
+
+  it("com erro em uma parede, não há corpos", () => {
+    const [wall] = adjacentRooms.project.walls;
+    if (!wall) throw new Error("fixture sem paredes");
+    const invalid = changeWall(adjacentRooms.project, "south", {
+      height: { ...wall.height, value: 1e9 },
+    });
+    expect(analyzeProject(invalid).wallBodies).toEqual([]);
+    const duplicated = {
+      ...adjacentRooms.project,
+      walls: [...adjacentRooms.project.walls, { ...wall, id: "copy" }],
+    };
+    expect(analyzeProject(duplicated).wallBodies).toEqual([]);
+  });
+
+  it("um rascunho com medida desconhecida não tem corpos", () => {
+    expect(analyzeProject(unfinishedHouse.draft).wallBodies).toEqual([]);
   });
 });

@@ -7,6 +7,7 @@ import {
   boundsOf,
   direction,
   distance,
+  innermostPoint,
   midpoint,
   normalize,
   polygonArea,
@@ -336,5 +337,164 @@ describe("coordenadas inválidas (EC-01)", () => {
       ok: false,
       issues: [{ field: "b.y" }, { field: "a.x" }],
     });
+  });
+});
+
+describe("innermostPoint (SPEC-003, contrato E3)", () => {
+  const PRECISION_MM = 10;
+  const rotations = (polygon: Polygon) =>
+    polygon.map((_, index) => [
+      ...polygon.slice(index),
+      ...polygon.slice(0, index),
+    ]);
+  /** Distância até o lado mais próximo, conferida à parte, sem as funções do pacote. */
+  const clearanceOf = (point: Point, polygon: Polygon) =>
+    Math.min(
+      ...polygon.map((start, index) => {
+        const end = polygon[(index + 1) % polygon.length] ?? start;
+        const [dx, dy] = [end.x - start.x, end.y - start.y];
+        const t = Math.max(
+          0,
+          Math.min(
+            1,
+            ((point.x - start.x) * dx + (point.y - start.y) * dy) /
+              (dx * dx + dy * dy),
+          ),
+        );
+        return Math.hypot(
+          point.x - start.x - t * dx,
+          point.y - start.y - t * dy,
+        );
+      }),
+    );
+
+  it("retângulo de 4,00 × 5,00 m: no eixo do meio, a 2,00 m dos lados maiores", () => {
+    const { point, clearanceMm } = valueOf(
+      innermostPoint([p(0, 0), p(4000, 0), p(4000, 5000), p(0, 5000)]),
+    );
+    expect(clearanceMm).toBeGreaterThan(2000 - PRECISION_MM);
+    expect(clearanceMm).toBeLessThanOrEqual(2000);
+    expect(point.x).toBeCloseTo(2000, 0);
+    expect(point.y).toBeGreaterThanOrEqual(2000);
+    expect(point.y).toBeLessThanOrEqual(3000);
+  });
+
+  it("L da Fixture C: o círculo encosta em dois lados e no canto de dentro", () => {
+    // Centro (r; r), à distância r de (3,00; 2,00): (3.000 − r)² + (2.000 − r)² = r², e r = (10.000 − √48.000.000) ÷ 2.
+    const radius = (10_000 - Math.sqrt(48_000_000)) / 2;
+    const { clearanceMm } = valueOf(
+      innermostPoint([
+        p(0, 0),
+        p(5000, 0),
+        p(5000, 2000),
+        p(3000, 2000),
+        p(3000, 4000),
+        p(0, 4000),
+      ]),
+    );
+    expect(radius).toBeCloseTo(1535.9, 1);
+    expect(clearanceMm).toBeGreaterThan(radius - PRECISION_MM);
+    expect(clearanceMm).toBeLessThanOrEqual(radius + 1e-6);
+  });
+
+  it("U com o centroide fora: o ponto fica dentro, com a distância que informa", () => {
+    // Braços de 1,00 m de largura e 5,00 m de altura, ligados por uma base de 1,00 m. O centroide cai no vão do meio.
+    const u = [
+      p(0, 0),
+      p(5000, 0),
+      p(5000, 5000),
+      p(4000, 5000),
+      p(4000, 1000),
+      p(1000, 1000),
+      p(1000, 5000),
+      p(0, 5000),
+    ];
+    const { point, clearanceMm } = valueOf(innermostPoint(u));
+    expect(valueOf(polygonArea(u))).toBe(13_000_000);
+    // Círculo no canto de baixo: encosta em x = 0, y = 0 e no canto de dentro (1,00; 1,00). r = 1.000 × (2 − √2).
+    const radius = 1000 * (2 - Math.SQRT2);
+    expect(clearanceMm).toBeGreaterThan(radius - PRECISION_MM);
+    expect(clearanceMm).toBeLessThanOrEqual(radius + 1e-6);
+    expect(clearanceMm).toBeCloseTo(clearanceOf(point, u), 6);
+  });
+
+  it("ambiente com divisória: o ponto não cai sobre ela", () => {
+    // Fixture J: 5,00 × 4,00 m, com uma divisória de 0,10 × 2,00 m a partir de x = 2,45 m.
+    const room = [
+      p(0, 0),
+      p(2450, 0),
+      p(2450, 2000),
+      p(2550, 2000),
+      p(2550, 0),
+      p(5000, 0),
+      p(5000, 4000),
+      p(0, 4000),
+    ];
+    const { point, clearanceMm } = valueOf(innermostPoint(room));
+    expect(clearanceMm).toBeCloseTo(clearanceOf(point, room), 6);
+    expect(clearanceMm).toBeGreaterThan(1000);
+  });
+
+  it("não depende do vértice inicial nem do sentido", () => {
+    const polygon = [
+      p(0, 0),
+      p(5000, 0),
+      p(5000, 2000),
+      p(2037.5, 6000),
+      p(0, 6000),
+    ];
+    const expected = valueOf(innermostPoint(polygon));
+    for (const variant of [
+      ...rotations(polygon),
+      ...rotations(polygon.toReversed()),
+    ])
+      expect(valueOf(innermostPoint(variant))).toEqual(expected);
+  });
+
+  it("polígono de 1.000 vértices: perto do raio do círculo", () => {
+    const radius = 10_000;
+    const circle = Array.from({ length: MAX_POLYGON_VERTICES }, (_, index) => {
+      const angle = (2 * Math.PI * index) / MAX_POLYGON_VERTICES;
+      return p(radius * Math.cos(angle), radius * Math.sin(angle));
+    });
+    const { clearanceMm } = valueOf(innermostPoint(circle));
+    // O polígono inscrito fica a R × cos(π ÷ 1.000) do centro nos lados.
+    expect(clearanceMm).toBeGreaterThan(
+      radius * Math.cos(Math.PI / MAX_POLYGON_VERTICES) - PRECISION_MM,
+    );
+  });
+
+  it("polígono feito para ser lento: o teto de células devolve um ponto dentro, com a distância exata (SEC-003)", () => {
+    // Pente: uma base de 79,6 × 1,00 m com 199 dentes de 0,38 × 98 m, 798 vértices. Sem o teto, eram mais de 80 mil células.
+    const comb = [p(0, 0), p(79_600, 0)];
+    for (let index = 198; index >= 0; index -= 1) {
+      const x = index * 400;
+      comb.push(
+        p(x + 390, 1000),
+        p(x + 390, 99_000),
+        p(x + 10, 99_000),
+        p(x + 10, 1000),
+      );
+    }
+    const started = performance.now();
+    const { point, clearanceMm } = valueOf(innermostPoint(comb));
+    // Folga ampla: na máquina de referência leva cerca de 80 ms.
+    expect(performance.now() - started).toBeLessThan(2000);
+    expect(clearanceMm).toBeCloseTo(clearanceOf(point, comb), 6);
+    expect(clearanceMm).toBeGreaterThan(300);
+  });
+
+  it("recusa os mesmos polígonos que polygonArea", () => {
+    for (const polygon of [
+      [p(0, 0), p(1000, 1000), p(1000, 0), p(0, 1000)],
+      [p(0, 0), p(1000, 0)],
+      [p(0, 0), p(Number.NaN, 0), p(0, 1000)],
+    ]) {
+      const area = polygonArea(polygon);
+      const point = innermostPoint(polygon);
+      expect(point.ok).toBe(false);
+      expect(area.ok).toBe(false);
+      if (!point.ok && !area.ok) expect(point.issues).toEqual(area.issues);
+    }
   });
 });

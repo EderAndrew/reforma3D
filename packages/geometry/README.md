@@ -111,27 +111,27 @@ if (result.ok) {
 
 ### Interface pública
 
-| Subcaminho                  | Conteúdo                                                                                              |
-| --------------------------- | ----------------------------------------------------------------------------------------------------- |
-| `/units`                    | Conversão entre mm, cm e m, e de mm² para m²                                                          |
-| `/shapes`                   | Tipos: ponto, vetor, segmento, polígono, limites e relações                                           |
-| `/primitives`               | Distância, ponto médio, direção, ângulo, projeção, colinearidade, polígonos e limites                 |
-| `/relations`                | Relação entre dois segmentos e entre ponto e polígono                                                 |
-| `/issues`                   | `Result`, `Issue` e os códigos de erro                                                                |
-| `/limits`                   | Limites de segurança e tolerâncias                                                                    |
-| `/project`                  | Tipos do modelo: `Project`, `Draft`, `Wall`, `Room`, `Opening`, `WallFace`, etc.                      |
-| `/reverse-wall`             | Inverter o sentido de uma parede sem mudar a casa, inclusive nas cotas                                |
-| `/analysis`                 | `analyzeProject`: paredes, ambientes, aberturas, superfícies, totais, cotas e limites                 |
-| `/validation`               | `validateProject`: validação completa. `validateDraft`: só a estrutura mínima                         |
-| `/serialization`            | Gravar e ler em JSON: `serializeProject`, `deserializeProject`, `serializeDraft` e `deserializeDraft` |
-| `/equivalence`              | `areEquivalent`: os mesmos dados, em qualquer ordem                                                   |
-| `/fixtures/rooms`           | Ambientes fictícios de referência, com resultados calculados à mão                                    |
-| `/fixtures/dimensions`      | Fixture I (cotas), com resultados feitos à mão                                                        |
-| `/fixtures/draft`           | Fixture L (rascunho com problemas), com os erros e medidas esperados                                  |
-| `/fixtures/reference-house` | Fixture F (casa de referência), com resultados feitos à mão                                           |
-| `/fixtures/invalid`         | Fixture G (projetos inválidos), com o erro esperado de cada caso                                      |
-| `/fixtures/integrated`      | Fixtures H (ambientes integrados) e J (divisória), com resultados feitos à mão                        |
-| `/fixtures/openings`        | Fixtures E (porta e janela) e K (passagem), com resultados feitos à mão                               |
+| Subcaminho                  | Conteúdo                                                                                                  |
+| --------------------------- | --------------------------------------------------------------------------------------------------------- |
+| `/units`                    | Conversão entre mm, cm e m, e de mm² para m²                                                              |
+| `/shapes`                   | Tipos: ponto, vetor, segmento, polígono, limites e relações                                               |
+| `/primitives`               | Distância, ponto médio, direção, ângulo, projeção, colinearidade, polígonos, limites e ponto interno      |
+| `/relations`                | Relação entre dois segmentos e entre ponto e polígono                                                     |
+| `/issues`                   | `Result`, `Issue` e os códigos de erro                                                                    |
+| `/limits`                   | Limites de segurança e tolerâncias                                                                        |
+| `/project`                  | Tipos do modelo: `Project`, `Draft`, `Wall`, `Room`, `Opening`, `WallFace`, etc.                          |
+| `/reverse-wall`             | Inverter o sentido de uma parede sem mudar a casa, inclusive nas cotas                                    |
+| `/analysis`                 | `analyzeProject`: paredes, corpos das paredes, ambientes, aberturas, superfícies, totais, cotas e limites |
+| `/validation`               | `validateProject`: validação completa. `validateDraft`: só a estrutura mínima                             |
+| `/serialization`            | Gravar e ler em JSON: `serializeProject`, `deserializeProject`, `serializeDraft` e `deserializeDraft`     |
+| `/equivalence`              | `areEquivalent`: os mesmos dados, em qualquer ordem                                                       |
+| `/fixtures/rooms`           | Ambientes fictícios de referência, com resultados calculados à mão                                        |
+| `/fixtures/dimensions`      | Fixture I (cotas), com resultados feitos à mão                                                            |
+| `/fixtures/draft`           | Fixture L (rascunho com problemas), com os erros e medidas esperados                                      |
+| `/fixtures/reference-house` | Fixture F (casa de referência), com resultados feitos à mão                                               |
+| `/fixtures/invalid`         | Fixture G (projetos inválidos), com o erro esperado de cada caso                                          |
+| `/fixtures/integrated`      | Fixtures H (ambientes integrados) e J (divisória), com resultados feitos à mão                            |
+| `/fixtures/openings`        | Fixtures E (porta e janela) e K (passagem), com resultados feitos à mão                                   |
 
 Toda função confere a entrada e devolve `Result`: `{ ok: true, value }` ou `{ ok: false, issues, truncated }`. Nenhuma
 altera a entrada nem lança exceção por dado inválido. O [contrato completo](../../specs/002-geometry-core/contracts/)
@@ -325,10 +325,26 @@ if (inner?.available) {
   dele, e as partes somam a área do vão. As pontas livres nunca têm desconto. Um vão que passa até 1 mm da junção, o que é aceito,
   desconta só até ela.
 - **Limites virtuais** não geram superfície.
-- **`openings[].deductions`** diz de quais trechos cada abertura é descontada, e quanto.
+- **`openings[].deductions`** diz de quais trechos cada abertura é descontada, quanto e onde: `start` e `end` são as pontas do vão
+  sobre a face, no sentido dela.
 - **`totalUsableArea`**: com `complete: true`, traz `usableAreaMm2`. Se algum ambiente ficou sem medida, traz
   `partialUsableAreaMm2`, que é `null` quando nenhum foi medido, e `excludedRoomIds`. Só conta ambientes declarados. Sem nenhum, o
   total é zero.
+
+### Corpos das paredes
+
+`wallBodies` traz a forma de cada parede em planta, para quem desenha a casa ([ADR-0008](../../docs/adr/0008-corpos-das-paredes-e-vaos.md)).
+Cada corpo é um polígono no sentido anti-horário, e cada lado é uma superfície da lista `surfaces` (`kind: "surface"`) ou o contato com
+outra parede (`kind: "contact"`, com o `wallId` dela).
+
+- **Encontros**: paredes que terminam juntas dividem o canto na diagonal. Uma parede que passa fica com o miolo, e as outras param na face
+  dela. Entre várias que passam, vence a mais grossa e, em empate, o menor identificador, e a outra fica com dois corpos.
+- **Cobertura**: os corpos não se sobrepõem e cobrem exatamente a região das paredes. Cada superfície aparece em um só lado, e todo contato
+  tem o par no corpo da outra parede, em sentido oposto.
+- **Sem medida nova**: é só forma. A área ocupada por paredes continua não calculada (FR-085), e nenhuma área existente depende dos corpos.
+- **Vazio** quando a planta não foi calculada ou alguma parede tem erro.
+
+Na Fixture F, os oito corpos somam 6,30 m², que é 10,30 × 6,40 − 59,62.
 
 ### Quando não há medida
 
@@ -504,6 +520,11 @@ Cada uma tem um só uso. Não reaproveite em outra finalidade.
 | `AREA_EPSILON_MM2`                  | 1 mm²      | Comparar áreas                                                          |
 | `DIMENSION_DIVERGENCE_TOLERANCE_MM` | 10 mm      | Classificar cotas. Não vale para móveis                                 |
 
+`innermostPoint`, em `/primitives`, devolve o ponto interno mais distante dos lados de um polígono, com precisão de 10 mm, e essa distância.
+Não presume que o centroide esteja dentro. A precisão serve para posicionar uma câmera e não é tolerância da geometria. Examina no
+máximo 10.000 células: um polígono feito para ser lento recebe o melhor ponto encontrado, ainda dentro e com a distância exata, mas talvez a
+mais de 10 mm do ótimo.
+
 Dois pontos a até 1 mm são o mesmo ponto. Um segmento desse tamanho não tem direção, e a operação devolve
 `segment.zero_length`.
 
@@ -537,19 +558,20 @@ plantas é privado: nomes e identificadores podem aparecer nos erros, e quem os 
 
 ## Custo
 
-| Operação                                                       | Custo                                      |
-| -------------------------------------------------------------- | ------------------------------------------ |
-| Pontos, vetores, segmentos e `classifySegments`                | Constante                                  |
-| `boundsOf`                                                     | O(n)                                       |
-| Polígonos e `classifyPointInPolygon`, com a validação incluída | O(n²), até 1.000 vértices                  |
-| Faces e junções de todas as paredes                            | O(n²), até 200 paredes e 1.000 junções     |
-| Ambientes                                                      | O(ambientes × faces dos contornos)         |
-| Limites virtuais                                               | O(limites² + limites × lados), até 50      |
-| Aberturas                                                      | O(aberturas² + aberturas × lados), até 200 |
-| Superfícies                                                    | O(trechos × aberturas da mesma parede)     |
-| Cotas                                                          | O(cotas × ambientes + cotas²), até 300     |
-| Vazios internos                                                | O(contornos² × vértices)                   |
-| Barreiras antes do schema                                      | O(valores), até 50.000                     |
+| Operação                                                       | Custo                                               |
+| -------------------------------------------------------------- | --------------------------------------------------- |
+| Pontos, vetores, segmentos e `classifySegments`                | Constante                                           |
+| `boundsOf`                                                     | O(n)                                                |
+| Polígonos e `classifyPointInPolygon`, com a validação incluída | O(n²), até 1.000 vértices                           |
+| Faces e junções de todas as paredes                            | O(n²), até 200 paredes e 1.000 junções              |
+| Ambientes                                                      | O(ambientes × faces dos contornos)                  |
+| Limites virtuais                                               | O(limites² + limites × lados), até 50               |
+| Aberturas                                                      | O(aberturas² + aberturas × lados), até 200          |
+| Superfícies                                                    | O(trechos × aberturas da mesma parede)              |
+| Corpos das paredes                                             | O(lados × superfícies da parede + contatos × lados) |
+| Cotas                                                          | O(cotas × ambientes + cotas²), até 300              |
+| Vazios internos                                                | O(contornos² × vértices)                            |
+| Barreiras antes do schema                                      | O(valores), até 50.000                              |
 
 Cada função de polígono valida de novo, porque pode receber qualquer dado. Os limites protegem contra entradas
 abusivas e **não** prometem desempenho. As medições, com máquina e método, estão em
@@ -585,10 +607,12 @@ geometry/virtual-boundaries    regras dos limites virtuais
 geometry/cuts                  corte dos contornos pelos limites virtuais
 geometry/openings              regras das aberturas: medidas, limites da parede, junções e sobreposição
 geometry/rooms                 correspondência entre ambientes e contornos, vazios e vizinhos dos limites
+geometry/wall-bodies           forma de cada parede em planta, a partir dos cantos dos encontros
 project/reverse-wall           inversão de uma parede
 measurement/surfaces           áreas dos trechos e das extremidades livres, e descontos das aberturas
 measurement/confirmation       quais medidas derivadas dependem só de entradas confirmadas
 measurement/dimensions         cotas comparadas com a geometria, divergência e conflito
+measurement/wall-bodies        lados dos corpos ligados às superfícies e aos contatos
 measurement/check              todas as regras em uma passada, para a análise e a validação
 measurement/analyze            tudo o que é derivado do projeto ou rascunho, inclusive a área útil total
 serialization/input-guard      barreiras antes do schema: tamanho, profundidade, ciclos e quantidades

@@ -12,6 +12,7 @@ import {
   type OpeningsFixture,
   passage,
 } from "../fixtures/openings.ts";
+import { referenceHouse } from "../fixtures/reference-house.ts";
 import { adjacentRooms, rectangularRoom } from "../fixtures/rooms.ts";
 import type { Opening, Project, Wall } from "../project/types.ts";
 import { type Analysis, analyzeProject } from "./analyze.ts";
@@ -684,5 +685,99 @@ describe("medidas indisponíveis (FR-064)", () => {
         available: false,
         causes: [{ code: "room.degenerate" }],
       });
+  });
+});
+
+describe("trecho do vão em cada superfície (SPEC-003, contrato E2)", () => {
+  const stretches = (analysis: Analysis, id: string) =>
+    deductionsOf(analysis, id).map(({ surface: { side }, start, end }) => [
+      side,
+      start,
+      end,
+    ]);
+
+  it("Fixture E: sobre a face e no sentido dela, dos dois lados da parede", () => {
+    // O eixo de `south` vai de x = −75 a 4.075, em y = −75. A face de dentro fica em y = 0, e a de fora em y = −150.
+    // Porta: 575 a 1.375 no eixo, ou x de 500 a 1.300. Janela: 2.275 a 3.475, ou x de 2.200 a 3.400.
+    const analysis = analyzeProject(doorAndWindow.project);
+    expect(stretches(analysis, "door")).toEqual([
+      ["left", { x: 500, y: 0 }, { x: 1300, y: 0 }],
+      ["right", { x: 1300, y: -150 }, { x: 500, y: -150 }],
+    ]);
+    expect(stretches(analysis, "window")).toEqual([
+      ["left", { x: 2200, y: 0 }, { x: 3400, y: 0 }],
+      ["right", { x: 3400, y: -150 }, { x: 2200, y: -150 }],
+    ]);
+  });
+
+  it("Fixture K: a passagem tem o trecho como as demais", () => {
+    // 1.675 a 2.575 no eixo, ou x de 1.600 a 2.500.
+    expect(stretches(analyzeProject(passage.project), "passage")).toEqual([
+      ["left", { x: 1600, y: 0 }, { x: 2500, y: 0 }],
+      ["right", { x: 2500, y: -150 }, { x: 1600, y: -150 }],
+    ]);
+  });
+
+  it("um vão diante do limite virtual se divide no ponto em que ele encosta (EC-41)", () => {
+    // `south` da Fixture H vai de x = −75 a 6.075. O vão vai de x = 3.200 a 4.000, e o limite encosta em x = 3.500.
+    const analysis = analyzeProject(
+      withOpenings(
+        integratedRooms.project,
+        buildOpening("o", "passage", "south", {
+          offsetMm: 3275,
+          widthMm: 800,
+          heightMm: 2100,
+        }),
+      ),
+    );
+    expect(stretches(analysis, "o")).toEqual([
+      ["left", { x: 3200, y: 0 }, { x: 3500, y: 0 }],
+      ["left", { x: 3500, y: 0 }, { x: 4000, y: 0 }],
+      ["right", { x: 4000, y: -150 }, { x: 3200, y: -150 }],
+    ]);
+  });
+
+  it("um vão que passa até 1 mm da junção vai só até ela na face de dentro (EC-25)", () => {
+    // No eixo, de x = −0,5 a 4.000,5. A face de dentro vai de 0 a 4.000, e a de fora, de −150 a 4.150.
+    const analysis = analyzeProject(
+      withOpenings(
+        rectangularRoom.project,
+        buildOpening("o", "window", "south", {
+          offsetMm: 74.5,
+          widthMm: 4001,
+          heightMm: 1000,
+          elevationMm: 1000,
+        }),
+      ),
+    );
+    expect(stretches(analysis, "o")).toEqual([
+      ["left", { x: 0, y: 0 }, { x: 4000, y: 0 }],
+      ["right", { x: 4000.5, y: -150 }, { x: -0.5, y: -150 }],
+    ]);
+  });
+
+  it("Fixture F: em toda abertura, comprimento do trecho × altura = área descontada", () => {
+    for (const opening of analyzeProject(referenceHouse.project).openings) {
+      if (!opening.available) throw new Error(`${opening.id} sem medidas`);
+      for (const { start, end, areaMm2, surface } of opening.deductions) {
+        expect(
+          Math.hypot(end.x - start.x, end.y - start.y) * opening.heightMm,
+        ).toBeCloseTo(areaMm2, 6);
+        // O trecho está sobre a superfície e tem o sentido dela.
+        const along = {
+          x: surface.end.x - surface.start.x,
+          y: surface.end.y - surface.start.y,
+        };
+        expect(
+          (end.x - start.x) * along.x + (end.y - start.y) * along.y,
+        ).toBeGreaterThan(0);
+        expect(
+          Math.abs(
+            (start.x - surface.start.x) * along.y -
+              (start.y - surface.start.y) * along.x,
+          ),
+        ).toBeLessThan(1e-6);
+      }
+    }
   });
 });

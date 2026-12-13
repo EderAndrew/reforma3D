@@ -23,6 +23,7 @@ import {
   type Ray,
   turnBetween,
 } from "./junctions.ts";
+import { shapeWalls, type WallShape } from "./wall-bodies.ts";
 
 /** Percurso das faces de todas as paredes, que forma contornos fechados (ADR-0005). Uso interno. */
 
@@ -85,6 +86,8 @@ export interface WallGeometry {
   readonly isComplete: boolean;
   readonly junctions: readonly Junction[];
   readonly contours: readonly Contour[];
+  /** Corpo de cada parede em planta. Vazio quando há erro entre paredes ou o cálculo não foi feito. */
+  readonly bodies: readonly WallShape[];
   readonly issues: readonly Issue[];
 }
 
@@ -93,6 +96,7 @@ export const incompleteGeometry = (issues: readonly Issue[]): WallGeometry => ({
   isComplete: false,
   junctions: [],
   contours: [],
+  bodies: [],
   issues,
 });
 
@@ -133,6 +137,8 @@ export function deriveWallGeometry(walls: readonly WallPlan[]): WallGeometry {
       isInner: signedArea(path.map(({ to }) => to.point)) > AREA_EPSILON_MM2,
       isReliable: !path.some(({ axis }) => conflicts.involves(axis.wallId)),
     })),
+    // Com erro entre paredes, os cantos não descrevem corpos válidos.
+    bodies: conflicts.issues.length === 0 ? shapeWalls(axes, nodes) : [],
     issues: conflicts.issues,
   };
 }
