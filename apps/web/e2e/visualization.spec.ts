@@ -4,7 +4,7 @@ import { expect, test } from "./fixtures";
 import { draws, instrumentWebGL, readProbe, waitForIdle } from "./webgl-probe";
 
 /**
- * Casa de referência em `/visualizacao` (SPEC-003, etapa 003.5, FR-175, SEC-006, SEC-007). A fixture `problems` reprova,
+ * Casa de referência em `/visualizacao` (SPEC-003, etapa 003.6, FR-175, SEC-006, SEC-007). A fixture `problems` reprova,
  * em todos os testes, violação de CSP, requisição a outra origem e erro no console.
  */
 const house = (page: Page) => page.getByRole("region", { name: "Casa em 3D" });
@@ -29,7 +29,7 @@ test.describe("visualização da casa", () => {
     await expect(
       page.getByRole("heading", { level: 1, name: "Visualização da casa" }),
     ).toBeVisible();
-    await expect(house(page)).toHaveAccessibleDescription(/cinco ambientes/);
+    await expect(house(page)).toHaveAccessibleDescription(/5 ambientes/);
   });
 
   test("desenha a casa, e não só o fundo", async ({ page }) => {
@@ -60,6 +60,99 @@ test.describe("visualização da casa", () => {
     );
     expect(corner).toEqual([0xf2, 0xf4, 0xf1, 255]);
     expect(difference).toBeGreaterThan(10);
+  });
+
+  test("mostra a casa inteira, com fundo em toda a margem, também depois de redimensionar (FR-100)", async ({
+    page,
+  }) => {
+    const { canvas } = await openHouse(page);
+    for (const viewport of [
+      { width: 1280, height: 720 },
+      { width: 390, height: 844 },
+    ]) {
+      await page.setViewportSize(viewport);
+      await waitForIdle(page);
+      const image = (await canvas.screenshot()).toString("base64");
+      const strays = await page.evaluate(async (base64) => {
+        const bytes = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
+        const bitmap = await createImageBitmap(new Blob([bytes]));
+        const { width, height } = bitmap;
+        const context = new OffscreenCanvas(width, height).getContext("2d");
+        if (!context) throw new Error("sem canvas 2D");
+        context.drawImage(bitmap, 0, 0);
+
+        // 7% em vez de 8%, para os pixels de suavização da borda da casa. 16 px de fora, para a borda arredondada.
+        const [marginX, marginY] = [width * 0.07, height * 0.07];
+        const strips = [
+          [16, 2, width - 32, marginY - 2],
+          [16, height - marginY, width - 32, marginY - 2],
+          [2, 16, marginX - 2, height - 32],
+          [width - marginX, 16, marginX - 2, height - 32],
+        ] as const;
+        return strips
+          .map(([x, y, w, h]) => context.getImageData(x, y, w, h).data)
+          .flatMap((data) => [...data])
+          .filter((value, at) => value !== [0xf2, 0xf4, 0xf1, 255][at % 4])
+          .length;
+      }, image);
+      expect(strays).toBe(0);
+    }
+  });
+
+  test("traz nome, ambientes e áreas úteis em texto (FR-161)", async ({
+    page,
+  }) => {
+    await openHouse(page);
+    const summary = page.getByRole("region", { name: "Sobre a casa" });
+    await expect(summary).toContainText("Residência de referência");
+    await expect(summary).toContainText(/Área útil\s*59,62\sm²/);
+    await expect(summary.getByRole("listitem")).toHaveText([
+      /Sala de estar\s*22,30\sm²/,
+      /Cozinha\s*13,57\sm²/,
+      /Quarto\s*14,00\sm²/,
+      /Banheiro\s*5,00\sm²/,
+      /Lavanderia\s*4,75\sm²/,
+    ]);
+    await expect(page.locator("main")).not.toContainText(
+      /área total|construída/i,
+    );
+  });
+
+  test("escreve o nome de cada ambiente na cena, oculto de leitores de tela (FR-043)", async ({
+    page,
+  }) => {
+    await openHouse(page);
+    const layer = house(page).locator("[aria-hidden=true]", {
+      hasText: "Cozinha",
+    });
+    for (const name of [
+      "Sala de estar",
+      "Cozinha",
+      "Quarto",
+      "Banheiro",
+      "Lavanderia",
+    ])
+      await expect(layer.getByText(name, { exact: true })).toBeVisible();
+  });
+
+  test("volta igual, inclusive as sombras, depois de perder o contexto", async ({
+    page,
+  }) => {
+    const { canvas } = await openHouse(page);
+    const before = await canvas.screenshot();
+    const restored = await page.evaluate(async () => {
+      const gl = document.querySelector("canvas")?.getContext("webgl2");
+      const extension = gl?.getExtension("WEBGL_lose_context");
+      if (!gl || !extension) return false;
+      extension.loseContext();
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      extension.restoreContext();
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      return !gl.isContextLost();
+    });
+    expect(restored).toBe(true);
+    await waitForIdle(page);
+    expect((await canvas.screenshot()).equals(before)).toBe(true);
   });
 
   test("a CSP de produção vale sem exceção nova", async ({ page }) => {
