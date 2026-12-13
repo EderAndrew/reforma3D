@@ -1,0 +1,176 @@
+import { z } from "zod";
+import {
+  createIssue,
+  failure,
+  type Issue,
+  type IssueCode,
+  type IssueEntity,
+  type Result,
+} from "../issues.ts";
+import {
+  MAX_COORDINATE_MM,
+  MAX_ID_LENGTH,
+  MAX_NAME_LENGTH,
+  MAX_WALLS,
+} from "../limits.ts";
+
+/**
+ * Formato do projeto. Contrato: specs/002-geometry-core/contracts/project-schema.md.
+ *
+ * Aqui ficam só as regras estruturais e os limites, que valem também para rascunhos. Medidas
+ * desconhecidas e fora da faixa passam por este schema e são recusadas no nível semântico.
+ */
+
+// A CSP proíbe gerar código. A opção por chamada não basta: o Zod ainda testaria `Function` (R-11).
+z.config({ jitless: true });
+
+const Id = z.string().min(1).max(MAX_ID_LENGTH);
+const Coordinate = z.number().min(-MAX_COORDINATE_MM).max(MAX_COORDINATE_MM);
+const Position = z.strictObject({ x: Coordinate, y: Coordinate });
+
+/** Origem e confirmação são conceitos separados. "Desconhecida" é ausência de valor (FR-090, FR-091). */
+const measurementOf = <Value extends z.ZodType>(value: Value) =>
+  z.discriminatedUnion("status", [
+    z.strictObject({
+      value,
+      source: z.enum(["plan", "user", "inferred", "derived"]),
+      status: z.enum(["confirmed", "unconfirmed"]),
+    }),
+    z.strictObject({
+      value: z.null(),
+      source: z.null(),
+      status: z.literal("unknown"),
+    }),
+  ]);
+
+const WallSchema = z.strictObject({
+  id: Id,
+  start: measurementOf(Position),
+  end: measurementOf(Position),
+  thickness: measurementOf(z.number()),
+  height: measurementOf(z.number()),
+  baseElevation: measurementOf(z.number()),
+});
+
+const ProjectSchema = z.strictObject({
+  schemaVersion: z.literal(1),
+  kind: z.literal("project"),
+  id: Id,
+  name: z.string().min(1).max(MAX_NAME_LENGTH),
+  unit: z.literal("mm"),
+  walls: z.array(WallSchema).max(MAX_WALLS),
+});
+
+/** Projeto com a forma certa, mas ainda não validado. */
+export type ProjectDocument = z.infer<typeof ProjectSchema>;
+
+/** Nível estrutural: forma, tipos, valores finitos, limites e identificadores únicos. */
+export function parseProjectDocument(input: unknown): Result<ProjectDocument> {
+  const result = ProjectSchema.safeParse(input);
+  if (!result.success)
+    return failure(
+      result.error.issues.flatMap((issue) => toIssues(issue, input)),
+    );
+  const duplicates = findDuplicateIds("walls", result.data.walls);
+  if (duplicates.length > 0) return failure(duplicates);
+  return { ok: true, value: result.data };
+}
+
+/** Coleção do documento → tipo de entidade usado nos erros. */
+const COLLECTIONS = { walls: "wall" } as const satisfies Record<
+  string,
+  IssueEntity
+>;
+type Collection = keyof typeof COLLECTIONS;
+
+function findDuplicateIds(
+  collection: Collection,
+  entities: readonly { id: string }[],
+): Issue[] {
+  const fieldsById = new Map<string, string[]>();
+  entities.forEach(({ id }, index) => {
+    const fields = fieldsById.get(id) ?? [];
+    fieldsById.set(id, [...fields, formatPath([collection, index, "id"])]);
+  });
+  return [...fieldsById]
+    .filter(([, fields]) => fields.length > 1)
+    .map(([id, fields]) =>
+      createIssue({
+        code: "entity.duplicate_id",
+        entity: COLLECTIONS[collection],
+        entityId: id,
+        details: { fields },
+      }),
+    );
+}
+
+type Path = readonly PropertyKey[];
+
+/** Traduz um erro do Zod. Nenhum texto do Zod chega ao contrato. */
+function toIssues(issue: z.core.$ZodIssue, input: unknown): Issue[] {
+  const paths =
+    issue.code === "unrecognized_keys"
+      ? issue.keys.map((key) => [...issue.path, key])
+      : [issue.path];
+  return paths.map((path) =>
+    createIssue({
+      code: codeOf(issue, valueAt(input, path)),
+      ...entityAt(input, path),
+      field: path.length > 0 ? formatPath(path) : null,
+    }),
+  );
+}
+
+function codeOf(issue: z.core.$ZodIssue, received: unknown): IssueCode {
+  if (issue.code === "unrecognized_keys") return "schema.unexpected_field";
+  if (received === undefined) return "schema.missing_field";
+  if (typeof received === "number" && !Number.isFinite(received))
+    return "number.not_finite";
+  if (issue.code === "invalid_type") return "schema.invalid_type";
+  // O único mínimo de texto é não ser vazio. Os demais mínimos e máximos são limites de segurança.
+  if (
+    issue.code === "too_big" ||
+    (issue.code === "too_small" && received !== "")
+  )
+    return "limit.exceeded";
+  return "schema.invalid_value";
+}
+
+function valueAt(input: unknown, path: Path): unknown {
+  return path.reduce<unknown>(
+    (value, key) =>
+      typeof value === "object" && value !== null && Object.hasOwn(value, key)
+        ? (value as Record<PropertyKey, unknown>)[key]
+        : undefined,
+    input,
+  );
+}
+
+function entityAt(
+  input: unknown,
+  [collection, index]: Path,
+): { entity: IssueEntity; entityId: string | null } {
+  if (
+    collection === undefined ||
+    index === undefined ||
+    !isCollection(collection)
+  )
+    return { entity: "project", entityId: null };
+  const id = valueAt(input, [collection, index, "id"]);
+  return {
+    entity: COLLECTIONS[collection],
+    entityId: typeof id === "string" ? id : null,
+  };
+}
+
+const isCollection = (key: PropertyKey): key is Collection =>
+  Object.hasOwn(COLLECTIONS, key);
+
+/** `["walls", 3, "thickness"]` → `walls[3].thickness`. */
+const formatPath = (path: Path): string =>
+  path
+    .map((key) =>
+      typeof key === "number" ? `[${String(key)}]` : `.${String(key)}`,
+    )
+    .join("")
+    .replace(/^\./, "");

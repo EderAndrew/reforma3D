@@ -4,8 +4,9 @@ Núcleo geométrico do Reforma3D. Calcula comprimentos, áreas e relações a pa
 navegador ou servidor. É a única fonte das medidas do produto
 ([SPEC-002](../../specs/002-geometry-core/spec.md)).
 
-**Estado atual**: só a base matemática, da etapa 002.1. Paredes, ambientes, aberturas, cotas, validação e leitura de
-projetos ainda não existem.
+**Estado atual**: base matemática (etapa 002.1) e modelo de paredes e junções (etapa 002.2). O cálculo das paredes ainda é
+interno. Ele será público com a análise do projeto. Ambientes, aberturas, cotas, validação completa e leitura de projetos
+ainda não existem.
 
 ## Responsabilidades
 
@@ -41,14 +42,16 @@ if (area.ok) {
 }
 ```
 
-| Subcaminho    | Conteúdo                                                                              |
-| ------------- | ------------------------------------------------------------------------------------- |
-| `/units`      | Conversão entre mm, cm e m, e de mm² para m²                                          |
-| `/shapes`     | Tipos: ponto, vetor, segmento, polígono, limites e relações                           |
-| `/primitives` | Distância, ponto médio, direção, ângulo, projeção, colinearidade, polígonos e limites |
-| `/relations`  | Relação entre dois segmentos e entre ponto e polígono                                 |
-| `/issues`     | `Result`, `Issue` e os códigos de erro                                                |
-| `/limits`     | Limites de segurança e tolerâncias                                                    |
+| Subcaminho        | Conteúdo                                                                              |
+| ----------------- | ------------------------------------------------------------------------------------- |
+| `/units`          | Conversão entre mm, cm e m, e de mm² para m²                                          |
+| `/shapes`         | Tipos: ponto, vetor, segmento, polígono, limites e relações                           |
+| `/primitives`     | Distância, ponto médio, direção, ângulo, projeção, colinearidade, polígonos e limites |
+| `/relations`      | Relação entre dois segmentos e entre ponto e polígono                                 |
+| `/issues`         | `Result`, `Issue` e os códigos de erro                                                |
+| `/limits`         | Limites de segurança e tolerâncias                                                    |
+| `/project`        | Tipos do modelo: `Project`, `Draft`, `Wall`, `Measurement`                            |
+| `/fixtures/rooms` | Ambientes fictícios de referência, com resultados calculados à mão                    |
 
 Toda função confere a entrada e devolve `Result`: `{ ok: true, value }` ou `{ ok: false, issues, truncated }`. Nenhuma
 altera a entrada nem lança exceção por dado inválido. O [contrato completo](../../specs/002-geometry-core/contracts/)
@@ -66,6 +69,32 @@ Decisões na [ADR-0004](../../docs/adr/0004-coordenadas-unidade-e-precisao.md).
   `offsetMm`.
 - **Arredondamento**: nunca é feito aqui. Arredonde só o texto exibido, e guarde o valor original.
 
+## Modelo de paredes e junções
+
+Decisões na [ADR-0005](../../docs/adr/0005-paredes-juncoes-e-ambientes.md).
+
+- **Segmento**: os pontos da parede ficam no **eixo central**. As faces ficam a meia espessura: `left` e `right`, olhando
+  do início para o fim. Para criar uma parede a partir da medida interna, desloque o eixo meia espessura para fora.
+- **Medidas**: cada uma tem `value`, `source` (de onde veio) e `status` (se foi confirmada). Só um rascunho aceita
+  `unknown`, sempre com `value: null`.
+- **Dois comprimentos**: o de **referência** é o do eixo. O **efetivo** é o de cada trecho de face, já com os cantos. Em um
+  ambiente de 4,00 m com paredes de 150 mm, o eixo tem 4,15 m, a face de dentro 4,00 m e a de fora 4,30 m.
+- **Junções**: são derivadas das posições, nunca gravadas, e não dividem a parede.
+
+| Encontro                          | Resultado                                                       |
+| --------------------------------- | --------------------------------------------------------------- |
+| L, T, cruz ou diagonal            | Um canto em cada lado, com qualquer espessura                   |
+| Continuação com a mesma espessura | Sem canto                                                       |
+| Continuação com outra espessura   | Degrau, contado como extremidade livre da parede mais grossa    |
+| Ponta sem encontro                | Extremidade livre, com a espessura inteira                      |
+| Ângulo menor que 15°              | `junction.angle_unsupported`                                    |
+| Canto a mais de 4 espessuras      | `junction.angle_unsupported`. Ocorre em paredes quase alinhadas |
+| Ponta no corpo, mas fora do eixo  | `junction.misaligned`, com a distância até o eixo               |
+| Pontas próximas em cadeia         | `junction.ambiguous`                                            |
+| Corpos que se invadem             | `wall.body_overlap`                                             |
+
+Paredes que só se encostam são aceitas. Nada é corrigido em silêncio: as coordenadas informadas não mudam.
+
 ## Tolerâncias
 
 Cada uma tem um só uso. Não reaproveite em outra finalidade.
@@ -76,6 +105,8 @@ Cada uma tem um só uso. Não reaproveite em outra finalidade.
 | `COINCIDENCE_TOLERANCE_MM`          | 1 mm       | Pontos coincidentes e ponto sobre segmento               |
 | `PARALLEL_TOLERANCE_RAD`            | 0,001 rad  | Segmentos paralelos, junto com a distância de 1 mm       |
 | `MIN_SHARED_STRETCH_MM`             | 10 mm      | Separar sobreposição de canto, quando não há paralelismo |
+| `MIN_JUNCTION_ANGLE_RAD`            | 15°        | Menor ângulo entre paredes vizinhas                      |
+| `MAX_CORNER_DISTANCE_RATIO`         | 4          | Distância do canto, em espessuras da parede mais grossa  |
 | `MIN_ROOM_AREA_MM2`                 | 10.000 mm² | Ambiente sem área. Ainda sem uso                         |
 | `AREA_EPSILON_MM2`                  | 1 mm²      | Comparar áreas. Ainda sem uso                            |
 | `DIMENSION_DIVERGENCE_TOLERANCE_MM` | 10 mm      | Classificar cotas. Não vale para móveis. Ainda sem uso   |
@@ -85,11 +116,12 @@ Dois pontos a até 1 mm são o mesmo ponto. Um segmento desse tamanho não tem d
 
 ## Custo
 
-| Operação                                                       | Custo                     |
-| -------------------------------------------------------------- | ------------------------- |
-| Pontos, vetores, segmentos e `classifySegments`                | Constante                 |
-| `boundsOf`                                                     | O(n)                      |
-| Polígonos e `classifyPointInPolygon`, com a validação incluída | O(n²), até 1.000 vértices |
+| Operação                                                       | Custo                                  |
+| -------------------------------------------------------------- | -------------------------------------- |
+| Pontos, vetores, segmentos e `classifySegments`                | Constante                              |
+| `boundsOf`                                                     | O(n)                                   |
+| Polígonos e `classifyPointInPolygon`, com a validação incluída | O(n²), até 1.000 vértices              |
+| Faces e junções de todas as paredes                            | O(n²), até 200 paredes e 1.000 junções |
 
 Cada função de polígono valida de novo, porque pode receber qualquer dado. Os limites protegem contra entradas
 abusivas e **não** prometem desempenho. As medições formais entram nas etapas 002.5 e 002.9.
@@ -98,6 +130,7 @@ abusivas e **não** prometem desempenho. As medições formais entram nas etapas
 
 - Só polígonos simples, com lados retos e sem vazios.
 - Coordenadas de até 100 m da origem, em cada eixo.
+- Duas paredes seguidas, de espessuras diferentes, só se alinham pelo eixo, e não por uma das faces.
 - Um polígono que encosta em si mesmo, a até 1 mm, é recusado.
 
 ## Organização e testes
@@ -107,6 +140,10 @@ limits, issues, units          base, usada por todas as camadas
 math/shapes                    tipos
 math/planar, math/checks       fórmulas e verificações internas, fora da interface pública
 math/primitives, math/relations
+project/schema, project/types  formato do projeto, com Zod, e os tipos derivados dele
+geometry/junctions, contours   encontros e percurso das faces
+geometry/walls, conflicts      regras de cada parede e erros entre paredes
+fixtures/                      ambientes de referência
 ```
 
 O lint só permite imports das camadas abaixo e reprova ciclos, React, Three.js, APIs do Node, `Date` e `Math.random`.

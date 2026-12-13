@@ -100,24 +100,24 @@ description: "Task list for SPEC-002 — Geometry Core"
 
 ### Modelo e dados
 
-- [ ] T023 [US1] Escrever testes em `packages/geometry/src/project/schema.test.ts`: projeto vazio aceito (EC-35), medida com valor, origem e confirmação, campos inesperados e `__proto__` rejeitados (EC-34), valores não finitos (EC-01), identificadores repetidos com todas as ocorrências (EC-29) e ausência de campos proibidos (FR-004, FR-040 a FR-043, FR-090, FR-091, FR-093, SEC-004)
-- [ ] T024 [US1] Implementar em `packages/geometry/src/project/schema.ts` os schemas Zod estritos de medida, parede e projeto, com `z.config({ jitless: true })`, citando `data-model.md`: `Medida.value`, `Medida.source`, `Medida.status`, `Projeto.schemaVersion`, `Projeto.kind`, `Projeto.id`, `Projeto.name`, `Projeto.unit`, `Parede.id`, `Parede.start`, `Parede.end`, `Parede.thickness`, `Parede.height` e `Parede.baseElevation`. O estado `unknown` e os valores finitos fora das faixas passam por este schema e são rejeitados no nível semântico. Comprovar em teste que `Function` não é chamada (FR-040 a FR-043, FR-050, FR-090, FR-091, FR-093, FR-100, SEC-004, SEC-005, D-08)
-- [ ] T025 [US1] Implementar `packages/geometry/src/project/types.ts` só com tipos derivados do schema, todos `readonly`. `Project` não admite `unknown`, e `Draft` admite (FR-040, FR-121)
-- [ ] T026 [US1] Criar `packages/geometry/src/fixtures/rooms.ts` com as paredes das Fixtures A a D e os valores esperados da spec (FR-130, FR-133)
+- [x] T023 [US1] Escrever testes em `packages/geometry/src/project/schema.test.ts`: projeto vazio aceito (EC-35), medida com valor, origem e confirmação, campos inesperados e `__proto__` rejeitados (EC-34), valores não finitos (EC-01), identificadores repetidos com todas as ocorrências (EC-29) e ausência de campos proibidos (FR-004, FR-040 a FR-043, FR-090, FR-091, FR-093, SEC-004)
+- [x] T024 [US1] Implementar em `packages/geometry/src/project/schema.ts` os schemas Zod estritos de medida, parede e projeto, com `z.config({ jitless: true })`, citando `data-model.md`: `Medida.value`, `Medida.source`, `Medida.status`, `Projeto.schemaVersion`, `Projeto.kind`, `Projeto.id`, `Projeto.name`, `Projeto.unit`, `Parede.id`, `Parede.start`, `Parede.end`, `Parede.thickness`, `Parede.height` e `Parede.baseElevation`. O estado `unknown` e os valores finitos fora das faixas passam por este schema e são rejeitados no nível semântico. Comprovar em teste que `Function` não é chamada (FR-040 a FR-043, FR-050, FR-090, FR-091, FR-093, FR-100, SEC-004, SEC-005, D-08)
+- [x] T025 [US1] Implementar `packages/geometry/src/project/types.ts` só com tipos derivados do schema, todos `readonly`. `Project` não admite `unknown`, e `Draft` admite (FR-040, FR-121)
+- [x] T026 [US1] Criar `packages/geometry/src/fixtures/rooms.ts` com as paredes das Fixtures A a D e os valores esperados da spec (FR-130, FR-133)
 
 ### Tests
 
-- [ ] T027 [P] [US1] Escrever testes em `packages/geometry/src/geometry/walls.test.ts`: parede curta demais, espessura, altura e elevação de base fora da faixa, duplicada, sobreposta, corpos que se invadem, com `wall.body_overlap` e não outro código, EC-02, EC-03 e EC-16 (FR-050, FR-053, FR-054)
-- [ ] T028 [P] [US1] Escrever testes em `packages/geometry/src/geometry/junctions.test.ts`: L, T e cruz, espessuras diferentes, diagonal, degrau, ponta livre, 15° aceito e abaixo rejeitado, ponta a 1 mm e além, cadeia de pontos próximos. Incluir EC-04 e EC-10 a EC-13 (FR-055, FR-022)
-- [ ] T029 [P] [US1] Escrever testes em `packages/geometry/src/geometry/contours.test.ts`: contornos da Fixture A com comprimentos feitos à mão, e o mesmo resultado com paredes em outra ordem e sentido, com EC-14 e EC-15 (FR-051, FR-120)
+- [x] T027 [P] [US1] Escrever testes em `packages/geometry/src/geometry/walls.test.ts`: parede curta demais, espessura, altura e elevação de base fora da faixa, duplicada, sobreposta, corpos que se invadem, com `wall.body_overlap` e não outro código, EC-02, EC-03 e EC-16 (FR-050, FR-053, FR-054)
+- [x] T028 [P] [US1] Escrever testes em `packages/geometry/src/geometry/junctions.test.ts`: L, T e cruz, espessuras diferentes, diagonal, degrau, ponta livre, 15° aceito e abaixo rejeitado, ponta a 1 mm e além, cadeia de pontos próximos. Incluir EC-04 e EC-10 a EC-13 (FR-055, FR-022)
+- [x] T029 [P] [US1] Escrever testes em `packages/geometry/src/geometry/contours.test.ts`: contornos da Fixture A com comprimentos feitos à mão, e o mesmo resultado com paredes em outra ordem e sentido, com EC-14 e EC-15 (FR-051, FR-120)
 
 ### Implementation
 
-- [ ] T030 [US1] Implementar `packages/geometry/src/geometry/junctions.ts`: agrupamento de pontos, toque no eixo, cruzamento, ordem por ângulo, cantos, degraus e limite de 1.000 junções durante a busca (FR-055, SEC-003, D-05)
-- [ ] T031 [US1] Implementar `packages/geometry/src/geometry/contours.ts`: percurso das faces das paredes, trechos, extremidades livres e detecção de contornos que se cruzam ou de faces consumidas (FR-051, FR-053, R-05)
-- [ ] T032 [US1] Implementar `packages/geometry/src/geometry/walls.ts`: validações locais, com a quantidade de paredes conferida antes das comparações entre pares, comprimentos e limites espaciais (FR-044, FR-053, FR-054, SEC-003, D-04)
-- [ ] T033 [US1] Acrescentar ao `packages/geometry/README.md` o modelo de paredes e junções (FR-160)
-- [ ] T034 [US1] Encerrar a etapa 002.2 e registrar em `specs/002-geometry-core/validation/stage-2.md` os comprimentos conferidos em cada tipo de junção (FR-171)
+- [x] T030 [US1] Implementar `packages/geometry/src/geometry/junctions.ts`: agrupamento de pontos, toque no eixo, cruzamento, ordem por ângulo, cantos, degraus e limite de 1.000 junções durante a busca (FR-055, SEC-003, D-05)
+- [x] T031 [US1] Implementar `packages/geometry/src/geometry/contours.ts`: percurso das faces das paredes, trechos, extremidades livres e detecção de contornos que se cruzam ou de faces consumidas (FR-051, FR-053, R-05)
+- [x] T032 [US1] Implementar `packages/geometry/src/geometry/walls.ts`: validações locais, com a quantidade de paredes conferida antes das comparações entre pares, comprimentos e limites espaciais (FR-044, FR-053, FR-054, SEC-003, D-04)
+- [x] T033 [US1] Acrescentar ao `packages/geometry/README.md` o modelo de paredes e junções (FR-160)
+- [x] T034 [US1] Encerrar a etapa 002.2 e registrar em `specs/002-geometry-core/validation/stage-2.md` os comprimentos conferidos em cada tipo de junção (FR-171)
 
 **Checkpoint**: paredes e junções corretas, ainda sem ambientes.
 

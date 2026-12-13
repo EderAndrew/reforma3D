@@ -88,7 +88,8 @@ Camadas em `src/`, da base para o topo. Cada uma só importa a si mesma, as ante
 math → project → geometry → measurement → serialization → fixtures
 ```
 
-Hoje só existe `math`. As demais entram com as próximas etapas da SPEC-002.
+Hoje existem `math`, `project` (só paredes), `geometry` (faces e junções) e `fixtures`. As demais entram com as próximas
+etapas da SPEC-002.
 
 - **Sem build**: o pacote expõe o TypeScript. O `tsconfig` de quem o consumir precisa de `allowImportingTsExtensions`.
 - **Interface pública**: só os subcaminhos de `exports`, como `@repo/geometry/primitives`. Cada um aponta para o arquivo

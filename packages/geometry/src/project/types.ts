@@ -1,0 +1,31 @@
+import type { ProjectDocument } from "./schema.ts";
+
+/**
+ * Tipos do modelo, derivados do schema. Só leitura: nenhuma operação altera os dados (FR-121).
+ * O tipo não prova que um projeto é válido. Só a validação prova.
+ */
+
+type DeepReadonly<T> = T extends object
+  ? { readonly [Key in keyof T]: DeepReadonly<T[Key]> }
+  : T;
+
+/** Retira das medidas a opção "desconhecida", que só existe em rascunho (FR-091). */
+type Known<T> = T extends { status: "unknown" }
+  ? never
+  : T extends object
+    ? { [Key in keyof T]: Known<T[Key]> }
+    : T;
+
+export type Project = DeepReadonly<Known<ProjectDocument>>;
+
+export type Draft = DeepReadonly<
+  Omit<ProjectDocument, "kind"> & { kind: "draft" }
+>;
+
+export type Wall = Project["walls"][number];
+
+/** Medida de entrada com valor, origem e confirmação. Comprimentos em milímetros. */
+export type Measurement = Wall["thickness"];
+
+/** Olhando do início para o fim da parede (ADR-0005). */
+export type WallSide = "left" | "right";

@@ -140,6 +140,16 @@ polígonos.
 às primitivas gera `polygon.self_intersecting`. Se as paredes eliminam todo o espaço do ambiente, o erro é
 `room.degenerate` (EC-22).
 
+**Constantes**: `MIN_JUNCTION_ANGLE_RAD` e `MAX_CORNER_DISTANCE_RATIO`, em `limits.ts`.
+
+**Continuação quase reta**: com pontas a até 1 mm uma da outra, o encontro das retas das faces pode ficar a centenas de
+milímetros da junção, só por causa do arredondamento. Nesse caso, a passagem é tratada como um degrau de até 2 mm, e cada
+face mantém o próprio comprimento.
+
+**Um erro por par**: duas paredes têm só um erro entre si, porque os seguintes seriam consequência do primeiro. A ordem é
+`wall.duplicate` ou `wall.overlap`, `junction.misaligned`, `junction.ambiguous`, `junction.angle_unsupported` e
+`wall.body_overlap`. Todo contorno que passa por uma parede com erro deixa de ser confiável.
+
 **Por que 15°**: nesse ângulo o canto já fica a 3,83 espessuras do encontro. Abaixo disso, um erro pequeno no ângulo
 move muito o canto.
 

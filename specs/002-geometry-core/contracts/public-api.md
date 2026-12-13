@@ -24,6 +24,10 @@ Cada subcaminho aponta para **um só arquivo**, que define todos os seus símbol
 `/issues` também traz `IssueCategory`, `IssueEntity`, `IssueList` e `ISSUE_CODES`, úteis para traduzir mensagens.
 `createIssue`, `collectIssues` e `failure` ficam no mesmo arquivo, mas são de uso interno do pacote.
 
+`/project` começa na 002.2 com `Project`, `Draft`, `Wall`, `WallSide` e `Measurement`. Os demais tipos entram com as suas
+etapas. `/fixtures/rooms` traz `rectangularRoom`, `adjacentRooms`, `lShapedRoom` e `diagonalRoom`, cada uma com `project` e
+`expected`.
+
 As funções de `/units`, `/primitives` e `/relations` conferem a entrada e devolvem `Result`. `distance` é também o
 comprimento de um segmento. `boundsOf` devolve `null` sem pontos.
 
