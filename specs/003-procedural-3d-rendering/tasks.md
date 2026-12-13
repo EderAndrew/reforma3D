@@ -235,7 +235,7 @@ depende da página, que é da 003.8. A proteção da US9 (nunca desenhar projeto
 - [x] T077 [US7] Implementar `apps/web/features/house-viewer/display-controls.tsx` com os interruptores de paredes e sombras e o texto de estado (FR-091, FR-123)
 - [x] T078 [US7] Escrever em `apps/web/e2e/visualization-hiding.spec.ts`: ligar e desligar muda a imagem e volta à inicial, o estado aparece em texto, fica desabilitado nos outros modos com o valor mantido, e as informações da casa não mudam (SC-012)
 - [x] T079 [US7] Encerrar a etapa 003.7: rodar V1, V5, V6 por inteiro, V7, V8 e V13, conferir restaurar no Safari e registrar em `specs/003-procedural-3d-rendering/validation/stage-7.md`
-- [ ] T080 [US7] Com autorização, abrir o PR 3 conforme `specs/003-procedural-3d-rendering/delivery-stages.md` e registrar a CI em `specs/003-procedural-3d-rendering/validation/stage-7.md`
+- [x] T080 [US7] Com autorização, abrir o PR 3 conforme `specs/003-procedural-3d-rendering/delivery-stages.md` e registrar a CI em `specs/003-procedural-3d-rendering/validation/stage-7.md`
 
 **Checkpoint**: exploração completa da casa.
 

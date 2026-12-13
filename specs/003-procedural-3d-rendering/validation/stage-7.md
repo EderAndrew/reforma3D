@@ -1,6 +1,6 @@
 # Evidência: etapa 003.7 — Exploration (PR 3)
 
-**Status**: Phases 9 (US-005, T064 a T069), 10 (US-006, T070 a T073) e 11 (US-007, T074 a T079) concluídas em 2026-12-13. Falta a T080: abrir o PR 3, com autorização, e registrar a CI.
+**Status**: Phases 9 (US-005, T064 a T069), 10 (US-006, T070 a T073) e 11 (US-007, T074 a T079) concluídas em 2026-12-13. [PR 3](https://github.com/EderAndrew/reforma3D/pull/13) aberto com autorização (T080), à espera de revisão e merge.
 
 **Ambiente**: o mesmo da [etapa 003.6](stage-6.md).
 
@@ -109,9 +109,9 @@ Captura em GPU: [paredes da frente ocultas](captures/stage-7-hiding.webp).
 
 ## Verificações
 
-| Verificação                                               | Resultado                                                                             |
-| --------------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| V1: `turbo lint lint:root check-types test build --force` | 13 tarefas aprovadas. Testes: `@repo/geometry` 1.060, `@repo/renderer` 606, `web` 112 |
-| V5: `pnpm test:e2e`                                       | 88 aprovados                                                                          |
-| V13: `pnpm run audit` e `pnpm licenses:check`             | Aprovados                                                                             |
-| CI                                                        | Não executada: só roda em PR e na `main`                                              |
+| Verificação                                               | Resultado                                                                                                                                        |
+| --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| V1: `turbo lint lint:root check-types test build --force` | 13 tarefas aprovadas. Testes: `@repo/geometry` 1.060, `@repo/renderer` 606, `web` 112                                                            |
+| V5: `pnpm test:e2e`                                       | 88 aprovados                                                                                                                                     |
+| V13: `pnpm run audit` e `pnpm licenses:check`             | Aprovados                                                                                                                                        |
+| CI                                                        | `quality`, `e2e` e `security` aprovados no PR 3, commit `c7a2bde` ([execução](https://github.com/EderAndrew/reforma3D/actions/runs/49139794442)) |
