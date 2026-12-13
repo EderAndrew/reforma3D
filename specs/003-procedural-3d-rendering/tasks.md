@@ -295,8 +295,8 @@ depende da página, que é da 003.8. A proteção da US9 (nunca desenhar projeto
 
 **Independent Test**: gerar a Fixture A só com o README.
 
-- [ ] T094 [US12] Escrever `packages/renderer/tests/public-contract.test.ts`: lista exata de símbolos por subcaminho de `specs/003-procedural-3d-rendering/contracts/renderer-api.md`, origem igual após refazer a cena e troca de cor de uma face sem refazer a geometria (FR-072, FR-081, SC-013)
-- [ ] T095 [US12] Completar `packages/renderer/README.md` com todos os itens do FR-180 e um exemplo executado e conferido pelos tipos
+- [x] T094 [US12] Escrever `packages/renderer/tests/public-contract.test.ts`: lista exata de símbolos por subcaminho de `specs/003-procedural-3d-rendering/contracts/renderer-api.md`, origem igual após refazer a cena e troca de cor de uma face sem refazer a geometria (FR-072, FR-081, SC-013)
+- [x] T095 [US12] Completar `packages/renderer/README.md` com todos os itens do FR-180 e um exemplo executado e conferido pelos tipos
 
 **Checkpoint**: camada gráfica documentada.
 
