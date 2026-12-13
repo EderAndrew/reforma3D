@@ -229,7 +229,7 @@ description: "Task list for SPEC-002 — Geometry Core"
 ### Encerramento do PR 2
 
 - [x] T069 Executar V4, V8 e a primeira parte de V10 de `quickstart.md`, revisar a segurança do PR, atualizar `SECURITY.md` e registrar em `specs/002-geometry-core/validation/stage-5.md` (FR-143, FR-171, NFR-001, SC-012, SC-013)
-- [ ] T070 Com autorização do responsável, abrir o PR 2 e só propor o merge com os três jobs verdes. Registrar o link em `specs/002-geometry-core/validation/stage-5.md` (FR-170, FR-171, SC-022)
+- [x] T070 Com autorização do responsável, abrir o PR 2 e só propor o merge com os três jobs verdes. Registrar o link em `specs/002-geometry-core/validation/stage-5.md` (FR-170, FR-171, SC-022)
 
 **Checkpoint**: PR 2 integrado. Uma residência pode ser calculada a partir de dados já tipados.
 
