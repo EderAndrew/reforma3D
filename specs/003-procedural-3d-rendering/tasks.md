@@ -107,12 +107,12 @@ depende da página, que é da 003.8. A proteção da US9 (nunca desenhar projeto
 
 **Independent Test**: gerar B, D, J, M e N sem GPU e comparar áreas, cantos e volumes com os valores à mão.
 
-- [ ] T031 [US2] Escrever testes em `packages/renderer/src/mesh/wall-face.test.ts`: face inteira, e face **com lista de vãos** já nesta etapa: porta na base, janela no meio, duas empilhadas, encostadas, altura total e parede inteira ocupada. Área igual à líquida (FR-065, EC-27 a EC-29)
-- [ ] T032 [US2] Implementar `packages/renderer/src/mesh/wall-face.ts` por faixas verticais, recebendo os vãos como dados (R-03)
-- [ ] T033 [US2] Escrever testes em `packages/renderer/src/mesh/wall-solid.test.ts`: Fixtures A, B, D, J, M, N e O, com comprimento, espessura, altura, base, topo, superfície de baixo, partes expostas e contatos. Parede compartilhada uma só vez. Pilar ligado a uma parede pelo mesmo caminho (FR-030 a FR-036, EC-16 a EC-23, SC-003 a SC-005, SC-008)
-- [ ] T034 [US2] Escrever propriedades em `packages/renderer/tests/walls.properties.test.ts` com plantas geradas, alturas e bases variadas: volume igual ao da conta, zero superfície duplicada, ordem irrelevante e entrada não alterada (FR-172, NFR-002)
-- [ ] T035 [US2] Implementar `packages/renderer/src/mesh/wall-solid.ts` com `data-model.md` `WallMesh.solid`, `WallMesh.contacts` e `WallMesh.footprint`, e `PartMesh.parts` com o `role` e o `origin` de cada tipo só com dados da análise, sem recalcular encontros (FR-002, FR-033 a FR-035, FR-070 a FR-072)
-- [ ] T036 [US2] Encerrar a etapa 003.3: rodar V1 e V4 e registrar em `specs/003-procedural-3d-rendering/validation/stage-3.md` volumes e áreas por fixture
+- [x] T031 [US2] Escrever testes em `packages/renderer/src/mesh/wall-face.test.ts`: face inteira, e face **com lista de vãos** já nesta etapa: porta na base, janela no meio, duas empilhadas, encostadas, altura total e parede inteira ocupada. Área igual à líquida (FR-065, EC-27 a EC-29)
+- [x] T032 [US2] Implementar `packages/renderer/src/mesh/wall-face.ts` por faixas verticais, recebendo os vãos como dados (R-03)
+- [x] T033 [US2] Escrever testes em `packages/renderer/src/mesh/wall-solid.test.ts`: Fixtures A, B, D, J, M, N e O, com comprimento, espessura, altura, base, topo, superfície de baixo, partes expostas e contatos. Parede compartilhada uma só vez. Pilar ligado a uma parede pelo mesmo caminho (FR-030 a FR-036, EC-16 a EC-23, SC-003 a SC-005, SC-008)
+- [x] T034 [US2] Escrever propriedades em `packages/renderer/tests/walls.properties.test.ts` com plantas geradas, alturas e bases variadas: volume igual ao da conta, zero superfície duplicada, ordem irrelevante e entrada não alterada (FR-172, NFR-002)
+- [x] T035 [US2] Implementar `packages/renderer/src/mesh/wall-solid.ts` com `data-model.md` `WallMesh.solid`, `WallMesh.contacts` e `WallMesh.footprint`, e `PartMesh.parts` com o `role` e o `origin` de cada tipo só com dados da análise, sem recalcular encontros (FR-002, FR-033 a FR-035, FR-070 a FR-072)
+- [x] T036 [US2] Encerrar a etapa 003.3: rodar V1 e V4 e registrar em `specs/003-procedural-3d-rendering/validation/stage-3.md` volumes e áreas por fixture
 
 **Checkpoint**: paredes de todas as fixtures corretas sem navegador.
 
