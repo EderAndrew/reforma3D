@@ -214,10 +214,10 @@ depende da página, que é da 003.8. A proteção da US9 (nunca desenhar projeto
 
 **Independent Test**: em cada modo, mover, restaurar e comparar os parâmetros.
 
-- [ ] T070 [US6] Implementar `apps/web/features/house-viewer/scene/overview-camera.tsx` com os limites da R-06, sem inércia, salvando o estado inicial **depois** de aplicar a configuração do modo (FR-111, FR-115, T083 da SPEC-001)
-- [ ] T071 [US6] Definir em `apps/web/features/house-viewer/scene/camera-commands.ts` os comandos de girar, inclinar, mover, aproximar e restaurar, e ligá-los às três câmeras, sem passar pelo estado da interface (FR-116, FR-117, FR-131)
-- [ ] T072 [US6] Implementar `apps/web/features/house-viewer/camera-controls.tsx` com os botões do contrato da página, habilitados conforme o modo (NFR-003)
-- [ ] T073 [US6] Escrever em `apps/web/e2e/visualization-camera.spec.ts`: cada botão e gesto muda a imagem, restaurar devolve a imagem inicial da mesma execução em cada modo, depois de trocar de modo e de redimensionar, o arraste sobrevive ao redimensionamento e a interface não é redesenhada durante o giro (FR-101, FR-174, SC-011, EC-34, EC-35)
+- [x] T070 [US6] Implementar `apps/web/features/house-viewer/scene/overview-camera.tsx` com os limites da R-06, sem inércia, salvando o estado inicial **depois** de aplicar a configuração do modo (FR-111, FR-115, T083 da SPEC-001)
+- [x] T071 [US6] Definir em `apps/web/features/house-viewer/scene/camera-commands.ts` os comandos de girar, inclinar, mover, aproximar e restaurar, e ligá-los às três câmeras, sem passar pelo estado da interface (FR-116, FR-117, FR-131)
+- [x] T072 [US6] Implementar `apps/web/features/house-viewer/camera-controls.tsx` com os botões do contrato da página, habilitados conforme o modo (NFR-003)
+- [x] T073 [US6] Escrever em `apps/web/e2e/visualization-camera.spec.ts`: cada botão e gesto muda a imagem, restaurar devolve a imagem inicial da mesma execução em cada modo, depois de trocar de modo e de redimensionar, o arraste sobrevive ao redimensionamento e a interface não é redesenhada durante o giro (FR-101, FR-174, SC-011, EC-34, EC-35)
 
 **Checkpoint**: câmera controlável e restaurável em todos os modos.
 

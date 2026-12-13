@@ -30,6 +30,10 @@ empilhados, com a cena primeiro. Componentes e tokens do [design system](../../.
 
 Controles do 3D ficam desabilitados quando não há cena. Um status anuncia modo, ambiente e ocultação quando a pessoa os muda. Ele **não** anuncia câmera nem cada parede ocultada.
 
+Os botões de direção formam uma cruz só, que gira e inclina na visão 3D e na interna e move na vista superior. Aproximar e afastar ficam desabilitados na visão interna, com "A visão interna não aproxima nem afasta."
+
+Um botão move **quem olha**: "Girar para a esquerda" leva o ponto de vista, ou o olhar, para a esquerda. Arrastar leva a casa junto com o ponteiro, e por isso tem o sentido contrário. Como a câmera não é estado da interface, um botão no limite continua habilitado e não faz nada.
+
 No ponteiro: arrastar gira (na vista superior, move) e a roda ou a pinça aproxima. O gesto de rolar a página continua possível fora da cena.
 
 ## Textos por situação
