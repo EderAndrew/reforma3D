@@ -90,7 +90,7 @@ math → project → geometry → measurement → serialization → fixtures
 
 Hoje existem `math`, `project` (paredes, ambientes, limites virtuais, aberturas e cotas), `geometry` (faces, junções, ambientes, limites
 virtuais e aberturas), `measurement` (superfícies, totais, cotas, confirmação e análise, pública em `/analysis`), `serialization` (validação, gravação, leitura
-e comparação de projetos e rascunhos) e `fixtures`. Um rascunho só vira projeto por `validateProject`. A análise e a validação partem das mesmas regras, em
+e comparação de projetos e rascunhos) e `fixtures` (com a casa de referência em `/fixtures/reference-house`). Um rascunho só vira projeto por `validateProject`. A análise e a validação partem das mesmas regras, em
 `measurement/check.ts`.
 
 - **Sem build**: o pacote expõe o TypeScript. O `tsconfig` de quem o consumir precisa de `allowImportingTsExtensions`.

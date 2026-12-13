@@ -1,6 +1,6 @@
 # Evidência: etapa 002.7
 
-**Status**: concluída. Parte 7a (T080 a T087) no commit `ecc0401`. Parte 7b (T088 a T095) ainda sem commit. Executado em 2026-12-12, com
+**Status**: concluída. Parte 7a (T080 a T087) no commit `ecc0401`. Parte 7b (T088 a T095) no commit `ffdde65`. Executado em 2026-12-12, com
 Node.js 26.15.0 e pnpm 11.29.1, em macOS.
 
 ## Parte 7a: validar, gravar e ler projetos

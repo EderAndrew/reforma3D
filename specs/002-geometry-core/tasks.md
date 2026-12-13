@@ -324,19 +324,19 @@ description: "Task list for SPEC-002 — Geometry Core"
 
 ### Modelo e dados
 
-- [ ] T096 [US10] Criar `packages/geometry/src/fixtures/reference-house.ts` com paredes, ambientes, limite virtual, aberturas e cota de `contracts/fixtures.md`, e expô-la em `@repo/geometry/fixtures/reference-house` (FR-130, FR-131, FR-133)
-- [ ] T097 [US7] Criar `packages/geometry/src/fixtures/invalid.ts` com um caso por linha da tabela da Fixture G (FR-132)
+- [x] T096 [US10] Criar `packages/geometry/src/fixtures/reference-house.ts` com paredes, ambientes, limite virtual, aberturas e cota de `contracts/fixtures.md`, e expô-la em `@repo/geometry/fixtures/reference-house` (FR-130, FR-131, FR-133)
+- [x] T097 [US7] Criar `packages/geometry/src/fixtures/invalid.ts` com um caso por linha da tabela da Fixture G (FR-132)
 
 ### Tests
 
-- [ ] T098 [P] [US10] Escrever `packages/geometry/tests/reference-house.test.ts` com os valores de `contracts/fixtures.md`: áreas, perímetros, parcela virtual, superfícies, aberturas por tipo, divisória, cota e ida e volta (FR-131, SC-010, SC-021)
-- [ ] T099 [P] [US7] Escrever `packages/geometry/tests/invalid-projects.test.ts` com todos os casos da Fixture G e o código e a categoria esperados (FR-132, SC-003)
-- [ ] T100 [P] [US10] Escrever `packages/geometry/tests/public-contract.test.ts`, que importa só `@repo/geometry/*`, confere os subcaminhos de `contracts/public-api.md`, a falha ao importar um caminho interno e os dados de que a SPEC-003 precisa (FR-131, FR-152)
+- [x] T098 [P] [US10] Escrever `packages/geometry/tests/reference-house.test.ts` com os valores de `contracts/fixtures.md`: áreas, perímetros, parcela virtual, superfícies, aberturas por tipo, divisória, cota e ida e volta (FR-131, SC-010, SC-021)
+- [x] T099 [P] [US7] Escrever `packages/geometry/tests/invalid-projects.test.ts` com todos os casos da Fixture G e o código e a categoria esperados (FR-132, SC-003)
+- [x] T100 [P] [US10] Escrever `packages/geometry/tests/public-contract.test.ts`, que importa só `@repo/geometry/*`, confere os subcaminhos de `contracts/public-api.md`, a falha ao importar um caminho interno e os dados de que a SPEC-003 precisa (FR-131, FR-152)
 
 ### Verificação
 
-- [ ] T101 [US10] Executar V11 de `quickstart.md`: Fixture F em um navegador, com a CSP de produção, a partir de uma pasta temporária, e registrar em `specs/002-geometry-core/validation/stage-8.md` (NFR-002, SEC-005)
-- [ ] T102 [US10] Executar todas as fixtures em conjunto, refazer à mão a conta de dois ambientes da F e registrar em `specs/002-geometry-core/validation/stage-8.md` (NFR-001, SC-002, SC-005)
+- [x] T101 [US10] Executar V11 de `quickstart.md`: Fixture F em um navegador, com a CSP de produção, a partir de uma pasta temporária, e registrar em `specs/002-geometry-core/validation/stage-8.md` (NFR-002, SEC-005)
+- [x] T102 [US10] Executar todas as fixtures em conjunto, refazer à mão a conta de dois ambientes da F e registrar em `specs/002-geometry-core/validation/stage-8.md` (NFR-001, SC-002, SC-005)
 
 **Checkpoint**: casa de referência pronta para a SPEC-003, sem renderização.
 

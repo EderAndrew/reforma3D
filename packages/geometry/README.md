@@ -5,8 +5,8 @@ navegador ou servidor. É a única fonte das medidas do produto
 ([SPEC-002](../../specs/002-geometry-core/spec.md)).
 
 **Estado atual**: base matemática (etapa 002.1), paredes e junções (002.2), ambientes, limites virtuais e divisórias (002.3),
-portas, janelas e passagens (002.4), superfícies e totais (002.5), cotas e confirmação de medidas (002.6), e validação, gravação e leitura
-de projetos e rascunhos (002.7). A análise, `analyzeProject`, é pública em `/analysis` e aceita os dois.
+portas, janelas e passagens (002.4), superfícies e totais (002.5), cotas e confirmação de medidas (002.6), validação, gravação e leitura
+de projetos e rascunhos (002.7), e casa de referência e projetos inválidos (002.8). A análise, `analyzeProject`, é pública em `/analysis` e aceita os dois.
 
 ## Responsabilidades
 
@@ -42,25 +42,27 @@ if (area.ok) {
 }
 ```
 
-| Subcaminho             | Conteúdo                                                                                              |
-| ---------------------- | ----------------------------------------------------------------------------------------------------- |
-| `/units`               | Conversão entre mm, cm e m, e de mm² para m²                                                          |
-| `/shapes`              | Tipos: ponto, vetor, segmento, polígono, limites e relações                                           |
-| `/primitives`          | Distância, ponto médio, direção, ângulo, projeção, colinearidade, polígonos e limites                 |
-| `/relations`           | Relação entre dois segmentos e entre ponto e polígono                                                 |
-| `/issues`              | `Result`, `Issue` e os códigos de erro                                                                |
-| `/limits`              | Limites de segurança e tolerâncias                                                                    |
-| `/project`             | Tipos do modelo: `Project`, `Draft`, `Wall`, `Room`, `Opening`, `WallFace`, etc.                      |
-| `/reverse-wall`        | Inverter o sentido de uma parede sem mudar a casa, inclusive nas cotas                                |
-| `/analysis`            | `analyzeProject`: paredes, ambientes, aberturas, superfícies, totais, cotas e limites                 |
-| `/validation`          | `validateProject`: validação completa. `validateDraft`: só a estrutura mínima                         |
-| `/serialization`       | Gravar e ler em JSON: `serializeProject`, `deserializeProject`, `serializeDraft` e `deserializeDraft` |
-| `/equivalence`         | `areEquivalent`: os mesmos dados, em qualquer ordem                                                   |
-| `/fixtures/rooms`      | Ambientes fictícios de referência, com resultados calculados à mão                                    |
-| `/fixtures/dimensions` | Fixture I (cotas), com resultados feitos à mão                                                        |
-| `/fixtures/draft`      | Fixture L (rascunho com problemas), com os erros e medidas esperados                                  |
-| `/fixtures/integrated` | Fixtures H (ambientes integrados) e J (divisória), com resultados feitos à mão                        |
-| `/fixtures/openings`   | Fixtures E (porta e janela) e K (passagem), com resultados feitos à mão                               |
+| Subcaminho                  | Conteúdo                                                                                              |
+| --------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `/units`                    | Conversão entre mm, cm e m, e de mm² para m²                                                          |
+| `/shapes`                   | Tipos: ponto, vetor, segmento, polígono, limites e relações                                           |
+| `/primitives`               | Distância, ponto médio, direção, ângulo, projeção, colinearidade, polígonos e limites                 |
+| `/relations`                | Relação entre dois segmentos e entre ponto e polígono                                                 |
+| `/issues`                   | `Result`, `Issue` e os códigos de erro                                                                |
+| `/limits`                   | Limites de segurança e tolerâncias                                                                    |
+| `/project`                  | Tipos do modelo: `Project`, `Draft`, `Wall`, `Room`, `Opening`, `WallFace`, etc.                      |
+| `/reverse-wall`             | Inverter o sentido de uma parede sem mudar a casa, inclusive nas cotas                                |
+| `/analysis`                 | `analyzeProject`: paredes, ambientes, aberturas, superfícies, totais, cotas e limites                 |
+| `/validation`               | `validateProject`: validação completa. `validateDraft`: só a estrutura mínima                         |
+| `/serialization`            | Gravar e ler em JSON: `serializeProject`, `deserializeProject`, `serializeDraft` e `deserializeDraft` |
+| `/equivalence`              | `areEquivalent`: os mesmos dados, em qualquer ordem                                                   |
+| `/fixtures/rooms`           | Ambientes fictícios de referência, com resultados calculados à mão                                    |
+| `/fixtures/dimensions`      | Fixture I (cotas), com resultados feitos à mão                                                        |
+| `/fixtures/draft`           | Fixture L (rascunho com problemas), com os erros e medidas esperados                                  |
+| `/fixtures/reference-house` | Fixture F (casa de referência), com resultados feitos à mão                                           |
+| `/fixtures/invalid`         | Fixture G (projetos inválidos), com o erro esperado de cada caso                                      |
+| `/fixtures/integrated`      | Fixtures H (ambientes integrados) e J (divisória), com resultados feitos à mão                        |
+| `/fixtures/openings`        | Fixtures E (porta e janela) e K (passagem), com resultados feitos à mão                               |
 
 Toda função confere a entrada e devolve `Result`: `{ ok: true, value }` ou `{ ok: false, issues, truncated }`. Nenhuma
 altera a entrada nem lança exceção por dado inválido. O [contrato completo](../../specs/002-geometry-core/contracts/)
@@ -399,6 +401,24 @@ if (result.ok) {
 
 O formato está no [contrato do schema](../../specs/002-geometry-core/contracts/project-schema.md).
 
+## Casa de referência
+
+`referenceHouse` é uma casa fictícia de 10,00 × 6,10 m por dentro, com cinco ambientes, para outros módulos usarem em testes e exemplos. A
+[planta e as contas](../../specs/002-geometry-core/contracts/fixtures.md) estão no contrato.
+
+```ts
+import { analyzeProject } from "@repo/geometry/analysis";
+import { referenceHouse } from "@repo/geometry/fixtures/reference-house";
+
+const { rooms, surfaces, openings, bounds } = analyzeProject(
+  referenceHouse.project,
+);
+// rooms: polígono do piso. surfaces: trechos de parede. openings: vãos. bounds: enquadramento
+referenceHouse.expected.totalUsableAreaMm2; // 59_620_000
+```
+
+`invalidCases` traz um projeto inválido por regra, cada um com um único erro.
+
 ## Tolerâncias
 
 Cada uma tem um só uso. Não reaproveite em outra finalidade.
@@ -478,11 +498,11 @@ serialization/input-guard      barreiras antes do schema: tamanho, profundidade,
 serialization/validate         validação completa do projeto e estrutura mínima do rascunho
 serialization/serialize        gravação e leitura em JSON
 serialization/equivalence      comparação sem depender da ordem
-fixtures/                      ambientes e rascunho de referência
+fixtures/                      ambientes, casa e rascunho de referência, e projetos inválidos
 ```
 
 O lint só permite imports das camadas abaixo e reprova ciclos, React, Three.js, APIs do Node, `Date` e `Math.random`.
-`tests/boundaries.test.ts` prova essas barreiras.
+`tests/boundaries.test.ts` prova essas barreiras, e `tests/public-contract.test.ts`, que só os subcaminhos públicos podem ser importados.
 
 ```sh
 pnpm --filter @repo/geometry test

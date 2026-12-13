@@ -37,6 +37,10 @@ A parte 7a da 002.7 abriu `/validation` (`validateProject`), `/serialization` (`
 `/equivalence`. A parte 7b acrescentou `validateDraft`, `serializeDraft`, `deserializeDraft`, a análise de rascunhos e `/fixtures/draft`, com
 `unfinishedHouse` (L), que tem `draft` e `expected`.
 
+A 002.8 abriu `/fixtures/reference-house`, com `referenceHouse` (F), que tem `project` e `expected`, e `/fixtures/invalid`, com
+`invalidCases` (G). Cada caso tem `name`, `expected` (código, categoria e entidade do único erro) e a entrada, conforme `kind`:
+`project` (`input`, para `validateProject`), `json` (`text`, para `deserializeProject`) ou `polygon` (`polygon`, para `validatePolygon`).
+
 `reverseWall(project, wallId)` devolve `Result<Project>`.
 
 As funções de `/units`, `/primitives` e `/relations` conferem a entrada e devolvem `Result`. `distance` é também o
