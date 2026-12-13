@@ -59,27 +59,33 @@ aplicação não coleta dados pessoais, não usa cookies nem analytics e não fa
 ## Geometry Core
 
 Plantas são informação privada, e dados malformados podem travar a página ou gerar medidas erradas. A análise de ameaças
-completa está na [R-14](specs/002-geometry-core/research.md#r-14--análise-de-ameaças-sec-009). O pacote ainda **não lê
-projetos nem JSON**, e nenhuma parte do produto o usa.
+completa está na [R-14](specs/002-geometry-core/research.md#r-14--análise-de-ameaças-sec-009). O schema do projeto existe, mas ainda é
+interno: nenhuma função pública **lê projetos ou JSON**, e nenhuma parte do produto o usa.
 
 **Já existem** (códigos da SPEC-002):
 
-| Controle                                                                               | Requisito        | Onde                                 |
-| -------------------------------------------------------------------------------------- | ---------------- | ------------------------------------ |
-| Valores não finitos e coordenadas fora do limite são recusados, sem exceção nem `NaN`  | SEC-001, SEC-002 | `src/units.ts`, `src/math/`          |
-| Quantidade de vértices conferida antes das comparações entre lados                     | SEC-003          | `src/math/checks.ts`                 |
-| Erros sem stack, com textos de até 64 caracteres e no máximo 100 itens                 | SEC-006          | `src/issues.ts`                      |
-| Sem rede, log, relógio, aleatoriedade ou APIs do navegador e do Node, por lint e tipos | SEC-005, SEC-007 | `packages/config/eslint/geometry.js` |
+| Controle                                                                                            | Requisito        | Onde                                                          |
+| --------------------------------------------------------------------------------------------------- | ---------------- | ------------------------------------------------------------- |
+| Valores não finitos e coordenadas fora do limite são recusados, sem exceção nem `NaN`               | SEC-001, SEC-002 | `src/units.ts`, `src/math/`                                   |
+| Quantidade de vértices conferida antes das comparações entre lados                                  | SEC-003          | `src/math/checks.ts`                                          |
+| Schema estrito: campos inesperados, `__proto__` e identificadores repetidos são recusados           | SEC-004          | `src/project/schema.ts`                                       |
+| Zod sem geração de código, com teste de que `Function` não é chamada                                | SEC-005          | `src/project/schema.ts`                                       |
+| Até 200 paredes, conferidas antes de comparar pares, e 1.000 junções, contadas durante a busca      | SEC-002, SEC-003 | `src/geometry/`                                               |
+| Até 50 ambientes e 400 faces por ambiente, e até 1.000 vértices por contorno                        | SEC-002, SEC-003 | `src/project/schema.ts`, `src/geometry/rooms.ts`              |
+| Até 50 limites virtuais, conferidos antes das comparações entre pares                               | SEC-002, SEC-003 | `src/project/schema.ts`, `src/geometry/virtual-boundaries.ts` |
+| Até 200 aberturas, conferidas antes das comparações entre pares, e vãos de até 20.000 mm            | SEC-002, SEC-003 | `src/project/schema.ts`, `src/geometry/openings.ts`           |
+| Medida que depende de dado com erro vem sem número e com a causa, e um total parcial tem outro nome | SEC-001          | `src/measurement/`                                            |
+| Erros sem stack, com textos de até 64 caracteres e no máximo 100 itens                              | SEC-006          | `src/issues.ts`                                               |
+| Sem rede, log, relógio, aleatoriedade ou APIs do navegador e do Node, por lint e tipos              | SEC-005, SEC-007 | `packages/config/eslint/geometry.js`                          |
 
 **Ainda faltam**, previstos para as próximas etapas:
 
-| Controle                                                                              | Requisito         | Etapa         |
-| ------------------------------------------------------------------------------------- | ----------------- | ------------- |
-| Schema estrito, sem campos inesperados nem `__proto__`, com Zod sem geração de código | SEC-004, SEC-005  | 002.2         |
-| Limites de paredes, ambientes, aberturas e junções                                    | SEC-002, SEC-003  | 002.2 a 002.4 |
-| Tamanho do texto, profundidade e total de valores antes do schema                     | SEC-001 a SEC-003 | 002.7         |
+| Controle                                                          | Requisito         | Etapa |
+| ----------------------------------------------------------------- | ----------------- | ----- |
+| Tamanho do texto, profundidade e total de valores antes do schema | SEC-001 a SEC-003 | 002.7 |
 
-Os limites são de segurança e **não** representam capacidade comprovada (SEC-008). O principal risco residual é o uso de
+Os limites são de segurança e **não** representam capacidade comprovada (SEC-008). A chamada é síncrona: quem a usar no navegador
+com projetos no limite deve medir antes ([primeira medição](specs/002-geometry-core/validation/performance.md)). O principal risco residual é o uso de
 funções internas sem validação por quem importar o arquivo por fora de `exports`.
 
 ## Integração contínua

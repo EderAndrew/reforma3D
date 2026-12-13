@@ -100,24 +100,24 @@ description: "Task list for SPEC-002 — Geometry Core"
 
 ### Modelo e dados
 
-- [ ] T023 [US1] Escrever testes em `packages/geometry/src/project/schema.test.ts`: projeto vazio aceito (EC-35), medida com valor, origem e confirmação, campos inesperados e `__proto__` rejeitados (EC-34), valores não finitos (EC-01), identificadores repetidos com todas as ocorrências (EC-29) e ausência de campos proibidos (FR-004, FR-040 a FR-043, FR-090, FR-091, FR-093, SEC-004)
-- [ ] T024 [US1] Implementar em `packages/geometry/src/project/schema.ts` os schemas Zod estritos de medida, parede e projeto, com `z.config({ jitless: true })`, citando `data-model.md`: `Medida.value`, `Medida.source`, `Medida.status`, `Projeto.schemaVersion`, `Projeto.kind`, `Projeto.id`, `Projeto.name`, `Projeto.unit`, `Parede.id`, `Parede.start`, `Parede.end`, `Parede.thickness`, `Parede.height` e `Parede.baseElevation`. O estado `unknown` e os valores finitos fora das faixas passam por este schema e são rejeitados no nível semântico. Comprovar em teste que `Function` não é chamada (FR-040 a FR-043, FR-050, FR-090, FR-091, FR-093, FR-100, SEC-004, SEC-005, D-08)
-- [ ] T025 [US1] Implementar `packages/geometry/src/project/types.ts` só com tipos derivados do schema, todos `readonly`. `Project` não admite `unknown`, e `Draft` admite (FR-040, FR-121)
-- [ ] T026 [US1] Criar `packages/geometry/src/fixtures/rooms.ts` com as paredes das Fixtures A a D e os valores esperados da spec (FR-130, FR-133)
+- [x] T023 [US1] Escrever testes em `packages/geometry/src/project/schema.test.ts`: projeto vazio aceito (EC-35), medida com valor, origem e confirmação, campos inesperados e `__proto__` rejeitados (EC-34), valores não finitos (EC-01), identificadores repetidos com todas as ocorrências (EC-29) e ausência de campos proibidos (FR-004, FR-040 a FR-043, FR-090, FR-091, FR-093, SEC-004)
+- [x] T024 [US1] Implementar em `packages/geometry/src/project/schema.ts` os schemas Zod estritos de medida, parede e projeto, com `z.config({ jitless: true })`, citando `data-model.md`: `Medida.value`, `Medida.source`, `Medida.status`, `Projeto.schemaVersion`, `Projeto.kind`, `Projeto.id`, `Projeto.name`, `Projeto.unit`, `Parede.id`, `Parede.start`, `Parede.end`, `Parede.thickness`, `Parede.height` e `Parede.baseElevation`. O estado `unknown` e os valores finitos fora das faixas passam por este schema e são rejeitados no nível semântico. Comprovar em teste que `Function` não é chamada (FR-040 a FR-043, FR-050, FR-090, FR-091, FR-093, FR-100, SEC-004, SEC-005, D-08)
+- [x] T025 [US1] Implementar `packages/geometry/src/project/types.ts` só com tipos derivados do schema, todos `readonly`. `Project` não admite `unknown`, e `Draft` admite (FR-040, FR-121)
+- [x] T026 [US1] Criar `packages/geometry/src/fixtures/rooms.ts` com as paredes das Fixtures A a D e os valores esperados da spec (FR-130, FR-133)
 
 ### Tests
 
-- [ ] T027 [P] [US1] Escrever testes em `packages/geometry/src/geometry/walls.test.ts`: parede curta demais, espessura, altura e elevação de base fora da faixa, duplicada, sobreposta, corpos que se invadem, com `wall.body_overlap` e não outro código, EC-02, EC-03 e EC-16 (FR-050, FR-053, FR-054)
-- [ ] T028 [P] [US1] Escrever testes em `packages/geometry/src/geometry/junctions.test.ts`: L, T e cruz, espessuras diferentes, diagonal, degrau, ponta livre, 15° aceito e abaixo rejeitado, ponta a 1 mm e além, cadeia de pontos próximos. Incluir EC-04 e EC-10 a EC-13 (FR-055, FR-022)
-- [ ] T029 [P] [US1] Escrever testes em `packages/geometry/src/geometry/contours.test.ts`: contornos da Fixture A com comprimentos feitos à mão, e o mesmo resultado com paredes em outra ordem e sentido, com EC-14 e EC-15 (FR-051, FR-120)
+- [x] T027 [P] [US1] Escrever testes em `packages/geometry/src/geometry/walls.test.ts`: parede curta demais, espessura, altura e elevação de base fora da faixa, duplicada, sobreposta, corpos que se invadem, com `wall.body_overlap` e não outro código, EC-02, EC-03 e EC-16 (FR-050, FR-053, FR-054)
+- [x] T028 [P] [US1] Escrever testes em `packages/geometry/src/geometry/junctions.test.ts`: L, T e cruz, espessuras diferentes, diagonal, degrau, ponta livre, 15° aceito e abaixo rejeitado, ponta a 1 mm e além, cadeia de pontos próximos. Incluir EC-04 e EC-10 a EC-13 (FR-055, FR-022)
+- [x] T029 [P] [US1] Escrever testes em `packages/geometry/src/geometry/contours.test.ts`: contornos da Fixture A com comprimentos feitos à mão, e o mesmo resultado com paredes em outra ordem e sentido, com EC-14 e EC-15 (FR-051, FR-120)
 
 ### Implementation
 
-- [ ] T030 [US1] Implementar `packages/geometry/src/geometry/junctions.ts`: agrupamento de pontos, toque no eixo, cruzamento, ordem por ângulo, cantos, degraus e limite de 1.000 junções durante a busca (FR-055, SEC-003, D-05)
-- [ ] T031 [US1] Implementar `packages/geometry/src/geometry/contours.ts`: percurso das faces das paredes, trechos, extremidades livres e detecção de contornos que se cruzam ou de faces consumidas (FR-051, FR-053, R-05)
-- [ ] T032 [US1] Implementar `packages/geometry/src/geometry/walls.ts`: validações locais, com a quantidade de paredes conferida antes das comparações entre pares, comprimentos e limites espaciais (FR-044, FR-053, FR-054, SEC-003, D-04)
-- [ ] T033 [US1] Acrescentar ao `packages/geometry/README.md` o modelo de paredes e junções (FR-160)
-- [ ] T034 [US1] Encerrar a etapa 002.2 e registrar em `specs/002-geometry-core/validation/stage-2.md` os comprimentos conferidos em cada tipo de junção (FR-171)
+- [x] T030 [US1] Implementar `packages/geometry/src/geometry/junctions.ts`: agrupamento de pontos, toque no eixo, cruzamento, ordem por ângulo, cantos, degraus e limite de 1.000 junções durante a busca (FR-055, SEC-003, D-05)
+- [x] T031 [US1] Implementar `packages/geometry/src/geometry/contours.ts`: percurso das faces das paredes, trechos, extremidades livres e detecção de contornos que se cruzam ou de faces consumidas (FR-051, FR-053, R-05)
+- [x] T032 [US1] Implementar `packages/geometry/src/geometry/walls.ts`: validações locais, com a quantidade de paredes conferida antes das comparações entre pares, comprimentos e limites espaciais (FR-044, FR-053, FR-054, SEC-003, D-04)
+- [x] T033 [US1] Acrescentar ao `packages/geometry/README.md` o modelo de paredes e junções (FR-160)
+- [x] T034 [US1] Encerrar a etapa 002.2 e registrar em `specs/002-geometry-core/validation/stage-2.md` os comprimentos conferidos em cada tipo de junção (FR-171)
 
 **Checkpoint**: paredes e junções corretas, ainda sem ambientes.
 
@@ -131,22 +131,22 @@ description: "Task list for SPEC-002 — Geometry Core"
 
 ### Modelo e dados
 
-- [ ] T035 [US3] Escrever o teste em `packages/geometry/src/project/schema.test.ts` e depois acrescentar a `packages/geometry/src/project/schema.ts` o ambiente, citando `data-model.md`: `Ambiente.id`, `Ambiente.name` e `Ambiente.walls` (FR-060, D-06)
-- [ ] T036 [US3] Acrescentar os ambientes às Fixtures A a D em `packages/geometry/src/fixtures/rooms.ts`, com as faces que limitam cada um (FR-060, FR-130)
+- [x] T035 [US3] Escrever o teste em `packages/geometry/src/project/schema.test.ts` e depois acrescentar a `packages/geometry/src/project/schema.ts` o ambiente, citando `data-model.md`: `Ambiente.id`, `Ambiente.name` e `Ambiente.walls` (FR-060, D-06)
+- [x] T036 [US3] Acrescentar os ambientes às Fixtures A a D em `packages/geometry/src/fixtures/rooms.ts`, com as faces que limitam cada um (FR-060, FR-130)
 
 ### Tests
 
-- [ ] T037 [P] [US3] Escrever testes em `packages/geometry/src/geometry/rooms.test.ts` com as Fixtures A, C e D: área, perímetro, polígono anti-horário, pontos internos, externos e no limite (FR-060 a FR-062, FR-081)
-- [ ] T038 [P] [US4] Escrever testes em `packages/geometry/src/geometry/shared-walls.test.ts` com a Fixture B: identidade única, um ambiente em cada lado, um lado com vários ambientes e inversão da parede compartilhada (FR-052, EC-14, SC-005)
-- [ ] T039 [P] [US4] Escrever testes em `packages/geometry/src/project/reverse-wall.test.ts`: troca de pontos e lados sem alterar a entrada nem as medidas (EC-14, FR-121)
-- [ ] T040 [P] [US3] Escrever testes em `packages/geometry/src/geometry/rooms-invalid.test.ts`: ambiente aberto com distância, referências que faltam ou sobram, contorno ambíguo, sobreposição, área nula, EC-13, EC-19 e EC-22, com `room.degenerate`. Nenhum pode devolver área (FR-063, FR-064, FR-069)
+- [x] T037 [P] [US3] Escrever testes em `packages/geometry/src/geometry/rooms.test.ts` com as Fixtures A, C e D: área, perímetro, polígono anti-horário, pontos internos, externos e no limite (FR-060 a FR-062, FR-081)
+- [x] T038 [P] [US4] Escrever testes em `packages/geometry/src/geometry/shared-walls.test.ts` com a Fixture B: identidade única, um ambiente em cada lado, um lado com vários ambientes e inversão da parede compartilhada (FR-052, EC-14, SC-005)
+- [x] T039 [P] [US4] Escrever testes em `packages/geometry/src/project/reverse-wall.test.ts`: troca de pontos e lados sem alterar a entrada nem as medidas (EC-14, FR-121)
+- [x] T040 [P] [US3] Escrever testes em `packages/geometry/src/geometry/rooms-invalid.test.ts`: ambiente aberto com distância, referências que faltam ou sobram, contorno ambíguo, sobreposição, área nula, EC-13, EC-19 e EC-22, com `room.degenerate`. Nenhum pode devolver área (FR-063, FR-064, FR-069)
 
 ### Implementation
 
-- [ ] T041 [US3] Implementar `packages/geometry/src/geometry/rooms.ts`: correspondência entre faces declaradas e contornos, com os erros da R-06 (FR-060 a FR-065)
-- [ ] T042 [US4] Implementar em `packages/geometry/src/geometry/walls.ts` a ligação de cada trecho de face com o ambiente ou o exterior (FR-052)
-- [ ] T043 [US4] Implementar `packages/geometry/src/project/reverse-wall.ts`: troca de pontos e lados (EC-14, FR-121)
-- [ ] T044 [US3] Criar `packages/geometry/src/measurement/analyze.ts` com a primeira versão de `analyzeProject`: paredes, ambientes e limites espaciais, em um só percurso (FR-002, FR-044, FR-064)
+- [x] T041 [US3] Implementar `packages/geometry/src/geometry/rooms.ts`: correspondência entre faces declaradas e contornos, com os erros da R-06 (FR-060 a FR-065)
+- [x] T042 [US4] Implementar em `packages/geometry/src/geometry/walls.ts` a ligação de cada trecho de face com o ambiente ou o exterior (FR-052)
+- [x] T043 [US4] Implementar `packages/geometry/src/project/reverse-wall.ts`: troca de pontos e lados (EC-14, FR-121)
+- [x] T044 [US3] Criar `packages/geometry/src/measurement/analyze.ts` com a primeira versão de `analyzeProject`: paredes, ambientes e limites espaciais, em um só percurso (FR-002, FR-044, FR-064)
 
 **Checkpoint 3a**: Fixtures A a D aprovadas. A parte 3b só começa depois disso.
 
@@ -160,21 +160,21 @@ description: "Task list for SPEC-002 — Geometry Core"
 
 ### Modelo e dados
 
-- [ ] T045 [US3] Escrever o teste em `packages/geometry/src/project/schema.test.ts` e depois acrescentar a `packages/geometry/src/project/schema.ts` o limite virtual, citando `data-model.md`: `Limite virtual.id`, `Limite virtual.start`, `Limite virtual.end` e `Limite virtual.roomIds` (FR-066)
-- [ ] T046 [US3] Criar as Fixtures H e J em `packages/geometry/src/fixtures/integrated.ts` (FR-130)
+- [x] T045 [US3] Escrever o teste em `packages/geometry/src/project/schema.test.ts` e depois acrescentar a `packages/geometry/src/project/schema.ts` o limite virtual, citando `data-model.md`: `Limite virtual.id`, `Limite virtual.start`, `Limite virtual.end` e `Limite virtual.roomIds` (FR-066)
+- [x] T046 [US3] Criar as Fixtures H e J em `packages/geometry/src/fixtures/integrated.ts` (FR-130)
 
 ### Tests
 
-- [ ] T047 [P] [US3] Escrever testes em `packages/geometry/src/geometry/virtual-boundaries.test.ts` com a Fixture H e EC-36 a EC-39 e EC-42: nenhum limite é criado sem declaração e nenhum gera superfície (FR-066 a FR-069, SC-017)
-- [ ] T048 [P] [US3] Escrever testes em `packages/geometry/src/geometry/partitions.test.ts` com a Fixture J e EC-21, EC-49 a EC-52, com os valores feitos à mão da R-06 e da tabela do protótipo em `research.md` (FR-056, FR-057)
-- [ ] T049 [P] [US3] Escrever testes em `packages/geometry/src/geometry/unsupported.test.ts`: parede, grupo e pilar isolados e ambiente dentro de outro, com parede e ambiente identificados (EC-20, FR-058, SC-020)
+- [x] T047 [P] [US3] Escrever testes em `packages/geometry/src/geometry/virtual-boundaries.test.ts` com a Fixture H e EC-36 a EC-39 e EC-42: nenhum limite é criado sem declaração e nenhum gera superfície (FR-066 a FR-069, SC-017)
+- [x] T048 [P] [US3] Escrever testes em `packages/geometry/src/geometry/partitions.test.ts` com a Fixture J e EC-21, EC-49 a EC-52, com os valores feitos à mão da R-06 e da tabela do protótipo em `research.md` (FR-056, FR-057)
+- [x] T049 [P] [US3] Escrever testes em `packages/geometry/src/geometry/unsupported.test.ts`: parede, grupo e pilar isolados e ambiente dentro de outro, com parede e ambiente identificados (EC-20, FR-058, SC-020)
 
 ### Implementation
 
-- [ ] T050 [US3] Estender `packages/geometry/src/geometry/contours.ts` para cortar o contorno das paredes onde o limite virtual sai dele, inclusive em pontas livres e limites encadeados (FR-067, D-06)
-- [ ] T051 [US3] Implementar `packages/geometry/src/geometry/virtual-boundaries.ts`: validações de limite nulo, duplicado, solto, sobreposto, com cruzamento e sem correspondência com os dois ambientes (FR-066 a FR-068)
-- [ ] T052 [US3] Estender `packages/geometry/src/geometry/rooms.ts` com vazios internos não suportados e limites virtuais no conjunto do ambiente (FR-056, FR-058, FR-062)
-- [ ] T053 [US3] Documentar ambientes, limites virtuais e divisórias em `packages/geometry/README.md` e registrar a etapa 002.3 em `specs/002-geometry-core/validation/stage-3.md`. Reavaliar com o responsável se o PR 2 ainda é revisável (FR-160, FR-171)
+- [x] T050 [US3] Estender `packages/geometry/src/geometry/contours.ts` para cortar o contorno das paredes onde o limite virtual sai dele, inclusive em pontas livres e limites encadeados (FR-067, D-06)
+- [x] T051 [US3] Implementar `packages/geometry/src/geometry/virtual-boundaries.ts`: validações de limite nulo, duplicado, solto, sobreposto, com cruzamento e sem correspondência com os dois ambientes (FR-066 a FR-068)
+- [x] T052 [US3] Estender `packages/geometry/src/geometry/rooms.ts` com vazios internos não suportados e limites virtuais no conjunto do ambiente (FR-056, FR-058, FR-062)
+- [x] T053 [US3] Documentar ambientes, limites virtuais e divisórias em `packages/geometry/README.md` e registrar a etapa 002.3 em `specs/002-geometry-core/validation/stage-3.md`. Reavaliar com o responsável se o PR 2 ainda é revisável (FR-160, FR-171)
 
 **Checkpoint 3b**: todos os tipos de ambiente suportados têm área e perímetro corretos.
 
@@ -188,20 +188,20 @@ description: "Task list for SPEC-002 — Geometry Core"
 
 ### Modelo e dados
 
-- [ ] T054 [US5] Escrever o teste em `packages/geometry/src/project/schema.test.ts` e depois acrescentar a `packages/geometry/src/project/schema.ts` a abertura, citando `data-model.md`: `Abertura.id`, `Abertura.type`, `Abertura.wallId`, `Abertura.offset`, `Abertura.width`, `Abertura.height` e `Abertura.elevation` (FR-070, D-07)
-- [ ] T055 [US5] Criar as Fixtures E e K em `packages/geometry/src/fixtures/openings.ts` (FR-130)
+- [x] T054 [US5] Escrever o teste em `packages/geometry/src/project/schema.test.ts` e depois acrescentar a `packages/geometry/src/project/schema.ts` a abertura, citando `data-model.md`: `Abertura.id`, `Abertura.type`, `Abertura.wallId`, `Abertura.offset`, `Abertura.width`, `Abertura.height` e `Abertura.elevation` (FR-070, D-07)
+- [x] T055 [US5] Criar as Fixtures E e K em `packages/geometry/src/fixtures/openings.ts` (FR-130)
 
 ### Tests
 
-- [ ] T056 [P] [US5] Escrever testes em `packages/geometry/src/geometry/openings.test.ts`: EC-23 a EC-27, EC-53 a EC-55 e EC-62, sobreposição horizontal e vertical, parede inexistente, junção no meio da parede (FR-070 a FR-077, SC-007)
-- [ ] T057 [P] [US5] Escrever testes em `packages/geometry/src/geometry/openings-host.test.ts`: abertura de cada tipo associada a limite virtual (EC-40), e passagem que nunca vira porta (FR-071, FR-076, SC-021)
-- [ ] T058 [P] [US5] Acrescentar a `packages/geometry/src/project/reverse-wall.test.ts` a posição das aberturas depois da inversão (FR-071, EC-14)
+- [x] T056 [P] [US5] Escrever testes em `packages/geometry/src/geometry/openings.test.ts`: EC-23 a EC-27, EC-53 a EC-55 e EC-62, sobreposição horizontal e vertical, parede inexistente, junção no meio da parede (FR-070 a FR-077, SC-007)
+- [x] T057 [P] [US5] Escrever testes em `packages/geometry/src/geometry/openings-host.test.ts`: abertura de cada tipo associada a limite virtual (EC-40), e passagem que nunca vira porta (FR-071, FR-076, SC-021)
+- [x] T058 [P] [US5] Acrescentar a `packages/geometry/src/project/reverse-wall.test.ts` a posição das aberturas depois da inversão (FR-071, EC-14)
 
 ### Implementation
 
-- [ ] T059 [US5] Implementar `packages/geometry/src/geometry/openings.ts`: limites, junções, sobreposição e elevação zero de portas e passagens, com a quantidade conferida antes das comparações (FR-071 a FR-077, SEC-003)
-- [ ] T060 [US5] Estender `packages/geometry/src/project/reverse-wall.ts` para recalcular a posição das aberturas (FR-071, EC-14)
-- [ ] T061 [US5] Documentar o modelo de aberturas em `packages/geometry/README.md` e registrar a etapa 002.4 em `specs/002-geometry-core/validation/stage-4.md` (FR-160, FR-171)
+- [x] T059 [US5] Implementar `packages/geometry/src/geometry/openings.ts`: limites, junções, sobreposição e elevação zero de portas e passagens, com a quantidade conferida antes das comparações (FR-071 a FR-077, SEC-003)
+- [x] T060 [US5] Estender `packages/geometry/src/project/reverse-wall.ts` para recalcular a posição das aberturas (FR-071, EC-14)
+- [x] T061 [US5] Documentar o modelo de aberturas em `packages/geometry/README.md` e registrar a etapa 002.4 em `specs/002-geometry-core/validation/stage-4.md` (FR-160, FR-171)
 
 **Checkpoint**: aberturas válidas aceitas e inválidas rejeitadas (SC-007).
 
@@ -215,21 +215,21 @@ description: "Task list for SPEC-002 — Geometry Core"
 
 ### Tests
 
-- [ ] T062 [P] [US6] Escrever testes em `packages/geometry/src/measurement/surfaces.test.ts` com as Fixtures E, H, J e K, EC-16 e EC-41: cada trecho desconta só a própria parte, a ponta livre tem área própria, e uma face toda ocupada por abertura tem área líquida zero (FR-057, FR-072, FR-080, FR-082)
-- [ ] T063 [P] [US6] Escrever testes em `packages/geometry/src/measurement/totals.test.ts`: total completo, total parcial com os ambientes de fora, projeto vazio igual a zero e tipos de área nomeados (FR-080, FR-083, FR-084)
-- [ ] T064 [P] [US6] Escrever propriedades em `packages/geometry/src/measurement/properties.test.ts`, com plantas geradas por semente fixa: soma dos trechos igual ao perímetro, área total preservada ao dividir um ambiente por limite virtual, área líquida não negativa, invariância por translação, rotação e ordem, entrada inalterada (FR-081, FR-082, FR-120, FR-121, FR-142, SC-006)
+- [x] T062 [P] [US6] Escrever testes em `packages/geometry/src/measurement/surfaces.test.ts` com as Fixtures E, H, J e K, EC-16 e EC-41: cada trecho desconta só a própria parte, a ponta livre tem área própria, e uma face toda ocupada por abertura tem área líquida zero (FR-057, FR-072, FR-080, FR-082)
+- [x] T063 [P] [US6] Escrever testes em `packages/geometry/src/measurement/totals.test.ts`: total completo, total parcial com os ambientes de fora, projeto vazio igual a zero e tipos de área nomeados (FR-080, FR-083, FR-084)
+- [x] T064 [P] [US6] Escrever propriedades em `packages/geometry/src/measurement/properties.test.ts`, com plantas geradas por semente fixa: soma dos trechos igual ao perímetro, área total preservada ao dividir um ambiente por limite virtual, área líquida não negativa, invariância por translação, rotação e ordem, entrada inalterada (FR-081, FR-082, FR-120, FR-121, FR-142, SC-006)
 
 ### Implementation
 
-- [ ] T065 [US6] Implementar `packages/geometry/src/measurement/surfaces.ts`: áreas por trecho e extremidade livre, com a abertura limitada ao trecho (FR-057, FR-072, FR-080, FR-082)
-- [ ] T066 [US6] Estender `packages/geometry/src/measurement/analyze.ts` com superfícies, aberturas, limites virtuais e `totalUsableArea`, sem campo de área construída (FR-080 a FR-084, FR-086)
-- [ ] T067 [US6] Documentar em `packages/geometry/README.md` a semântica das áreas, inclusive a ocupada por paredes e a externa, definidas e não calculadas (FR-085, FR-160)
-- [ ] T068 [US6] Criar `packages/geometry/bench/analyze.bench.ts` com uma planta sintética de 200 paredes e uma grade próxima de 1.000 junções, e registrar a primeira medição, com máquina e método, em `specs/002-geometry-core/validation/performance.md` (NFR-003, NFR-004, SEC-008)
+- [x] T065 [US6] Implementar `packages/geometry/src/measurement/surfaces.ts`: áreas por trecho e extremidade livre, com a abertura limitada ao trecho (FR-057, FR-072, FR-080, FR-082)
+- [x] T066 [US6] Estender `packages/geometry/src/measurement/analyze.ts` com superfícies, aberturas, limites virtuais e `totalUsableArea`, sem campo de área construída (FR-080 a FR-084, FR-086)
+- [x] T067 [US6] Documentar em `packages/geometry/README.md` a semântica das áreas, inclusive a ocupada por paredes e a externa, definidas e não calculadas (FR-085, FR-160)
+- [x] T068 [US6] Criar `packages/geometry/bench/analyze.bench.ts` com uma planta sintética de 200 paredes e uma grade próxima de 1.000 junções, e registrar a primeira medição, com máquina e método, em `specs/002-geometry-core/validation/performance.md` (NFR-003, NFR-004, SEC-008)
 
 ### Encerramento do PR 2
 
-- [ ] T069 Executar V4, V8 e a primeira parte de V10 de `quickstart.md`, revisar a segurança do PR, atualizar `SECURITY.md` e registrar em `specs/002-geometry-core/validation/stage-5.md` (FR-143, FR-171, NFR-001, SC-012, SC-013)
-- [ ] T070 Com autorização do responsável, abrir o PR 2 e só propor o merge com os três jobs verdes. Registrar o link em `specs/002-geometry-core/validation/stage-5.md` (FR-170, FR-171, SC-022)
+- [x] T069 Executar V4, V8 e a primeira parte de V10 de `quickstart.md`, revisar a segurança do PR, atualizar `SECURITY.md` e registrar em `specs/002-geometry-core/validation/stage-5.md` (FR-143, FR-171, NFR-001, SC-012, SC-013)
+- [x] T070 Com autorização do responsável, abrir o PR 2 e só propor o merge com os três jobs verdes. Registrar o link em `specs/002-geometry-core/validation/stage-5.md` (FR-170, FR-171, SC-022)
 
 **Checkpoint**: PR 2 integrado. Uma residência pode ser calculada a partir de dados já tipados.
 

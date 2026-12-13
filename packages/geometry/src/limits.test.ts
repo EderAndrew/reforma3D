@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import * as limits from "./limits.ts";
 
 describe("limites e tolerâncias", () => {
-  it("coincidem com a R-03 e com data-model.md, sem nenhum a mais", () => {
+  it("coincidem com a R-03, a R-05 e com data-model.md, sem nenhum a mais", () => {
     // Valores copiados à mão dos documentos.
     expect({ ...limits }).toEqual({
       // R-03
@@ -13,6 +13,9 @@ describe("limites e tolerâncias", () => {
       MIN_ROOM_AREA_MM2: 10_000,
       AREA_EPSILON_MM2: 1,
       DIMENSION_DIVERGENCE_TOLERANCE_MM: 10,
+      // R-05
+      MIN_JUNCTION_ANGLE_RAD: 0.2617993877991494,
+      MAX_CORNER_DISTANCE_RATIO: 4,
       // data-model.md § Parede
       MIN_WALL_THICKNESS_MM: 10,
       MAX_WALL_THICKNESS_MM: 1_000,

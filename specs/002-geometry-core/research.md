@@ -140,6 +140,16 @@ polígonos.
 às primitivas gera `polygon.self_intersecting`. Se as paredes eliminam todo o espaço do ambiente, o erro é
 `room.degenerate` (EC-22).
 
+**Constantes**: `MIN_JUNCTION_ANGLE_RAD` e `MAX_CORNER_DISTANCE_RATIO`, em `limits.ts`.
+
+**Continuação quase reta**: com pontas a até 1 mm uma da outra, o encontro das retas das faces pode ficar a centenas de
+milímetros da junção, só por causa do arredondamento. Nesse caso, a passagem é tratada como um degrau de até 2 mm, e cada
+face mantém o próprio comprimento.
+
+**Um erro por par**: duas paredes têm só um erro entre si, porque os seguintes seriam consequência do primeiro. A ordem é
+`wall.duplicate` ou `wall.overlap`, `junction.misaligned`, `junction.ambiguous`, `junction.angle_unsupported` e
+`wall.body_overlap`. Todo contorno que passa por uma parede com erro deixa de ser confiável.
+
 **Por que 15°**: nesse ângulo o canto já fica a 3,83 espessuras do encontro. Abaixo disso, um erro pequeno no ângulo
 move muito o canto.
 
@@ -166,6 +176,18 @@ vetada para antecipar cálculos (FR-085).
 | Parede ou grupo isolado dentro do contorno                                 | `room.hole_unsupported`, com a parede e o ambiente                                        |
 | Todas as faces do contorno consumidas pela espessura, ou área até o mínimo | `room.degenerate`, sem repetir `wall.body_overlap` para as mesmas paredes                 |
 | Contorno que se cruza                                                      | `wall.body_overlap`, e o ambiente fica sem medida                                         |
+
+**Aberto ou com diferença**: nos dois casos falta ou sobra alguma face. É `room.boundary_mismatch` quando todas as paredes de
+um contorno foram citadas, mesmo com lados trocados, ou quando todas as faces citadas já dão para espaços fechados. Nos
+demais casos, é `room.boundary_open`. Também é aberto o ambiente em que só faltam faces que outro ambiente declara: os dois
+estão ligados, sem limite entre eles.
+
+**Erros das paredes**: um ambiente que cita uma parede com erro fica sem medida e aponta a causa, sem erro próprio. Por isso,
+a ponta que para dentro do corpo de outra parede gera só `junction.misaligned`, que já traz a distância (EC-13). Um erro de
+comprimento ou de espessura impede a planta inteira. Um erro de altura não altera áreas.
+
+**Sem espaço**: o contorno continua reconhecido pelos eixos, mesmo quando a espessura consome as faces. Ele é
+`room.degenerate` também quando só parte delas some, mas não sobra área.
 
 **Divisória**: não precisa de regra própria. O contorno passa pelas duas faces e pela ponta. O ambiente declara
 `left` e `right` da mesma parede.

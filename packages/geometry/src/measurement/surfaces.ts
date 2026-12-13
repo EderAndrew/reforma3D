@@ -1,0 +1,305 @@
+import type { Contour, WallEdge, WallGeometry } from "../geometry/contours.ts";
+import {
+  alongAxisOf,
+  horizontalOf,
+  type Interval,
+  spanAlong,
+} from "../geometry/openings.ts";
+import { issuesAbout, type RoomsGeometry } from "../geometry/rooms.ts";
+import type { Space } from "../geometry/walls.ts";
+import type { Issue } from "../issues.ts";
+import { COMPUTATION_EPSILON_MM } from "../limits.ts";
+import type { Point } from "../math/shapes.ts";
+import type { Opening, OpeningType, Wall, WallSide } from "../project/types.ts";
+
+/**
+ * Áreas verticais dos trechos de face e das extremidades livres (FR-080). Não são a área horizontal ocupada
+ * pelas paredes, que esta spec só define (FR-085).
+ */
+
+interface SurfaceMeasures {
+  readonly available: true;
+  /** Comprimento efetivo, em planta. */
+  readonly lengthMm: number;
+  /** Comprimento efetivo × altura da parede. */
+  readonly grossAreaMm2: number;
+  /** Só a parte das aberturas dentro deste trecho (FR-072). */
+  readonly openingAreaMm2: number;
+  /** Bruta menos aberturas. Nunca é negativa. */
+  readonly netAreaMm2: number;
+}
+
+interface Unavailable {
+  readonly available: false;
+  readonly causes: readonly Issue[];
+}
+
+/** Um trecho é identificado por parede, lado, espaço e posição: não há identificador gravado. */
+export type SurfaceAnalysis = {
+  readonly wallId: string;
+  readonly kind: WallEdge["kind"];
+  /** `null` em uma extremidade livre. */
+  readonly side: WallSide | null;
+  readonly space: Space;
+  readonly start: Point;
+  readonly end: Point;
+} & (SurfaceMeasures | Unavailable);
+
+/** Parte de uma abertura em um trecho. `surface` é um item de `surfaces`. */
+export interface OpeningDeduction {
+  readonly surface: SurfaceAnalysis;
+  readonly areaMm2: number;
+}
+
+export type OpeningAnalysis = {
+  readonly id: string;
+  readonly type: OpeningType;
+  readonly wallId: string;
+} & (
+  | {
+      readonly available: true;
+      /** Do início da parede à borda mais próxima, no eixo. */
+      readonly offsetMm: number;
+      readonly widthMm: number;
+      readonly heightMm: number;
+      readonly elevationMm: number;
+      /** Do vão, contada uma vez. Cada lado da parede desconta esta área. */
+      readonly areaMm2: number;
+      readonly deductions: readonly OpeningDeduction[];
+    }
+  | Unavailable
+);
+
+interface SurfacesInput {
+  readonly walls: readonly Wall[];
+  readonly openings: readonly Opening[];
+  /** Já cortada pelos limites virtuais. */
+  readonly geometry: WallGeometry;
+  readonly spaces: ReadonlyMap<Contour, Space>;
+  readonly rooms: RoomsGeometry;
+  /** Altura ou base de uma parede. */
+  readonly elevationIssues: readonly Issue[];
+  readonly openingIssues: readonly Issue[];
+}
+
+/** Trecho com o contorno de onde veio e a posição no eixo da parede. */
+interface Piece {
+  readonly edge: WallEdge;
+  readonly contour: Contour;
+  readonly span: Interval;
+}
+
+/** Custo: O(trechos × aberturas da mesma parede). */
+export function measureSurfaces({
+  walls,
+  openings,
+  geometry,
+  spaces,
+  rooms,
+  elevationIssues,
+  openingIssues,
+}: SurfacesInput): {
+  surfaces: SurfaceAnalysis[];
+  openings: OpeningAnalysis[];
+} {
+  const causesByContour = causesOfContours(geometry, spaces, rooms);
+  const piecesByWall = piecesOf(walls, geometry);
+  const openingsByWall = Map.groupBy(openings, ({ wallId }) => wallId);
+  const issuesByOpening = groupByOpening(openings, openingIssues);
+  const deductions = new Map<Opening, OpeningDeduction[]>();
+  // Nas paredes com erro, as aberturas não foram conferidas (`checkOpenings`).
+  const causesByWall = new Map(
+    walls.map(({ id }) => [
+      id,
+      [
+        ...elevationIssues.filter(({ entityId }) => entityId === id),
+        ...explainedIssues(new Set([id]), geometry, rooms),
+      ],
+    ]),
+  );
+
+  const surfaces = walls.flatMap((wall) => {
+    const onWall = openingsByWall.get(wall.id) ?? [];
+    // Não dá para saber quanto uma abertura errada descontaria, nem de qual trecho.
+    const openingCauses = onWall.flatMap(
+      (opening) => issuesByOpening.get(opening) ?? [],
+    );
+    // Aberturas demais têm todas o mesmo erro, e nenhuma chega às comparações (SEC-003).
+    const checked = onWall.filter(
+      (opening) => !issuesByOpening.get(opening)?.length,
+    );
+
+    return (piecesByWall.get(wall.id) ?? []).map(
+      ({ edge, contour, span }): SurfaceAnalysis => {
+        const { kind, wallId, side, start, end, lengthMm } = edge;
+        // Uma extremidade livre não tem extensão no eixo, e nenhuma abertura a alcança.
+        const parts = checked.flatMap((opening) => {
+          const areaMm2 = deductedArea(opening, span);
+          return areaMm2 > 0 ? [{ opening, areaMm2 }] : [];
+        });
+        const causes = new Set([
+          ...(causesByContour.get(contour) ?? []),
+          ...(causesByWall.get(wall.id) ?? []),
+          ...(kind === "face" ? openingCauses : []),
+        ]);
+        const grossAreaMm2 = lengthMm * wall.height.value;
+        // A folga aceita na altura e entre aberturas que se tocam não pode passar da bruta.
+        const openingAreaMm2 = Math.min(
+          grossAreaMm2,
+          parts.reduce((sum, { areaMm2 }) => sum + areaMm2, 0),
+        );
+        const surface: SurfaceAnalysis = {
+          wallId,
+          kind,
+          side,
+          space: spaces.get(contour) ?? { kind: "unassigned" },
+          start,
+          end,
+          ...(causes.size > 0
+            ? { available: false, causes: [...causes] }
+            : {
+                available: true,
+                lengthMm,
+                grossAreaMm2,
+                openingAreaMm2,
+                netAreaMm2: grossAreaMm2 - openingAreaMm2,
+              }),
+        };
+        for (const { opening, areaMm2 } of parts) {
+          const items = deductions.get(opening) ?? [];
+          deductions.set(opening, items);
+          items.push({ surface, areaMm2 });
+        }
+        return surface;
+      },
+    );
+  });
+
+  return {
+    surfaces,
+    openings: openings.map((opening): OpeningAnalysis => {
+      const { id, type, wallId, offset, width, height, elevation } = opening;
+      const own = issuesByOpening.get(opening) ?? [];
+      const items = deductions.get(opening) ?? [];
+      const causes = new Set(
+        own.length > 0
+          ? own
+          : geometry.isComplete
+            ? [
+                ...(causesByWall.get(wallId) ?? []),
+                ...items.flatMap(({ surface }) =>
+                  surface.available ? [] : surface.causes,
+                ),
+              ]
+            : geometry.issues,
+      );
+      const summary = { id, type, wallId };
+      if (causes.size > 0)
+        return { ...summary, available: false, causes: [...causes] };
+      return {
+        ...summary,
+        available: true,
+        offsetMm: offset.value,
+        widthMm: width.value,
+        heightMm: height.value,
+        elevationMm: elevation.value,
+        areaMm2: width.value * height.value,
+        deductions: items,
+      };
+    }),
+  };
+}
+
+/** Motivos para as medidas de um contorno não valerem. Sem motivo, a lista é vazia. */
+function causesOfContours(
+  geometry: WallGeometry,
+  spaces: ReadonlyMap<Contour, Space>,
+  rooms: RoomsGeometry,
+): ReadonlyMap<Contour, readonly Issue[]> {
+  const measuresById = new Map(
+    rooms.rooms.map(({ roomId, measures }) => [roomId, measures]),
+  );
+  return new Map(
+    [...spaces].map(([contour, space]) => {
+      if (space.kind === "room") {
+        const measures = measuresById.get(space.roomId);
+        return [contour, measures?.available === false ? measures.causes : []];
+      }
+      return [
+        contour,
+        contour.isReliable
+          ? []
+          : explainedIssues(contour.wallIds, geometry, rooms),
+      ];
+    }),
+  );
+}
+
+/** Erros das paredes, como aparecem na lista final: o do ambiente sem espaço substitui os delas. */
+const explainedIssues = (
+  wallIds: ReadonlySet<string>,
+  { issues }: WallGeometry,
+  { replacements }: RoomsGeometry,
+): Issue[] =>
+  issuesAbout(wallIds, issues).map((issue) => replacements.get(issue) ?? issue);
+
+/**
+ * Trechos de cada parede em ordem fixa: face esquerda, direita e extremidades livres, e em cada grupo pela
+ * posição no eixo. Assim, a ordem não depende da ordem dos limites virtuais (FR-120).
+ */
+function piecesOf(
+  walls: readonly Wall[],
+  { contours }: WallGeometry,
+): ReadonlyMap<string, readonly Piece[]> {
+  const axes = new Map(walls.map((wall) => [wall.id, alongAxisOf(wall)]));
+  const pieces = new Map<string, Piece[]>(walls.map(({ id }) => [id, []]));
+  for (const contour of contours)
+    for (const edge of contour.edges) {
+      if (edge.kind === "virtual") continue;
+      const along = axes.get(edge.wallId);
+      if (along)
+        pieces
+          .get(edge.wallId)
+          ?.push({ edge, contour, span: spanAlong(edge, along) });
+    }
+  for (const items of pieces.values())
+    items.sort(
+      (a, b) =>
+        rankOf(a.edge) - rankOf(b.edge) ||
+        a.span.from - b.span.from ||
+        a.edge.start.x - b.edge.start.x ||
+        a.edge.start.y - b.edge.start.y,
+    );
+  return pieces;
+}
+
+const rankOf = ({ side }: WallEdge): number =>
+  side === "left" ? 0 : side === "right" ? 1 : 2;
+
+/**
+ * Erros de cada abertura. Um erro sem abertura própria, como o de quantidade, vale para todas. O de
+ * sobreposição fica só na primeira: a outra herda a causa das faces que as duas dividem.
+ */
+function groupByOpening(
+  openings: readonly Opening[],
+  issues: readonly Issue[],
+): ReadonlyMap<Opening, readonly Issue[]> {
+  const general = issues.filter(({ entity }) => entity !== "opening");
+  const byId = Map.groupBy(issues, ({ entityId }) => entityId);
+  return new Map(
+    openings.map((opening) => [
+      opening,
+      [...general, ...(byId.get(opening.id) ?? [])],
+    ]),
+  );
+}
+
+/** Área de uma abertura dentro de um trecho (EC-41). Zero quando ela não o alcança. */
+const deductedArea = (opening: Opening, face: Interval): number =>
+  overlapOf(horizontalOf(opening), face) * opening.height.value;
+
+/** Uma sobra do erro binário é só toque, e não parte do trecho. */
+function overlapOf(a: Interval, b: Interval): number {
+  const lengthMm = Math.min(a.to, b.to) - Math.max(a.from, b.from);
+  return lengthMm > COMPUTATION_EPSILON_MM ? lengthMm : 0;
+}

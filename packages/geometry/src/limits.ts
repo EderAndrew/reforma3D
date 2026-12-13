@@ -23,6 +23,12 @@ export const PARALLEL_TOLERANCE_RAD = 0.001;
  */
 export const MIN_SHARED_STRETCH_MM = 10;
 
+/** Menor ângulo entre paredes vizinhas em uma junção: 15° (R-05). */
+export const MIN_JUNCTION_ANGLE_RAD = Math.PI / 12;
+
+/** Distância máxima entre o canto e o encontro dos eixos, em espessuras da parede mais grossa (R-05). */
+export const MAX_CORNER_DISTANCE_RATIO = 4;
+
 /** Até esta área, um ambiente é nulo. É um quadrado de 10 cm. */
 export const MIN_ROOM_AREA_MM2 = 10_000;
 

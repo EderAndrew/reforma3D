@@ -24,6 +24,15 @@ Cada subcaminho aponta para **um só arquivo**, que define todos os seus símbol
 `/issues` também traz `IssueCategory`, `IssueEntity`, `IssueList` e `ISSUE_CODES`, úteis para traduzir mensagens.
 `createIssue`, `collectIssues` e `failure` ficam no mesmo arquivo, mas são de uso interno do pacote.
 
+`/project` começa na 002.2 com `Project`, `Draft`, `Wall`, `WallSide` e `Measurement`. Os demais tipos entram com as suas
+etapas. `Room`, `WallFace` e `VirtualBoundary` entraram na 002.3. `/fixtures/integrated` traz `integratedRooms` (H) e
+`partitionedRoom` (J), com `project` e `expected`, que separa a parcela virtual do perímetro. `/fixtures/rooms` traz `rectangularRoom`, `adjacentRooms`, `lShapedRoom` e `diagonalRoom`, cada uma com `project` e
+`expected`.
+
+`/analysis` entrou em `exports` no fim da 002.3 (parte 3b), quando o vazio interno passou a ser recusado. A 002.5 acrescentou
+`surfaces`, `openings` e `totalUsableArea`. `dimensions`, `dimensionallyConfirmed` e a confirmação entram na 002.6.
+`reverseWall(project, wallId)` devolve `Result<Project>`.
+
 As funções de `/units`, `/primitives` e `/relations` conferem a entrada e devolvem `Result`. `distance` é também o
 comprimento de um segmento. `boundsOf` devolve `null` sem pontos.
 
@@ -48,15 +57,24 @@ Faz o percurso uma só vez e devolve tudo o que é derivado:
 | Campo                    | Conteúdo                                                                                                            |
 | ------------------------ | ------------------------------------------------------------------------------------------------------------------- |
 | `issues`, `truncated`    | Inconsistências semânticas, referenciais, geométricas e dimensionais                                                |
-| `bounds`                 | Retângulo envolvente, alturas mínima e máxima. `null` sem paredes                                                   |
+| `bounds`                 | Retângulo envolvente, alturas mínima e máxima. `null` sem paredes ou com erro que impeça o cálculo                  |
 | `walls[]`                | `referenceLengthMm`, trechos de face, extremidades livres e junções                                                 |
 | `surfaces[]`             | Trecho ou extremidade: parede, lado, ambiente ou exterior, comprimento efetivo, áreas bruta, de aberturas e líquida |
-| `rooms[]`                | Polígono, `usableAreaMm2`, perímetro total, com parede e virtual, e confirmação                                     |
-| `virtualBoundaries[]`    | Comprimento entre as faces                                                                                          |
+| `rooms[]`                | Polígono, `usableAreaMm2`, `perimeterMm`, `wallPerimeterMm`, `virtualPerimeterMm` e confirmação                     |
+| `virtualBoundaries[]`    | `lengthMm`, só entre as faces das paredes. Nunca gera superfície                                                    |
 | `openings[]`             | Tipo, parede, posição e as superfícies que desconta                                                                 |
-| `totalUsableArea`        | Valor, `complete` e ambientes que ficaram de fora                                                                   |
+| `totalUsableArea`        | `usableAreaMm2` se `complete`. Senão, `partialUsableAreaMm2` e `excludedRoomIds`                                    |
 | `dimensions[]`           | Declarada, calculada, divergência com sinal e absoluta, classificação, confirmação e conflito                       |
 | `dimensionallyConfirmed` | `true` só com todas as entradas e cotas confirmadas, sem divergência nem conflito                                   |
+
+Cada item de `walls` e `rooms` tem `id` e `available`. Com `available: false`, há `causes` no lugar das medidas. Cada trecho de
+face traz `space`, com `kind` igual a `room` (e `roomId`), `exterior` ou `unassigned`, que é um espaço fechado sem ambiente
+declarado. Traz também `isReliable`, falso quando o contorno passa por uma parede com erro.
+
+Cada item de `surfaces` tem `wallId`, `kind` (`face` ou `free-end`), `side`, `space`, `start` e `end`. Com `available: true`, tem
+`lengthMm`, `grossAreaMm2`, `openingAreaMm2` e `netAreaMm2`. Cada item de `openings` tem `id`, `type` e `wallId` e, com
+`available: true`, as medidas, `areaMm2` e `deductions`, com a superfície e a área descontada dela. Uma abertura com erro deixa sem
+medida as faces da parede dela. `partialUsableAreaMm2` é `null` quando nenhum ambiente tem medida.
 
 Em um rascunho, só os ambientes sem inconsistência têm medidas. Nenhum campo se chama "área construída".
 

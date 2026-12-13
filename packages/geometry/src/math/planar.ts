@@ -76,6 +76,15 @@ export function isPointOnSegment(point: Point, segment: Segment): boolean {
   );
 }
 
+/** Até o ponto mais próximo do segmento. */
+export function distanceToSegment(point: Point, segment: Segment): number {
+  const { offsetMm, distanceMm } = projectOnLine(point, segment);
+  if (offsetMm <= 0) return distanceBetween(point, segment.start);
+  return offsetMm >= distanceBetween(segment.start, segment.end)
+    ? distanceBetween(point, segment.end)
+    : distanceMm;
+}
+
 function areParallel(a: Segment, b: Segment): boolean {
   const u = subtract(a.end, a.start);
   const v = subtract(b.end, b.start);
