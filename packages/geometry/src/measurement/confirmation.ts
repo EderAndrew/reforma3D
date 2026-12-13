@@ -1,9 +1,9 @@
 import type { Contour, WallEdge } from "../geometry/contours.ts";
 import type {
-  Opening,
-  Project,
-  VirtualBoundary,
-  Wall,
+  Draft,
+  DraftOpening,
+  DraftVirtualBoundary,
+  DraftWall,
 } from "../project/types.ts";
 
 /**
@@ -26,14 +26,16 @@ interface Stateful {
 const areConfirmed = (...items: readonly Stateful[]): boolean =>
   items.every(({ status }) => status === "confirmed");
 
-export const isReferenceLengthConfirmed = ({ start, end }: Wall): boolean =>
-  areConfirmed(start, end);
+export const isReferenceLengthConfirmed = ({
+  start,
+  end,
+}: DraftWall): boolean => areConfirmed(start, end);
 
 /** Posição das faces em planta. Altura e base não a mudam. */
-const isPlanConfirmed = ({ start, end, thickness }: Wall): boolean =>
+const isPlanConfirmed = ({ start, end, thickness }: DraftWall): boolean =>
   areConfirmed(start, end, thickness);
 
-const isBoundaryConfirmed = ({ start, end }: VirtualBoundary): boolean =>
+const isBoundaryConfirmed = ({ start, end }: DraftVirtualBoundary): boolean =>
   areConfirmed(start, end);
 
 const isOpeningConfirmed = ({
@@ -41,7 +43,7 @@ const isOpeningConfirmed = ({
   width,
   height,
   elevation,
-}: Opening): boolean => areConfirmed(offset, width, height, elevation);
+}: DraftOpening): boolean => areConfirmed(offset, width, height, elevation);
 
 export class Confirmation {
   /** Paredes com pontos e espessura confirmados. */
@@ -55,7 +57,7 @@ export class Confirmation {
     walls,
     openings,
     virtualBoundaries,
-  }: Pick<Project, "walls" | "openings" | "virtualBoundaries">) {
+  }: Pick<Draft, "walls" | "openings" | "virtualBoundaries">) {
     this.#plans = idsOf(walls.filter(isPlanConfirmed));
     this.#heights = idsOf(walls.filter(({ height }) => areConfirmed(height)));
     this.#boundaries = idsOf(virtualBoundaries.filter(isBoundaryConfirmed));
@@ -101,7 +103,7 @@ export const areInputsConfirmed = ({
   openings,
   virtualBoundaries,
   dimensions,
-}: Project): boolean =>
+}: Omit<Draft, "kind">): boolean =>
   walls.every(
     (wall) =>
       isPlanConfirmed(wall) && areConfirmed(wall.height, wall.baseElevation),

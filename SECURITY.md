@@ -59,8 +59,8 @@ aplicação não coleta dados pessoais, não usa cookies nem analytics e não fa
 ## Geometry Core
 
 Plantas são informação privada, e dados malformados podem travar a página ou gerar medidas erradas. A análise de ameaças
-completa está na [R-14](specs/002-geometry-core/research.md#r-14--análise-de-ameaças-sec-009). O schema do projeto existe, mas ainda é
-interno: nenhuma função pública **lê projetos ou JSON**, e nenhuma parte do produto o usa.
+completa está na [R-14](specs/002-geometry-core/research.md#r-14--análise-de-ameaças-sec-009). O pacote já valida,
+grava e lê projetos em JSON, mas nenhuma parte do produto o usa.
 
 **Já existem** (códigos da SPEC-002):
 
@@ -76,14 +76,14 @@ interno: nenhuma função pública **lê projetos ou JSON**, e nenhuma parte do 
 | Até 200 aberturas, conferidas antes das comparações entre pares, e vãos de até 20.000 mm               | SEC-002, SEC-003 | `src/project/schema.ts`, `src/geometry/openings.ts`           |
 | Até 300 cotas, conferidas antes das comparações entre elas, e nenhuma correção automática da geometria | SEC-002, SEC-003 | `src/project/schema.ts`, `src/measurement/dimensions.ts`      |
 | Medida que depende de dado com erro vem sem número e com a causa, e um total parcial tem outro nome    | SEC-001          | `src/measurement/`                                            |
+| Texto de até 1.048.576 caracteres, conferido antes de `JSON.parse`                                     | SEC-002, SEC-003 | `src/serialization/input-guard.ts`                            |
+| Até 10 níveis e 50.000 valores, em varredura sem recursão, antes do schema                             | SEC-002, SEC-003 | `src/serialization/input-guard.ts`                            |
+| Referência circular, _getter_, classe própria e lista com buracos são recusados, sem executar código   | SEC-001, SEC-004 | `src/serialization/input-guard.ts`                            |
+| Gravar e ler sempre validam tudo de novo: o tipo e a marca de projeto não são prova                    | SEC-001          | `src/serialization/`                                          |
 | Erros sem stack, com textos de até 64 caracteres e no máximo 100 itens                                 | SEC-006          | `src/issues.ts`                                               |
 | Sem rede, log, relógio, aleatoriedade ou APIs do navegador e do Node, por lint e tipos                 | SEC-005, SEC-007 | `packages/config/eslint/geometry.js`                          |
 
-**Ainda faltam**, previstos para as próximas etapas:
-
-| Controle                                                          | Requisito         | Etapa |
-| ----------------------------------------------------------------- | ----------------- | ----- |
-| Tamanho do texto, profundidade e total de valores antes do schema | SEC-001 a SEC-003 | 002.7 |
+**Ainda falta**: validar, gravar e ler rascunhos, na parte 7b da etapa 002.7.
 
 Os limites são de segurança e **não** representam capacidade comprovada (SEC-008). A chamada é síncrona: quem a usar no navegador
 com projetos no limite deve medir antes ([primeira medição](specs/002-geometry-core/validation/performance.md)). O principal risco residual é o uso de

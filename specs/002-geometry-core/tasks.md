@@ -273,17 +273,17 @@ description: "Task list for SPEC-002 — Geometry Core"
 
 ### Tests
 
-- [ ] T080 [P] [US7] Escrever testes em `packages/geometry/src/serialization/input-guard.test.ts`: tamanho, profundidade, total de valores, coleções, referência circular, _getter_, classe própria, `__proto__`, `constructor` e JSON malformado, sempre antes do schema (EC-32 a EC-34, SEC-001 a SEC-004)
-- [ ] T081 [P] [US7] Escrever testes em `packages/geometry/src/serialization/validate.test.ts`: ordem dos níveis, vários erros independentes em uma execução, sem cascata, lista truncada, EC-28, `outcome` "incomplete" só quando faltam apenas medidas e "invalid" nos demais casos (US-009), EC-30, EC-31 e projeto com cota divergente aceito (FR-101, FR-102, FR-111, FR-112)
-- [ ] T082 [P] [US8] Escrever testes em `packages/geometry/src/serialization/serialize.test.ts`: ida e volta com medidas iguais, EC-01 e EC-09, nenhum dado derivado no JSON, projeto inválido não gravado e marca falsa de projeto rejeitada (FR-003, FR-103, FR-104, SC-008)
-- [ ] T083 [P] [US8] Escrever testes em `packages/geometry/src/serialization/equivalence.test.ts`: ordem de campos e coleções, e diferença real detectada (FR-105)
+- [x] T080 [P] [US7] Escrever testes em `packages/geometry/src/serialization/input-guard.test.ts`: tamanho, profundidade, total de valores, coleções, referência circular, _getter_, classe própria, `__proto__`, `constructor` e JSON malformado, sempre antes do schema (EC-32 a EC-34, SEC-001 a SEC-004)
+- [x] T081 [P] [US7] Escrever testes em `packages/geometry/src/serialization/validate.test.ts`: ordem dos níveis, vários erros independentes em uma execução, sem cascata, lista truncada, EC-28, `outcome` "incomplete" só quando faltam apenas medidas e "invalid" nos demais casos (US-009), EC-30, EC-31 e projeto com cota divergente aceito (FR-101, FR-102, FR-111, FR-112)
+- [x] T082 [P] [US8] Escrever testes em `packages/geometry/src/serialization/serialize.test.ts`: ida e volta com medidas iguais, EC-01 e EC-09, nenhum dado derivado no JSON, projeto inválido não gravado e marca falsa de projeto rejeitada (FR-003, FR-103, FR-104, SC-008)
+- [x] T083 [P] [US8] Escrever testes em `packages/geometry/src/serialization/equivalence.test.ts`: ordem de campos e coleções, e diferença real detectada (FR-105)
 
 ### Implementation
 
-- [ ] T084 [US7] Implementar `packages/geometry/src/serialization/input-guard.ts`: varredura iterativa com os limites de `data-model.md § Limites` (SEC-001 a SEC-004)
-- [ ] T085 [US7] Implementar `validateProject` em `packages/geometry/src/serialization/validate.ts`: versão primeiro, cinco níveis na ordem da FR-101, com `outcome` conforme `data-model.md § Incompleto ou inválido`, reutilizando as regras do PR 2 sem reescrevê-las (FR-022, FR-101, FR-102, FR-111, FR-112)
-- [ ] T086 [US8] Implementar `serializeProject` e `deserializeProject` em `packages/geometry/src/serialization/serialize.ts`, sempre validando de novo (FR-103, FR-104)
-- [ ] T087 [US8] Implementar `areEquivalent` em `packages/geometry/src/serialization/equivalence.ts`, conforme `contracts/public-api.md` (FR-105)
+- [x] T084 [US7] Implementar `packages/geometry/src/serialization/input-guard.ts`: varredura iterativa com os limites de `data-model.md § Limites` (SEC-001 a SEC-004)
+- [x] T085 [US7] Implementar `validateProject` em `packages/geometry/src/serialization/validate.ts`: versão primeiro, cinco níveis na ordem da FR-101, com `outcome` conforme `data-model.md § Incompleto ou inválido`, reutilizando as regras do PR 2 sem reescrevê-las (FR-022, FR-101, FR-102, FR-111, FR-112)
+- [x] T086 [US8] Implementar `serializeProject` e `deserializeProject` em `packages/geometry/src/serialization/serialize.ts`, sempre validando de novo (FR-103, FR-104)
+- [x] T087 [US8] Implementar `areEquivalent` em `packages/geometry/src/serialization/equivalence.ts`, conforme `contracts/public-api.md` (FR-105)
 
 **Checkpoint 7a**: projeto validado, gravado e lido. A parte 7b só começa depois disso.
 

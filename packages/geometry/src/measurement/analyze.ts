@@ -1,20 +1,7 @@
-import { cutContours } from "../geometry/cuts.ts";
-import { wallsIn } from "../geometry/conflicts.ts";
-import {
-  deriveWallGeometry,
-  incompleteGeometry,
-  type Junction,
-} from "../geometry/contours.ts";
-import { checkOpenings } from "../geometry/openings.ts";
-import {
-  type BoundaryMeasures,
-  measureRooms,
-  type RoomMeasures,
-} from "../geometry/rooms.ts";
-import { checkVirtualBoundaries } from "../geometry/virtual-boundaries.ts";
+import type { Junction } from "../geometry/contours.ts";
+import type { BoundaryMeasures, RoomMeasures } from "../geometry/rooms.ts";
 import {
   boundsOfWalls,
-  checkWalls,
   linkFaces,
   referenceLengthMm,
   spacesOf,
@@ -23,12 +10,12 @@ import {
 } from "../geometry/walls.ts";
 import { collectIssues, type Issue, type IssueList } from "../issues.ts";
 import type { Project } from "../project/types.ts";
+import { checkDocument } from "./check.ts";
 import {
   areInputsConfirmed,
-  Confirmation,
   isReferenceLengthConfirmed,
 } from "./confirmation.ts";
-import { type DimensionAnalysis, measureDimensions } from "./dimensions.ts";
+import type { DimensionAnalysis } from "./dimensions.ts";
 import {
   measureSurfaces,
   type OpeningAnalysis,
@@ -93,57 +80,29 @@ export interface Analysis extends IssueList {
   readonly dimensionallyConfirmed: boolean;
 }
 
-/** Não mudam a planta: só as alturas deixam de valer. */
-const isAboutElevation = ({ code }: Issue): boolean =>
-  code === "wall.invalid_height" || code === "wall.invalid_base_elevation";
-
 /**
  * Percorre as paredes uma só vez, corta os contornos pelos limites virtuais e devolve tudo o que é
  * derivado. Não grava nada no projeto (FR-002). Custo: O(n²) no número de paredes, dentro dos limites
  * de `limits.ts`.
  */
 export function analyzeProject(project: Project): Analysis {
-  const { walls, rooms, openings, virtualBoundaries } = project;
-  const wallIssues = checkWalls(walls);
-  const elevationIssues = wallIssues.filter(isAboutElevation);
-  const planIssues = wallIssues.filter((issue) => !isAboutElevation(issue));
-
-  const walled =
-    planIssues.length > 0
-      ? incompleteGeometry(planIssues)
-      : deriveWallGeometry(walls);
-  const boundaries = checkVirtualBoundaries(
-    virtualBoundaries,
-    new Set(rooms.map(({ id }) => id)),
-    walls,
-    walled,
-  );
-  const geometry =
-    boundaries.cuts.length > 0
-      ? {
-          ...walled,
-          contours: cutContours(
-            walled.contours,
-            boundaries.cuts,
-            new Set(walled.issues.flatMap(wallsIn)),
-          ),
-        }
-      : walled;
-  const openingIssues = checkOpenings(
-    openings,
-    walls,
-    new Set(virtualBoundaries.map(({ id }) => id)),
+  const { walls, openings } = project;
+  const {
+    issues,
     wallIssues,
-    walled,
-  );
-  const measured = measureRooms(rooms, walls, geometry, boundaries.boundaries);
+    elevationIssues,
+    openingIssues,
+    geometry,
+    measured,
+    confirmation,
+    dimensions,
+  } = checkDocument(project);
   const facesByWall = linkFaces(
     geometry.contours,
     measured.rooms,
     measured.containers,
   );
 
-  const confirmation = new Confirmation(project);
   const roomAnalyses = measured.rooms.map(
     ({ roomId, contour, measures }): RoomAnalysis =>
       measures.available
@@ -164,21 +123,7 @@ export function analyzeProject(project: Project): Analysis {
     openingIssues,
     confirmation,
   });
-  const dimensions = measureDimensions({
-    dimensions: project.dimensions,
-    walls,
-    declaredRooms: rooms,
-    geometry,
-    rooms: measured,
-    confirmation,
-  });
-  const list = collectIssues([
-    ...elevationIssues,
-    ...boundaries.issues,
-    ...openingIssues,
-    ...measured.issues,
-    ...dimensions.issues,
-  ]);
+  const list = collectIssues(issues);
 
   return {
     ...list,
@@ -218,7 +163,7 @@ export function analyzeProject(project: Project): Analysis {
     surfaces,
     openings: openingAnalyses,
     totalUsableArea: sumUsableAreas(roomAnalyses),
-    dimensions: dimensions.dimensions,
+    dimensions,
     dimensionallyConfirmed:
       list.issues.length === 0 && areInputsConfirmed(project),
   };

@@ -218,7 +218,9 @@ function toIssues(issue: z.core.$ZodIssue, input: unknown): Issue[] {
 
 function codeOf(issue: z.core.$ZodIssue, received: unknown): IssueCode {
   if (issue.code === "unrecognized_keys") return "schema.unexpected_field";
-  if (received === undefined) return "schema.missing_field";
+  // Sem caminho, é a própria entrada, e não um campo dela.
+  if (received === undefined && issue.path.length > 0)
+    return "schema.missing_field";
   if (typeof received === "number" && !Number.isFinite(received))
     return "number.not_finite";
   if (issue.code === "invalid_type") return "schema.invalid_type";
@@ -264,7 +266,7 @@ const isCollection = (key: PropertyKey): key is Collection =>
   Object.hasOwn(COLLECTIONS, key);
 
 /** `["walls", 3, "thickness"]` → `walls[3].thickness`. */
-const formatPath = (path: Path): string =>
+export const formatPath = (path: Path): string =>
   path
     .map((key) =>
       typeof key === "number" ? `[${String(key)}]` : `.${String(key)}`,

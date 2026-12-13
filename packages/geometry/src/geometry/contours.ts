@@ -13,7 +13,7 @@ import {
   subtract,
 } from "../math/planar.ts";
 import type { Point, Polygon, Segment } from "../math/shapes.ts";
-import type { Wall, WallFace, WallSide } from "../project/types.ts";
+import type { WallFace, WallPlan, WallSide } from "../project/types.ts";
 import { WallConflicts } from "./conflicts.ts";
 import {
   type Axis,
@@ -100,7 +100,7 @@ export const incompleteGeometry = (issues: readonly Issue[]): WallGeometry => ({
  * Espera paredes com identificadores únicos e já aprovadas por `checkWalls`. O resultado não depende da
  * ordem de `walls` (FR-120).
  */
-export function deriveWallGeometry(walls: readonly Wall[]): WallGeometry {
+export function deriveWallGeometry(walls: readonly WallPlan[]): WallGeometry {
   const axes = walls.map(axisOf).sort((a, b) => (a.wallId < b.wallId ? -1 : 1));
   const conflicts = new WallConflicts();
   const nodes = findNodes(axes, conflicts);

@@ -11,9 +11,10 @@ import {
   signedArea,
 } from "../math/planar.ts";
 import type { Polygon } from "../math/shapes.ts";
-import type { Room, Wall, WallFace } from "../project/types.ts";
+import type { DraftWall, Room, WallFace } from "../project/types.ts";
 import { wallsIn } from "./conflicts.ts";
 import { type Contour, polygonOf, type WallGeometry } from "./contours.ts";
+import { hasKnownPlan } from "./known.ts";
 import type { BoundaryStatus } from "./virtual-boundaries.ts";
 
 /**
@@ -101,7 +102,7 @@ interface Assignment {
  */
 export function measureRooms(
   rooms: readonly Room[],
-  walls: readonly Wall[],
+  walls: readonly DraftWall[],
   geometry: WallGeometry,
   boundaries: readonly BoundaryStatus[] = [],
 ): RoomsGeometry {
@@ -623,11 +624,12 @@ function explainMismatch(
 /** Aponta a ponta solta mais próxima de outra parede, quando houver. A distância é até o eixo dela. */
 function describeOpening(
   room: Room,
-  walls: readonly Wall[],
+  walls: readonly DraftWall[],
   { junctions }: WallGeometry,
 ): Issue {
   const cited = new Set(room.walls.map(({ wallId }) => wallId));
-  const [nearest] = walls
+  const placed = walls.filter(hasKnownPlan);
+  const [nearest] = placed
     .filter(({ id }) => cited.has(id))
     .flatMap(({ id, start, end }) =>
       [start.value, end.value]
@@ -636,7 +638,7 @@ function describeOpening(
             !junctions.some((junction) => areCoincident(junction.point, point)),
         )
         .flatMap((point) =>
-          walls
+          placed
             .filter((other) => other.id !== id)
             .map((other) => ({
               wallId: id,

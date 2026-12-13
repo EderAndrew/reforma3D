@@ -1,6 +1,6 @@
 # Evidência: etapa 002.6
 
-**Status**: T071 a T079 concluídas, ainda sem commit. Primeira etapa do PR 3, que só é aberto no fim da 002.9. Executado em 2026-12-12,
+**Status**: T071 a T079 concluídas, no commit `6fde408`. Primeira etapa do PR 3, que só é aberto no fim da 002.9. Executado em 2026-12-12,
 com Node.js 26.15.0 e pnpm 11.29.1, em macOS.
 
 Os testes foram escritos antes e falharam por falta das cotas: 105 falhas nos do schema e 71 nos demais. Ao final, o pacote tem

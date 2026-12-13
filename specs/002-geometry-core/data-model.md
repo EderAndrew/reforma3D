@@ -134,14 +134,14 @@ demais dimensões são regras semânticas: no rascunho, o valor é preservado e 
 
 ## Ordem da validação
 
-| Nível          | Verifica                                                                                  | Rascunho      |
-| -------------- | ----------------------------------------------------------------------------------------- | ------------- |
-| 1. Sintático   | Tamanho do texto e JSON bem formado                                                       | Sim           |
-| 2. Estrutural  | Profundidade, quantidades, versão, campos, tipos, valores finitos, identificadores únicos | Sim           |
-| 3. Semântico   | Faixas, medidas desconhecidas, elevação de portas                                         | Só na análise |
-| 4. Referencial | Paredes e ambientes citados existem                                                       | Só na análise |
-| 5. Geométrico  | Junções, contornos, ambientes, aberturas e referências das cotas                          | Só na análise |
-| — Dimensional  | Cotas × geometria. Não é nível de validade                                                | Só na análise |
+| Nível          | Verifica                                                                                                    | Rascunho      |
+| -------------- | ----------------------------------------------------------------------------------------------------------- | ------------- |
+| 1. Sintático   | Tamanho do texto e JSON bem formado                                                                         | Sim           |
+| 2. Estrutural  | Profundidade, total de valores, versão, quantidades, campos, tipos, valores finitos, identificadores únicos | Sim           |
+| 3. Semântico   | Faixas, medidas desconhecidas, elevação de portas                                                           | Só na análise |
+| 4. Referencial | Paredes e ambientes citados existem                                                                         | Só na análise |
+| 5. Geométrico  | Junções, contornos, ambientes, aberturas e referências das cotas                                            | Só na análise |
+| — Dimensional  | Cotas × geometria. Não é nível de validade                                                                  | Só na análise |
 
 O limite de **junções** é o único verificado dentro do nível 5, durante a busca. Ao ser ultrapassado, o cálculo para com
 `limit.exceeded`. Um projeto é rejeitado. Um rascunho ainda pode ser gravado e lido, mas a análise traz esse erro e todas

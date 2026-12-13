@@ -32,6 +32,10 @@ etapas. `Room`, `WallFace` e `VirtualBoundary` entraram na 002.3. `/fixtures/int
 `/analysis` entrou em `exports` no fim da 002.3 (parte 3b), quando o vazio interno passou a ser recusado. A 002.5 acrescentou
 `surfaces`, `openings` e `totalUsableArea`. A 002.6 acrescentou `dimensions`, `dimensionallyConfirmed` e a confirmação das medidas, além de
 `/fixtures/dimensions`, com `dimensionedRoom` (I).
+
+A parte 7a da 002.7 abriu `/validation` (`validateProject`), `/serialization` (`serializeProject` e `deserializeProject`) e
+`/equivalence`. As funções de rascunho entram na parte 7b.
+
 `reverseWall(project, wallId)` devolve `Result<Project>`.
 
 As funções de `/units`, `/primitives` e `/relations` conferem a entrada e devolvem `Result`. `distance` é também o
@@ -92,7 +96,10 @@ Em um rascunho, só os ambientes sem inconsistência têm medidas. Nenhum campo 
 
 - Único caminho de dados desconhecidos, ou de um rascunho, para `Project`. Roda os cinco níveis.
 - Um rascunho só vira projeto quando o consumidor troca `kind` e chama esta função. Não há promoção automática.
-- Quando só faltam medidas, `outcome` é `"incomplete"`. Nos demais casos, é `"invalid"`.
+- Quando só faltam medidas, `outcome` é `"incomplete"`. Nos demais casos, é `"invalid"`. Um projeto incompleto ainda pode ter erros que
+  só aparecem com as medidas: sem a espessura de uma parede, por exemplo, nenhum ambiente é conferido.
+- Devolve uma cópia. Aceita divergência e conflito entre cotas, que só aparecem na análise.
+- O tipo `ProjectResult` fica em `/validation`.
 - `validateDraft(input: unknown): Result<Draft>` confere a estrutura mínima e os limites.
 
 ## Serialização
@@ -100,8 +107,10 @@ Em um rascunho, só os ambientes sem inconsistência têm medidas. Nenhum campo 
 - `serializeProject` e `deserializeProject` **sempre validam de novo**. O tipo TypeScript não é prova de validade.
 - `serializeDraft` e `deserializeDraft` conferem só a estrutura mínima. O retorno continua sendo `Draft`.
 - `deserializeProject` rejeita `kind: "draft"`, e `deserializeDraft` rejeita `kind: "project"`.
-- Dados derivados nunca são gravados.
-- `areEquivalent` ignora a ordem dos campos, das coleções e das faces do ambiente, além da ordem de `from` e `to`.
+- Dados derivados nunca são gravados. Um campo a mais reprova a gravação, em vez de ser descartado.
+- `serializeProject` devolve `Result<string>`, sem `outcome`. Um texto acima do limite de leitura não é gravado.
+- `areEquivalent` ignora a ordem dos campos, das coleções e das faces do ambiente, além da ordem de `from` e `to` e
+  dos dois ambientes de um limite virtual. A comparação é exata, sem tolerância.
   **Não** considera iguais paredes em sentidos opostos: elas têm as mesmas medidas, mas são dados diferentes.
 
 ## Contrato para a SPEC-003

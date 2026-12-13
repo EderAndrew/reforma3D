@@ -7,10 +7,17 @@ import {
 } from "../limits.ts";
 import { dot, subtract } from "../math/planar.ts";
 import type { Point, Segment } from "../math/shapes.ts";
-import type { Opening, Wall, WallSide } from "../project/types.ts";
+import type {
+  DraftOpening,
+  DraftWall,
+  Opening,
+  WallPlan,
+  WallSide,
+} from "../project/types.ts";
 import { wallsIn } from "./conflicts.ts";
 import type { WallGeometry } from "./contours.ts";
-import { referenceLengthMm } from "./walls.ts";
+import { findUnknown, hasKnownPlan, isKnownOpening } from "./known.ts";
+import { isAboutElevation, referenceLengthMm } from "./walls.ts";
 
 /**
  * Regras das aberturas (R-07). `offset` vai do início da parede à borda mais próxima, no eixo, e a
@@ -26,12 +33,12 @@ export interface Interval {
 /**
  * Confere as aberturas. `wallIssues` são os erros de cada parede (`checkWalls`), e `geometry` é o percurso
  * das faces antes do corte pelos limites virtuais: um limite que encosta no vão não o obstrui (EC-41).
- * Um erro não gera outros em cascata: uma abertura com medida inválida, ou em parede com erro, não passa
- * pelas regras geométricas.
+ * Um erro não gera outros em cascata: uma abertura com medida inválida ou desconhecida, ou em parede com erro,
+ * não passa pelas regras geométricas. Se a altura da parede é desconhecida, só falta a regra vertical.
  */
 export function checkOpenings(
-  openings: readonly Opening[],
-  walls: readonly Wall[],
+  openings: readonly DraftOpening[],
+  walls: readonly DraftWall[],
   virtualBoundaryIds: ReadonlySet<string>,
   wallIssues: readonly Issue[],
   geometry: WallGeometry,
@@ -48,10 +55,19 @@ export function checkOpenings(
     ];
 
   const wallsById = new Map(walls.map((wall) => [wall.id, wall]));
-  const wallsWithIssues = new Set(wallIssues.flatMap(wallsIn));
+  // Sem altura ou base conhecida, o restante ainda pode ser conferido, para não dar como só incompleto um
+  // projeto com outro erro.
+  const wallsWithIssues = new Set(
+    wallIssues
+      .filter(
+        (issue) =>
+          issue.code !== "measurement.unknown" || !isAboutElevation(issue),
+      )
+      .flatMap(wallsIn),
+  );
   const conflicting = new Set(geometry.issues.flatMap(wallsIn));
   const issues: Issue[] = [];
-  const placed: { opening: Opening; wall: Wall }[] = [];
+  const placed: Opening[] = [];
 
   openings.forEach((opening, index) => {
     const wall = wallsById.get(opening.wallId);
@@ -59,10 +75,10 @@ export function checkOpenings(
       ? checkMeasures(opening, index)
       : [missingWall(opening, index, virtualBoundaryIds)];
     issues.push(...own);
-    if (!wall || own.length > 0) return;
-    placed.push({ opening, wall });
-    if (wallsWithIssues.has(wall.id)) return;
-    const outside = checkBounds(opening, wall);
+    if (!wall || own.length > 0 || !isKnownOpening(opening)) return;
+    placed.push(opening);
+    if (wallsWithIssues.has(wall.id) || !hasKnownPlan(wall)) return;
+    const outside = checkBounds(opening, wall, wall.height.value);
     issues.push(...outside);
     if (
       outside.some(({ details }) => details.direction === "horizontal") ||
@@ -73,12 +89,12 @@ export function checkOpenings(
     issues.push(...checkJunctions(opening, wall, geometry));
   });
 
-  return [...issues, ...findOverlaps(placed.map(({ opening }) => opening))];
+  return [...issues, ...findOverlaps(placed)];
 }
 
 /** Uma parede inexistente, ou um limite virtual no lugar dela (EC-40). */
 function missingWall(
-  { id, wallId }: Opening,
+  { id, wallId }: DraftOpening,
   index: number,
   virtualBoundaryIds: ReadonlySet<string>,
 ): Issue {
@@ -101,13 +117,20 @@ function missingWall(
 }
 
 /** Nível semântico: cada medida sozinha. */
-function checkMeasures(opening: Opening, index: number): Issue[] {
-  const { id, type } = opening;
-  const at = (field: string) => `openings[${String(index)}].${field}.value`;
-  const issues: Issue[] = [];
+function checkMeasures(opening: DraftOpening, index: number): Issue[] {
+  const { id, type, offset, width, height, elevation } = opening;
+  const path = `openings[${String(index)}]`;
+  const at = (field: string) => `${path}.${field}.value`;
+  const issues = findUnknown("opening", id, path, {
+    offset,
+    width,
+    height,
+    elevation,
+  });
   for (const field of ["width", "height"] as const) {
     const valueMm = opening[field].value;
-    if (valueMm > 0 && valueMm <= MAX_OPENING_SIZE_MM) continue;
+    if (valueMm === null || (valueMm > 0 && valueMm <= MAX_OPENING_SIZE_MM))
+      continue;
     issues.push(
       createIssue({
         code: "opening.invalid_size",
@@ -118,8 +141,8 @@ function checkMeasures(opening: Opening, index: number): Issue[] {
       }),
     );
   }
-  const offsetMm = opening.offset.value;
-  if (offsetMm < 0)
+  const offsetMm = offset.value;
+  if (offsetMm !== null && offsetMm < 0)
     issues.push(
       createIssue({
         code: "opening.invalid_offset",
@@ -129,7 +152,8 @@ function checkMeasures(opening: Opening, index: number): Issue[] {
         details: { valueMm: offsetMm },
       }),
     );
-  const elevationMm = opening.elevation.value;
+  const elevationMm = elevation.value;
+  if (elevationMm === null) return issues;
   // Porta e passagem ficam no piso, sem correção (FR-077). A elevação negativa delas cai aqui também.
   if (type !== "window" && Math.abs(elevationMm) > COMPUTATION_EPSILON_MM)
     issues.push(
@@ -154,8 +178,12 @@ function checkMeasures(opening: Opening, index: number): Issue[] {
   return issues;
 }
 
-/** Comprimento do eixo e altura da parede. Tocar o limite é válido (EC-23, EC-53). */
-function checkBounds(opening: Opening, wall: Wall): Issue[] {
+/** Comprimento do eixo e altura da parede, quando é conhecida. Tocar o limite é válido (EC-23, EC-53). */
+function checkBounds(
+  opening: Opening,
+  wall: WallPlan,
+  heightMm: number | null,
+): Issue[] {
   const limits = [
     {
       direction: "horizontal",
@@ -164,7 +192,7 @@ function checkBounds(opening: Opening, wall: Wall): Issue[] {
     },
     {
       direction: "vertical",
-      limitMm: wall.height.value,
+      limitMm: heightMm ?? Infinity,
       reachedMm: opening.elevation.value + opening.height.value,
     },
   ];
@@ -188,7 +216,7 @@ function checkBounds(opening: Opening, wall: Wall): Issue[] {
  */
 function checkJunctions(
   opening: Opening,
-  wall: Wall,
+  wall: WallPlan,
   geometry: WallGeometry,
 ): Issue[] {
   const span = {
@@ -226,7 +254,10 @@ function checkJunctions(
 }
 
 /** Posição de um ponto projetado no eixo, a partir do início. */
-export function alongAxisOf({ start, end }: Wall): (point: Point) => number {
+export function alongAxisOf({
+  start,
+  end,
+}: WallPlan): (point: Point) => number {
   const axis = subtract(end.value, start.value);
   const length = Math.hypot(axis.x, axis.y);
   return (point) => dot(subtract(point, start.value), axis) / length;

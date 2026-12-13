@@ -89,7 +89,9 @@ math → project → geometry → measurement → serialization → fixtures
 ```
 
 Hoje existem `math`, `project` (paredes, ambientes, limites virtuais, aberturas e cotas), `geometry` (faces, junções, ambientes, limites
-virtuais e aberturas), `measurement` (superfícies, totais, cotas, confirmação e análise, pública em `/analysis`) e `fixtures`. As demais entram com as próximas etapas da SPEC-002.
+virtuais e aberturas), `measurement` (superfícies, totais, cotas, confirmação e análise, pública em `/analysis`), `serialization` (validação, gravação, leitura
+e comparação de projetos) e `fixtures`. Os rascunhos entram com a próxima parte da SPEC-002. A análise e a validação partem das mesmas regras, em
+`measurement/check.ts`.
 
 - **Sem build**: o pacote expõe o TypeScript. O `tsconfig` de quem o consumir precisa de `allowImportingTsExtensions`.
 - **Interface pública**: só os subcaminhos de `exports`, como `@repo/geometry/primitives`. Cada um aponta para o arquivo

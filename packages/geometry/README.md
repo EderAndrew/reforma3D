@@ -5,8 +5,9 @@ navegador ou servidor. É a única fonte das medidas do produto
 ([SPEC-002](../../specs/002-geometry-core/spec.md)).
 
 **Estado atual**: base matemática (etapa 002.1), paredes e junções (002.2), ambientes, limites virtuais e divisórias (002.3),
-portas, janelas e passagens (002.4), superfícies e totais (002.5), e cotas e confirmação de medidas (002.6). A análise do projeto, `analyzeProject`, é pública em
-`/analysis`. Validação completa e leitura de projetos ainda não existem.
+portas, janelas e passagens (002.4), superfícies e totais (002.5), cotas e confirmação de medidas (002.6), e validação, gravação e leitura
+de projetos (002.7, parte 7a). A análise do projeto, `analyzeProject`, é pública em
+`/analysis`. Rascunhos ainda não podem ser validados nem gravados.
 
 ## Responsabilidades
 
@@ -53,6 +54,9 @@ if (area.ok) {
 | `/project`             | Tipos do modelo: `Project`, `Draft`, `Wall`, `Room`, `Opening`, `WallFace`, etc.      |
 | `/reverse-wall`        | Inverter o sentido de uma parede sem mudar a casa, inclusive nas cotas                |
 | `/analysis`            | `analyzeProject`: paredes, ambientes, aberturas, superfícies, totais, cotas e limites |
+| `/validation`          | `validateProject`: dados desconhecidos viram projeto, ou uma lista de erros           |
+| `/serialization`       | `serializeProject` e `deserializeProject`, em JSON                                    |
+| `/equivalence`         | `areEquivalent`: os mesmos dados, em qualquer ordem                                   |
 | `/fixtures/rooms`      | Ambientes fictícios de referência, com resultados calculados à mão                    |
 | `/fixtures/dimensions` | Fixture I (cotas), com resultados feitos à mão                                        |
 | `/fixtures/integrated` | Fixtures H (ambientes integrados) e J (divisória), com resultados feitos à mão        |
@@ -204,7 +208,8 @@ Porta (`door`), janela (`window`) ou passagem (`passage`), sempre em uma parede.
 | Cruza outra abertura na horizontal e na vertical       | `opening.overlap`, com os dois identificadores          |
 
 Um erro não gera outros em cascata. Uma abertura com medida inválida não passa pelas regras geométricas, e as aberturas de uma
-parede com erro próprio, ou de encontro com outra parede, não são conferidas contra ela.
+parede com erro próprio, ou de encontro com outra parede, não são conferidas contra ela. Se só falta a altura da parede, apenas a regra
+vertical deixa de rodar.
 
 ## Áreas
 
@@ -329,6 +334,42 @@ cota com `status: "confirmed"`, sem mudar valor e origem. Uma medida calculada �
 - **`dimensionallyConfirmed`**: `true` só com todas as entradas e cotas confirmadas, sem erro, divergência nem conflito. Um projeto
   válido pode não ser confirmado: são respostas separadas (FR-095). Um projeto vazio não tem nada a confirmar e dá `true`.
 
+## Validação, gravação e leitura
+
+`validateProject` é o único caminho de um dado desconhecido para `Project`. O tipo do TypeScript e a marca `kind: "project"` não provam
+nada, por isso gravar e ler também validam.
+
+```ts
+import { deserializeProject } from "@repo/geometry/serialization";
+
+const result = deserializeProject(text);
+if (result.ok) {
+  result.value; // Project
+} else if (result.outcome === "incomplete") {
+  result.issues; // só faltam medidas
+} else {
+  result.issues; // há ao menos um erro. `truncated` avisa quando passam de 100
+}
+```
+
+| Ordem | Verifica                                                                       | Se falhar                            |
+| ----- | ------------------------------------------------------------------------------ | ------------------------------------ |
+| 1     | Tamanho do texto e JSON bem formado                                            | Para                                 |
+| 2     | Profundidade, total de valores, ciclos, e só objetos e listas simples          | Para                                 |
+| 3     | `schemaVersion`                                                                | Para, sem interpretar o restante     |
+| 4     | Quantidade de itens em cada coleção                                            | Para                                 |
+| 5     | Campos, tipos, números finitos e identificadores únicos                        | Para                                 |
+| 6     | Faixas, medidas desconhecidas, referências e geometria, todas na mesma passada | Pula só o que depende do dado errado |
+
+- **`incomplete`**: todos os erros são `measurement.unknown`. Completar as medidas ainda pode revelar outros: sem a planta de uma parede,
+  nenhum ambiente é conferido.
+- **Cotas**: divergência e conflito não invalidam o projeto. Aparecem em `analyzeProject`.
+- **Nada é corrigido nem descartado**: um campo a mais reprova o projeto.
+- **`areEquivalent`**: compara os dados de dois projetos ou rascunhos, sem tolerância. Todas as listas do formato são conjuntos, e a ordem
+  delas não conta. Paredes em sentidos opostos são dados diferentes.
+
+O formato está no [contrato do schema](../../specs/002-geometry-core/contracts/project-schema.md).
+
 ## Tolerâncias
 
 Cada uma tem um só uso. Não reaproveite em outra finalidade.
@@ -362,6 +403,7 @@ Dois pontos a até 1 mm são o mesmo ponto. Um segmento desse tamanho não tem d
 | Superfícies                                                    | O(trechos × aberturas da mesma parede)     |
 | Cotas                                                          | O(cotas × ambientes + cotas²), até 300     |
 | Vazios internos                                                | O(contornos² × vértices)                   |
+| Barreiras antes do schema                                      | O(valores), até 50.000                     |
 
 Cada função de polígono valida de novo, porque pode receber qualquer dado. Os limites protegem contra entradas
 abusivas e **não** prometem desempenho. A primeira medição, com máquina e método, está em
@@ -369,6 +411,8 @@ abusivas e **não** prometem desempenho. A primeira medição, com máquina e m�
 
 ## Limitações
 
+- Um texto JSON com o mesmo campo repetido vale pelo último, como em `JSON.parse`, sem aviso.
+- `validateProject` recusa _getters_, mas não reconhece um `Proxy`, que executa código de quem o criou. Dados lidos de texto nunca têm um.
 - Ambientes com vazio interno não são aceitos (FR-058).
 - Onde paredes de alturas ou bases diferentes se encontram, a parte da mais alta que sobra acima do contato não entra nas áreas.
 - Uma cota só mede a distância entre duas faces do mesmo ambiente. Não declara o comprimento de uma divisória nem a largura total de
@@ -390,6 +434,7 @@ math/primitives, math/relations
 project/schema, project/types  formato do projeto, com Zod, e os tipos derivados dele
 geometry/junctions, contours   encontros e percurso das faces
 geometry/walls, conflicts      regras de cada parede, ligação das faces com os ambientes e erros entre paredes
+geometry/known                 medidas desconhecidas
 geometry/virtual-boundaries    regras dos limites virtuais
 geometry/cuts                  corte dos contornos pelos limites virtuais
 geometry/openings              regras das aberturas: medidas, limites da parede, junções e sobreposição
@@ -398,7 +443,12 @@ project/reverse-wall           inversão de uma parede
 measurement/surfaces           áreas dos trechos e das extremidades livres, e descontos das aberturas
 measurement/confirmation       quais medidas derivadas dependem só de entradas confirmadas
 measurement/dimensions         cotas comparadas com a geometria, divergência e conflito
+measurement/check              todas as regras em uma passada, para a análise e a validação
 measurement/analyze            tudo o que é derivado do projeto, inclusive a área útil total
+serialization/input-guard      barreiras antes do schema: tamanho, profundidade, ciclos e quantidades
+serialization/validate         validação completa
+serialization/serialize        gravação e leitura em JSON
+serialization/equivalence      comparação sem depender da ordem
 fixtures/                      ambientes de referência
 ```
 

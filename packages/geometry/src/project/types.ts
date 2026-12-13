@@ -24,6 +24,14 @@ export type Draft = DeepReadonly<
 
 export type Wall = Project["walls"][number];
 
+/** O que define a parede em planta. */
+export type WallPlan = Pick<Wall, "id" | "start" | "end" | "thickness">;
+
+/** Entidades em que uma medida ainda pode ser desconhecida. As de um projeto também servem. */
+export type DraftWall = Draft["walls"][number];
+export type DraftOpening = Draft["openings"][number];
+export type DraftVirtualBoundary = Draft["virtualBoundaries"][number];
+
 export type Room = Project["rooms"][number];
 
 /** Porta, janela ou passagem em uma parede. A passagem nunca é tratada como porta (FR-076). */

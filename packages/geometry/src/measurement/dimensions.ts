@@ -1,4 +1,5 @@
 import type { WallGeometry } from "../geometry/contours.ts";
+import { hasKnownPlan } from "../geometry/known.ts";
 import { explainedIssues, type RoomsGeometry } from "../geometry/rooms.ts";
 import { createIssue, type Issue } from "../issues.ts";
 import {
@@ -9,7 +10,13 @@ import {
 } from "../limits.ts";
 import { areParallel, dot, lengthOf, subtract } from "../math/planar.ts";
 import type { Point, Vector } from "../math/shapes.ts";
-import type { Dimension, Room, Wall, WallFace } from "../project/types.ts";
+import type {
+  Dimension,
+  DraftWall,
+  Room,
+  WallFace,
+  WallPlan,
+} from "../project/types.ts";
 import type { Confirmation } from "./confirmation.ts";
 
 /**
@@ -49,7 +56,7 @@ export type DimensionAnalysis = {
 
 interface DimensionsInput {
   readonly dimensions: readonly Dimension[];
-  readonly walls: readonly Wall[];
+  readonly walls: readonly DraftWall[];
   readonly declaredRooms: readonly Room[];
   readonly geometry: WallGeometry;
   readonly rooms: RoomsGeometry;
@@ -225,7 +232,7 @@ interface DeclaredSpace {
 function distanceOf(
   dimension: Dimension,
   index: number,
-  walls: ReadonlyMap<string, Wall>,
+  walls: ReadonlyMap<string, DraftWall>,
   spaces: readonly DeclaredSpace[],
   { geometry, rooms }: DimensionsInput,
 ): Distance {
@@ -265,9 +272,13 @@ function distanceOf(
         ),
     );
 
-  const inherited = geometry.isComplete
-    ? explainedIssues(new Set([from.wallId, to.wallId]), geometry, rooms)
-    : geometry.issues;
+  if (!geometry.isComplete || !hasKnownPlan(fromWall) || !hasKnownPlan(toWall))
+    return unavailable([], geometry.issues);
+  const inherited = explainedIssues(
+    new Set([from.wallId, to.wallId]),
+    geometry,
+    rooms,
+  );
   if (inherited.length > 0) return unavailable([], inherited);
 
   if (!areParallel(axisOf(fromWall), axisOf(toWall)))
@@ -309,7 +320,7 @@ function checkValue({ id, value }: Dimension, index: number): Issue[] {
   ];
 }
 
-const axisOf = ({ start, end }: Wall) => ({
+const axisOf = ({ start, end }: WallPlan) => ({
   start: start.value,
   end: end.value,
 });
@@ -320,7 +331,7 @@ interface FaceLine {
   readonly normal: Vector;
 }
 
-function faceOf(wall: Wall, side: WallFace["side"]): FaceLine {
+function faceOf(wall: WallPlan, side: WallFace["side"]): FaceLine {
   const { start, end } = axisOf(wall);
   const axis = subtract(end, start);
   const sign = (side === "left" ? 1 : -1) / lengthOf(axis);
