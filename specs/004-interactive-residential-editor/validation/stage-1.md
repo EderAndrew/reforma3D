@@ -191,3 +191,10 @@ Inteiro, o PR 1 teria 130 arquivos e cerca de 7.000 linhas novas. Em 2026-12-14,
 | 1c  | `004-pr1-select-and-inspect` | Medidas do que foi selecionado (US-002) e o encerramento da etapa 004.1 |
 
 A integração segue a ordem da tabela.
+
+### CI
+
+- **PR 1a** ([#18](https://github.com/EderAndrew/reforma3D/pull/18)): `quality`, `e2e` e `security` aprovados. Integrado em 2026-12-14.
+- **PR 1b e 1c**, primeira execução: `e2e` reprovado em "cada botão muda a imagem, e restaurar devolve a inicial". As imagens do trace diferiam em 14 e 16 valores, todos de um nível e **todos no texto dos nomes dos ambientes**, que são HTML sobre o canvas. A cena era igual.
+- **Correção**: `isSameScene` aceita até 64 valores, e não 12, ainda com um só nível. Um arraste de 10 px, sem seleção, muda de 71.692 a 156.735 valores, com 190 a 220 níveis, e restaurar volta à imagem inicial com no máximo um valor de diferença.
+- Isso explica as diferenças vistas na CI. As da borda de sombra, descritas na parte 1c, continuam sem causa encontrada.
