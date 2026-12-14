@@ -7,6 +7,7 @@ metadata:
   author: "github-spec-kit"
   source: "templates/commands/implement.md"
   version: "1.4.7"
+model: sonnet
 user-invocable: true
 disable-model-invocation: false
 ---
