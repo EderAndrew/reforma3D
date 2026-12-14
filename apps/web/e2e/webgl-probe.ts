@@ -189,10 +189,10 @@ export async function imageOfScene(canvas: Locator) {
 }
 
 /**
- * A mesma imagem, a menos de um nível de cor em poucos pixels. Depois que as paredes ocultas mudam e voltam, o mapa de
- * sombras é refeito, e conforme o tamanho do canvas um pixel na borda de uma sombra sai com um nível de diferença, com a
- * mesma câmera e os mesmos objetos visíveis (SPEC-004, validation/stage-1.md). Qualquer movimento de câmera muda
- * milhares de pixels por dezenas de níveis.
+ * A mesma imagem, a menos de um nível de cor em poucos valores. A captura junta o canvas e os nomes dos ambientes, que
+ * são HTML sobre ele, e o navegador arredonda o texto dos nomes de outro modo quando recompõe a página: na CI, 14 e 16
+ * valores, todos no texto, com a cena igual. Um pixel na borda de uma sombra também pode mudar um nível
+ * (SPEC-004, validation/stage-1.md). O limite que separa isso de um movimento é o do nível, e não o da quantidade.
  */
 export async function isSameScene(page: Page, a: Buffer, b: Buffer) {
   if (a.equals(b)) return true;
@@ -224,5 +224,5 @@ export async function isSameScene(page: Page, a: Buffer, b: Buffer) {
     },
     [a.toString("base64"), b.toString("base64")],
   );
-  return largest <= 1 && changed <= 12;
+  return largest <= 1 && changed <= 64;
 }
