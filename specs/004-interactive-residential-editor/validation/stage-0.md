@@ -120,4 +120,4 @@ Não houve outro desvio. O único teste anterior que mudou foi a lista exata de 
 | `bench` repetido, aumento até 25% no projeto no limite                   | Atendido: +2,8%                           |
 | `fixtures.md`, `errors.md` e `project-schema.md` da SPEC-002 sem mudança | Atendido                                  |
 | V1 e V17 aprovados                                                       | Atendido                                  |
-| CI verde, aprovação e merge antes de qualquer outro PR | Atendido: merge `525f27b` em 2026-12-13 |
+| CI verde, aprovação e merge antes de qualquer outro PR                   | Atendido: merge `525f27b` em 2026-12-13   |

@@ -79,7 +79,7 @@ Ações que perderiam o valor: trocar ou cancelar a seleção, desfazer, refazer
 
 ## Passo do histórico
 
-`{ project, appearance, label, cost }`. `cost` é o tamanho em JSON do que o passo não divide com o vizinho. Novo registro descarta o que havia para refazer. Abrir, importar, restaurar e apagar começam um histórico vazio.
+`{ project, appearance, label, cost }`. `Passo.label` descreve a alteração em palavras. `Passo.cost` é o tamanho do texto JSON do projeto e da aparência, e o que for o mesmo objeto do estado vizinho conta uma vez. O total inclui o estado atual, e por isso não muda ao desfazer e refazer. Novo registro descarta o que havia para refazer. Abrir, importar, restaurar e apagar começam um histórico vazio.
 
 ## Medidas e confirmação
 
