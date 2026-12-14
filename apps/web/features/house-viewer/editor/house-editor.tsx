@@ -161,6 +161,8 @@ function EditorWorkspace() {
   const sceneKey = useEditorStore((state) => state.sceneVersion);
   const dispatchView = useEditorStore((state) => state.dispatchView);
   const guide = useEditorStore((state) => state.guide);
+  const appearance = useEditorStore((state) => state.house.appearance);
+  const preview = useEditorStore((state) => state.paintPreview);
 
   const names = useMemo(
     () => elementNamesOf(house.project, house.analysis),
@@ -286,8 +288,8 @@ function EditorWorkspace() {
   }, [choose]);
 
   const edited = useMemo(
-    () => ({ scene, openedKey, sceneKey }),
-    [scene, openedKey, sceneKey],
+    () => ({ scene, openedKey, sceneKey, appearance, preview }),
+    [scene, openedKey, sceneKey, appearance, preview],
   );
   const picking = useMemo(
     () => ({
@@ -384,7 +386,7 @@ function EditorWorkspace() {
                 <h2 id={`${id}-summary`} className="text-base font-semibold">
                   Sobre a casa
                 </h2>
-                <HouseSummary {...description} />
+                <HouseSummary {...description} appearance={house.appearance} />
                 <p className="mt-4 text-sm text-muted-foreground">
                   Este projeto tem uma só versão. O editor não compara a casa de
                   hoje com a mudança que você está testando.

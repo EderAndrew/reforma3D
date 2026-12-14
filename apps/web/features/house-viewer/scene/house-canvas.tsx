@@ -1,6 +1,7 @@
 "use client";
 
 import { Canvas } from "@react-three/fiber";
+import { EMPTY_APPEARANCE } from "@repo/editor/appearance";
 import { buildHouseScene, type HouseScene } from "@repo/renderer/house-scene";
 import {
   Fragment,
@@ -32,6 +33,7 @@ import { InteriorCamera } from "./interior-camera";
 import { labelPointsOf } from "./label-point";
 import { openingMarksOf } from "./opening-marks";
 import { OverviewCamera } from "./overview-camera";
+import { paintOf } from "./paint";
 import { BACKGROUND, floorColorsOf } from "./palette";
 import { RoomLabelLayer, RoomLabelTracker } from "./room-labels";
 import { SceneLights } from "./scene-lights";
@@ -91,14 +93,20 @@ function useGeneratedScene(
  * no início dele: a troca é imediata e não refaz a geometria (FR-117, FR-134).
  */
 function DrawnHouse({
-  drawing: { scene, labels, openingMarks, floorColors, key, openedKey },
+  drawing: { scene, labels, openingMarks, defaultFloors, key, openedKey },
   contextLoss,
 }: {
   drawing: Drawing;
   contextLoss: ContextLossHandlers;
 }) {
-  const { house, viewpoints, view, camera, picking, onSceneChange } =
+  const { house, viewpoints, view, camera, picking, edited, onSceneChange } =
     useShownHouse();
+  const appearance = edited?.appearance ?? EMPTY_APPEARANCE;
+  const preview = edited?.preview ?? null;
+  const { floorColors, wallPaint } = useMemo(
+    () => paintOf(defaultFloors, appearance, preview),
+    [defaultFloors, appearance, preview],
+  );
   const viewpoint = view.roomId ? viewpoints.get(view.roomId) : undefined;
   const analysed = house.analysis.rooms.find(({ id }) => id === view.roomId);
   const room = { polygon: analysed?.available ? analysed.polygon : [] };
@@ -135,6 +143,7 @@ function DrawnHouse({
             hiding={hiding}
             hiddenRef={hiddenRef}
             floorColors={floorColors}
+            wallPaint={wallPaint}
             materials={materials}
           />
           <RoomLabelTracker labels={labels} layer={labelLayer} />
@@ -202,7 +211,7 @@ function drawingOf(
     scene,
     labels: labelPointsOf(project, viewpoints, scene),
     openingMarks: openingMarksOf(scene),
-    floorColors: floorColorsOf(project),
+    defaultFloors: floorColorsOf(project),
     key,
     openedKey: edited ? String(edited.openedKey) : key,
   };

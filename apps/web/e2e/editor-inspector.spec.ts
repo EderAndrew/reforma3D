@@ -63,8 +63,13 @@ test("o quarto mostra 14,00 m² e 15,00 m, só leitura", async ({ page }) => {
     panel(page).getByRole("term").filter({ hasText: "só leitura" }).first(),
   ).toBeVisible();
   await expect(panel(page).getByRole("spinbutton")).toHaveCount(0);
-  // O único campo de texto é o nome do ambiente (FR-100): nenhum resultado do desenho é campo.
-  await expect(panel(page).getByRole("textbox")).toHaveCount(1);
+  // O único campo de texto, fora os campos de cor (FR-091), é o nome do ambiente (FR-100): nenhum resultado do desenho
+  // é campo.
+  await expect(
+    panel(page).getByRole("textbox", {
+      name: /^(?!Código da cor|Cor própria)/,
+    }),
+  ).toHaveCount(1);
   await expect(
     panel(page).getByRole("textbox", { name: "Nome do ambiente" }),
   ).toHaveValue("Quarto");

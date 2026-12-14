@@ -1,3 +1,4 @@
+import type { Appearance } from "@repo/editor/appearance";
 import type { HouseScene } from "@repo/renderer/house-scene";
 import type { OpenedProject } from "@repo/renderer/open-project";
 import { createContext, useContext, type RefObject } from "react";
@@ -6,6 +7,7 @@ import type { EditGuideTarget, Selection } from "../editor/editor-store";
 import type { Viewpoints, ViewState } from "../view-state";
 
 import type { CommandCamera } from "./camera-commands";
+import type { PaintPreview } from "./paint";
 
 /** A única situação que pode ser desenhada. */
 export type ReadyHouse = Extract<OpenedProject, { kind: "ready" }>;
@@ -19,6 +21,10 @@ export interface EditedScene {
   readonly scene: HouseScene | null;
   readonly openedKey: number;
   readonly sceneKey: number;
+  /** As cores escolhidas. Trocá-las só reescreve a cor dos trechos que mudaram: não refaz a cena (FR-083). */
+  readonly appearance: Appearance;
+  /** A cor no meio do arraste, só na cena (EC-41). */
+  readonly preview: PaintPreview | null;
 }
 
 /** Só com edição: a seleção e o que fazer com o clique na cena (SPEC-004, FR-020, FR-023). */

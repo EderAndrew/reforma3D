@@ -52,13 +52,87 @@ export const ROLE_COLORS: Readonly<Record<Exclude<PartRole, "floor">, string>> =
 /** Opacidade do vidro. */
 export const GLASS_OPACITY = 0.35;
 
+/**
+ * As doze cores para paredes e pisos, com nome e código (R-10, FR-091). Todas têm 3:1 sobre o topo, que desenha a planta.
+ * O nome acompanha o código para a cor nunca ser a única informação (FR-098).
+ */
+export const SWATCHES = [
+  { name: "Branco", color: "#ffffff" },
+  { name: "Gelo", color: "#eef0ec" },
+  { name: "Areia", color: "#e6dccb" },
+  { name: "Palha", color: "#f0e3b8" },
+  { name: "Pêssego", color: "#f2cdb4" },
+  { name: "Rosa claro", color: "#eecaca" },
+  { name: "Lilás", color: "#d8cfe6" },
+  { name: "Azul claro", color: "#c3d9e8" },
+  { name: "Verde-água", color: "#bfe0d8" },
+  { name: "Verde-sálvia", color: "#bccdb9" },
+  { name: "Cinza claro", color: "#cfd3d0" },
+  { name: "Madeira clara", color: "#dcbf9c" },
+] as const;
+
+/** Um trecho de parede voltado para um ambiente, ou para fora com `roomId` nulo. */
+interface StretchColor {
+  readonly wallId: string;
+  readonly side: "left" | "right";
+  readonly roomId: string | null;
+  readonly color: string;
+}
+
+/** Cor escolhida por trecho: a chave é a parede, o lado e o ambiente (FR-099). */
+export type WallPaint = ReadonlyMap<string, string>;
+export const NO_WALL_PAINT: WallPaint = new Map();
+
+/** Identificadores são texto livre: em JSON, nenhum separador se confunde com eles. */
+const stretchKey = (
+  wallId: string,
+  side: string,
+  roomId: string | null,
+): string => JSON.stringify([wallId, side, roomId]);
+
+export const wallPaintOf = (walls: readonly StretchColor[]): WallPaint =>
+  walls.length === 0
+    ? NO_WALL_PAINT
+    : new Map(
+        walls.map(({ wallId, side, roomId, color }) => [
+          stretchKey(wallId, side, roomId),
+          color,
+        ]),
+      );
+
+/** O piso escolhido vale no lugar do automático. Sem escolha, devolve o mesmo mapa (FR-092). */
+export function floorColorsWith(
+  defaults: ReadonlyMap<string, string>,
+  chosen: readonly { readonly roomId: string; readonly color: string }[],
+): ReadonlyMap<string, string> {
+  if (chosen.length === 0) return defaults;
+  const merged = new Map(defaults);
+  for (const { roomId, color } of chosen) merged.set(roomId, color);
+  return merged;
+}
+
+/**
+ * Só a face voltada para um ambiente ou para fora recebe cor escolhida. Topos, pontas livres, vãos, molduras, soleiras e
+ * espaços sem ambiente ficam sempre no padrão (FR-094, EC-10).
+ */
 export function colorOfPart(
   part: PartIdentity,
   floorColors: ReadonlyMap<string, string>,
+  wallPaint: WallPaint = NO_WALL_PAINT,
 ): string {
-  return part.role === "floor"
-    ? (floorColors.get(part.origin.roomId) ?? FLOORS[0])
-    : ROLE_COLORS[part.role];
+  if (part.role === "floor")
+    return floorColors.get(part.origin.roomId) ?? FLOORS[0];
+  if (part.role === "face") {
+    const { wallId, side, space } = part.origin;
+    const painted =
+      space.kind === "room"
+        ? wallPaint.get(stretchKey(wallId, side, space.roomId))
+        : space.kind === "exterior"
+          ? wallPaint.get(stretchKey(wallId, side, null))
+          : undefined;
+    if (painted !== undefined) return painted;
+  }
+  return ROLE_COLORS[part.role];
 }
 
 /** Na vista superior, janela tem a cor do vidro, e porta e passagem, a da soleira. */
