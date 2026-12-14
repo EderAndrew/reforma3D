@@ -6,8 +6,10 @@ import {
   keyOf,
   refOf,
   inScreenOrder,
+  isNameTarget,
   isPendingText,
   losing,
+  nameEditOf,
   resolveChoice,
   setPending,
   type PendingValue,
@@ -211,5 +213,47 @@ describe("o campo e a alteração que ele pede", () => {
       id: "bedroom-width",
       field: "value",
     });
+  });
+});
+
+describe("posição e nomes como campos (FR-064, FR-100, FR-109)", () => {
+  it("chaves próprias, e o nome do projeto é uma só", () => {
+    expect([
+      keyOf({ type: "opening-gap", openingId: "bedroom-door" }),
+      keyOf({ type: "room-name", roomId: "bedroom" }),
+      keyOf({ type: "project-name" }),
+    ]).toEqual([
+      "opening:bedroom-door:gap",
+      "room:bedroom:name",
+      "project:name",
+    ]);
+  });
+
+  it("a distância até o canto vira `gapMm`, e a revisão dela é a da posição no eixo", () => {
+    const target = { type: "opening-gap", openingId: "bedroom-door" } as const;
+    expect(editOf(target, 600)).toEqual({
+      type: "opening-gap",
+      openingId: "bedroom-door",
+      gapMm: 600,
+    });
+    expect(refOf(target)).toEqual({
+      entity: "opening",
+      id: "bedroom-door",
+      field: "offset",
+    });
+  });
+
+  it("o nome digitado entra como está, e só nomes são nomes", () => {
+    expect(
+      nameEditOf({ type: "room-name", roomId: "bedroom" }, " Suíte "),
+    ).toEqual({ type: "room-name", roomId: "bedroom", name: " Suíte " });
+    expect(nameEditOf({ type: "project-name" }, "Casa")).toEqual({
+      type: "project-name",
+      name: "Casa",
+    });
+    expect(isNameTarget({ type: "project-name" })).toBe(true);
+    expect(
+      isNameTarget({ type: "wall-size", wallId: "south", field: "height" }),
+    ).toBe(false);
   });
 });

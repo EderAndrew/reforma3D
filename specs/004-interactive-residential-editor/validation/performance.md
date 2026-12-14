@@ -1,12 +1,14 @@
-# Medições de desempenho da etapa 004.1 (T038, NFR-005, V15, R-06)
+# Medições de desempenho da SPEC-004
+
+## Etapa 004.1 (T038, NFR-005, V15, R-06)
 
 **Status**: medido em 2026-12-14. Abrir `/visualizacao` levou **502,8 ms** pela mediana na primeira rodada e 497,7 ms na segunda, contra a meta de 500 ms (SPEC-003: 495 ms, pior 500,1). Levado ao responsável, que **aceitou 510 ms por enquanto**, com revisão se a abertura parecer lenta.
 
-## Método
+### Método
 
 O da SPEC-003 ([performance.md](../../003-procedural-3d-rendering/validation/performance.md)): Chrome instalado, com GPU, aberto pelo Playwright, tela de 1440 × 900 a 2 pixels por ponto, build de produção, Node.js 26.15.0, sete navegadores novos por rodada. O tempo vai da navegação ao fim do primeiro quadro desenhado (`readPixels` espera a GPU). "Com o código baixado" é o da segunda abertura, depois de `reload`. A seleção vai do clique no item da lista ao fim do primeiro quadro seguinte, em "Quarto", "Divisória em Sala de estar" e "Passagem entre Cozinha e Lavanderia".
 
-## Resultados, Fixture F
+### Resultados, Fixture F
 
 | Medida                                      | Rodada 1              | Rodada 2             | Meta   |
 | ------------------------------------------- | --------------------- | -------------------- | ------ |
@@ -18,11 +20,11 @@ O da SPEC-003 ([performance.md](../../003-procedural-3d-rendering/validation/per
 
 O pior de 361,5 ms da seleção na rodada 1 foi um único quadro, com bloqueio de 350 ms, e não voltou na rodada 2.
 
-## Módulo de geração da cena, baixado sem WebGL (R-06)
+### Módulo de geração da cena, baixado sem WebGL (R-06)
 
 O chunk que traz `buildHouseScene` (o único com `triangleCount`) tem **58.087 B**, ou 19.976 B com gzip e 17.698 B com brotli. Tamanho total dos chunks do build: 1,99 MB, sem compressão.
 
-## Leitura
+### Leitura
 
 - A mediana ficou de 3 a 8 ms acima da SPEC-003. Duas rodadas não bastam para separar o custo do editor da variação entre medições, e a causa não foi investigada.
 - O limite de 510 ms vale para a mediana. A pior abertura com o código baixado foi de 510,2 ms.
@@ -30,3 +32,59 @@ O chunk que traz `buildHouseScene` (o único com `triangleCount`) tem **58.087 B
 - O bloqueio de 350 ms em uma seleção da rodada 1 não se repetiu, e a causa não foi encontrada.
 - A medição é anterior aos ajustes finais do painel (grupos, posição pelo canto), que só aparece com uma seleção.
 - A próxima medição é na 004.2. Passar de 510 ms volta ao responsável.
+
+## Etapa 004.2 (T062, R-13, NFR-005, EC-53)
+
+**Status**: medido em 2026-12-14, com o código final da etapa. **Todas as metas da R-13 foram atingidas.** A medição encontrou um vazamento de memória gráfica, corrigido antes dos números abaixo.
+
+### Método
+
+O mesmo computador, navegador (Chrome 157.0.8103.51) e tela da 004.1, com build de produção e Node.js 26.15.0. A página e o programa estão em [measurement-page](measurement-page/): são copiados para `apps/web/app/medicao/` só para medir, e não fazem parte do aplicativo. Tudo é feito pelos campos e botões da tela, e o tempo vai da ação ao fim do quadro desenhado.
+
+- **Abrir**: sete navegadores novos.
+- **Selecionar**: 60 vezes por casa.
+- **Aplicar**: altura de uma parede, 300 vezes na Fixture F e no limite, e 30 na grade.
+- **Desfazer e refazer**: 60 vezes cada na Fixture F e no limite, e 20 na grade.
+
+### Resultados
+
+| Medida                                      | Meta da R-13    | Mediana      | p95      | Pior     |
+| ------------------------------------------- | --------------- | ------------ | -------- | -------- |
+| Abrir `/visualizacao`, com o código baixado | 510 ms, mediana | **502,6 ms** | 515,5 ms | 515,5 ms |
+| Abrir `/visualizacao`, sem cache            | —               | 536,6 ms     | 539,5 ms | 539,5 ms |
+| Fixture F: selecionar                       | p95 50 ms       | 16,6 ms      | 23,9 ms  | 31,8 ms  |
+| Fixture F: aplicar                          | p95 100 ms      | 28,8 ms      | 42,2 ms  | 46,8 ms  |
+| Fixture F: desfazer                         | p95 100 ms      | 30,5 ms      | 34,2 ms  | 35,8 ms  |
+| Fixture F: refazer                          | p95 100 ms      | 30,0 ms      | 33,5 ms  | 34,0 ms  |
+| Limite: abrir, da entrega ao desenho        | 1 s             | 547,7 ms     | 576,3 ms | 576,3 ms |
+| Limite: selecionar                          | p95 100 ms      | 28,6 ms      | 32,5 ms  | 39,2 ms  |
+| Limite: aplicar                             | p95 250 ms      | 126,2 ms     | 138,8 ms | 148,4 ms |
+| Limite: desfazer                            | p95 250 ms      | 98,8 ms      | 109,9 ms | 111,5 ms |
+| Limite: refazer                             | p95 250 ms      | 98,3 ms      | 108,8 ms | 115,7 ms |
+| Grade: abrir, da entrega ao desenho         | só registrar    | 918,2 ms     | 926,1 ms | 926,1 ms |
+| Grade: selecionar                           | só registrar    | 29,4 ms      | 34,0 ms  | 46,9 ms  |
+| Grade: aplicar                              | só registrar    | 479,5 ms     | 499,1 ms | 500,5 ms |
+| Grade: desfazer                             | só registrar    | 302,3 ms     | 320,5 ms | 321,2 ms |
+| Grade: refazer                              | só registrar    | 302,0 ms     | 319,0 ms | 320,6 ms |
+
+A primeira alteração da visita baixa o gerador da cena: 36,8 ms na Fixture F, 156,8 ms no limite e 521,1 ms na grade. Maior bloqueio da thread ao aplicar: 0 na Fixture F (nenhuma tarefa de 50 ms ou mais), 125 ms no limite e 467 ms na grade.
+
+### Vazamento encontrado e corrigido
+
+Cada alteração geométrica com um elemento selecionado, e cada troca de seleção, deixava um buffer preso na placa de vídeo: de 121 para 541 em cerca de 420 ações na Fixture F. O destaque da seleção (`scene/element-highlight.tsx`) trocava o atributo de uma geometria que continuava viva, e o Three.js só libera os buffers dos atributos que a geometria tem ao ser descartada. Agora o destaque cria uma geometria por forma e a descarta.
+
+| Casa      | Buffers, com 1 alteração | Buffers, no fim | Memória JavaScript, depois da coleta                      |
+| --------- | ------------------------ | --------------- | --------------------------------------------------------- |
+| Fixture F | 71                       | 71 (300)        | 14,2 → 18,8 MB, estável desde a 2ª rodada                 |
+| Limite    | 1.241                    | 1.241 (300)     | 26,8 → 41,7 MB, igual nas três rodadas depois de desfazer |
+| Grade     | 206                      | 206 (30)        | 37,5 → 41,9 MB                                            |
+
+Entre parênteses, o número de alterações. O histórico guarda até 100 passos, e é o que faz a memória subir e parar.
+
+`apps/web/e2e/editor-lifecycle.spec.ts` guarda a regra na CI: 100 alterações, todas desfeitas e refeitas, e muitas trocas de seleção, sem aumento de buffers, texturas, programas nem contextos. Os dois testes falhavam antes da correção.
+
+### Leitura
+
+- A abertura ficou a 7 ms do limite, com pior caso de 515,5 ms. Outra rodada depois da correção deu 498,0 ms, e as duas anteriores a ela, 516,2 e 502,5 ms. **A primeira dessas passou de 510 ms**: a folga é menor que a variação entre rodadas, e a próxima etapa pode estourar a meta.
+- Aplicar no limite é quase todo cálculo na thread principal. Está dentro da meta, mas é o primeiro lugar a olhar se algo ficar lento.
+- **Risco para a 004.3**: `scene/house-model.tsx` também passa atributos a uma geometria declarada. Trocar só as cores do piso, sem trocar a cena, vazaria do mesmo jeito. A T069 precisa atualizar o atributo no lugar, e o teste de ciclo de vida deve cobrir a troca de cor.

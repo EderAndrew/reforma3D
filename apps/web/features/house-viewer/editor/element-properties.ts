@@ -22,7 +22,12 @@ import { measurementStateOf, NOT_CALCULATED } from "../review-texts";
 
 import type { Selection } from "./editor-store";
 import type { ElementNames } from "./element-names";
-import { keyOf, refOf, type FieldTarget } from "./pending-value";
+import {
+  keyOf,
+  refOf,
+  type MeasureTarget,
+  type NameTarget,
+} from "./pending-value";
 
 /**
  * `input` é uma medida de entrada, que a pessoa poderá mudar, com origem e situação. `calculated` é só leitura, derivada
@@ -33,7 +38,7 @@ export type PropertyKind = "input" | "calculated";
 /** O que se pode mudar nesta medida de entrada (FR-060). */
 export interface PropertyEditor {
   readonly key: string;
-  readonly target: FieldTarget;
+  readonly target: MeasureTarget;
   /** O valor de hoje, em milímetros. */
   readonly valueMm: number;
   /** Quem cresce e para onde, em palavras da casa (FR-063). */
@@ -59,9 +64,21 @@ export interface Property {
   readonly editor: PropertyEditor | null;
 }
 
+/** O nome de um elemento que a pessoa pode mudar: um texto, e não uma medida (FR-100). */
+export interface NameEditor {
+  readonly key: string;
+  readonly target: NameTarget;
+  /** O nome de hoje, como está no projeto. */
+  readonly value: string;
+  /** O passo do histórico: "nome do ambiente …" (FR-117). */
+  readonly historyLabel: string;
+}
+
 export interface ElementProperties {
   readonly kind: string;
   readonly properties: readonly Property[];
+  /** Só o ambiente tem nome editável aqui. */
+  readonly name?: NameEditor;
 }
 
 const TYPE_WORDS: Readonly<Record<OpeningType, string>> = {
@@ -85,7 +102,9 @@ const calculated = (id: string, label: string, value: string): Property => ({
 
 /** Como a edição de uma medida é descrita, com o que só quem monta a propriedade sabe. */
 interface EditorSpec {
-  readonly target: FieldTarget;
+  readonly target: MeasureTarget;
+  /** Quando o valor do campo não é o da medida, como a distância até o canto, que a posição no eixo não mostra. */
+  readonly valueMm?: number;
   readonly help: string;
   readonly historyLabel: string;
 }
@@ -109,7 +128,7 @@ const input = (
       : {
           key: keyOf(spec.target),
           target: spec.target,
-          valueMm: measure.value,
+          valueMm: spec.valueMm ?? measure.value,
           help: spec.help,
           historyLabel: spec.historyLabel,
           confirm:
@@ -313,8 +332,16 @@ function roomProperties(
     ),
   );
   const available = room.available;
+  const target: NameTarget = { type: "room-name", roomId };
+  const currentName = project.rooms.find(({ id }) => id === roomId)?.name ?? "";
   return {
     kind: "Ambiente",
+    name: {
+      key: keyOf(target),
+      target,
+      value: currentName,
+      historyLabel: `nome do ambiente ${currentName}`,
+    },
     properties: [
       calculated(
         "area",
@@ -413,6 +440,14 @@ function openingProperties(
           : "Distância até a ponta do trecho de parede",
         opening.offset,
         gap?.gapMm ?? null,
+        gap
+          ? {
+              target: { type: "opening-gap", openingId },
+              valueMm: gap.gapMm,
+              help: "Medida pela face da parede. A abertura muda de lugar, com o mesmo tamanho.",
+              historyLabel: `posição da ${lowered(names.opening(openingId))}`,
+            }
+          : null,
       ),
       ...(opening.type === "window"
         ? [

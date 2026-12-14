@@ -5,7 +5,7 @@ import type { DimensionDetail } from "../measurement-notices";
 
 import { useEditorStore } from "./editor-store-provider";
 import { MeasureField } from "./measure-field";
-import { keyOf, refOf, type FieldTarget } from "./pending-value";
+import { keyOf, refOf, type MeasureTarget } from "./pending-value";
 
 /**
  * O valor informado de uma cota (SPEC-004, FR-102). Muda só esse valor: a geometria não se move e nenhuma outra cota
@@ -24,7 +24,7 @@ export function DimensionField({
     state.house.project.dimensions.find(({ id }) => id === detail.id),
   );
   if (!dimension) return null;
-  const target: FieldTarget = {
+  const target: MeasureTarget = {
     type: "dimension-value",
     dimensionId: dimension.id,
   };

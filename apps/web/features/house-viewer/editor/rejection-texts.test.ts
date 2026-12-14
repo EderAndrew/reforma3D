@@ -180,6 +180,27 @@ describe("proposeEdit, pela tela", () => {
     );
   });
 
+  it("nome inválido e ligação trocada (E5, P-26)", () => {
+    expect(
+      editRejectionMessage(
+        rejected({ type: "room-name", roomId: "living", name: "   " }),
+        context,
+      ),
+    ).toBe(`Digite um nome de 1 a 100 caracteres. ${NOTHING_CHANGED}`);
+    const message = editRejectionMessage(
+      rejected({
+        type: "opening-gap",
+        openingId: "bedroom-door",
+        gapMm: 5000,
+      }),
+      context,
+    );
+    expect(message).toBe(
+      `Porta entre Sala de estar e Quarto passaria a ligar outros ambientes. ${NOTHING_CHANGED}`,
+    );
+    expect(leaks(message)).toEqual([]);
+  });
+
   it("valor que não é número, mudança fora do pedido e lista antiga", () => {
     const base = { by: null, limits: null, issues: [] } as const;
     expect(

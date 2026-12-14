@@ -108,13 +108,10 @@ test("largura da porta para 0,90: a posição não muda, e o aviso diz qual pont
   page,
 }) => {
   await select(page, BEDROOM_DOOR);
-  const position = panel(page)
-    .getByRole("term")
-    .filter({ hasText: /^Distância até o canto com/ })
-    .locator("xpath=..")
-    .getByRole("definition")
-    .first();
-  await expect(position).toHaveText(`0,50${NBSP}m`);
+  const position = panel(page).getByRole("textbox", {
+    name: /^Distância até o canto com .*, medida de entrada, em metros$/,
+  });
+  await expect(position).toHaveValue("0,50");
   const width = field(page, "Largura");
   await expect(width).toHaveValue("0,80");
   await expect(panel(page)).toContainText(
@@ -123,7 +120,7 @@ test("largura da porta para 0,90: a posição não muda, e o aviso diz qual pont
   await type(width, "0,90");
   await width.press("Enter");
   await expect(width).toHaveValue("0,90");
-  await expect(position).toHaveText(`0,50${NBSP}m`);
+  await expect(position).toHaveValue("0,50");
   await expect(
     panel(page)
       .getByRole("term")
@@ -215,6 +212,10 @@ test("marcar como revisada só muda a situação (FR-071, FR-076)", async ({
   await type(field(page, "Altura"), "3,00");
   await field(page, "Altura").press("Enter");
   await expect(review).toHaveCount(1);
+  // O botão não é o que faz a mudança valer, e a tela diz isso (SC-031).
+  await expect(review).toHaveAccessibleDescription(
+    "Este valor já está aplicado na casa. O botão só registra que ele foi revisado. Não substitui medir no local.",
+  );
   await review.click();
   await expect(panel(page)).toContainText("Informada no projeto · revisada");
   await expect(review).toHaveCount(0);

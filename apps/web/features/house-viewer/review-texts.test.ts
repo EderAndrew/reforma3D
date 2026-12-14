@@ -5,6 +5,7 @@ import {
   measurementStateOf,
   NOTICE_TEXTS,
   ORIGIN_TEXTS,
+  REVIEW_HELP_TEXT,
   STATUS_TEXTS,
 } from "./review-texts";
 
@@ -52,6 +53,7 @@ describe("palavras proibidas", () => {
 
   it.each([
     "Marcar como revisada",
+    REVIEW_HELP_TEXT,
     "Informada no projeto · não revisada",
     "difere do desenho",
     "Casa de exemplo",

@@ -150,6 +150,8 @@ test("todo elemento é selecionado pela lista, só com o teclado, e o foco não 
 test("na vista superior, um clique seleciona cada ambiente, parede e abertura (SC-001)", async ({
   page,
 }) => {
+  // Alta o bastante para a cena caber inteira: um clique fora da janela não chega a ela.
+  await page.setViewportSize({ width: 1280, height: 1000 });
   await mode(page, "Vista superior");
   await waitForIdle(page);
   const points: readonly (readonly [string, number, number])[] = [
@@ -178,7 +180,8 @@ test("na vista superior, um clique seleciona cada ambiente, parede e abertura (S
 test("na visão 3D, o clique seleciona o visível mais próximo, e nunca o que está oculto (SC-001, SC-002)", async ({
   page,
 }) => {
-  test.slow();
+  // São 1.344 cliques, com dois quadros cada: 50 s sozinho, e bem mais junto com os outros.
+  test.setTimeout(180_000);
   const found = await sweep(page);
   for (const room of ROOMS) expect(found).toContain(room);
   // O lado clicado, e não a parede inteira (FR-021), e o vidro leva à janela (EC-02).
