@@ -31,7 +31,7 @@ Decisões em [research.md](research.md). Etapas e pull requests em [delivery-sta
 
 **Performance Goals**: metas a conferir na 004.2, sem promessa: alteração geométrica desenhada em 100 ms na Fixture F e 250 ms no limite, p95 (R-13)
 
-**Constraints**: abrir em até 510 ms, limite aceito pelo responsável em 2026-12-14 (antes, 500). CSP sem exceção nova. Zero rede externa. Nenhuma reconstrução da cena fora de edição geométrica
+**Constraints**: abrir no máximo 15 ms acima da `main`, medida junto, critério aceito pelo responsável em 2026-12-14 (antes, 510 ms, e 500 no início). CSP sem exceção nova. Zero rede externa. Nenhuma reconstrução da cena fora de edição geométrica
 
 **Scale/Scope**: 1 pacote novo, extensões aditivas em 2, 1 página evoluída e 1 nova de testes. Até 200 paredes, 200 aberturas e 50 ambientes
 
@@ -151,16 +151,16 @@ Em 2026-12-13, três rodadas de revisão acrescentaram os pontos P-29 a P-39 da 
 
 ## Riscos
 
-| Risco                                                        | Tratamento                                                                         |
-| ------------------------------------------------------------ | ---------------------------------------------------------------------------------- |
-| Configuração de parede não prevista nas regras               | Propriedades com plantas geradas. A validação e G2 recusam o que escapar           |
-| Abertura da página passar de 510 ms                          | Medir na 004.1 e na 004.2. Carga sob demanda. Acima da meta, volta ao responsável  |
-| Recursos gráficos vazarem a cada edição                      | Sonda de buffers da SPEC-003, com 100 alterações, já na 004.2                      |
-| Câmera que se move ao editar                                 | Origem fixa, chaves separadas e teste da posição nos três modos                    |
-| IndexedDB diferente entre navegadores e em navegação privada | Conferir Chrome, Firefox e Safari na 004.5. Edge, se houver acesso                 |
-| Grade de 1.000 junções: cerca de 0,5 s por edição            | Limitação aceita. Medir e registrar                                                |
-| Prévia parar a página ao digitar                             | Modo lento acima de 100 ms (R-19). O primeiro cálculo ainda pode parar, e é medido |
-| PR 1, PR 2 e PR 3 grandes                                    | Ponto de divisão em [delivery-stages.md](delivery-stages.md)                       |
+| Risco                                                        | Tratamento                                                                                            |
+| ------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------- |
+| Configuração de parede não prevista nas regras               | Propriedades com plantas geradas. A validação e G2 recusam o que escapar                              |
+| Abertura da página mais de 15 ms acima da `main`             | Medir em cada etapa, intercalada com a `main`. Carga sob demanda. Acima da meta, volta ao responsável |
+| Recursos gráficos vazarem a cada edição                      | Sonda de buffers da SPEC-003, com 100 alterações, já na 004.2                                         |
+| Câmera que se move ao editar                                 | Origem fixa, chaves separadas e teste da posição nos três modos                                       |
+| IndexedDB diferente entre navegadores e em navegação privada | Conferir Chrome, Firefox e Safari na 004.5. Edge, se houver acesso                                    |
+| Grade de 1.000 junções: cerca de 0,5 s por edição            | Limitação aceita. Medir e registrar                                                                   |
+| Prévia parar a página ao digitar                             | Modo lento acima de 100 ms (R-19). O primeiro cálculo ainda pode parar, e é medido                    |
+| PR 1, PR 2 e PR 3 grandes                                    | Ponto de divisão em [delivery-stages.md](delivery-stages.md)                                          |
 
 ## Complexity Tracking
 

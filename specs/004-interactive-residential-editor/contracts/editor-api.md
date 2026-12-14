@@ -2,15 +2,15 @@
 
 **Status**: pacote **aprovado** em 2026-12-13 (R-01). Funções puras. Só importa `@repo/geometry/*`, `zod` e módulos próprios. Sem React, `three`, navegador, Node, relógio ou acaso, por lint e por tipos.
 
-| Subcaminho      | Símbolos                                                                                                               | Para quê                                         |
-| --------------- | ---------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
-| `/house`        | `House`, `OpenHouseResult`, `openHouse(project, appearance)`                                                           | O conjunto validado de projeto e aparência       |
-| `/appearance`   | `Appearance`, `WallColor`, `FloorColor`, `Color`, `EMPTY_APPEARANCE`, `parseColor`, `checkAppearance`, `reverseWallIn` | Cores, e a troca de lados ao inverter uma parede |
-| `/edits`        | `Edit`, `EditResult`, `proposeEdit(house, edit)`                                                                       | Alterar, com as duas conferências                |
-| `/history`      | `History`, `HistoryStep`, `startHistory(house)`, `record`, `undo`, `redo`, `charactersIn`                              | Desfazer e refazer                               |
-| `/house-file`   | `readHouse(text)`, `writeHouse(house)`                                                                                 | [Formato](house-file.md)                         |
-| `/length-input` | `parseMeters(text)`                                                                                                    | Texto digitado → milímetros                      |
-| `/limits`       | `MAX_HISTORY_STEPS`, `MAX_HISTORY_CHARACTERS`, `MAX_HOUSE_CHARACTERS`, `MAX_HOUSE_FILE_BYTES`, `MAX_COLORS`            | Limites                                          |
+| Subcaminho      | Símbolos                                                                                                                                                                     | Para quê                                         |
+| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
+| `/house`        | `House`, `OpenHouseResult`, `openHouse(project, appearance)`                                                                                                                 | O conjunto validado de projeto e aparência       |
+| `/appearance`   | `Appearance`, `WallColor`, `FloorColor`, `Color`, `EMPTY_APPEARANCE`, `parseColor`, `isColor`, `checkAppearance`, `paintWalls`, `paintFloor`, `reverseWallIn`, `WallStretch` | Cores, e a troca de lados ao inverter uma parede |
+| `/edits`        | `Edit`, `EditResult`, `proposeEdit(house, edit)`                                                                                                                             | Alterar, com as duas conferências                |
+| `/history`      | `History`, `HistoryStep`, `startHistory(house)`, `record`, `undo`, `redo`, `charactersIn`                                                                                    | Desfazer e refazer                               |
+| `/house-file`   | `readHouse(text)`, `writeHouse(house)`                                                                                                                                       | [Formato](house-file.md)                         |
+| `/length-input` | `parseMeters(text)`                                                                                                                                                          | Texto digitado → milímetros                      |
+| `/limits`       | `MAX_HISTORY_STEPS`, `MAX_HISTORY_CHARACTERS`, `MAX_HOUSE_CHARACTERS`, `MAX_HOUSE_FILE_BYTES`, `MAX_COLORS`                                                                  | Limites                                          |
 
 ## `House`
 

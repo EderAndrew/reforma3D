@@ -1,3 +1,4 @@
+import { proposeEdit } from "@repo/editor/edits";
 import { openHouse, type House } from "@repo/editor/house";
 import { referenceHouse } from "@repo/geometry/fixtures/reference-house";
 import { rectangularRoom } from "@repo/geometry/fixtures/rooms";
@@ -43,6 +44,48 @@ describe("createEditorStore", () => {
     expect(state.openedCount).toBe(1);
     // A seleção sobrevive a toda alteração.
     expect(state.selection).toEqual({ kind: "wall", wallId: "x" });
+  });
+
+  it("uma alteração só de cor mantém a mesma descrição, a mesma cena e as mesmas câmeras (SC-022)", () => {
+    const store = createEditorStore(F);
+    const before = store.getState();
+    const painted = proposeEdit(F, {
+      type: "floor-color",
+      roomId: "living",
+      color: "#dcbf9c",
+    });
+    if (!painted.ok || painted.unchanged) throw new Error("sem alteração");
+    store
+      .getState()
+      .commit({ house: painted.house, label: "Pintar o piso", scene: null });
+    const after = store.getState();
+    expect(after.house.appearance.floors).toHaveLength(1);
+    // O mesmo objeto: quem desenha a cena não vê nada novo para refazer.
+    expect(after.description).toBe(before.description);
+    expect(after.viewpoints).toBe(before.viewpoints);
+    expect(after.sceneVersion).toBe(0);
+    expect(after.history.past).toHaveLength(1);
+  });
+
+  it("a prévia de cor é um estado à parte: não entra no histórico, e uma alteração a encerra (EC-41)", () => {
+    const store = createEditorStore(F);
+    const preview = {
+      kind: "floor",
+      roomId: "living",
+      color: "#ffffff",
+    } as const;
+    store.getState().setPaintPreview(preview);
+    expect(store.getState().paintPreview).toBe(preview);
+    expect(store.getState().history.past).toEqual([]);
+    store.getState().setPaintPreview(preview);
+    expect(store.getState().paintPreview).toBe(preview);
+    store.getState().commit({ house: A, label: "Altura", scene: null });
+    expect(store.getState().paintPreview).toBeNull();
+    store.getState().setPaintPreview(preview);
+    store.getState().openHouse(F);
+    expect(store.getState().paintPreview).toBeNull();
+    store.getState().setPaintPreview(null);
+    expect(store.getState().paintPreview).toBeNull();
   });
 
   it("abrir outra casa recomeça histórico, seleção e visualização, e muda a casa aberta", () => {

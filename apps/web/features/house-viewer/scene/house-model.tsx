@@ -1,10 +1,18 @@
 "use client";
 
+import { useThree } from "@react-three/fiber";
 import type { HouseScene } from "@repo/renderer/house-scene";
-import { useMemo, type Ref, type RefObject } from "react";
-import { BufferAttribute, Color, type Material } from "three";
+import {
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  type Ref,
+  type RefObject,
+} from "react";
+import { BufferAttribute, type Material } from "three";
 
-import { colorOfMark, colorOfPart } from "./palette";
+import { colorsOfParts, updateColorAttribute } from "./paint";
+import { colorOfMark, colorOfPart, type WallPaint } from "./palette";
 import type { SceneMaterials } from "./scene-materials";
 import { ShownWhen, WallHiding, type RestartHiding } from "./wall-hiding";
 
@@ -26,6 +34,7 @@ export function HouseModel({
   hiding,
   hiddenRef,
   floorColors,
+  wallPaint,
   materials: { opaque, glass: transparent },
 }: {
   scene: HouseScene;
@@ -38,9 +47,16 @@ export function HouseModel({
   /** Das paredes ocultas, que sobrevive à troca do modelo. */
   hiddenRef: RefObject<ReadonlySet<string> | null>;
   floorColors: FloorColors;
+  /** A cor escolhida por trecho de parede (FR-090). */
+  wallPaint: WallPaint;
   materials: SceneMaterials;
 }) {
-  const solid = { floorColors, material: opaque, castShadow: true };
+  const solid = {
+    floorColors,
+    wallPaint,
+    material: opaque,
+    castShadow: true,
+  };
   return (
     <>
       <Part {...solid} mesh={floors} castShadow={false} />
@@ -95,16 +111,21 @@ export function HouseModel({
  * A geometria é filha declarada, e por isso o R3F a descarta junto com o objeto (R-10). Os atributos chegam a ela por
  * propriedade: como filhos, o R3F os soltaria antes do descarte, e o Three.js não acharia os buffers para apagar
  * (SC-016). Sem nenhum trecho, como nos pisos de um projeto sem ambientes, não há objeto.
+ *
+ * Os atributos nascem com a malha e só mudam com ela. Uma troca de cor reescreve, no mesmo vetor, os vértices dos
+ * trechos cuja cor mudou: nenhum atributo, geometria ou material novo, e nenhuma posição tocada (FR-083, SC-022).
  */
 function Part({
   mesh,
   floorColors,
+  wallPaint,
   material,
   castShadow,
   colorOf = colorOfPart,
 }: {
   mesh: PartMesh;
   floorColors: FloorColors;
+  wallPaint: WallPaint;
   material: Material;
   castShadow: boolean;
   colorOf?: typeof colorOfPart;
@@ -113,12 +134,29 @@ function Part({
     () => ({
       position: new BufferAttribute(mesh.positions, 3),
       normal: new BufferAttribute(mesh.normals, 3),
-      color: new BufferAttribute(vertexColorsOf(mesh, floorColors, colorOf), 3),
+      color: new BufferAttribute(new Float32Array(mesh.positions.length), 3),
     }),
-    [mesh, floorColors, colorOf],
+    [mesh],
   );
   // O mesmo objeto enquanto a malha é a mesma: um novo a cada render pediria outro desenho.
   const userData = useMemo(() => ({ parts: mesh.parts }), [mesh]);
+  const invalidate = useThree((state) => state.invalidate);
+  /** O que o vetor de cores mostra agora, para só escrever a diferença. */
+  const applied = useRef<{
+    readonly of: BufferAttribute;
+    readonly colors: readonly string[];
+  } | null>(null);
+
+  // Antes de qualquer desenho: o vetor nunca é visto zerado.
+  useLayoutEffect(() => {
+    const next = colorsOfParts(mesh.parts, floorColors, wallPaint, colorOf);
+    const previous =
+      applied.current?.of === attributes.color ? applied.current.colors : null;
+    if (updateColorAttribute(attributes.color, mesh.parts, previous, next))
+      invalidate();
+    applied.current = { of: attributes.color, colors: next };
+  }, [attributes, mesh, floorColors, wallPaint, colorOf, invalidate]);
+
   if (mesh.parts.length === 0) return null;
   return (
     <mesh
@@ -131,19 +169,4 @@ function Part({
       <bufferGeometry attributes={attributes} />
     </mesh>
   );
-}
-
-/** Uma cor por vértice, trecho a trecho: trocar a cor de uma face não refaz a geometria (FR-081). */
-function vertexColorsOf(
-  { positions, parts }: PartMesh,
-  floorColors: FloorColors,
-  colorOf: typeof colorOfPart,
-): Float32Array {
-  const colors = new Float32Array(positions.length);
-  for (const part of parts) {
-    const color = new Color(colorOf(part, floorColors)).toArray();
-    for (let vertex = part.start; vertex < part.start + part.count; vertex += 1)
-      colors.set(color, vertex * 3);
-  }
-  return colors;
 }

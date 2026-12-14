@@ -20,6 +20,15 @@ import type {
   MeasurementRef,
   Project,
 } from "@repo/geometry/project";
+import {
+  type Color,
+  checkAppearance,
+  isColor,
+  paintFloor,
+  paintWalls,
+  type WallStretch,
+} from "./appearance.ts";
+import { assembleHouse } from "./assemble.ts";
 import { type House, openHouse } from "./house.ts";
 import { type DeclaredChange, undeclaredChanges } from "./intent.ts";
 
@@ -69,6 +78,19 @@ export interface ProjectNameEdit {
   readonly name: string;
 }
 
+/** Pinta os trechos de uma vez, em um só passo, ou os devolve ao padrão com `null` (FR-093, FR-095). */
+export interface WallColorEdit {
+  readonly type: "wall-color";
+  readonly targets: readonly WallStretch[];
+  readonly color: Color | null;
+}
+
+export interface FloorColorEdit {
+  readonly type: "floor-color";
+  readonly roomId: string;
+  readonly color: Color | null;
+}
+
 export interface DimensionValueEdit {
   readonly type: "dimension-value";
   readonly dimensionId: string;
@@ -107,7 +129,9 @@ export type Edit =
   | RoomNameEdit
   | ProjectNameEdit
   | DimensionValueEdit
-  | ConfirmEdit;
+  | ConfirmEdit
+  | WallColorEdit
+  | FloorColorEdit;
 
 export interface EditEffects {
   /** `geometry` pede outra cena. */
@@ -139,6 +163,10 @@ export interface Rejection {
     | "unintended-change"
     /** Nome vazio, só com espaços ou acima de 100 caracteres. */
     | "invalid-name"
+    /** Cor que não está em `#rrggbb` minúsculo (SEC-005). */
+    | "invalid-color"
+    /** A aparência passaria do limite de cores. */
+    | "too-many-colors"
     /** A abertura passaria a ligar outros ambientes: `by` é ela (FR-067, EC-55). */
     | "link-changed"
     /** Um valor da lista de confirmação mudou, ou o item já estava confirmado (D-13). */
@@ -178,6 +206,9 @@ const reject = (
 
 /** Não tem efeito: quem chama decide se a casa devolvida passa a valer. */
 export function proposeEdit(house: House, edit: Edit): EditResult {
+  // Cor não passa pelo Geometry Core: o projeto e a análise continuam os mesmos objetos (FR-096).
+  if (edit.type === "wall-color" || edit.type === "floor-color")
+    return proposeColor(house, edit);
   const draft = draftOf(house, edit);
   if (draft === "unchanged") return { ok: true, unchanged: true };
   if ("reason" in draft) return { ok: false, rejection: draft };
@@ -216,6 +247,41 @@ export function proposeEdit(house: House, edit: Edit): EditResult {
   };
 }
 
+function proposeColor(
+  house: House,
+  edit: WallColorEdit | FloorColorEdit,
+): EditResult {
+  if (edit.color !== null && !isColor(edit.color))
+    return { ok: false, rejection: reject("invalid-color") };
+  const candidate =
+    edit.type === "wall-color"
+      ? paintWalls(house.appearance, edit.targets, edit.color)
+      : paintFloor(house.appearance, edit.roomId, edit.color);
+  const checked = checkAppearance(candidate, house.project, house.analysis);
+  if (!checked.ok)
+    return {
+      ok: false,
+      rejection: reject(
+        checked.problem === "too-many" ? "too-many-colors" : "not-found",
+      ),
+    };
+  if (JSON.stringify(checked.appearance) === JSON.stringify(house.appearance))
+    return { ok: true, unchanged: true };
+  return {
+    ok: true,
+    unchanged: false,
+    house: assembleHouse(house.project, house.analysis, checked.appearance),
+    effects: {
+      kind: "appearance",
+      resizedRoomIds: [],
+      repositionedOpeningIds: [],
+      unconfirmed: [],
+      relinkedOpeningIds: [],
+      divergentDimensionIds: [],
+    },
+  };
+}
+
 function draftOf(house: House, edit: Edit): DraftResult {
   const { project } = house;
   switch (edit.type) {
@@ -235,6 +301,10 @@ function draftOf(house: House, edit: Edit): DraftResult {
       return draftDimensionValue(project, edit);
     case "confirm":
       return draftConfirm(project, edit);
+    case "wall-color":
+    case "floor-color":
+      // Tratadas antes, em `proposeColor`.
+      return "unchanged";
   }
 }
 

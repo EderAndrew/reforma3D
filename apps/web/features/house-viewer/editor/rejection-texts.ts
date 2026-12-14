@@ -28,6 +28,8 @@ export const UNINTENDED_TEXT = "Esta mudança alteraria outras partes da casa.";
 export const IMPOSSIBLE_ROOM_TEXT =
   "A casa ficaria com um ambiente impossível.";
 export const SCENE_TEXT = "Esta mudança passa do que a visualização aceita.";
+const TOO_MANY_COLORS_TEXT =
+  "A casa já tem cores demais. Restaure algumas para a cor padrão.";
 const NOT_FOUND_TEXT = "Este item não está mais na casa.";
 const GENERIC_TEXT = "Esta mudança não cabe na casa.";
 
@@ -245,6 +247,10 @@ export function editRejectionText(
       return STALE_LIST_TEXT;
     case "invalid-name":
       return NAME_TEXT;
+    case "invalid-color":
+      return COLOR_TEXT;
+    case "too-many-colors":
+      return TOO_MANY_COLORS_TEXT;
     case "link-changed":
       return by?.entity === "opening"
         ? `${context.names.opening(by.id)} passaria a ligar outros ambientes.`

@@ -1,12 +1,14 @@
 import { analyzeProject } from "@repo/geometry/analysis";
 import { partitionedRoom } from "@repo/geometry/fixtures/integrated";
 import { referenceHouse } from "@repo/geometry/fixtures/reference-house";
+import { reverseWall } from "@repo/geometry/reverse-wall";
 import { describe, expect, it } from "vitest";
 import {
   type Appearance,
   checkAppearance,
   EMPTY_APPEARANCE,
   parseColor,
+  reverseWallIn,
 } from "./appearance.ts";
 import { MAX_COLORS } from "./limits.ts";
 
@@ -187,5 +189,53 @@ describe("checkAppearance", () => {
     const snapshot = JSON.stringify(input);
     check(input);
     expect(JSON.stringify(input)).toBe(snapshot);
+  });
+});
+
+describe("reverseWallIn (FR-097, EC-60)", () => {
+  const painted: Appearance = {
+    walls: [
+      wall("middle", "left", "living", "#f2cdb4"),
+      wall("middle", "right", "bedroom"),
+      wall("south", "right", null, "#202020"),
+    ],
+    floors: [{ roomId: "bedroom", color: "#dcbf9c" }],
+  } as Appearance;
+
+  it("troca os lados só da parede invertida, e cada cor continua voltada para o mesmo ambiente", () => {
+    const reversed = reverseWallIn(painted, "middle");
+    expect(reversed.walls).toEqual([
+      wall("middle", "left", "bedroom"),
+      wall("middle", "right", "living", "#f2cdb4"),
+      wall("south", "right", null, "#202020"),
+    ]);
+    expect(reversed.floors).toBe(painted.floors);
+  });
+
+  it("acompanha `reverseWall`: a aparência continua válida e apontando para os mesmos ambientes", () => {
+    const flipped = reverseWall(project, "middle");
+    if (!flipped.ok) throw new Error("reverseWall falhou");
+    const result = checkAppearance(
+      reverseWallIn(painted, "middle"),
+      flipped.value,
+      analyzeProject(flipped.value),
+    );
+    expect(result.ok).toBe(true);
+  });
+
+  it("inverter duas vezes devolve a aparência, e o lado de fora acompanha", () => {
+    expect(reverseWallIn(reverseWallIn(painted, "middle"), "middle")).toEqual(
+      painted,
+    );
+    expect(reverseWallIn(painted, "south").walls).toContainEqual(
+      wall("south", "left", null, "#202020"),
+    );
+  });
+
+  it("parede sem cor não muda nada, e a entrada não é alterada", () => {
+    const snapshot = JSON.stringify(painted);
+    expect(reverseWallIn(painted, "east").walls).toEqual(painted.walls);
+    reverseWallIn(painted, "middle");
+    expect(JSON.stringify(painted)).toBe(snapshot);
   });
 });

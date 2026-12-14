@@ -106,6 +106,26 @@ foscas, sem textura. A origem é a [R-07 da SPEC-003](../specs/003-procedural-3d
 | Moldura de porta e janela | `#505a52`                                                   | Ao menos 3:1 com faces e pisos                                            |
 | Vidro                     | `#9fc3cf`, a 35%                                            | Sempre com a moldura                                                      |
 
+### Cores escolhidas e destaque (SPEC-004, 004.3)
+
+A pessoa escolhe a cor de cada lado de parede, do lado de fora e do piso. A escolha vale no lugar do padrão de **faces** e **pisos**, e só deles: topos, pontas livres, vãos, molduras, vidros e soleiras ficam sempre no padrão, e um espaço sem ambiente também.
+
+| Nome       | Código    | Topo | Nome          | Código    | Topo |
+| ---------- | --------- | ---- | ------------- | --------- | ---- |
+| Branco     | `#ffffff` | 6,6  | Lilás         | `#d8cfe6` | 4,4  |
+| Gelo       | `#eef0ec` | 5,7  | Azul claro    | `#c3d9e8` | 4,5  |
+| Areia      | `#e6dccb` | 4,8  | Verde-água    | `#bfe0d8` | 4,6  |
+| Palha      | `#f0e3b8` | 5,1  | Verde-sálvia  | `#bccdb9` | 3,9  |
+| Pêssego    | `#f2cdb4` | 4,4  | Cinza claro   | `#cfd3d0` | 4,3  |
+| Rosa claro | `#eecaca` | 4,3  | Madeira clara | `#dcbf9c` | 3,7  |
+
+- A coluna "Topo" é o contraste com `#41645c`. Todas passam de 3:1, e os nomes na cena (`#202823`) passam de 4,5:1 sobre qualquer uma. Os testes de `palette.test.ts` calculam os dois.
+- Uma cor própria (campo nativo e código `#rrggbb`) pode ter pouco contraste, e isso é aceito (EC-39): a planta continua legível pelo topo, pelos nomes e pelo destaque.
+- Cada amostra tem nome e código em texto no nome acessível, e a amostra em uso tem **marca de seleção e borda mais grossa**, além da cor. A cor atual também aparece em texto, sob o título do seletor. As amostras usam `forced-color-adjust: none`, porque a cor é a informação.
+- As cores nunca são chamadas de tinta, marca ou quantidade de material (FR-098).
+- **Destaque do elemento escolhido**: contorno duplo, `#262626` por fora e `#ffffff` por dentro, com preenchimento translúcido branco. Dois tons dão contraste com paredes claras e escuras, e o resultado foi conferido com parede `#202020` e com paredes brancas (`validation/captures/stage-3/`).
+- Pintar reescreve só a cor dos trechos que mudaram, no mesmo vetor de cores da malha: nenhuma geometria, material ou buffer novo.
+
 - Na vista superior, uma marca mostra cada vão sobre o topo da parede: porta e passagem com a cor da soleira, janela com a do vidro, sem transparência. Ambas têm ao menos 3:1 com o topo.
 - A cor do piso se repete na lista de ambientes, sempre ao lado do nome: a cor nunca é a única informação.
 - Os nomes na cena usam `text-foreground` sobre `bg-card/85`, com 13 px, e são ocultos de leitores de tela, porque a lista já os traz.

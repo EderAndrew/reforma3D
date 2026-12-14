@@ -11,6 +11,7 @@ import { describeProject } from "@repo/renderer/open-project";
 import { createStore } from "zustand/vanilla";
 
 import type { ReadyHouse } from "../scene/house-context";
+import type { PaintPreview } from "../scene/paint";
 import {
   initialView,
   keepView,
@@ -82,6 +83,8 @@ export interface EditorState {
   readonly pending: PendingValues;
   /** Só enquanto o campo está em uso. Não é projeto, e não vai para o histórico. */
   readonly guide: EditGuideTarget | null;
+  /** A cor no meio do arraste do seletor. Não é projeto, e não vai para o histórico (EC-41). */
+  readonly paintPreview: PaintPreview | null;
 }
 
 export interface EditorActions {
@@ -97,9 +100,20 @@ export interface EditorActions {
   setPending: (value: PendingValue) => void;
   dropPending: (keys: readonly string[]) => void;
   setGuide: (guide: EditGuideTarget | null) => void;
+  /** Mostra a cor só na cena, sem alterar a casa. Uma alteração confirmada a encerra. */
+  setPaintPreview: (preview: PaintPreview | null) => void;
 }
 
 export type EditorStore = EditorState & EditorActions;
+
+/**
+ * A mesma descrição enquanto projeto e análise são os mesmos objetos, como numa troca de cor: quem desenha a cena
+ * então não vê nada novo para refazer (FR-083, SC-022).
+ */
+const descriptionFor = (state: EditorState, next: House): ReadyHouse =>
+  next.project === state.house.project && next.analysis === state.house.analysis
+    ? state.description
+    : describeProject(next.project, next.analysis);
 
 function opening(house: House, openedCount: number) {
   const description = describeProject(house.project, house.analysis);
@@ -117,6 +131,7 @@ function opening(house: House, openedCount: number) {
     view: initialView(viewpoints),
     pending: {},
     guide: null,
+    paintPreview: null,
   } satisfies EditorState;
 }
 
@@ -134,10 +149,11 @@ export function createEditorStore(house: House) {
           : state.viewpoints;
         return {
           house: next,
-          description: describeProject(next.project, next.analysis),
+          description: descriptionFor(state, next),
           scene: scene ?? state.scene,
           sceneVersion: scene ? state.sceneVersion + 1 : state.sceneVersion,
           history: record(state.history, next, label),
+          paintPreview: null,
           viewpoints,
           view: keepView(state.view, viewpoints),
         };
@@ -151,10 +167,11 @@ export function createEditorStore(house: House) {
           : state.viewpoints;
         return {
           house: next,
-          description: describeProject(next.project, next.analysis),
+          description: descriptionFor(state, next),
           scene: scene ?? state.scene,
           sceneVersion: scene ? state.sceneVersion + 1 : state.sceneVersion,
           history,
+          paintPreview: null,
           viewpoints,
           view: keepView(state.view, viewpoints),
           // A seleção fica, se o elemento ainda existe (FR-028, EC-43).
@@ -183,6 +200,11 @@ export function createEditorStore(house: House) {
         state.guide?.field === guide?.field
           ? state
           : { guide },
+      );
+    },
+    setPaintPreview: (preview) => {
+      set((state) =>
+        state.paintPreview === preview ? state : { paintPreview: preview },
       );
     },
     dispatchView: (action) => {

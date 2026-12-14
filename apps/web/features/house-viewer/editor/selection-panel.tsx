@@ -10,6 +10,9 @@ import type { Selection } from "./editor-store";
 import { isInRoom, type ListSection } from "./element-list-items";
 import type { ElementNames } from "./element-names";
 import type { ElementProperties } from "./element-properties";
+import { ColorPicker } from "./color-picker";
+import { colorSectionsOf } from "./color-sections";
+import { useEditorStore } from "./editor-store-provider";
 import { PropertyPanel } from "./property-panel";
 
 const NOTE = "mt-3 rounded-md bg-muted px-3 py-2 text-sm";
@@ -44,6 +47,8 @@ export function SelectionPanel({
   announce: (message: string) => void;
 }) {
   const id = useId();
+  const house = useEditorStore((state) => state.house);
+  const colors = colorSectionsOf(selection, house, names);
   const wallId =
     selection.kind === "wall" || selection.kind === "face"
       ? selection.wallId
@@ -88,6 +93,13 @@ export function SelectionPanel({
           announce={announce}
         />
       )}
+      {colors.map((section) => (
+        <ColorPicker
+          key={`${names.of(selection)}:${section.kind}`}
+          section={section}
+          announce={announce}
+        />
+      ))}
       <div className="mt-4 flex flex-col gap-2">
         {selection.kind === "face" && (
           <Button
