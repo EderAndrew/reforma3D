@@ -53,7 +53,7 @@ description: "Task list for SPEC-004 — Interactive Residential Editor"
 - [x] T009 Escrever propriedades em `packages/geometry/tests/move-wall.properties.test.ts`, com plantas geradas e semente fixa: todo deslocamento aceito e válido mantém identidades e ligações, ida e volta devolve as coordenadas, e o resultado não depende do sentido da parede nem da ordem das listas (SC-004, SC-019, R-17)
 - [x] T010 Acrescentar os cinco subcaminhos a `packages/geometry/package.json`, à lista de `packages/geometry/tests/public-contract.test.ts`, a `packages/geometry/README.md` e a `specs/002-geometry-core/contracts/public-api.md`. Acrescentar ao `packages/geometry/bench/analyze.bench.ts` o deslocamento na Fixture F e no projeto no limite
 - [x] T011 Encerrar a etapa 004.0: rodar V1, V2, V3 e V17, `packages/geometry/tests/boundaries.test.ts` e o `bench`, conferir que `fixtures.md`, `errors.md` e `project-schema.md` da SPEC-002 não mudaram e cada item da Definition of Done do PR 0, e registrar em `specs/004-interactive-residential-editor/validation/stage-0.md`. Aumento acima de 25% na análise do projeto no limite para e vai ao responsável
-- [ ] T012 Com autorização, abrir o PR 0, registrar a CI em `specs/004-interactive-residential-editor/validation/stage-0.md` e só seguir depois da aprovação e do merge (FR-161)
+- [x] T012 Com autorização, abrir o PR 0, registrar a CI em `specs/004-interactive-residential-editor/validation/stage-0.md` e só seguir depois da aprovação e do merge (FR-161)
 
 **Checkpoint**: extensão integrada na `main`, com a regressão aprovada. Nada visível mudou.
 
