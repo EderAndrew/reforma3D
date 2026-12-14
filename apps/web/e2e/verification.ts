@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test";
 
-/** A região temporária "Verificação" de `/visualizacao` (SPEC-003, FR-162). */
+/** A região temporária "Verificação" de `/verificacao`, antes de `/visualizacao` (SPEC-003, FR-162; SPEC-004, FR-012). */
 export const picker = (page: Page) =>
   page
     .getByRole("region", { name: "Verificação" })

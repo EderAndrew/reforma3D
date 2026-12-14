@@ -15,7 +15,7 @@ conceito sem dados de terceiros.
 
 ## Superfície de ataque atual
 
-- Uma aplicação Next.js com a página de diagnóstico (`/`), a de visualização (`/visualizacao`), a página 404 e as páginas de erro.
+- Uma aplicação Next.js com a página de diagnóstico (`/`), a de visualização (`/visualizacao`), a de casas de teste (`/verificacao`, fora da indexação), a página 404 e as páginas de erro.
 - Assets estáticos servidos pela própria origem (JavaScript, CSS, fonte Inter, ícone).
 - A cadeia de suprimentos: dependências npm, ferramentas de build e ações da CI.
 

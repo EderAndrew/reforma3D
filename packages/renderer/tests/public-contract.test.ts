@@ -48,12 +48,12 @@ import { describe, expect, it } from "vitest";
 
 /** Todos os símbolos que existem em execução, por subcaminho. */
 const SUBPATHS: Readonly<Record<string, readonly string[]>> = {
-  "open-project": ["openProject"],
+  "open-project": ["openProject", "describeProject"],
   "house-scene": ["buildHouseScene"],
   coordinates: ["sceneOriginOf", "toScene", "toProject"],
   framing: ["frameOverview", "frameTop"],
   "wall-hiding": ["hiddenWalls"],
-  viewpoint: ["viewpointOf"],
+  viewpoint: ["viewpointOf", "keepsViewpoint"],
   limits: [
     "MAX_SCENE_TRIANGLES",
     "EYE_HEIGHT_MM",

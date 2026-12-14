@@ -1,7 +1,7 @@
 "use client";
 
 import type { HouseScene } from "@repo/renderer/house-scene";
-import { useMemo, type Ref } from "react";
+import { useMemo, type Ref, type RefObject } from "react";
 import { BufferAttribute, Color, type Material } from "three";
 
 import { colorOfMark, colorOfPart } from "./palette";
@@ -24,6 +24,7 @@ export function HouseModel({
   showOpeningMarks,
   hidesWalls,
   hiding,
+  hiddenRef,
   floorColors,
   materials: { opaque, glass: transparent },
 }: {
@@ -34,6 +35,8 @@ export function HouseModel({
   /** Só na visão 3D, e quando a pessoa quer (FR-123, FR-125). */
   hidesWalls: boolean;
   hiding: Ref<RestartHiding>;
+  /** Das paredes ocultas, que sobrevive à troca do modelo. */
+  hiddenRef: RefObject<ReadonlySet<string> | null>;
   floorColors: FloorColors;
   materials: SceneMaterials;
 }) {
@@ -50,7 +53,12 @@ export function HouseModel({
           castShadow={false}
         />
       </group>
-      <WallHiding walls={walls} isOn={hidesWalls} ref={hiding}>
+      <WallHiding
+        walls={walls}
+        isOn={hidesWalls}
+        hiddenRef={hiddenRef}
+        ref={hiding}
+      >
         {walls.map((wall) => (
           <group key={wall.wallId}>
             <ShownWhen rule={(ids) => !ids.has(wall.wallId)}>

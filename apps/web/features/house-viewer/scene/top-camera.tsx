@@ -22,6 +22,7 @@ import {
 } from "three";
 
 import type { CommandCamera } from "./camera-commands";
+import { topLimits } from "./camera-keeping";
 
 /** O Y da planta é −Z na cena, e fica para cima na tela. */
 const UP = [0, 0, -1] as const;
@@ -36,7 +37,8 @@ const TOUCHES = { ONE: TOUCH.PAN, TWO: TOUCH.DOLLY_PAN };
 /**
  * Vista superior: a planta sem perspectiva, como no projeto (FR-112). Move e aproxima de 1 a 10 vezes, com o centro da
  * tela sempre sobre a casa (R-06). Redimensionar mantém o centro e a aproximação (FR-101). Para começar outra casa do
- * início, use uma `key` por casa.
+ * início, use uma `key` por casa. Quando só a casa muda, a câmera fica onde está: mudam os limites e o início para onde
+ * "Restaurar" volta (FR-081, FR-082).
  */
 export function TopCamera({
   bounds,
@@ -51,36 +53,34 @@ export function TopCamera({
   // Em estado, e não em ref: os controles precisam nascer com esta câmera, e não com a do modo anterior.
   const [camera, setCamera] = useState<TopCameraImpl | null>(null);
   const controls = useRef<ComponentRef<typeof OrbitControls>>(null);
-  /** Aproximação do enquadramento já aplicado, para manter a da pessoa ao redimensionar. */
-  const framedZoom = useRef<number | null>(null);
+  /** A tela e a aproximação do enquadramento já aplicado, para manter a da pessoa ao redimensionar. */
+  const applied = useRef<{ size: typeof size; zoom: number } | null>(null);
 
   useLayoutEffect(() => {
     const orbit = controls.current;
     if (!orbit) return;
     const view = orbit.object as TopCameraImpl;
-    const [x, y, z] = framing.position;
-    const seen = {
-      x: orbit.target.x,
-      z: orbit.target.z,
-      zoom: view.zoom,
-      framed: framedZoom.current,
-    };
+    const previous = applied.current;
+    applied.current = { size, zoom: framing.zoom };
 
-    view.position.set(x, y, z);
-    orbit.target.set(x, 0, z);
-    view.zoom = framing.zoom;
-    // Só aqui o início do modo está completo: é para ele que se restaura (FR-115).
-    orbit.saveState();
-    framedZoom.current = framing.zoom;
-
-    if (seen.framed !== null) {
-      view.position.set(seen.x, y, seen.z);
-      orbit.target.set(seen.x, 0, seen.z);
-      view.zoom = (framing.zoom * seen.zoom) / seen.framed;
+    if (previous === null) {
+      const [x, y, z] = framing.position;
+      view.position.set(x, y, z);
+      orbit.target.set(x, 0, z);
+      view.zoom = framing.zoom;
+    } else if (previous.size !== size) {
+      view.zoom *= framing.zoom / previous.zoom;
     }
+    // Se só a casa mudou, a câmera não se move (FR-081).
+    const { near, far, ...limits } = topLimits(framing, {
+      zoom: view.zoom,
+      height: view.position.y,
+    });
+    Object.assign(orbit, limits);
+    Object.assign(view, { near, far });
     view.updateProjectionMatrix();
     invalidate();
-  }, [camera, framing, invalidate]);
+  }, [camera, framing, size, invalidate]);
 
   const keepOverHouse = useCallback(() => {
     if (!controls.current) return;
@@ -108,15 +108,24 @@ export function TopCamera({
         case "zoom":
           orbit.dollyOut(command.factor);
           break;
-        case "restore":
+        case "restore": {
+          // O início é calculado com a casa de agora, e não com a de quando o modo começou (FR-081, FR-115).
+          const [x, y, z] = framing.position;
+          const { near, far, zoom, maxZoom } = framing;
+          Object.assign(orbit, { minZoom: zoom, maxZoom });
+          Object.assign(view, { near, far });
+          orbit.target0.set(x, 0, z);
+          orbit.position0.set(x, y, z);
+          orbit.zoom0 = zoom;
           orbit.reset();
           return;
+        }
         case "turn":
           return;
       }
       orbit.update();
     },
-    [keepOverHouse],
+    [framing, keepOverHouse],
   );
 
   return (

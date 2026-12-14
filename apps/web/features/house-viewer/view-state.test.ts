@@ -7,6 +7,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   initialView,
+  keepView,
   reduceView,
   viewpointsOf,
   type ViewAction,
@@ -124,5 +125,39 @@ describe("viewpointsOf", () => {
     const noRooms = { ...project, rooms: [], dimensions: [] };
     expect(viewpointsIn(noRooms).size).toBe(0);
     expect(viewpointsIn({ ...noRooms, walls: [] }).size).toBe(0);
+  });
+});
+
+describe("depois de uma alteração da casa (SPEC-004, FR-081, EC-32)", () => {
+  const inKitchen = after([
+    { type: "room", roomId: "kitchen" },
+    { type: "mode", mode: "interior" },
+    { type: "shadows", isOn: false },
+  ]);
+  const withoutKitchen: Viewpoints = new Map<string, Viewpoint>([
+    ["living", OPEN],
+    ["kitchen", NARROW],
+  ]);
+
+  it("é a mesma enquanto o ambiente tem ponto de observação", () => {
+    expect(keepView(inKitchen, house)).toBe(inKitchen);
+  });
+
+  it("sem o ponto, a visão interna volta à 3D e o resto continua", () => {
+    expect(keepView(inKitchen, withoutKitchen)).toEqual({
+      mode: "overview",
+      roomId: "living",
+      hideWalls: true,
+      shadows: false,
+    });
+  });
+
+  it("sem o ponto, a vista superior continua, com outro ambiente escolhido", () => {
+    const top: ViewState = { ...inKitchen, mode: "top" };
+    expect(keepView(top, withoutKitchen)).toMatchObject({
+      mode: "top",
+      roomId: "living",
+    });
+    expect(keepView(top, withoutViewpoint).roomId).toBeNull();
   });
 });

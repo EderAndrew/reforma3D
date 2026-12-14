@@ -12,7 +12,7 @@ import {
 } from "./webgl-probe";
 
 /**
- * Falhas compreensíveis em `/visualizacao` (SPEC-003, US-009, SC-015, EC-40, EC-41). Os textos vêm de
+ * Falhas compreensíveis em `/verificacao` (SPEC-003, US-009, SC-015, EC-40, EC-41). Os textos vêm de
  * contracts/ui-visualization.md, e as mensagens, do contrato de erros do Geometry Core.
  */
 const region = (page: Page, name: string) => page.getByRole("region", { name });
@@ -165,7 +165,7 @@ async function expectNoHouse(page: Page) {
 }
 
 async function open(page: Page) {
-  await page.goto("/visualizacao");
+  await page.goto("/verificacao");
   await expect(canvas(page)).toBeVisible({ timeout: 15_000 });
 }
 
@@ -308,7 +308,7 @@ test.describe("falhas do 3D", () => {
     page,
   }) => {
     await page.addInitScript(blockWebGL2, 0);
-    await page.goto("/visualizacao");
+    await page.goto("/verificacao");
     await expectFallback(page);
     // Não há o que tentar de novo.
     await expect(scene(page).getByRole("button")).toHaveCount(0);
@@ -323,7 +323,7 @@ test.describe("falhas do 3D", () => {
     problems,
   }) => {
     await page.addInitScript(blockWebGL2, 1);
-    await page.goto("/visualizacao");
+    await page.goto("/verificacao");
     await expectFallback(page);
 
     const retry = scene(page).getByRole("button", { name: "Tentar novamente" });

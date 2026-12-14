@@ -1,3 +1,4 @@
+import type { HouseScene } from "@repo/renderer/house-scene";
 import type { OpenedProject } from "@repo/renderer/open-project";
 import { createContext, useContext, type RefObject } from "react";
 
@@ -8,8 +9,21 @@ import type { CommandCamera } from "./camera-commands";
 /** A única situação que pode ser desenhada. */
 export type ReadyHouse = Extract<OpenedProject, { kind: "ready" }>;
 
+/**
+ * Só com edição (SPEC-004, FR-081, FR-084, R-06): a cena já gerada e as duas chaves. A da casa aberta recria as câmeras e
+ * o conjunto de paredes ocultas, e a da cena recria só o modelo. Sem isto, a cena gera a sua, uma por casa.
+ */
+export interface EditedScene {
+  /** `null` até a primeira alteração geométrica: a cena gera a sua, uma vez por casa aberta. */
+  readonly scene: HouseScene | null;
+  readonly openedKey: number;
+  readonly sceneKey: number;
+}
+
 export interface ShownHouse {
   readonly house: ReadyHouse;
+  /** Ausente em `HouseViewer` sem edição, que continua como na SPEC-003. */
+  readonly edited?: EditedScene;
   /** Calculados com a casa, e não a cada troca de modo (FR-134). */
   readonly viewpoints: Viewpoints;
   readonly view: ViewState;

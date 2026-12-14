@@ -35,18 +35,22 @@ export type HouseSceneResult =
   | { readonly ok: false; readonly reason: FailureReason };
 
 /**
- * Espera o projeto e a análise que `openProject` devolveu em `ready`: o tipo não prova validade. Uma falha nunca
+ * `fixedOrigin` (S2, contracts/editor-api.md) mantém a cena parada quando a casa muda de tamanho: sem ele, a origem
+ * é o centro dos limites. Espera o projeto e a análise que `openProject` devolveu em `ready`: o tipo não prova validade. Uma falha nunca
  * devolve parte da casa (EC-26). Cada malha é contada antes de ser alocada e só recebe o que resta do limite, e por
  * isso a soma alocada nunca passa dele (SEC-002).
  */
 export function buildHouseScene(
   project: Project,
   analysis: Analysis,
+  fixedOrigin?: SceneOrigin,
 ): HouseSceneResult {
   const bounds = analysis.bounds;
   if (bounds === null && project.walls.length > 0)
     return { ok: false, reason: "generation-failed" };
-  const origin = sceneOriginOf(bounds);
+  const origin = fixedOrigin ?? sceneOriginOf(bounds);
+  if (![origin.xMm, origin.yMm].every(Number.isFinite))
+    return { ok: false, reason: "generation-failed" };
   const box = boundsOf(bounds, origin, project.rooms.length > 0);
   // Não passam pelas malhas, mas posicionam a câmera (SEC-004).
   if (![...box.min, ...box.max].every(Number.isFinite))

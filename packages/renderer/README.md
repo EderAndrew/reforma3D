@@ -3,8 +3,9 @@
 Transforma um projeto do [Geometry Core](../geometry/README.md) em dados de cena: posições, normais e a origem de cada trecho. Funções puras, sem
 React, navegador ou GPU ([SPEC-003](../../specs/003-procedural-3d-rendering/spec.md)).
 
-**Estado atual**: gera a casa inteira, com as câmeras, o ponto de vista de cada ambiente e a escolha das paredes ocultas. Só `/visualizacao`, em
-`apps/web`, o usa. Não há seleção, realce nem edição.
+**Estado atual**: gera a casa inteira, com as câmeras, o ponto de vista de cada ambiente e a escolha das paredes ocultas. `apps/web` o usa em `/verificacao` e em
+`/visualizacao`. O renderer não seleciona, não realça nem edita: a seleção e a edição ficam no app e em `@repo/editor`
+([SPEC-004](../../specs/004-interactive-residential-editor/spec.md), S1 a S3).
 
 ## Responsabilidades e fronteiras
 
@@ -75,11 +76,11 @@ Para desenhar no Three.js, cada malha vira uma `BufferGeometry` com `positions` 
 
 | Subcaminho      | Símbolos                                                                                                                                                     | Para quê                                            |
 | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------- |
-| `/open-project` | `openProject(input)`. Tipo `OpenedProject`                                                                                                                   | Única entrada de dados não confiáveis               |
-| `/house-scene`  | `buildHouseScene(project, analysis)`. Tipos `HouseScene`, `HouseSceneResult`                                                                                 | A casa inteira, ou o motivo da falha                |
+| `/open-project` | `openProject(input)`, `describeProject(project, analysis)`. Tipo `OpenedProject`                                                                             | Única entrada de dados não confiáveis               |
+| `/house-scene`  | `buildHouseScene(project, analysis, origin?)`. Tipos `HouseScene`, `HouseSceneResult`                                                                        | A casa inteira, ou o motivo da falha                |
 | `/coordinates`  | `sceneOriginOf(bounds)`, `toScene(point, origin)`, `toProject(point, origin)`. Tipos `SceneOrigin`, `ProjectPoint`, `ScenePoint`                             | Passar do projeto para a cena e voltar              |
 | `/framing`      | `frameOverview(bounds, viewport)`, `frameTop(bounds, viewport)`. Tipos `Viewport`, `OverviewFraming`, `TopFraming`                                           | Câmera inicial, limites e planos de alcance         |
-| `/viewpoint`    | `viewpointOf(room, origin)`. Tipo `Viewpoint`                                                                                                                | De onde ver um ambiente por dentro, ou `too-narrow` |
+| `/viewpoint`    | `viewpointOf(room, origin)`, `keepsViewpoint(position, room, origin)`. Tipo `Viewpoint`                                                                      | De onde ver um ambiente por dentro, ou `too-narrow` |
 | `/wall-hiding`  | `hiddenWalls(walls, camera, previous)`                                                                                                                       | Paredes externas entre a câmera e a casa            |
 | `/limits`       | `MAX_SCENE_TRIANGLES`, `EYE_HEIGHT_MM`, `MIN_VIEWPOINT_CLEARANCE_MM`, `HIDE_WALL_SINE`, `SHOW_WALL_SINE`, `FRAME_WIDTH_MM`, `FRAME_DEPTH_MM`, `MIN_FRAME_MM` | Limites e medidas de apresentação                   |
 | `/fixtures`     | `crossingWalls`, `lowHostTallBranch`, `tallHostLowBranch`, `raisedWall`, `unconfirmedRoom`, `stackedOpenings`. Tipos `GraphicFixture`, `HeightsExpected`     | Plantas de teste, com valores feitos à mão          |
@@ -172,7 +173,7 @@ Para achar a origem de um triângulo, procure a parte em que `start ≤ 3 × tri
 
 A cena não traz cor. O app a aplica por `role` e `origin`, com uma cor por vértice (`scene/palette.ts`), e usa só dois materiais, qualquer que seja a casa:
 um fosco, para o que é opaco, e um translúcido, para os vidros. Trocar a cor de uma face ou de um piso muda só as cores daquele trecho, sem refazer posições
-nem tocar nos outros. As cores são de apresentação e não fazem parte do projeto.
+nem tocar nos outros. As cores são de apresentação para o renderer, que não as conhece. Na SPEC-004, o app as guarda na casa (`House.appearance`, em `@repo/editor`), e nunca no projeto.
 
 ## Modos, câmera e ocultação
 
@@ -283,3 +284,9 @@ pnpm --filter @repo/renderer exec vitest run tests/readme-example.test.ts
 
 Os valores esperados são feitos à mão, em [`fixtures.md`](../../specs/003-procedural-3d-rendering/contracts/fixtures.md): nunca os ajuste para igualar a saída.
 `tests/mesh-checks.ts` tem as provas de volume, área, sobreposição e emenda, para usar em qualquer geometria nova. A aparência exige conferência em navegador com GPU.
+
+## Acréscimos da SPEC-004 (S1 a S3)
+
+- `describeProject(project, analysis)` classifica um projeto que o Geometry Core já validou, sem validar de novo. `openProject` passa a usá-la. Confia em quem chama.
+- `buildHouseScene(project, analysis, origin?)`: com `origin`, a cena não se desloca quando a casa muda de tamanho, e uma parede que não mudou mantém os mesmos vértices. Sem o argumento, nada muda.
+- `keepsViewpoint(position, room, origin)` diz se a câmera interna ainda está dentro do ambiente, com 300 mm de folga até cada borda. Posição não finita é recusada.

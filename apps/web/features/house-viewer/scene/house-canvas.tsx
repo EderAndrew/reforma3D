@@ -1,8 +1,16 @@
 "use client";
 
 import { Canvas } from "@react-three/fiber";
-import { buildHouseScene } from "@repo/renderer/house-scene";
-import { Fragment, useCallback, useEffect, useMemo, useRef } from "react";
+import { buildHouseScene, type HouseScene } from "@repo/renderer/house-scene";
+import {
+  Fragment,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { MathUtils } from "three";
 
 import {
@@ -13,7 +21,11 @@ import {
 import { StatusMessage } from "../project-status";
 import type { Viewpoints } from "../view-state";
 
-import { useShownHouse, type ReadyHouse } from "./house-context";
+import {
+  useShownHouse,
+  type EditedScene,
+  type ReadyHouse,
+} from "./house-context";
 import { HouseModel } from "./house-model";
 import { InteriorCamera } from "./interior-camera";
 import { labelPointsOf } from "./label-point";
@@ -26,12 +38,17 @@ import { useSceneMaterials } from "./scene-materials";
 import { TopCamera } from "./top-camera";
 import type { RestartHiding } from "./wall-hiding";
 
-/** A geração acontece uma vez por casa, antes de existir um canvas (FR-134). */
+/**
+ * A geração acontece uma vez por casa, antes de existir um canvas (FR-134). Com edição, a cena vem pronta e só o que
+ * a alteração mudou é refeito: a casa aberta e a cena têm chaves à parte (FR-081, FR-084).
+ */
 export function HouseCanvas(contextLoss: ContextLossHandlers) {
-  const { house, viewpoints } = useShownHouse();
+  const { house, viewpoints, edited } = useShownHouse();
+  const generated = useGeneratedScene(house, edited);
+  const scene = edited?.scene ?? generated;
   const drawing = useMemo(
-    () => drawingOf(house, viewpoints),
-    [house, viewpoints],
+    () => (scene ? drawingOf(house, viewpoints, scene, edited) : null),
+    [house, viewpoints, scene, edited],
   );
   // O `alert` esconde a descrição da cena, que ensina a mover a câmera.
   return drawing ? (
@@ -44,22 +61,54 @@ export function HouseCanvas(contextLoss: ContextLossHandlers) {
 }
 
 /**
+ * A cena da própria casa, quando ninguém a trouxe pronta: uma por casa, e com edição uma por casa aberta. Passa do
+ * limite de triângulos, o que não se resolve tentando de novo (SEC-002), e vira `null`. Outra falha na geração sobe
+ * para o `SceneErrorBoundary`: nunca aparece só parte da casa (EC-26).
+ */
+function useGeneratedScene(
+  house: ReadyHouse,
+  edited: EditedScene | undefined,
+): HouseScene | null {
+  const owner: unknown = edited ? edited.openedKey : house;
+  const [made, setMade] = useState<{
+    owner: unknown;
+    scene: HouseScene | null;
+  } | null>(null);
+  if (edited?.scene) return null;
+  if (made !== null && made.owner === owner) return made.scene;
+  const result = buildHouseScene(house.project, house.analysis);
+  if (!result.ok && result.reason !== "too-complex")
+    throw new Error(result.reason);
+  const scene = result.ok ? result.scene : null;
+  setMade({ owner, scene });
+  return scene;
+}
+
+/**
  * A casa no modo escolhido, desenhada sob demanda (FR-150). `flat` desliga o tone mapping, para as cores saírem como na
  * paleta, e o teto de 2 pixels por ponto limita o custo em telas densas (FR-151). Cada modo tem a sua câmera, que nasce
  * no início dele: a troca é imediata e não refaz a geometria (FR-117, FR-134).
  */
 function DrawnHouse({
-  drawing: { scene, labels, openingMarks, floorColors, key },
+  drawing: { scene, labels, openingMarks, floorColors, key, openedKey },
   contextLoss,
 }: {
   drawing: Drawing;
   contextLoss: ContextLossHandlers;
 }) {
-  const { viewpoints, view, camera, onSceneChange } = useShownHouse();
+  const { house, viewpoints, view, camera, onSceneChange } = useShownHouse();
   const viewpoint = view.roomId ? viewpoints.get(view.roomId) : undefined;
+  const analysed = house.analysis.rooms.find(({ id }) => id === view.roomId);
+  const room = { polygon: analysed?.available ? analysed.polygon : [] };
   const materials = useSceneMaterials();
   const labelLayer = useRef<HTMLDivElement>(null);
   const hiding = useRef<RestartHiding>(null);
+  const hidesWalls = view.mode === "overview" && view.hideWalls;
+  /** As paredes ocultas: sobrevivem à troca do modelo e recomeçam com a casa aberta ou com a ocultação. */
+  const hiddenRef = useRef<ReadonlySet<string> | null>(null);
+  useLayoutEffect(() => {
+    hiddenRef.current = null;
+  }, [openedKey, hidesWalls]);
   const restartHiding = useCallback(() => hiding.current?.(), []);
 
   useEffect(() => {
@@ -74,18 +123,22 @@ function DrawnHouse({
       <Canvas frameloop="demand" dpr={[1, 2]} flat shadows="percentage">
         <color attach="background" args={[BACKGROUND]} />
         <SceneLights scene={scene} shadows={view.shadows} />
-        {/* Outra casa, outro modelo e outra câmera. Uma chave só: repetida entre irmãos, a casa anterior ficaria na cena. */}
-        <Fragment key={key}>
+        {/* Outra cena, outro modelo. As duas chaves têm prefixo: repetidas entre irmãos, a casa anterior ficaria na cena. */}
+        <Fragment key={`model-${key}`}>
           <HouseModel
             scene={scene}
             openingMarks={openingMarks}
             showOpeningMarks={view.mode === "top"}
-            hidesWalls={view.mode === "overview" && view.hideWalls}
+            hidesWalls={hidesWalls}
             hiding={hiding}
+            hiddenRef={hiddenRef}
             floorColors={floorColors}
             materials={materials}
           />
           <RoomLabelTracker labels={labels} layer={labelLayer} />
+        </Fragment>
+        {/* A câmera é da casa aberta, e por isso uma alteração não a recria (FR-081). */}
+        <Fragment key={`camera-${openedKey}`}>
           {view.mode === "overview" && (
             <OverviewCamera
               ref={camera}
@@ -101,6 +154,8 @@ function DrawnHouse({
               key={view.roomId}
               ref={camera}
               viewpoint={viewpoint}
+              room={room}
+              origin={scene.origin}
               bounds={scene.bounds}
             />
           )}
@@ -119,21 +174,24 @@ function DrawnHouse({
 type Drawing = NonNullable<ReturnType<typeof drawingOf>>;
 
 /**
- * Tudo o que a cena mostra de uma casa, ou `null` se ela passa do limite de triângulos, o que não se resolve tentando
- * de novo (SEC-002). Outra falha na geração sobe para o `SceneErrorBoundary`: nunca aparece só parte
- * da casa (EC-26). A chave nova faz o R3F descartar as geometrias da casa anterior (R-10).
+ * Tudo o que a cena mostra de uma casa. A chave do modelo faz o R3F descartar as geometrias da cena anterior (R-10): sem
+ * edição, é nova a cada casa. Com edição, vem da casa aberta e da cena, e a da casa aberta também é a das câmeras.
  */
-function drawingOf({ project, analysis }: ReadyHouse, viewpoints: Viewpoints) {
-  const result = buildHouseScene(project, analysis);
-  if (!result.ok) {
-    if (result.reason === "too-complex") return null;
-    throw new Error(result.reason);
-  }
+function drawingOf(
+  { project }: ReadyHouse,
+  viewpoints: Viewpoints,
+  scene: HouseScene,
+  edited: EditedScene | undefined,
+) {
+  const key = edited
+    ? `${String(edited.openedKey)}:${String(edited.sceneKey)}`
+    : MathUtils.generateUUID();
   return {
-    scene: result.scene,
-    labels: labelPointsOf(project, viewpoints, result.scene),
-    openingMarks: openingMarksOf(result.scene),
+    scene,
+    labels: labelPointsOf(project, viewpoints, scene),
+    openingMarks: openingMarksOf(scene),
     floorColors: floorColorsOf(project),
-    key: MathUtils.generateUUID(),
+    key,
+    openedKey: edited ? String(edited.openedKey) : key,
   };
 }

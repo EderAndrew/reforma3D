@@ -29,6 +29,7 @@ import {
   tallHostLowBranch,
   unconfirmedRoom,
 } from "./fixtures.ts";
+import { sceneOriginOf } from "./coordinates.ts";
 import { buildHouseScene, type HouseScene } from "./house-scene.ts";
 import type { PartMesh } from "./mesh/part-mesh.ts";
 import { openProject } from "./open-project.ts";
@@ -552,5 +553,43 @@ it("projeto vazio: cena sem nada, com limites de tamanho zero", () => {
       triangleCount: 0,
       bounds: { min: [0, 0, 0], max: [0, 0, 0] },
     },
+  });
+});
+
+describe("origem opcional (S2, R-06, L-12)", () => {
+  const project = referenceHouse.project;
+  const analysis = analyzeProject(project);
+
+  it("sem o argumento, a cena é igual à de hoje", () => {
+    const result = buildHouseScene(project, analysis);
+    expect(result).toEqual(buildHouseScene(project, analysis, undefined));
+    if (!result.ok) throw new Error(result.reason);
+    expect(result.scene.origin).toEqual(sceneOriginOf(analysis.bounds));
+  });
+
+  it("com a origem dada, a cena a usa e a parede que não mudou mantém os vértices", () => {
+    const origin = { xMm: 123, yMm: -456 };
+    const first = buildHouseScene(project, analysis, origin);
+    if (!first.ok) throw new Error(first.reason);
+    expect(first.scene.origin).toEqual(origin);
+
+    const wall = project.walls[0];
+    if (wall === undefined) throw new Error("sem parede");
+    const taller = {
+      ...project,
+      walls: project.walls.map((w, i) =>
+        i === 0
+          ? { ...w, height: { ...w.height, value: w.height.value + 100 } }
+          : w,
+      ),
+    };
+    const second = buildHouseScene(taller, analyzeProject(taller), origin);
+    if (!second.ok) throw new Error(second.reason);
+    const unchanged = project.walls.at(-1);
+    const [before, after] = [first.scene, second.scene].map((scene) =>
+      scene.walls.find((mesh) => mesh.wallId === unchanged?.id),
+    );
+    expect(before).toBeDefined();
+    expect(after).toEqual(before);
   });
 });

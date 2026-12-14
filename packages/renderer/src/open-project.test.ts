@@ -6,7 +6,12 @@ import { rectangularRoom } from "@repo/geometry/fixtures/rooms";
 import type { Dimension, Project, Wall } from "@repo/geometry/project";
 import { describe, expect, it } from "vitest";
 import { unconfirmedRoom } from "./fixtures.ts";
-import { openProject, type OpenedProject } from "./open-project.ts";
+import { analyzeProject } from "@repo/geometry/analysis";
+import {
+  describeProject,
+  openProject,
+  type OpenedProject,
+} from "./open-project.ts";
 
 /**
  * Situação de cada entrada (data-model.md `OpenedProject`, FR-010 a FR-014, EC-01, EC-03 a EC-10). A
@@ -373,3 +378,22 @@ function deepFreeze<Value>(value: Value): Value {
   }
   return value;
 }
+
+describe("describeProject (S1)", () => {
+  it("classifica o projeto já validado igual a openProject, sem validar de novo", () => {
+    for (const project of [
+      fixtureA,
+      referenceHouse.project,
+      unconfirmedRoom.project,
+    ]) {
+      const analysis = analyzeProject(project);
+      expect(describeProject(project, analysis)).toEqual(ready(project));
+    }
+  });
+
+  it("usa a análise recebida, sem recalcular", () => {
+    const analysis = analyzeProject(fixtureA);
+    expect(describeProject(fixtureA, analysis).analysis).toBe(analysis);
+    expect(describeProject(fixtureA, analysis).project).toBe(fixtureA);
+  });
+});
