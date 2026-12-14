@@ -185,9 +185,9 @@ description: "Task list for SPEC-004 — Interactive Residential Editor"
 
 **Independent Test**: dez alterações misturadas, desfeitas e refeitas, com a casa comparada a cada passo.
 
-- [ ] T055 [US6] Escrever propriedades em `packages/editor/tests/history.properties.test.ts`, com sequências geradas e semente fixa, em dois grupos separados: até 100 alterações, e além de 100 ou do teto de caracteres (FR-153, SC-006, SC-023)
-- [ ] T056 [US6] Implementar `apps/web/features/house-viewer/editor/history-controls.tsx` e os atalhos em `apps/web/features/house-viewer/editor/use-history-shortcuts.ts`: descrição do passo no nome acessível, desabilitado sem passos, atalho do texto dentro de campos e seleção mantida. Na store, desfazer refaz a análise e só gera a cena se a geometria mudou (FR-028, FR-110, FR-113, FR-114, FR-117, EC-43, EC-45)
-- [ ] T057 [US6] Escrever `apps/web/e2e/editor-history.spec.ts`: ordem inversa, refazer, descarte depois de nova alteração, câmera e modo fora do histórico, confirmação desfeita sozinha e valor pendente com desfazer (US-006, EC-44, EC-59)
+- [x] T055 [US6] Escrever propriedades em `packages/editor/tests/history.properties.test.ts`, com sequências geradas e semente fixa, em dois grupos separados: até 100 alterações, e além de 100 ou do teto de caracteres (FR-153, SC-006, SC-023)
+- [x] T056 [US6] Implementar `apps/web/features/house-viewer/editor/history-controls.tsx` e os atalhos em `apps/web/features/house-viewer/editor/use-history-shortcuts.ts`: descrição do passo no nome acessível, desabilitado sem passos, atalho do texto dentro de campos e seleção mantida. Na store, desfazer refaz a análise e só gera a cena se a geometria mudou (FR-028, FR-110, FR-113, FR-114, FR-117, EC-43, EC-45)
+- [x] T057 [US6] Escrever `apps/web/e2e/editor-history.spec.ts`: ordem inversa, refazer, descarte depois de nova alteração, câmera e modo fora do histórico, confirmação desfeita sozinha e valor pendente com desfazer (US-006, EC-44, EC-59)
 
 **Checkpoint**: toda alteração existente pode ser desfeita.
 

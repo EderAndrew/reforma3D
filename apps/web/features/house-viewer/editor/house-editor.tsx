@@ -41,6 +41,7 @@ import { ElementList } from "./element-list";
 import { elementListOf } from "./element-list-items";
 import { elementNamesOf, type ElementNames } from "./element-names";
 import { propertiesOf } from "./element-properties";
+import { HistoryControls } from "./history-controls";
 import { PendingDialog } from "./pending-dialog";
 import {
   inScreenOrder,
@@ -51,6 +52,8 @@ import {
   type PendingAction,
 } from "./pending-value";
 import { SelectionPanel } from "./selection-panel";
+import { nextStepLabel, travelHistory, type Direction } from "./travel-history";
+import { useHistoryShortcuts } from "./use-history-shortcuts";
 
 /**
  * A página do editor (SPEC-004, contracts/ui-editor.md § Regiões): barra, cena, painel e lista. Recebe qualquer dado
@@ -196,6 +199,31 @@ function EditorWorkspace() {
     },
     [store, guarded, announce],
   );
+  // Desfazer e refazer perdem o que está digitado: antes, a pessoa escolhe o que fazer com o valor (EC-44).
+  const travel = useCallback(
+    (direction: Direction) => {
+      if (nextStepLabel(store.getState().history, direction) === null) return;
+      guarded(
+        direction,
+        () => false,
+        () => {
+          void travelHistory(store, direction).then((result) => {
+            if (result.ok)
+              announce(
+                `${direction === "undo" ? "Desfeito" : "Refeito"}: ${result.label}`,
+              );
+            else if (result.reason === "scene-failed")
+              announce("Não foi possível desenhar a casa. Nada foi alterado.");
+            else if (result.reason === "outdated")
+              announce("A casa mudou enquanto isso. Tente de novo.");
+          });
+        },
+      );
+    },
+    [store, guarded, announce],
+  );
+  useHistoryShortcuts(travel);
+
   async function onChoose(choice: Choice) {
     const ask = asking;
     if (!ask) return;
@@ -285,6 +313,7 @@ function EditorWorkspace() {
         </p>
       </section>
       <div className="flex min-w-0 flex-col gap-6">
+        <HistoryControls onTravel={travel} />
         {/* Primeiro, para o resultado de um clique na cena estar à vista (FR-011). */}
         {selection && (
           <SelectionPanel

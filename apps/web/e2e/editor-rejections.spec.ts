@@ -12,8 +12,8 @@ import {
 /**
  * Recusas em `/visualizacao` (SPEC-004, US-004, FR-051, FR-056, SC-005), na Fixture F. Cada recusa é feita pela tela, e
  * depois dela a casa, a cena e o console têm de ser os mesmos. Os textos esperados são os de `contracts/ui-editor.md`
- * § Motivos de recusa. O histórico não tem tela até a US-006 (T057): por ora, "igual" quer dizer que nenhuma mudança foi
- * anunciada e que os valores da casa continuam os de antes.
+ * § Motivos de recusa. "Igual" quer dizer que nenhuma mudança foi anunciada, que os valores da casa
+ * continuam os de antes e que o histórico não ganhou um passo: sem alterações antes, "Desfazer" segue desabilitado.
  */
 const region = (page: Page, name: string) =>
   page.getByRole("region", { name, exact: true });
@@ -88,6 +88,7 @@ async function expectRefusal(
   await expect(
     announced(page).filter({ hasText: "Mudança aplicada." }),
   ).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Desfazer" })).toBeDisabled();
   expect(consoleNoise).toEqual(noiseBefore);
 }
 
