@@ -15,9 +15,9 @@ const region = (page: Page, name: string) => page.getByRole("region", { name });
 const measurements = (page: Page) => region(page, "Medidas");
 const canvas = (page: Page) => region(page, "Casa em 3D").locator("canvas");
 
-const CONFIRMED = "Medidas confirmadas";
-const UNCONFIRMED = "Há medidas não confirmadas";
-const INCONSISTENT = "Há medidas que não combinam";
+const CONFIRMED = "Medidas do modelo revisadas";
+const UNCONFIRMED = "Há medidas não revisadas";
+const INCONSISTENT = "Há medidas que diferem do desenho";
 
 /** Só os títulos de `titles` aparecem, e nenhum texto chama a casa de inválida. */
 async function expectNotices(page: Page, titles: readonly string[]) {
@@ -56,16 +56,16 @@ test.describe("avisos de medidas", () => {
     await expect(canvas(page)).toBeVisible({ timeout: 15_000 });
   });
 
-  test("a casa de referência aparece como confirmada, sem aviso nem detalhe", async ({
+  test("a casa de referência aparece como revisada, sem aviso nem detalhe", async ({
     page,
   }) => {
     await expectNotices(page, [CONFIRMED]);
     await expect(measurements(page)).toContainText(
-      "Todas as medidas desta casa foram confirmadas.",
+      "Os valores do modelo foram revisados. Isso não substitui medir no local.",
     );
     await expect(measurements(page).getByText(/para conferir/)).toHaveCount(0);
     await expect(region(page, "Sobre a casa")).not.toContainText(
-      /não confirmada/i,
+      /não revisada/i,
     );
     await expectDrawn(page);
   });
@@ -101,21 +101,21 @@ test.describe("avisos de medidas", () => {
     await expectDrawn(page);
   });
 
-  test("a Fixture P avisa, e a área útil não aparece como confirmada", async ({
+  test("a Fixture P avisa, e a área útil não aparece como revisada", async ({
     page,
   }) => {
     await openFixture(page, FIXTURE_P);
     await expectNotices(page, [UNCONFIRMED]);
     await expect(measurements(page)).toContainText(
-      "Confira-as antes de comprar ou contratar.",
+      "Confira no local antes de comprar ou contratar.",
     );
     const summary = region(page, "Sobre a casa");
     await expect(summary).toContainText(/20,00\sm²/);
     await expect(summary).toContainText(
-      "Calculada com medidas ainda não confirmadas.",
+      "Calculada com medidas ainda não revisadas.",
     );
     await expect(summary.getByRole("listitem")).toContainText(
-      "Área não confirmada",
+      "Área não revisada",
     );
     await expectDrawn(page);
   });

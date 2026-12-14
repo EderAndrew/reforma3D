@@ -40,8 +40,8 @@ describe("noticesOf: situação", () => {
       notices: [
         {
           kind: "confirmed",
-          title: "Medidas confirmadas",
-          text: "Todas as medidas desta casa foram confirmadas.",
+          title: "Medidas do modelo revisadas",
+          text: "Os valores do modelo foram revisados. Isso não substitui medir no local.",
         },
       ],
       details: [],
@@ -53,8 +53,8 @@ describe("noticesOf: situação", () => {
       notices: [
         {
           kind: "unconfirmed",
-          title: "Há medidas não confirmadas",
-          text: "O desenho usa medidas que ainda não foram confirmadas. Confira-as antes de comprar ou contratar.",
+          title: "Há medidas não revisadas",
+          text: "O desenho usa medidas que ainda não foram revisadas. Você pode continuar e salvar assim. Confira no local antes de comprar ou contratar.",
         },
       ],
       details: [],
@@ -65,8 +65,8 @@ describe("noticesOf: situação", () => {
     expect(noticesFor(dimensionedRoom.project).notices).toEqual([
       {
         kind: "inconsistent",
-        title: "Há medidas que não combinam",
-        text: "Uma medida informada é diferente da medida no desenho. O desenho não foi alterado.",
+        title: "Há medidas que diferem do desenho",
+        text: "Uma medida informada difere do desenho. O desenho não foi alterado.",
       },
     ]);
   });

@@ -190,7 +190,7 @@ export const unconfirmedRoom: GraphicFixture<{
   project: {
     ...fixtureA,
     id: "fixture-p",
-    name: "Medida não confirmada",
+    name: "Medida não revisada",
     walls: fixtureA.walls.map((item) =>
       item.id === "east"
         ? {

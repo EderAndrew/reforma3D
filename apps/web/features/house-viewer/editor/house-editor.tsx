@@ -38,6 +38,7 @@ import {
 import { ElementList } from "./element-list";
 import { elementListOf } from "./element-list-items";
 import { elementNamesOf, type ElementNames } from "./element-names";
+import { propertiesOf } from "./element-properties";
 import { SelectionPanel } from "./selection-panel";
 
 /**
@@ -193,6 +194,12 @@ function EditorWorkspace() {
           <SelectionPanel
             selection={selection}
             names={names}
+            properties={propertiesOf(
+              selection,
+              house.project,
+              house.analysis,
+              names,
+            )}
             sections={sections}
             isHidden={isHidden}
             viewedRoomId={view.mode === "interior" ? view.roomId : null}
