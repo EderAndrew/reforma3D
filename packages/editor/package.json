@@ -1,0 +1,31 @@
+{
+  "name": "@repo/editor",
+  "version": "0.0.0",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "lint": "eslint --max-warnings 0",
+    "check-types": "tsc --noEmit && tsc --noEmit -p src",
+    "test": "vitest run",
+    "bench": "vitest bench --run --experimental.viteModuleRunner=false"
+  },
+  "exports": {
+    "./appearance": "./src/appearance.ts",
+    "./edits": "./src/edits.ts",
+    "./history": "./src/history.ts",
+    "./house": "./src/house.ts",
+    "./limits": "./src/limits.ts"
+  },
+  "dependencies": {
+    "@repo/geometry": "workspace:*",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@repo/config": "workspace:*",
+    "@types/node": "26.6.12",
+    "eslint": "10.17.0",
+    "fast-check": "4.11.0",
+    "typescript": "6.0.3",
+    "vitest": "5.1.2"
+  }
+}
