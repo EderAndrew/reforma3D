@@ -1,34 +1,30 @@
 import type { Metadata } from "next";
 
 import { Reforma3DLogo } from "@/components/brand/reforma3d-logo";
-import { HouseViewer } from "@/features/house-viewer/house-viewer";
+import { HouseEditor } from "@/features/house-viewer/editor/house-editor";
 import { defaultProject } from "@/features/house-viewer/verification/default-project";
 
 export const metadata: Metadata = {
-  title: "Visualização da casa · Reforma3D",
-  description: "Visualização 3D de uma casa a partir das medidas do projeto.",
+  title: "Casa de exemplo · Reforma3D",
+  description:
+    "Casa de exemplo para ver em 3D, escolher paredes, aberturas e ambientes e testar mudanças.",
 };
 
 /**
- * Página de visualização (SPEC-003, contracts/ui-visualization.md). Continua Server Component: só a visualização é de
- * cliente.
+ * Página do editor (SPEC-004, contracts/ui-editor.md). Continua Server Component: só o editor é de cliente. A casa de
+ * exemplo é fixa até haver projetos de verdade.
  */
 export default function VisualizationPage() {
   return (
     <>
       <header className="border-b border-border bg-card">
-        <div className="mx-auto flex h-16 max-w-6xl items-center px-6">
+        <div className="mx-auto flex h-16 max-w-screen-2xl items-center px-6">
           <Reforma3DLogo />
         </div>
       </header>
 
-      <main className="mx-auto max-w-6xl px-6 py-10">
-        <h1 className="text-3xl font-semibold tracking-[-0.04em] text-balance sm:text-4xl">
-          Visualização da casa
-        </h1>
-
-        {/* Temporário, até a edição (T032): a casa fixa, por propriedade. As casas de teste estão em `/verificacao`. */}
-        <HouseViewer project={defaultProject.project} />
+      <main className="mx-auto max-w-screen-2xl px-6 py-6">
+        <HouseEditor project={defaultProject.project} />
       </main>
     </>
   );

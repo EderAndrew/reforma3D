@@ -1,7 +1,12 @@
 import type { CDPSession, Page } from "@playwright/test";
 
 import { expect, test } from "./fixtures";
-import { imageOfScene, instrumentWebGL, waitForIdle } from "./webgl-probe";
+import {
+  imageOfScene,
+  instrumentWebGL,
+  waitForIdle,
+  isSameScene,
+} from "./webgl-probe";
 
 /**
  * Toque em `/visualizacao` (SPEC-003, NFR-004, US-006). O toque é o do navegador, emulado pelo protocolo do Chromium, e
@@ -81,6 +86,6 @@ for (const { mode, zooms } of [
 
     await page.getByRole("button", { name: "Restaurar câmera" }).tap();
     await canvas(page).scrollIntoViewIfNeeded();
-    expect((await imageOf(page)).equals(initial)).toBe(true);
+    expect(await isSameScene(page, await imageOf(page), initial)).toBe(true);
   });
 }

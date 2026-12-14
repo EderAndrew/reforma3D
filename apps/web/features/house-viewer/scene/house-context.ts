@@ -2,6 +2,7 @@ import type { HouseScene } from "@repo/renderer/house-scene";
 import type { OpenedProject } from "@repo/renderer/open-project";
 import { createContext, useContext, type RefObject } from "react";
 
+import type { Selection } from "../editor/editor-store";
 import type { Viewpoints, ViewState } from "../view-state";
 
 import type { CommandCamera } from "./camera-commands";
@@ -20,10 +21,21 @@ export interface EditedScene {
   readonly sceneKey: number;
 }
 
+/** Só com edição: a seleção e o que fazer com o clique na cena (SPEC-004, FR-020, FR-023). */
+export interface Picking {
+  readonly selection: Selection | null;
+  /** Com identidade estável. Um clique em nada cancela a seleção, com `null`. */
+  readonly onSelect: (selection: Selection | null) => void;
+  /** A parede do elemento selecionado passou a estar oculta, ou deixou de estar. Com identidade estável. */
+  readonly onHiddenChange: (isHidden: boolean) => void;
+}
+
 export interface ShownHouse {
   readonly house: ReadyHouse;
   /** Ausente em `HouseViewer` sem edição, que continua como na SPEC-003. */
   readonly edited?: EditedScene;
+  /** Ausente sem edição: a cena não escolhe nada. */
+  readonly picking?: Picking;
   /** Calculados com a casa, e não a cada troca de modo (FR-134). */
   readonly viewpoints: Viewpoints;
   readonly view: ViewState;

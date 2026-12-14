@@ -1,6 +1,6 @@
 # Evidência: etapa 004.1 — Foundation, Selection & Inspector (PR 1)
 
-**Status**: em andamento. Parte 1a, o pacote de edição (T013 a T019), concluída em 2026-12-13. Parte 1b, a base da tela (T020 a T026), implementada em 2026-12-13, com o teste permanente da câmera parada marcado para a primeira edição (US3). Falta a seleção com o painel (1c).
+**Status**: em andamento. Parte 1a, o pacote de edição (T013 a T019), concluída em 2026-12-13. Parte 1b, a base da tela (T020 a T026), implementada em 2026-12-13, com o teste permanente da câmera parada marcado para a primeira edição (US3). Parte 1c: a seleção (US-001, T027 a T033) foi concluída em 2026-12-14. Falta o painel com as medidas (US-002).
 
 **Ambiente**: MacBook Air, Apple M4, macOS (Darwin 27.2.0), Node.js 26.15.0, pnpm 11.29.1.
 
@@ -80,3 +80,53 @@ A revisão achou outros que nenhum teste alcançava: o conjunto de paredes ocult
 - Os avisos na tela do EC-32 e do EC-72 vêm com a interface da edição. Por enquanto, só o comportamento da câmera existe.
 - O tamanho do gerador de cena baixado sob demanda (R-06) ainda não foi medido: nenhuma página usa `apply-edit.ts`.
 - A verificação com `gemini-frontend-design`, `modern-web-guidance` e o Chrome DevTools MCP fica para a parte 1c, que é a primeira com mudança visível. Nenhum estilo, fonte ou imagem mudou nesta parte.
+
+## Parte 1c — selecionar um elemento (US-001, T027 a T033)
+
+| Módulo, em `features/house-viewer`                                  | O que faz                                                                                       |
+| ------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| `editor/element-names.ts`                                           | Descrições da R-09, iguais com as listas em outra ordem e com a parede começando na outra ponta |
+| `scene/element-at.ts`, `scene/element-picker.tsx`                   | Um raio só contra o que está visível, clique por distância e passagem uma vez por quadro        |
+| `scene/highlight-geometry.ts`, `element-highlight.tsx`              | Contorno duplo, contorno fino do ponteiro e marca no chão da parede oculta                      |
+| `editor/element-list-items.ts`, `element-list.tsx`, `announcer.tsx` | Lista por ambiente, só com botões, e um anúncio por seleção                                     |
+| `editor/house-editor.tsx`, `selection-panel.tsx`                    | Barra, cena, painel e lista. Sem casa editável, vale a visualização da SPEC-003 (EC-52)         |
+
+**Decisões de implementação**
+
+- Os ambientes de um lado aparecem na ordem da planta, percorrendo a parede da esquerda para a direita ou de baixo para cima. É a regra que dá os textos de exemplo da R-09 sem depender da ordem das listas.
+- O painel da seleção vem antes dos controles: embaixo deles, o resultado de um clique ficava fora da tela.
+
+**Correção da parte 1b**: rolar a página dava ao R3F um tamanho novo com os mesmos valores, e as câmeras o tratavam como redimensionamento. Agora comparam largura e altura.
+
+### Testes anteriores que mudaram
+
+- `visualization.spec.ts`: só o título e o `h1`, que agora são "Casa de exemplo".
+- `visualization-camera.spec.ts`: depois de soltar o arraste, o ponteiro sai da cena. Sobre ela, o contorno do que está sob o ponteiro entra na imagem.
+- `visualization.spec.ts`, `visualization-camera.spec.ts`, `visualization-hiding.spec.ts`, `visualization-modes.spec.ts` e `visualization-touch.spec.ts`: as comparações de **igualdade** usam `isSameScene`, que aceita um nível de cor em até 12 valores. Com o canvas de 854 × 529, um pixel na borda de uma sombra sai com um nível de
+  diferença depois que as paredes ocultas mudam e voltam, com matrizes da câmera, objetos visíveis e luz iguais. Acontece também em `/verificacao`, em alguns tamanhos de tela, e some com as sombras desligadas. Em 60 repetições de um teste, a diferença apareceu 10 vezes, sempre de 8 valores e um nível. **A causa exata não foi encontrada.** Um
+  movimento de câmera muda milhares de pixels, e as comparações de **diferença** continuam byte a byte.
+
+- `webgl-probe.ts`: `waitForIdle` espera também os quadros já pedidos ao navegador. Com 10 processos em paralelo e o canvas maior, um quadro pedido chegava até 1,6 s depois, e a cena parecia parada antes dele. O número de quadros não muda, e o
+  visualizador sem edição faz o mesmo com esse tamanho de canvas.
+
+### Verificações
+
+| Verificação                                          | Resultado                                           |
+| ---------------------------------------------------- | --------------------------------------------------- |
+| `pnpm format:check`, `pnpm lint`, `pnpm check-types` | Aprovados                                           |
+| `pnpm test`                                          | editor 121, geometry 1.160, renderer 688, web 208   |
+| Playwright, build de produção                        | 150 de 150, com os 10 de `editor-selection.spec.ts` |
+
+### Verificação de design
+
+| Ferramenta               | Resultado                                                                                                                                                           |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `gemini-frontend-design` | Levou a: painel à vista depois do clique, título com menos espaço, contorno mais fino, tipo do elemento depois do nome e botões do design system                    |
+| `modern-web-guidance`    | Estado só em `aria-pressed`, sem repetir no texto. `aria-expanded` na lista e região de anúncio presente desde o início                                             |
+| Chrome DevTools, 1470 px | Lighthouse com um elemento selecionado: 100 em acessibilidade, boas práticas e SEO. Console sem erro, só o aviso de `THREE.Clock`. Fonte e estilo da própria origem |
+| Chrome DevTools, 390 px  | Feita antes dos ajustes de ordem do painel: sem rolagem lateral. Nenhuma imagem nova                                                                                |
+
+### Pendências
+
+- O painel só diz o que está selecionado. Medidas, origem e situação vêm com a US-002, e com ela a troca de "confirmada" por "revisada", que ainda aparece em "Medidas".
+- O custo do raio no projeto no limite não foi medido.

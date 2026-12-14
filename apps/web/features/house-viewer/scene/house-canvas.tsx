@@ -26,6 +26,7 @@ import {
   type EditedScene,
   type ReadyHouse,
 } from "./house-context";
+import { ElementPointerLayer } from "./element-highlight";
 import { HouseModel } from "./house-model";
 import { InteriorCamera } from "./interior-camera";
 import { labelPointsOf } from "./label-point";
@@ -96,7 +97,8 @@ function DrawnHouse({
   drawing: Drawing;
   contextLoss: ContextLossHandlers;
 }) {
-  const { house, viewpoints, view, camera, onSceneChange } = useShownHouse();
+  const { house, viewpoints, view, camera, picking, onSceneChange } =
+    useShownHouse();
   const viewpoint = view.roomId ? viewpoints.get(view.roomId) : undefined;
   const analysed = house.analysis.rooms.find(({ id }) => id === view.roomId);
   const room = { polygon: analysed?.available ? analysed.polygon : [] };
@@ -137,6 +139,15 @@ function DrawnHouse({
           />
           <RoomLabelTracker labels={labels} layer={labelLayer} />
         </Fragment>
+        {picking && (
+          <ElementPointerLayer
+            scene={scene}
+            selection={picking.selection}
+            hiddenRef={hiddenRef}
+            onSelect={picking.onSelect}
+            onHiddenChange={picking.onHiddenChange}
+          />
+        )}
         {/* A câmera é da casa aberta, e por isso uma alteração não a recria (FR-081). */}
         <Fragment key={`camera-${openedKey}`}>
           {view.mode === "overview" && (

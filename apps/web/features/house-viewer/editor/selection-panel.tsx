@@ -1,0 +1,126 @@
+"use client";
+
+import { useId } from "react";
+
+import { Button } from "@/components/ui/button";
+
+import { PANEL } from "../house-viewer";
+
+import type { Selection } from "./editor-store";
+import { isInRoom, type ListSection } from "./element-list-items";
+import type { ElementNames } from "./element-names";
+
+const KINDS: Readonly<Record<Selection["kind"], string>> = {
+  wall: "Parede",
+  face: "Lado de parede",
+  room: "Ambiente",
+  opening: "Abertura",
+};
+
+const NOTE = "mt-3 rounded-md bg-muted px-3 py-2 text-sm";
+
+const BUTTON = "h-auto justify-start py-2 text-left whitespace-normal";
+
+/**
+ * O elemento escolhido, só para leitura (SPEC-004, FR-040 a FR-044). O que se pode fazer é limpar a escolha e passar do
+ * lado para a parede inteira, e de volta. Os campos de edição vêm com as histórias seguintes.
+ */
+export function SelectionPanel({
+  selection,
+  names,
+  sections,
+  isHidden,
+  viewedRoomId,
+  onSelect,
+}: {
+  selection: Selection;
+  names: ElementNames;
+  sections: readonly ListSection[];
+  /** A parede do elemento está oculta nesta visão. */
+  isHidden: boolean;
+  /** O ambiente da visão interna. `null` nos outros modos. */
+  viewedRoomId: string | null;
+  onSelect: (selection: Selection | null) => void;
+}) {
+  const id = useId();
+  const wallId =
+    selection.kind === "wall" || selection.kind === "face"
+      ? selection.wallId
+      : null;
+  // Um lado aparece na lista uma vez por ambiente para onde olha.
+  const faces = sections
+    .flatMap(({ items }) => items)
+    .flatMap(({ selection: item }) =>
+      item.kind === "face" && item.wallId === wallId ? [item] : [],
+    );
+
+  return (
+    <section aria-labelledby={`${id}-title`} className={PANEL}>
+      <h2 id={`${id}-title`} className="text-base font-semibold">
+        Elemento selecionado
+      </h2>
+      <h3 className="mt-3 text-lg font-semibold text-balance">
+        {names.of(selection)}
+      </h3>
+      <p className="mt-1 text-sm text-muted-foreground">
+        {KINDS[selection.kind]}
+      </p>
+      {isHidden && (
+        <p className={NOTE}>
+          {selection.kind === "opening"
+            ? "A parede desta abertura está oculta nesta visão."
+            : "Esta parede está oculta nesta visão."}{" "}
+          A marca no chão mostra onde ela fica. Para mostrá-la, desligue
+          “Ocultar paredes da frente”.
+        </p>
+      )}
+      {viewedRoomId !== null &&
+        !isInRoom(sections, viewedRoomId, selection) && (
+          <p className={NOTE}>
+            Este elemento é de outro ambiente e pode não estar à vista.
+          </p>
+        )}
+      <div className="mt-4 flex flex-col gap-2">
+        {selection.kind === "face" && (
+          <Button
+            variant="outline"
+            type="button"
+            className={BUTTON}
+            onClick={() => {
+              onSelect({ kind: "wall", wallId: selection.wallId });
+            }}
+          >
+            Selecionar a parede inteira
+          </Button>
+        )}
+        {selection.kind === "wall" &&
+          faces.map((face) => {
+            const text = names.side(face.wallId, face.side, face.roomId);
+            return (
+              <Button
+                variant="outline"
+                key={text}
+                type="button"
+                className={BUTTON}
+                onClick={() => {
+                  onSelect(face);
+                }}
+              >
+                Selecionar {text}
+              </Button>
+            );
+          })}
+        <Button
+          variant="outline"
+          type="button"
+          className={BUTTON}
+          onClick={() => {
+            onSelect(null);
+          }}
+        >
+          Limpar seleção
+        </Button>
+      </div>
+    </section>
+  );
+}
