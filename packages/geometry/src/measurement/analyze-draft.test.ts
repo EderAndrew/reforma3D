@@ -443,6 +443,5 @@ describe("rascunhos estragados ao acaso", () => {
       ),
       { seed: 13, numRuns: 1000 },
     );
-    // Mil rascunhos: na CI passou dos 5 s do limite padrão, com o código certo.
-  }, 30_000);
+  });
 });
