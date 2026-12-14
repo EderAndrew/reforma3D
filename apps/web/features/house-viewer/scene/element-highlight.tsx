@@ -4,7 +4,7 @@ import { Line } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
 import type { HouseScene } from "@repo/renderer/house-scene";
 import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
-import { BufferAttribute, type Group } from "three";
+import { BufferAttribute, BufferGeometry, type Group } from "three";
 
 import type { EditGuideTarget, Selection } from "../editor/editor-store";
 
@@ -41,8 +41,8 @@ const pointsOf = (segments: Float32Array): Point[] =>
 
 /**
  * O destaque de um elemento: um objeto à parte, com os triângulos que a cena já tem (FR-030 a FR-032, R-08). Quando a
- * parede do elemento está oculta, o contorno vai para a marca dela no piso. A geometria é filha declarada, e por isso
- * o R3F a libera junto com o objeto.
+ * parede do elemento está oculta, o contorno vai para a marca dela no piso. Cada preenchimento tem a sua geometria, e a
+ * anterior é liberada na troca: só trocar o atributo deixaria o buffer antigo preso na GPU (FR-084, EC-53).
  */
 export function ElementHighlight({
   scene,
@@ -66,12 +66,16 @@ export function ElementHighlight({
   const parts = useMemo(
     () =>
       found && {
-        fill: new BufferAttribute(found.fill, 3),
+        fill: new BufferGeometry().setAttribute(
+          "position",
+          new BufferAttribute(found.fill, 3),
+        ),
         edges: pointsOf(found.edges),
         footprint: found.footprint ? pointsOf(found.footprint) : [],
       },
     [found],
   );
+  useEffect(() => () => parts?.fill.dispose(), [parts]);
   const wall = useRef<Group>(null);
   const floor = useRef<Group>(null);
   const hidden = useRef(false);
@@ -125,8 +129,7 @@ export function ElementHighlight({
     <>
       <group ref={wall}>
         {style === "selected" && (
-          <mesh renderOrder={ABOVE - 1}>
-            <bufferGeometry attributes={{ position: parts.fill }} />
+          <mesh geometry={parts.fill} renderOrder={ABOVE - 1}>
             <meshBasicMaterial
               color={INNER}
               transparent
