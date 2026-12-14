@@ -171,9 +171,9 @@ description: "Task list for SPEC-004 — Interactive Residential Editor"
 
 **Independent Test**: cada recusa de E5 pela tela, com casa, histórico e cena iguais.
 
-- [ ] T052 [US4] Escrever testes em `apps/web/features/house-viewer/editor/rejection-texts.test.ts` e implementar `apps/web/features/house-viewer/editor/rejection-texts.ts`, com todo motivo de `moveWall` e de `proposeEdit` e cada linha de `specs/004-interactive-residential-editor/contracts/ui-editor.md` § Motivos de recusa, a ordem da R-14, até três aberturas, limites em metros, e toda `ISSUE_CODES` com texto sem código nem identificador (FR-046, FR-056, FR-057, NFR-008, SEC-008)
-- [ ] T053 [US4] Mostrar a recusa junto ao campo em `apps/web/features/house-viewer/editor/measure-field.tsx`, ligada a ele, anunciada uma vez, com o valor digitado preservado (FR-056, US-004 cenários 3 e 5)
-- [ ] T054 [US4] Escrever `apps/web/e2e/editor-rejections.spec.ts`: altura de `south` para 2,00, porta larga demais, entradas inválidas, e projeto, histórico, cena e console iguais depois de cada uma (FR-051, SC-005, US-004)
+- [x] T052 [US4] Escrever testes em `apps/web/features/house-viewer/editor/rejection-texts.test.ts` e implementar `apps/web/features/house-viewer/editor/rejection-texts.ts`, com todo motivo de `moveWall` e de `proposeEdit` e cada linha de `specs/004-interactive-residential-editor/contracts/ui-editor.md` § Motivos de recusa, a ordem da R-14, até três aberturas, limites em metros, e toda `ISSUE_CODES` com texto sem código nem identificador (FR-046, FR-056, FR-057, NFR-008, SEC-008)
+- [x] T053 [US4] Mostrar a recusa junto ao campo em `apps/web/features/house-viewer/editor/measure-field.tsx`, ligada a ele, anunciada uma vez, com o valor digitado preservado (FR-056, US-004 cenários 3 e 5)
+- [x] T054 [US4] Escrever `apps/web/e2e/editor-rejections.spec.ts`: altura de `south` para 2,00, porta larga demais, entradas inválidas, e projeto, histórico, cena e console iguais depois de cada uma (FR-051, SC-005, US-004)
 
 **Checkpoint**: nenhuma recusa deixa rastro no projeto.
 

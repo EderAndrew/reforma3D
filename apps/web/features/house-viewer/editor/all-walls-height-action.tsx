@@ -54,12 +54,7 @@ export function AllWallsHeightAction({
         "altura de todas as paredes",
       );
       if (!result.ok) {
-        // O motivo detalhado, citando a parede e a abertura, vem com a próxima história (US-004).
-        setProblem(
-          "rejection" in result && result.rejection.reason === "invalid-project"
-            ? "Esta altura não cabe em todas as paredes. Nenhuma mudou."
-            : messageOf(result),
-        );
+        setProblem(messageOf(result, store, state.heightMm));
         return;
       }
       store.getState().dropPending([fieldKey]);

@@ -3,22 +3,24 @@
  * para o campo e para a janela de escolha: lê os metros, chama `applyEdit`, e só então tira o valor de pendente. Uma
  * recusa não muda nada: o valor continua no campo, com o motivo ligado a ele (FR-056).
  */
-import type { ConfirmItem, Rejection } from "@repo/editor/edits";
+import type { ConfirmItem } from "@repo/editor/edits";
 import { parseMeters } from "@repo/editor/length-input";
 import type { buildHouseScene } from "@repo/renderer/house-scene";
-
-import { formatLength } from "../format";
 
 import { applyEdit, type ApplyResult } from "./apply-edit";
 import { confirmSummaryOf, editSummaryOf } from "./edit-summary";
 import type { EditorStoreApi } from "./editor-store";
 import { elementNamesOf } from "./element-names";
 import { editOf, refOf, type PendingValue } from "./pending-value";
+import {
+  editRejectionMessage,
+  NOT_A_NUMBER,
+  SCENE_TEXT,
+  withNothingChanged,
+} from "./rejection-texts";
 
 type SceneBuilder = typeof buildHouseScene;
 
-const NOT_A_LENGTH =
-  "Digite um valor em metros, como 2,75, com até três casas depois da vírgula.";
 const NO_CHANGE = "Nada mudou: a medida já é esta.";
 
 export async function applyField(
@@ -35,7 +37,7 @@ export async function applyField(
     return false;
   };
   const parsed = parseMeters(value.text);
-  if (!parsed.ok) return refuse(NOT_A_LENGTH);
+  if (!parsed.ok) return refuse(withNothingChanged(NOT_A_NUMBER));
 
   const result = await applyEdit(
     store,
@@ -43,7 +45,7 @@ export async function applyField(
     value.historyLabel,
     loadBuilder,
   );
-  if (!result.ok) return refuse(messageOf(result));
+  if (!result.ok) return refuse(messageOf(result, store));
   if (isSameText()) store.getState().dropPending([value.key]);
   if (result.unchanged) {
     announce(NO_CHANGE);
@@ -61,21 +63,32 @@ export async function applyField(
   return true;
 }
 
-/** Os textos de recusa completos vêm com a próxima história (US-004). */
-export function messageOf(result: Exclude<ApplyResult, { ok: true }>): string {
+/**
+ * O texto de uma recusa, com o motivo e "Nada foi alterado." (FR-056, contracts/ui-editor.md § Motivos de recusa).
+ * `heightMm` é a altura pedida em todas as paredes, quando é o caso.
+ */
+export function messageOf(
+  result: Exclude<ApplyResult, { ok: true }>,
+  store: EditorStoreApi,
+  heightMm: number | null = null,
+): string {
   if ("outdated" in result)
     return "A casa mudou enquanto isso. Digite o valor de novo.";
   if ("sceneFailure" in result)
-    return "Não foi possível desenhar a casa com esta mudança.";
-  return rejectionMessage(result.rejection);
-}
-
-function rejectionMessage({ reason, limits }: Rejection): string {
-  if (reason === "out-of-range" && limits)
-    return `Digite um valor entre ${formatLength(limits.minimumMm)} e ${formatLength(limits.maximumMm)}.`;
-  if (reason === "unintended-change")
-    return "Esta mudança alteraria outras partes da casa.";
-  return "Esta mudança não cabe na casa.";
+    return withNothingChanged(
+      result.sceneFailure === "too-complex"
+        ? SCENE_TEXT
+        : "Não foi possível desenhar a casa com esta mudança.",
+    );
+  const { house } = store.getState();
+  return editRejectionMessage(
+    result.rejection,
+    {
+      project: house.project,
+      names: elementNamesOf(house.project, house.analysis),
+    },
+    heightMm,
+  );
 }
 
 const STALE = "O valor mudou desde que foi mostrado. Confira e marque de novo.";
@@ -95,12 +108,16 @@ export async function confirmMeasure(
     { type: "confirm", items: [item] },
     `revisão: ${label}`,
   );
-  if (!result.ok) return "outdated" in result ? STALE : rejectionText(result);
+  if (!result.ok)
+    return "outdated" in result ? STALE : rejectionText(result, store);
   announce(confirmSummaryOf(1));
   return null;
 }
 
-const rejectionText = (result: Exclude<ApplyResult, { ok: true }>): string =>
+const rejectionText = (
+  result: Exclude<ApplyResult, { ok: true }>,
+  store: EditorStoreApi,
+): string =>
   "rejection" in result && result.rejection.reason === "stale-list"
     ? STALE
-    : messageOf(result);
+    : messageOf(result, store);
