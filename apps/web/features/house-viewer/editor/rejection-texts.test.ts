@@ -180,6 +180,21 @@ describe("proposeEdit, pela tela", () => {
     );
   });
 
+  it("cor inválida e trecho que não existe mais", () => {
+    expect(
+      editRejectionMessage(
+        rejected({ type: "floor-color", roomId: "living", color: "red" }),
+        context,
+      ),
+    ).toBe(`Use um código como #c3d9e8. ${NOTHING_CHANGED}`);
+    expect(
+      editRejectionMessage(
+        rejected({ type: "floor-color", roomId: "attic", color: "#ffffff" }),
+        context,
+      ),
+    ).toBe(`Este item não está mais na casa. ${NOTHING_CHANGED}`);
+  });
+
   it("nome inválido e ligação trocada (E5, P-26)", () => {
     expect(
       editRejectionMessage(

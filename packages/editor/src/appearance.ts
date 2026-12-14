@@ -51,6 +51,9 @@ export interface Appearance {
   readonly floors: readonly FloorColor[];
 }
 
+/** O trecho de parede voltado para um ambiente, ou para fora (`roomId` nulo). É a referência estável da cor (FR-099). */
+export type WallStretch = Omit<WallColor, "color">;
+
 export const EMPTY_APPEARANCE: Appearance = { walls: [], floors: [] };
 
 export type AppearanceProblem =
@@ -67,6 +70,85 @@ export function parseColor(text: string): Color | null {
     text.replace(/^ +| +$/g, "").toLowerCase(),
   );
   return result.success ? result.data : null;
+}
+
+/** Só o formato canônico: quem digita passa antes por `parseColor`. */
+export const isColor = (value: string): value is Color =>
+  ColorSchema.safeParse(value).success;
+
+/**
+ * Pinta os trechos, ou os devolve ao padrão com `null` (FR-095). Não confere as referências: quem chama passa o
+ * resultado por `checkAppearance`.
+ */
+export function paintWalls(
+  appearance: Appearance,
+  targets: readonly WallStretch[],
+  color: Color | null,
+): Appearance {
+  const keys = new Set(targets.map(keyOfStretch));
+  const painted =
+    color === null
+      ? []
+      : [
+          ...new Map(
+            targets.map(({ wallId, side, roomId }) => [
+              keyOfStretch({ wallId, side, roomId }),
+              { wallId, side, roomId, color },
+            ]),
+          ).values(),
+        ];
+  return {
+    ...appearance,
+    walls: sortedBy(
+      [
+        ...appearance.walls.filter((item) => !keys.has(keyOfStretch(item))),
+        ...painted,
+      ],
+      keyOfStretch,
+    ),
+  };
+}
+
+/** O piso de um ambiente, ou o padrão com `null`. Mesma ressalva de `paintWalls`. */
+export function paintFloor(
+  appearance: Appearance,
+  roomId: string,
+  color: Color | null,
+): Appearance {
+  return {
+    ...appearance,
+    floors: sortedBy(
+      [
+        ...appearance.floors.filter((item) => item.roomId !== roomId),
+        ...(color === null ? [] : [{ roomId, color }]),
+      ],
+      ({ roomId: id }) => id,
+    ),
+  };
+}
+
+const OPPOSITE = { left: "right", right: "left" } as const satisfies Record<
+  WallSide,
+  WallSide
+>;
+
+/**
+ * Acompanha `reverseWall`: o mesmo lado físico passa a ter o outro nome, e a cor continua voltada para o mesmo
+ * ambiente (FR-097, EC-60). Vale também para o lado de fora.
+ */
+export function reverseWallIn(
+  appearance: Appearance,
+  wallId: string,
+): Appearance {
+  return {
+    ...appearance,
+    walls: sortedBy(
+      appearance.walls.map((item) =>
+        item.wallId === wallId ? { ...item, side: OPPOSITE[item.side] } : item,
+      ),
+      keyOfStretch,
+    ),
+  };
 }
 
 /** Dados de qualquer origem. Uma falha reprova a aparência inteira, e nada é descartado em silêncio (EC-49). */

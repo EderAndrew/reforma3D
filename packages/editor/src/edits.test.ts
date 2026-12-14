@@ -958,3 +958,186 @@ describe("room-name e project-name (FR-100, FR-101, FR-109, EC-12)", () => {
     );
   });
 });
+
+describe("wall-color e floor-color (E10)", () => {
+  const stretch = (
+    wallId: string,
+    side: "left" | "right",
+    roomId: string | null,
+  ) => ({
+    wallId,
+    side,
+    roomId,
+  });
+  const paint = (
+    targets: ReturnType<typeof stretch>[],
+    color: string | null,
+  ): Edit => ({ type: "wall-color", targets, color });
+  const floor = (roomId: string, color: string | null): Edit => ({
+    type: "floor-color",
+    roomId,
+    color,
+  });
+  /** Os trechos que um ambiente cita, na ordem dele. */
+  const stretchesOf = (roomId: string) =>
+    (house.project.rooms.find(({ id }) => id === roomId)?.walls ?? []).map(
+      ({ wallId, side }) => stretch(wallId, side, roomId),
+    );
+
+  const bedroomStretch = stretch("middle", "right", "bedroom");
+  const bedroomSide = paint([bedroomStretch], "#c3d9e8");
+  const livingSide = paint([stretch("middle", "left", "living")], "#f2cdb4");
+
+  it("E10: os dois lados de `middle` têm cores diferentes e as medidas não mudam", () => {
+    const first = edited(bedroomSide);
+    const both = edited(livingSide, first.house);
+    expect(both.house.appearance.walls).toEqual([
+      { ...stretch("middle", "left", "living"), color: "#f2cdb4" },
+      { ...stretch("middle", "right", "bedroom"), color: "#c3d9e8" },
+    ]);
+    // O lado da lavanderia e o da cozinha continuam no padrão.
+    expect(
+      both.house.appearance.walls.map(({ roomId }) => roomId),
+    ).not.toContain("laundry");
+    expect(
+      both.house.appearance.walls.map(({ roomId }) => roomId),
+    ).not.toContain("kitchen");
+    expect(areasOf(both.house)).toEqual(areasOf(house));
+  });
+
+  it("projeto e análise continuam sendo os mesmos objetos, sem passar pelo Geometry Core (FR-096)", () => {
+    const result = edited(bedroomSide);
+    expect(result.house.project).toBe(house.project);
+    expect(result.house.analysis).toBe(house.analysis);
+    expect(result.effects).toEqual({
+      kind: "appearance",
+      resizedRoomIds: [],
+      repositionedOpeningIds: [],
+      relinkedOpeningIds: [],
+      unconfirmed: [],
+      divergentDimensionIds: [],
+    });
+  });
+
+  it("pintar o quarto inteiro são os quatro trechos que ele cita, em um passo", () => {
+    const targets = stretchesOf("bedroom");
+    expect(targets).toHaveLength(4);
+    const result = edited(paint(targets, "#c3d9e8"));
+    expect(result.house.appearance.walls).toHaveLength(4);
+    expect(
+      result.house.appearance.walls.every(
+        ({ roomId, color }) => roomId === "bedroom" && color === "#c3d9e8",
+      ),
+    ).toBe(true);
+    const history = record(
+      startHistory(house),
+      result.house,
+      "Pintar o quarto",
+    );
+    expect(history.past).toHaveLength(1);
+    expect(undo(history)?.present.appearance).toEqual(house.appearance);
+  });
+
+  it("o lado da sala em `south` é um só trecho, mesmo cortado pela divisória (EC-38)", () => {
+    const result = edited(
+      paint([stretch("south", "left", "living")], "#ffffff"),
+    );
+    expect(result.house.appearance.walls).toEqual([
+      { ...stretch("south", "left", "living"), color: "#ffffff" },
+    ]);
+  });
+
+  it("o lado de fora é um trecho com `roomId` nulo", () => {
+    const result = edited(paint([stretch("south", "right", null)], "#202020"));
+    expect(result.house.appearance.walls).toEqual([
+      { ...stretch("south", "right", null), color: "#202020" },
+    ]);
+  });
+
+  it("pintar de novo troca a cor, sem repetir o trecho", () => {
+    const once = edited(bedroomSide);
+    const twice = edited(paint([bedroomStretch], "#000000"), once.house);
+    expect(twice.house.appearance.walls).toEqual([
+      { ...stretch("middle", "right", "bedroom"), color: "#000000" },
+    ]);
+  });
+
+  it("`null` restaura o padrão: o trecho sai da lista (FR-095)", () => {
+    const painted = edited(paint(stretchesOf("bedroom"), "#c3d9e8")).house;
+    const one = edited(
+      paint([stretch("middle", "right", "bedroom")], null),
+      painted,
+    );
+    expect(one.house.appearance.walls).toHaveLength(3);
+    const all = edited(paint(stretchesOf("bedroom"), null), painted);
+    expect(all.house.appearance).toEqual(house.appearance);
+  });
+
+  it("a mesma cor, o padrão sobre o padrão e nenhum trecho não têm efeito", () => {
+    const painted = edited(bedroomSide).house;
+    for (const [edit, from] of [
+      [bedroomSide, painted],
+      [paint([bedroomStretch], null), house],
+      [paint([], "#ffffff"), house],
+      [floor("living", null), house],
+    ] as const)
+      expect(proposeEdit(from, edit)).toEqual({ ok: true, unchanged: true });
+  });
+
+  it("um trecho repetido no pedido conta uma vez", () => {
+    const target = bedroomStretch;
+    const result = edited(paint([target, target], "#c3d9e8"));
+    expect(result.house.appearance.walls).toHaveLength(1);
+  });
+
+  it("recusa cor que não é `#rrggbb` minúsculo, e a casa não muda (SEC-005)", () => {
+    for (const color of ["#FFF", "red", "#C3D9E8", "#c3d9e80", "", "url(x)"]) {
+      expect(rejected(paint([bedroomStretch], color))).toMatchObject({
+        reason: "invalid-color",
+        issues: [],
+      });
+      expect(rejected(floor("living", color))).toMatchObject({
+        reason: "invalid-color",
+      });
+    }
+  });
+
+  it("recusa trecho que não existe, e nenhum dos outros é pintado", () => {
+    const targets = [
+      stretch("middle", "right", "bedroom"),
+      stretch("middle", "left", "bedroom"),
+    ];
+    expect(rejected(paint(targets, "#ffffff"))).toMatchObject({
+      reason: "not-found",
+    });
+    expect(
+      rejected(paint([stretch("south", "left", null)], "#ffffff")),
+    ).toMatchObject({ reason: "not-found" });
+  });
+
+  it("floor-color pinta e restaura o piso, sem mudar a área", () => {
+    const result = edited(floor("living", "#dcbf9c"));
+    expect(result.house.appearance.floors).toEqual([
+      { roomId: "living", color: "#dcbf9c" },
+    ]);
+    expect(result.house.project).toBe(house.project);
+    expect(result.effects.kind).toBe("appearance");
+    const other = edited(floor("living", "#ffffff"), result.house);
+    expect(other.house.appearance.floors).toEqual([
+      { roomId: "living", color: "#ffffff" },
+    ]);
+    expect(edited(floor("living", null), other.house).house.appearance).toEqual(
+      house.appearance,
+    );
+    expect(rejected(floor("attic", "#ffffff"))).toMatchObject({
+      reason: "not-found",
+    });
+  });
+
+  it("não altera a casa recebida", () => {
+    const snapshot = JSON.stringify(house);
+    edited(paint(stretchesOf("bedroom"), "#c3d9e8"));
+    edited(floor("living", "#c3d9e8"));
+    expect(JSON.stringify(house)).toBe(snapshot);
+  });
+});
