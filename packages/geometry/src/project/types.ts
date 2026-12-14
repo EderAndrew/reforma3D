@@ -52,3 +52,14 @@ export type WallSide = "left" | "right";
 
 /** Um lado de uma parede, como o ambiente o cita. */
 export type WallFace = Room["walls"][number];
+
+/** Uma entidade do projeto, citada por tipo e identificador (SPEC-004). */
+export interface EntityRef {
+  readonly entity: "wall" | "opening" | "virtualBoundary";
+  readonly id: string;
+}
+
+/** Uma medida de entrada, como `start` de uma parede ou `offset` de uma abertura (SPEC-004). */
+export interface MeasurementRef extends EntityRef {
+  readonly field: string;
+}
