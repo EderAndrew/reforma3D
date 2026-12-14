@@ -43,7 +43,8 @@ const INCONSISTENCY_CODES: ReadonlySet<string> = new Set([
 
 export function openProject(input: unknown): OpenedProject {
   const result = validateProject(input);
-  if (result.ok) return readyOf(result.value);
+  if (result.ok)
+    return describeProject(result.value, analyzeProject(result.value));
   if (validateDraft(input).ok) return { kind: "draft" };
 
   const { outcome, issues, truncated } = result;
@@ -56,8 +57,15 @@ export function openProject(input: unknown): OpenedProject {
     : { kind: "invalid", issues, truncated };
 }
 
-function readyOf(project: Project): OpenedProject {
-  const analysis = analyzeProject(project);
+/**
+ * S1 (contracts/editor-api.md): classifica um projeto que o Geometry Core já validou, com a análise que ele gerou,
+ * sem validar de novo. Confia em quem chama, como `buildHouseScene`: a entrada de dados não confiáveis continua a
+ * ser `openProject`.
+ */
+export function describeProject(
+  project: Project,
+  analysis: Analysis,
+): Extract<OpenedProject, { kind: "ready" }> {
   return {
     kind: "ready",
     project,

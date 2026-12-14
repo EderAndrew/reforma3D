@@ -10,7 +10,7 @@ import {
 } from "./verification";
 import { imageOfScene, instrumentWebGL, waitForIdle } from "./webgl-probe";
 
-/** Acessibilidade de `/visualizacao` (SPEC-003, NFR-003, NFR-004, EC-39, SC-019). */
+/** Acessibilidade de `/verificacao` (SPEC-003, NFR-003, NFR-004, EC-39, SC-019). */
 const MODES = ["Visão 3D", "Vista superior", "Visão interna"] as const;
 const DESKTOP = { width: 1280, height: 1900 };
 /** 1280 px com 400% de zoom (WCAG 1.4.10). */
@@ -28,7 +28,7 @@ const toggle = (page: Page, name: string) =>
   controls(page).getByRole("switch", { name });
 
 async function open(page: Page) {
-  await page.goto("/visualizacao");
+  await page.goto("/verificacao");
   await expect(canvas(page)).toBeVisible({ timeout: 15_000 });
   await expect(mode(page, "Visão 3D")).toBeEnabled();
 }

@@ -13,14 +13,16 @@ import {
   type ComponentRef,
   type Ref,
 } from "react";
-import type { PerspectiveCamera as OverviewCameraImpl } from "three";
+import { Vector3, type PerspectiveCamera as OverviewCameraImpl } from "three";
 
 import type { CommandCamera } from "./camera-commands";
+import { overviewLimits } from "./camera-keeping";
 
 /**
  * Visão 3D: a casa inteira, de entre a direita e a frente da planta (FR-100, FR-111, R-06). Gira em torno do centro da
  * casa e se aproxima dentro dos limites, sem inércia e sem deslocar. Redimensionar mantém a direção e a aproximação
- * (FR-101). Para começar outra casa do início, use uma `key` por casa.
+ * (FR-101). Para começar outra casa do início, use uma `key` por casa. Quando só a casa muda, a câmera fica onde está:
+ * mudam o alcance, os limites e o início para onde "Restaurar" volta (FR-081, FR-082).
  */
 export function OverviewCamera({
   bounds,
@@ -38,32 +40,40 @@ export function OverviewCamera({
   // Em estado, e não em ref: os controles precisam nascer com esta câmera, e não com a do modo anterior.
   const [camera, setCamera] = useState<OverviewCameraImpl | null>(null);
   const controls = useRef<ComponentRef<typeof OrbitControls>>(null);
-  /** Distância do enquadramento já aplicado, para manter a aproximação ao redimensionar. */
-  const framedDistance = useRef<number | null>(null);
+  /** A tela e a distância do enquadramento já aplicado, para manter a aproximação ao redimensionar. */
+  const applied = useRef<{ size: typeof size; distance: number } | null>(null);
 
   useLayoutEffect(() => {
     const orbit = controls.current;
     if (!orbit) return;
-    const view = orbit.object;
-    const seen = view.position.clone().sub(orbit.target);
-    const previous = framedDistance.current;
+    const view = orbit.object as OverviewCameraImpl;
+    const previous = applied.current;
+    const distance = new Vector3(...framing.position).distanceTo(
+      new Vector3(...framing.target),
+    );
+    applied.current = { size, distance };
 
-    orbit.target.set(...framing.target);
-    view.position.set(...framing.position);
-    // Só aqui o início do modo está completo: salvo antes, restaurar miraria a origem (FR-115, T083 da SPEC-001).
-    orbit.saveState();
-    const distance = orbit.target.distanceTo(view.position);
-    framedDistance.current = distance;
-
-    if (previous !== null)
+    if (previous === null) {
+      orbit.target.set(...framing.target);
+      view.position.set(...framing.position);
+      onStart();
+    } else if (previous.size !== size) {
+      const seen = view.position.clone().sub(orbit.target);
       view.position
         .copy(orbit.target)
-        .addScaledVector(seen, distance / previous);
-    else onStart();
+        .addScaledVector(seen, distance / previous.distance);
+    }
+    // Se só a casa mudou, a câmera não se move (FR-081).
+    const { near, far, ...limits } = overviewLimits(framing, {
+      target: orbit.target.toArray(),
+      distance: orbit.target.distanceTo(view.position),
+    });
+    Object.assign(orbit, limits);
+    Object.assign(view, { near, far });
+    view.updateProjectionMatrix();
     orbit.update();
     invalidate();
-  }, [camera, framing, invalidate, onStart]);
-
+  }, [camera, framing, size, invalidate, onStart]);
   useImperativeHandle(
     ref,
     (): CommandCamera => (command) => {
@@ -78,13 +88,21 @@ export function OverviewCamera({
           orbit.dollyOut(command.factor);
           orbit.update();
           break;
-        case "restore":
+        case "restore": {
+          // O início é calculado com a casa de agora, e não com a de quando o modo começou (FR-081, FR-115).
+          const { near, far, minDistance, maxDistance } = framing;
+          const view = orbit.object as OverviewCameraImpl;
+          Object.assign(orbit, { minDistance, maxDistance });
+          Object.assign(view, { near, far });
+          orbit.target0.set(...framing.target);
+          orbit.position0.set(...framing.position);
           orbit.reset();
           onStart();
           break;
+        }
       }
     },
-    [onStart],
+    [framing, onStart],
   );
 
   return (

@@ -27,10 +27,13 @@ export type ViewAction =
 /** Por ambiente, na ordem do projeto. */
 export type Viewpoints = ReadonlyMap<string, Viewpoint>;
 
-export const viewpointsOf = ({
-  analysis: { bounds, rooms },
-}: Extract<OpenedProject, { kind: "ready" }>): Viewpoints => {
-  const origin = sceneOriginOf(bounds);
+/** `origin` é a da cena. Com edição, é a da casa aberta, que não acompanha os limites (SPEC-004, R-06). */
+export const viewpointsOf = (
+  {
+    analysis: { bounds, rooms },
+  }: Pick<Extract<OpenedProject, { kind: "ready" }>, "analysis">,
+  origin = sceneOriginOf(bounds),
+): Viewpoints => {
   return new Map(
     rooms.map((room) => [
       room.id,
@@ -46,6 +49,20 @@ export const initialView = (viewpoints: Viewpoints): ViewState => ({
   hideWalls: true,
   shadows: true,
 });
+
+/**
+ * A visualização depois de uma alteração: a mesma, a menos que o ambiente escolhido tenha perdido o ponto de
+ * observação. A visão interna volta então à visão 3D (SPEC-004, FR-081, FR-082, EC-32).
+ */
+export function keepView(state: ViewState, viewpoints: Viewpoints): ViewState {
+  if (state.roomId !== null && viewpoints.get(state.roomId)?.available)
+    return state;
+  const { roomId } = initialView(viewpoints);
+  const mode = state.mode === "interior" ? "overview" : state.mode;
+  return roomId === state.roomId && mode === state.mode
+    ? state
+    : { ...state, roomId, mode };
+}
 
 /** Uma escolha que não pode ser atendida devolve o mesmo estado. `viewpoints` é sempre do projeto aberto. */
 export function reduceView(

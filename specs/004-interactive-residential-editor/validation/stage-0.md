@@ -98,6 +98,8 @@ O código da análise não mudou: a diferença é variação da medida, e fica l
 
 [PR #17](https://github.com/EderAndrew/reforma3D/pull/17), [execução 49183011193](https://github.com/EderAndrew/reforma3D/actions/runs/49183011193) no commit `216e960`, em 2026-12-13: `quality`, `e2e` e `security` aprovados.
 
+A execução 49183800077, no commit final `42f3201`, também passou. O merge foi feito a pedido do responsável, no commit `525f27b`, e a CI passou de novo na `main` ([execução 49184605179](https://github.com/EderAndrew/reforma3D/actions/runs/49184605179)).
+
 ## Desvios
 
 **Confirmados pelo responsável em 2026-12-13.** O contrato aprovado não tinha motivo de recusa para dois casos, e G1 ganhou:
@@ -118,4 +120,4 @@ Não houve outro desvio. O único teste anterior que mudou foi a lista exata de 
 | `bench` repetido, aumento até 25% no projeto no limite                   | Atendido: +2,8%                           |
 | `fixtures.md`, `errors.md` e `project-schema.md` da SPEC-002 sem mudança | Atendido                                  |
 | V1 e V17 aprovados                                                       | Atendido                                  |
-| CI verde, aprovação e merge antes de qualquer outro PR                   | CI verde. **Merge pendente** (T012)       |
+| CI verde, aprovação e merge antes de qualquer outro PR                   | Atendido: merge `525f27b` em 2026-12-13   |

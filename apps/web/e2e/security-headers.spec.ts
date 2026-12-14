@@ -17,6 +17,7 @@ const STATIC_HEADERS = {
 const ROUTES = [
   { path: "/", status: 200 },
   { path: "/visualizacao", status: 200 },
+  { path: "/verificacao", status: 200 },
   { path: "/nao-existe", status: 404 },
 ];
 
@@ -145,7 +146,7 @@ test("a visualização da casa funciona por inteiro sob a CSP, sem nenhuma viola
   page,
   problems,
 }) => {
-  const response = await page.goto("/visualizacao");
+  const response = await page.goto("/verificacao");
   const csp = response?.headers()["content-security-policy"] ?? "";
   expect(csp).toBe(expectedCsp(nonceOf(csp)));
 

@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 
 import { Reforma3DLogo } from "@/components/brand/reforma3d-logo";
-import { VerificationViewer } from "@/features/house-viewer/verification/verification-viewer";
+import { HouseViewer } from "@/features/house-viewer/house-viewer";
+import { defaultProject } from "@/features/house-viewer/verification/default-project";
 
 export const metadata: Metadata = {
   title: "Visualização da casa · Reforma3D",
@@ -26,8 +27,8 @@ export default function VisualizationPage() {
           Visualização da casa
         </h1>
 
-        {/* Temporário: escolhe uma das casas de teste e a entrega a `HouseViewer` por propriedade (FR-165). */}
-        <VerificationViewer />
+        {/* Temporário, até a edição (T032): a casa fixa, por propriedade. As casas de teste estão em `/verificacao`. */}
+        <HouseViewer project={defaultProject.project} />
       </main>
     </>
   );

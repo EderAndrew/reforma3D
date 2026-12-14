@@ -38,14 +38,14 @@ uma API em NestJS) não é um conjunto de pastas a preencher.
 Componentes são de servidor por padrão. `"use client"` aparece só onde há estado interativo, evento ou
 API do navegador.
 
-| Arquivo                                                                            | Execução                         | Motivo                                                        |
-| ---------------------------------------------------------------------------------- | -------------------------------- | ------------------------------------------------------------- |
-| `app/layout.tsx`, `app/page.tsx`, `app/visualizacao/page.tsx`, `app/not-found.tsx` | Servidor                         | Sem APIs de navegador                                         |
-| `app/error.tsx`, `app/global-error.tsx`                                            | Cliente                          | Exigência do Next para boundaries de erro                     |
-| `diagnostic-store-provider.tsx`, `diagnostic-panel.tsx`                            | Cliente                          | Estado interativo e eventos                                   |
-| `features/house-viewer/house-viewer.tsx`                                           | Cliente                          | O projeto é aberto no navegador, sem passar pelo servidor     |
-| `components/scene/` e as pastas `scene/` das features                              | Cliente. A cena usa `ssr: false` | WebGL só existe no navegador. Evita divergência de hidratação |
-| `proxy.ts`                                                                         | Servidor                         | Só define cabeçalhos                                          |
+| Arquivo                                                                                                        | Execução                         | Motivo                                                        |
+| -------------------------------------------------------------------------------------------------------------- | -------------------------------- | ------------------------------------------------------------- |
+| `app/layout.tsx`, `app/page.tsx`, `app/visualizacao/page.tsx`, `app/verificacao/page.tsx`, `app/not-found.tsx` | Servidor                         | Sem APIs de navegador                                         |
+| `app/error.tsx`, `app/global-error.tsx`                                                                        | Cliente                          | Exigência do Next para boundaries de erro                     |
+| `diagnostic-store-provider.tsx`, `diagnostic-panel.tsx`                                                        | Cliente                          | Estado interativo e eventos                                   |
+| `features/house-viewer/house-viewer.tsx`                                                                       | Cliente                          | O projeto é aberto no navegador, sem passar pelo servidor     |
+| `components/scene/` e as pastas `scene/` das features                                                          | Cliente. A cena usa `ssr: false` | WebGL só existe no navegador. Evita divergência de hidratação |
+| `proxy.ts`                                                                                                     | Servidor                         | Só define cabeçalhos                                          |
 
 Todas as páginas são renderizadas por requisição, porque o nonce da CSP muda a cada resposta
 ([ADR-0003](adr/0003-csp-com-nonce.md)).

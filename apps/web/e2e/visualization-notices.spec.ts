@@ -10,7 +10,7 @@ import {
 } from "./verification";
 import { instrumentWebGL, readProbe, waitForIdle } from "./webgl-probe";
 
-/** Confiabilidade das medidas em `/visualizacao` (SPEC-003, US-008, SC-024). */
+/** Confiabilidade das medidas em `/verificacao` (SPEC-003, US-008, SC-024). */
 const region = (page: Page, name: string) => page.getByRole("region", { name });
 const measurements = (page: Page) => region(page, "Medidas");
 const canvas = (page: Page) => region(page, "Casa em 3D").locator("canvas");
@@ -52,7 +52,7 @@ async function expectDrawn(page: Page) {
 test.describe("avisos de medidas", () => {
   test.beforeEach(async ({ page }) => {
     await page.addInitScript(instrumentWebGL);
-    await page.goto("/visualizacao");
+    await page.goto("/verificacao");
     await expect(canvas(page)).toBeVisible({ timeout: 15_000 });
   });
 

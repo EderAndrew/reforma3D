@@ -11,7 +11,7 @@ import {
 } from "./webgl-probe";
 
 /**
- * Estabilidade de `/visualizacao` (SPEC-003, US-011, SC-016, SC-025, EC-38, EC-42). Os recursos são contados no próprio
+ * Estabilidade de `/verificacao` (SPEC-003, US-011, SC-016, SC-025, EC-38, EC-42). Os recursos são contados no próprio
  * WebGL, por `webgl-probe.ts`: a aplicação não expõe nada para os testes.
  */
 const FIXTURE_A = "A: Ambiente retangular";
@@ -120,7 +120,7 @@ test.use({ viewport: { width: 1280, height: 1900 } });
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(instrumentWebGL);
   await page.addInitScript(countListeners);
-  await page.goto("/visualizacao");
+  await page.goto("/verificacao");
   await expectScene(page);
 });
 
@@ -175,7 +175,7 @@ const REMOUNTS = {
       });
       await expect.poll(async () => (await readProbe(page)).alive).toBe(1);
     },
-    comeBack: (page: Page) => goTo(page, "/visualizacao"),
+    comeBack: (page: Page) => goTo(page, "/verificacao"),
   },
 };
 

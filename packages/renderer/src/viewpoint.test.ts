@@ -16,7 +16,7 @@ import { classifyPointInPolygon } from "@repo/geometry/relations";
 import type { Point, Polygon } from "@repo/geometry/shapes";
 import { describe, expect, it } from "vitest";
 import { planAtLimit } from "../tests/plan-at-limit.ts";
-import { sceneOriginOf, toProject } from "./coordinates.ts";
+import { sceneOriginOf, toProject, toScene } from "./coordinates.ts";
 import {
   crossingWalls,
   lowHostTallBranch,
@@ -25,7 +25,7 @@ import {
   tallHostLowBranch,
   unconfirmedRoom,
 } from "./fixtures.ts";
-import { viewpointOf } from "./viewpoint.ts";
+import { keepsViewpoint, viewpointOf } from "./viewpoint.ts";
 
 /**
  * Ponto de observação de cada ambiente (FR-113, FR-119, EC-36, EC-52, SC-029). As distâncias são medidas aqui, até as
@@ -199,5 +199,46 @@ describe("viewpointOf", () => {
       rectangle(4000, 5000).map((point) => Object.freeze(point)),
     );
     expect(() => viewpointOf({ polygon }, ORIGIN)).not.toThrow();
+  });
+});
+
+describe("keepsViewpoint (S3, EC-72)", () => {
+  const room = {
+    polygon: polygonsOf(rectangularRoom.project)[0]?.polygon ?? [],
+  };
+  const origin = { xMm: 0, yMm: 0 };
+  const eye = (point: Point) => toScene({ ...point, z: 1600 }, origin);
+
+  it("aceita a folga de 300 mm e o centro, e recusa abaixo dela", () => {
+    expect(room.polygon.length).toBeGreaterThanOrEqual(4);
+    const inner = viewpointOf(room, origin);
+    if (!inner.available) throw new Error("sem ponto");
+    expect(keepsViewpoint(inner.position, room, origin)).toBe(true);
+
+    const xs = room.polygon.map((p) => p.x);
+    const ys = room.polygon.map((p) => p.y);
+    const [minX, minY] = [Math.min(...xs), Math.min(...ys)];
+    const midY = (minY + Math.max(...ys)) / 2;
+    expect(keepsViewpoint(eye({ x: minX + 300, y: midY }), room, origin)).toBe(
+      true,
+    );
+    expect(keepsViewpoint(eye({ x: minX + 299, y: midY }), room, origin)).toBe(
+      false,
+    );
+  });
+
+  it("recusa ponto fora do polígono e sobre a borda", () => {
+    const xs = room.polygon.map((p) => p.x);
+    const ys = room.polygon.map((p) => p.y);
+    const minX = Math.min(...xs);
+    const midY = (Math.min(...ys) + Math.max(...ys)) / 2;
+    expect(keepsViewpoint(eye({ x: minX - 1000, y: midY }), room, origin)).toBe(
+      false,
+    );
+    expect(keepsViewpoint(eye({ x: minX, y: midY }), room, origin)).toBe(false);
+  });
+
+  it("recusa posição não finita", () => {
+    expect(keepsViewpoint([Number.NaN, 1.6, 0], room, origin)).toBe(false);
   });
 });
