@@ -7,7 +7,7 @@ Este documento descreve o que existe. As decisões e seus motivos estão nas [AD
 
 ## Organização do monorepo
 
-pnpm workspaces com Turborepo: uma aplicação, um pacote de geometria, um de dados de cena e um de configuração
+pnpm workspaces com Turborepo: uma aplicação, um pacote de geometria, um de edição, um de dados de cena e um de configuração
 ([ADR-0001](adr/0001-organizacao-do-monorepo.md)).
 
 | Caminho                                 | Responsabilidade                                                                 |
@@ -25,6 +25,7 @@ pnpm workspaces com Turborepo: uma aplicação, um pacote de geometria, um de da
 | `packages/config/` (`@repo/config`)     | `tsconfig` e regras de ESLint compartilhadas entre a raiz e os workspaces        |
 | `packages/geometry/` (`@repo/geometry`) | Domínio geométrico, sem framework. Veja [Geometry Core](#geometry-core)          |
 | `packages/renderer/` (`@repo/renderer`) | Projeto validado → dados de cena, sem React. Veja [Renderer](#renderer)          |
+| `packages/editor/` (`@repo/editor`)     | Alterações, histórico e aparência da casa, sem framework. Veja [Editor](#editor) |
 | `scripts/`                              | Verificações da raiz (licenças)                                                  |
 | `docs/`                                 | Arquitetura, design system, referências de design e ADRs                         |
 | `specs/`                                | Specs, planos, tarefas e evidências (Spec Kit)                                   |
@@ -142,6 +143,15 @@ unknown ──► openProject ──► ready ──► dados de cena ──► 
 - **Recursos gráficos**: trocar de casa libera os da anterior, e sair da página, todos. Quem cria e quem libera cada um está em [`packages/renderer/README.md`](../packages/renderer/README.md).
 - **Desenho**: `HouseViewer` recebe o projeto por propriedade e o entrega à cena por `HouseContext`. As geometrias são descartadas pelo R3F, e os dois materiais, por `useSceneMaterials`.
 
+## Editor
+
+`packages/editor` guarda as regras da edição por funções puras, sem navegador (SPEC-004, em andamento). Quem guarda o estado e desenha a tela é `apps/web/features/house-viewer/editor`.
+
+- **Dependências**: `apps/web → editor → geometry` e `apps/web → renderer → geometry`. O editor e o renderer não se conhecem, e o Geometry Core não conhece nenhum dos dois. O lint do editor recusa `react`, `three` e `@repo/renderer`.
+- **Casa**: `openHouse`, em `/house`, valida o projeto e devolve a casa já analisada. `proposeEdit`, em `/edits`, devolve uma casa nova ou uma recusa, sem mudar a anterior. `/history` desfaz e refaz.
+- **Estado da aplicação**: `editor-store.ts` troca casa, cena e histórico de uma vez. A câmera e o que está sob o ponteiro ficam na cena, fora da store.
+- **Painel**: `element-properties.ts` traduz o projeto e a análise em textos, sem calcular medidas, e `review-texts.ts` é a única fonte do vocabulário: o dado `confirmed` aparece como "revisada".
+
 ## Fluxo de imports
 
 Os imports seguem uma única direção:
@@ -157,7 +167,7 @@ Para evitar ciclos:
 - Não há arquivos `index.ts` que reexportam módulos. Importe do arquivo que define o símbolo.
 - `packages/*` nunca importa de `apps/*`.
 
-Em `packages/geometry` e `packages/renderer`, o lint verifica tudo isso, inclusive ciclos. Em `apps/web`, continua sendo uma convenção
+Em `packages/geometry`, `packages/editor` e `packages/renderer`, o lint verifica tudo isso, inclusive ciclos. Em `apps/web`, continua sendo uma convenção
 conferida na revisão.
 
 ## Convenções de código

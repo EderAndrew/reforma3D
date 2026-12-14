@@ -235,12 +235,12 @@ Contas em Node, mediana em ms. No navegador, a SPEC-003 mediu valores maiores.
 | Desfazer alteração geométrica, até o desenho            | 100 ms    | 250 ms            | Só registrada |
 | Selecionar ou pintar, até o desenho                     | 50 ms     | 100 ms            | Só registrada |
 | Bloqueio da página ao salvar                            | 10 ms     | 50 ms             | Só registrada |
-| Abrir `/visualizacao` até o primeiro desenho (SPEC-003) | 500 ms    | 1 s               | —             |
+| Abrir `/visualizacao` até o primeiro desenho (SPEC-003) | 510 ms    | 1 s               | —             |
 
 As duas primeiras colunas ficam dentro dos tetos da spec (SC-011 e SC-012).
 
 - **Uma validação por edição**: `openProject` validaria de novo um candidato já validado. O renderer ganha uma função que classifica um projeto já validado e analisado.
-- **Abertura sem folga** (495 ms hoje): a leitura do navegador ocorre em paralelo ao download do código 3D, e o código de edição fica fora do primeiro pacote quando possível. É medida já na 004.1. Passar de 500 ms volta ao responsável.
+- **Abertura sem folga** (495 ms hoje): a leitura do navegador ocorre em paralelo ao download do código 3D, e o código de edição fica fora do primeiro pacote quando possível. É medida já na 004.1. Em 2026-12-14 a mediana foi de 497,7 a 502,8 ms, e **o responsável aceitou 510 ms por enquanto**, com revisão se a abertura parecer lenta. Passar de 510 ms volta ao responsável.
 - **Sem Web Workers**: no projeto no limite, a conta cabe na meta. A grade continua como limitação aceita, agora a cada edição. Reavaliar só com medição, por decisão do responsável.
 
 ## R-14 — Mensagens (D-12)

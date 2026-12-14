@@ -1,4 +1,5 @@
 import { formatLength } from "./format";
+import { NOTICE_TEXTS, type NoticeKind, type NoticeText } from "./review-texts";
 import type { ReadyHouse } from "./scene/house-context";
 
 /**
@@ -6,35 +7,11 @@ import type { ReadyHouse } from "./scene/house-context";
  * situação). Uma divergência nunca é tratada como invalidez, e nenhuma medida é ajustada (FR-012).
  */
 
-export type NoticeKind = "confirmed" | "unconfirmed" | "inconsistent" | "empty";
-
-interface NoticeText {
-  readonly title: string;
-  readonly text: string;
-}
+export type { NoticeKind };
 
 export interface MeasurementNotice extends NoticeText {
   readonly kind: NoticeKind;
 }
-
-export const NOTICE_TEXTS: Readonly<Record<NoticeKind, NoticeText>> = {
-  confirmed: {
-    title: "Medidas confirmadas",
-    text: "Todas as medidas desta casa foram confirmadas.",
-  },
-  unconfirmed: {
-    title: "Há medidas não confirmadas",
-    text: "O desenho usa medidas que ainda não foram confirmadas. Confira-as antes de comprar ou contratar.",
-  },
-  inconsistent: {
-    title: "Há medidas que não combinam",
-    text: "Uma medida informada é diferente da medida no desenho. O desenho não foi alterado.",
-  },
-  empty: {
-    title: "Casa sem paredes",
-    text: "Este projeto ainda não tem paredes nem ambientes.",
-  },
-};
 
 /** Cota divergente, em conflito ou não confirmada. Comprimentos já em metros, prontos para exibir. */
 export interface DimensionDetail {

@@ -15,7 +15,7 @@ export function HouseSummary({ project, analysis }: ReadyHouse) {
       room.available ? room.usableAreaMm2 : null,
     ]),
   );
-  // Uma área que depende de medida não confirmada nunca aparece como confirmada (US-008).
+  // Uma área que depende de medida não confirmada nunca aparece como revisada (US-008).
   const unconfirmed = new Set(
     analysis.rooms.flatMap((room) =>
       room.available && !room.isConfirmed ? [room.id] : [],
@@ -46,7 +46,7 @@ export function HouseSummary({ project, analysis }: ReadyHouse) {
       </dl>
       {unconfirmed.size > 0 && (
         <p className="mt-1 text-sm text-pretty text-muted-foreground">
-          Calculada com medidas ainda não confirmadas.
+          Calculada com medidas ainda não revisadas.
         </p>
       )}
 
@@ -76,7 +76,7 @@ export function HouseSummary({ project, analysis }: ReadyHouse) {
                 {name}
                 {unconfirmed.has(id) && (
                   <span className="block text-sm text-muted-foreground">
-                    Área não confirmada
+                    Área não revisada
                   </span>
                 )}
               </span>

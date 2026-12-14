@@ -98,7 +98,7 @@ function Detail({
       )}
       {isUnconfirmed && (
         <p className="mt-2 text-pretty">
-          A medida informada ainda não foi confirmada.
+          A medida informada ainda não foi revisada.
         </p>
       )}
     </li>

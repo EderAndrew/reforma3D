@@ -9,7 +9,7 @@ import {
   TriangleAlert,
 } from "lucide-react";
 
-import { NOTICE_TEXTS } from "./measurement-notices";
+import { NOTICE_TEXTS } from "./review-texts";
 
 /**
  * O que aparece no lugar da casa quando ela não pode ser mostrada (US-009, contracts/ui-visualization.md § Textos por

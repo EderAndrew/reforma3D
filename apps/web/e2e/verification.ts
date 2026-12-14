@@ -18,5 +18,5 @@ export async function openFixture(page: Page, label: string) {
 
 export const FIXTURE_F = "F: Residência de referência";
 export const FIXTURE_I = "I: Medida diferente do desenho";
-export const FIXTURE_P = "P: Medida não confirmada";
+export const FIXTURE_P = "P: Medida não revisada";
 export const FIXTURE_I_AND_P = "I e P: Os dois problemas";

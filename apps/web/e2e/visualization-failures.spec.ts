@@ -228,7 +228,7 @@ test.describe("projetos que não aparecem", () => {
     await openFixture(page, item[0]);
     await expectSituation(page, item);
     await expect(region(page, "Medidas")).toContainText("Casa sem paredes");
-    await expect(page.getByText("Medidas confirmadas")).toHaveCount(0);
+    await expect(page.getByText("Medidas do modelo revisadas")).toHaveCount(0);
     await expect(mode(page, "Visão 3D")).toBeDisabled();
   });
 
@@ -299,7 +299,9 @@ async function expectFallback(page: Page) {
   await expect(mode(page, "Vista superior")).toBeDisabled();
   await expect(walls(page)).toBeDisabled();
   await expect(region(page, "Sobre a casa")).toContainText(/59,62\sm²/);
-  await expect(region(page, "Medidas")).toContainText("Medidas confirmadas");
+  await expect(region(page, "Medidas")).toContainText(
+    "Medidas do modelo revisadas",
+  );
   await expectNoInternalTerms(page);
 }
 

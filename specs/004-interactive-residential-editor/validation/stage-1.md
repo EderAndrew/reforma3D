@@ -130,3 +130,71 @@ A revisão achou outros que nenhum teste alcançava: o conjunto de paredes ocult
 
 - O painel só diz o que está selecionado. Medidas, origem e situação vêm com a US-002, e com ela a troca de "confirmada" por "revisada", que ainda aparece em "Medidas".
 - O custo do raio no projeto no limite não foi medido.
+
+## Parte 1c — medidas do que foi selecionado (US-002, T034 a T039)
+
+| Módulo, em `features/house-viewer`                        | O que faz                                                                                                    |
+| --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `review-texts.ts`                                         | Origem, situação ("revisada"), textos dos avisos e `forbiddenWordsIn`, a lista de palavras proibidas do C-11 |
+| `editor/element-properties.ts`                            | Propriedades de cada elemento da tabela do FR-040, só a partir da análise. Não calculado nunca vira zero     |
+| `editor/property-panel.tsx`, `editor/selection-panel.tsx` | Só leitura. Dois grupos com título, "Medidas de entrada" e "Resultado do desenho", também no nome acessível  |
+
+`measurement-notices.ts`, `measurement-panel.tsx`, `house-summary.tsx` e `project-status.tsx` passam a usar o texto de `review-texts.ts`.
+
+### Testes da SPEC-003 cujo texto mudou (T036)
+
+- `measurement-notices.test.ts`: "Medidas confirmadas" → "Medidas do modelo revisadas", "Há medidas não confirmadas" → "Há medidas não revisadas", "Há medidas que não combinam" → "Há medidas que diferem do desenho", e os três textos.
+- `visualization-notices.spec.ts`: os mesmos títulos e textos, "Calculada com medidas ainda não revisadas." e "Área não revisada".
+- `visualization-failures.spec.ts`: "Medidas do modelo revisadas".
+- `e2e/verification.ts` e `packages/renderer/src/fixtures.ts`: a Fixture P passa de "Medida não confirmada" para "Medida não revisada".
+
+### Decisões de implementação
+
+- A posição de uma abertura é a distância até o canto, de `openingGapOf`, e não a do início da parede (FR-064). Os nove valores de `fixtures.md` E8 são conferidos.
+- A parede mostra cada lado em uma linha, inclusive "Lado de fora".
+- Nome, cor, as ações de alterar e "Marcar como revisada" vêm com as histórias seguintes. Nada na tela é editável.
+
+### Verificações
+
+| Verificação    | Resultado                                                                                                               |
+| -------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| V1             | `format:check`, `lint`, `check-types`, `test` e `build` aprovados. geometry 1.160, editor 121, renderer 688, web 250    |
+| V4             | Testes do editor sem navegador. O lint reprova `react`, `three` e `@repo/renderer`, conferidos um a um                  |
+| V5, V6         | `editor-selection.spec.ts`: cena nos três modos, lista pelo teclado, parede oculta e marca no chão                      |
+| V17            | `audit` e `licenses:check` aprovados. Playwright, build de produção: 156 de 156, com os 6 de `editor-inspector.spec.ts` |
+| Acessibilidade | axe sem violação e nenhuma palavra proibida sem seleção e com seis elementos                                            |
+
+### Verificação de design
+
+| Ferramenta               | Resultado                                                                                                                                                                         |
+| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `gemini-frontend-design` | Saíram as etiquetas de 12 px e as molduras em cada linha, um cartão dentro do outro. Entraram dois grupos com título                                                              |
+| `modern-web-guidance`    | Títulos em ordem (`h2` a `h4`) e `dl` sem `aria-labelledby`, que não vale para esse elemento                                                                                      |
+| Chrome DevTools          | Lighthouse com uma janela selecionada: 100 em acessibilidade, boas práticas e SEO. Console só com o aviso de `THREE.Clock`. Fonte e estilo da própria origem. Nenhuma imagem nova |
+| Tela de 390 px           | Sem rolagem lateral                                                                                                                                                               |
+
+Capturas em GPU (Apple M4, ANGLE Metal) do destaque: [sobre faces claras](captures/stage-1-3d-wall.webp) e [sobre o verde-escuro da planta](captures/stage-1-top-wall.webp). O contorno duplo, claro e escuro, aparece nos dois. Cores escolhidas pela pessoa só existem na 004.3, e o destaque precisa ser conferido de novo com elas.
+
+### Pendências
+
+- Abertura em 497,7 e 502,8 ms. O responsável aceitou 510 ms por enquanto ([performance.md](performance.md)).
+- O comprimento da parede é o do Geometry Core, de centro a centro dos cantos: 6,25 m na parede do meio. Quem medir a face dentro da casa encontra menos. O texto não explica isso.
+
+## Divisão do PR 1 (T040)
+
+Inteiro, o PR 1 teria 130 arquivos e cerca de 7.000 linhas novas. Em 2026-12-14, o responsável autorizou a divisão em três, cada um sobre o anterior:
+
+| PR  | Branch                       | Conteúdo                                                                |
+| --- | ---------------------------- | ----------------------------------------------------------------------- |
+| 1a  | `004-pr1a-editor-foundation` | `packages/editor`, renderer, `/verificacao`, store e câmera estável     |
+| 1b  | `004-pr1b-select-elements`   | Selecionar um elemento (US-001)                                         |
+| 1c  | `004-pr1-select-and-inspect` | Medidas do que foi selecionado (US-002) e o encerramento da etapa 004.1 |
+
+A integração segue a ordem da tabela.
+
+### CI
+
+- **PR 1a** ([#18](https://github.com/EderAndrew/reforma3D/pull/18)): `quality`, `e2e` e `security` aprovados. Integrado em 2026-12-14.
+- **PR 1b e 1c**, primeira execução: `e2e` reprovado em "cada botão muda a imagem, e restaurar devolve a inicial". As imagens do trace diferiam em 14 e 16 valores, todos de um nível e **todos no texto dos nomes dos ambientes**, que são HTML sobre o canvas. A cena era igual.
+- **Correção**: `isSameScene` aceita até 64 valores, e não 12, ainda com um só nível. Um arraste de 10 px, sem seleção, muda de 71.692 a 156.735 valores, com 190 a 220 níveis, e restaurar volta à imagem inicial com no máximo um valor de diferença.
+- Isso explica as diferenças vistas na CI. As da borda de sombra, descritas na parte 1c, continuam sem causa encontrada.

@@ -9,25 +9,21 @@ import { PANEL } from "../house-viewer";
 import type { Selection } from "./editor-store";
 import { isInRoom, type ListSection } from "./element-list-items";
 import type { ElementNames } from "./element-names";
-
-const KINDS: Readonly<Record<Selection["kind"], string>> = {
-  wall: "Parede",
-  face: "Lado de parede",
-  room: "Ambiente",
-  opening: "Abertura",
-};
+import type { ElementProperties } from "./element-properties";
+import { PropertyPanel } from "./property-panel";
 
 const NOTE = "mt-3 rounded-md bg-muted px-3 py-2 text-sm";
 
 const BUTTON = "h-auto justify-start py-2 text-left whitespace-normal";
 
 /**
- * O elemento escolhido, só para leitura (SPEC-004, FR-040 a FR-044). O que se pode fazer é limpar a escolha e passar do
- * lado para a parede inteira, e de volta. Os campos de edição vêm com as histórias seguintes.
+ * O elemento escolhido, só para leitura (SPEC-004, FR-040 a FR-044). Mostra as medidas, e o que se pode fazer é limpar a
+ * escolha e passar do lado para a parede inteira, e de volta. Os campos de edição vêm com as histórias seguintes.
  */
 export function SelectionPanel({
   selection,
   names,
+  properties,
   sections,
   isHidden,
   viewedRoomId,
@@ -35,6 +31,8 @@ export function SelectionPanel({
 }: {
   selection: Selection;
   names: ElementNames;
+  /** As medidas do elemento, só para leitura. `null` quando o elemento não está mais na casa. */
+  properties: ElementProperties | null;
   sections: readonly ListSection[];
   /** A parede do elemento está oculta nesta visão. */
   isHidden: boolean;
@@ -62,9 +60,9 @@ export function SelectionPanel({
       <h3 className="mt-3 text-lg font-semibold text-balance">
         {names.of(selection)}
       </h3>
-      <p className="mt-1 text-sm text-muted-foreground">
-        {KINDS[selection.kind]}
-      </p>
+      {properties && (
+        <p className="mt-1 text-sm text-muted-foreground">{properties.kind}</p>
+      )}
       {isHidden && (
         <p className={NOTE}>
           {selection.kind === "opening"
@@ -80,6 +78,7 @@ export function SelectionPanel({
             Este elemento é de outro ambiente e pode não estar à vista.
           </p>
         )}
+      {properties && <PropertyPanel properties={properties} />}
       <div className="mt-4 flex flex-col gap-2">
         {selection.kind === "face" && (
           <Button
