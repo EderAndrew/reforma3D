@@ -1,6 +1,6 @@
 "use client";
 
-import { openHouse } from "@repo/editor/house";
+import { openHouse, type House } from "@repo/editor/house";
 import {
   useCallback,
   useEffect,
@@ -29,6 +29,8 @@ import type { CommandCamera } from "../scene/camera-commands";
 import { HouseContext } from "../scene/house-context";
 
 import { Announcer } from "./announcer";
+import { applyField } from "./apply-field";
+import { DimensionField } from "./dimension-field";
 import type { Selection } from "./editor-store";
 import {
   EditorStoreProvider,
@@ -39,6 +41,15 @@ import { ElementList } from "./element-list";
 import { elementListOf } from "./element-list-items";
 import { elementNamesOf, type ElementNames } from "./element-names";
 import { propertiesOf } from "./element-properties";
+import { PendingDialog } from "./pending-dialog";
+import {
+  inScreenOrder,
+  keyOf,
+  losing,
+  resolveChoice,
+  type Choice,
+  type PendingAction,
+} from "./pending-value";
 import { SelectionPanel } from "./selection-panel";
 
 /**
@@ -83,6 +94,34 @@ function EditorBar({ name }: { name: string | null }) {
   );
 }
 
+/** As cotas vêm depois dos campos do elemento, na ordem da tela. */
+const DIMENSION_RANK = 1000;
+
+/** Os campos que a tela teria com esta seleção: a escolha mantém o valor de quem continua nela. */
+function fieldKeysOf(
+  selection: Selection | null,
+  house: House,
+  names: ElementNames,
+): ReadonlySet<string> {
+  if (selection === null)
+    return new Set(
+      house.project.dimensions.map(({ id }) =>
+        keyOf({ type: "dimension-value", dimensionId: id }),
+      ),
+    );
+  const properties = propertiesOf(
+    selection,
+    house.project,
+    house.analysis,
+    names,
+  );
+  return new Set(
+    properties?.properties.flatMap(({ editor }) =>
+      editor ? [editor.key] : [],
+    ),
+  );
+}
+
 const announcementOf = (selection: Selection | null, names: ElementNames) =>
   selection ? `${names.of(selection)}, selecionado` : "Seleção limpa";
 
@@ -98,6 +137,7 @@ function EditorWorkspace() {
   const openedKey = useEditorStore((state) => state.openedCount);
   const sceneKey = useEditorStore((state) => state.sceneVersion);
   const dispatchView = useEditorStore((state) => state.dispatchView);
+  const guide = useEditorStore((state) => state.guide);
 
   const names = useMemo(
     () => elementNamesOf(house.project, house.analysis),
@@ -118,20 +158,71 @@ function EditorWorkspace() {
   useLayoutEffect(() => {
     namesRef.current = names;
   }, [names]);
-  const choose = useCallback(
-    (next: Selection | null) => {
-      if (store.getState().selection === null && next === null) return;
-      store.getState().select(next);
-      setAnnouncement(announcementOf(next, namesRef.current));
+  // Um aviso igual ao anterior não seria lido de novo: um espaço no fim o torna outro texto.
+  const announce = useCallback((message: string) => {
+    setAnnouncement((previous) =>
+      previous === message ? `${message}\u00a0` : message,
+    );
+  }, []);
+
+  // Uma ação que perderia o valor digitado pergunta antes (FR-059). Passar a outro campo que continua na tela não.
+  const [asking, setAsking] = useState<{
+    action: PendingAction;
+    proceed: () => void;
+  } | null>(null);
+  const guarded = useCallback(
+    (
+      action: PendingAction,
+      remains: (key: string) => boolean,
+      proceed: () => void,
+    ) => {
+      if (losing(store.getState().pending, remains).length === 0) proceed();
+      else setAsking({ action, proceed });
     },
     [store],
   );
+  const choose = useCallback(
+    (next: Selection | null) => {
+      if (store.getState().selection === null && next === null) return;
+      const keys = fieldKeysOf(next, store.getState().house, namesRef.current);
+      guarded(
+        next ? "select" : "clear-selection",
+        (key) => keys.has(key),
+        () => {
+          store.getState().select(next);
+          announce(announcementOf(next, namesRef.current));
+        },
+      );
+    },
+    [store, guarded, announce],
+  );
+  async function onChoose(choice: Choice) {
+    const ask = asking;
+    if (!ask) return;
+    setAsking(null);
+    const values = inScreenOrder(store.getState().pending);
+    const result = await resolveChoice(choice, values, ask.action, (value) =>
+      applyField(store, value, announce),
+    );
+    if (choice === "discard")
+      store.getState().dropPending(values.map(({ key }) => key));
+    if (result.proceed) ask.proceed();
+    else if (result.refused !== null)
+      // O motivo está no campo: o foco vai para ele.
+      document
+        .querySelector<HTMLInputElement>(
+          `[data-field="${CSS.escape(result.refused)}"]`,
+        )
+        ?.focus();
+  }
 
   // `Esc` cancela, menos dentro de um campo de texto, onde é do texto.
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== "Escape" || event.defaultPrevented) return;
       const target = event.target;
+      // Na janela de escolha, `Esc` é dela.
+      if (target instanceof Element && target.closest("dialog")) return;
       if (
         target instanceof HTMLElement &&
         (target.isContentEditable ||
@@ -151,8 +242,13 @@ function EditorWorkspace() {
     [scene, openedKey, sceneKey],
   );
   const picking = useMemo(
-    () => ({ selection, onSelect: choose, onHiddenChange: setIsHidden }),
-    [selection, choose],
+    () => ({
+      selection,
+      onSelect: choose,
+      onHiddenChange: setIsHidden,
+      guide,
+    }),
+    [selection, choose, guide],
   );
 
   return (
@@ -204,6 +300,7 @@ function EditorWorkspace() {
             isHidden={isHidden}
             viewedRoomId={view.mode === "interior" ? view.roomId : null}
             onSelect={choose}
+            announce={announce}
           />
         )}
         <section aria-labelledby={`${id}-controls`} className={PANEL}>
@@ -247,6 +344,13 @@ function EditorWorkspace() {
               <MeasurementPanel
                 key={description.project.id}
                 house={description}
+                renderField={(detail, index) => (
+                  <DimensionField
+                    detail={detail}
+                    rank={DIMENSION_RANK + index}
+                    announce={announce}
+                  />
+                )}
               />
             </section>
           </>
@@ -257,6 +361,14 @@ function EditorWorkspace() {
           onSelect={choose}
         />
       </div>
+      {asking && (
+        <PendingDialog
+          values={inScreenOrder(store.getState().pending)}
+          onChoose={(choice) => {
+            void onChoose(choice);
+          }}
+        />
+      )}
       <Announcer message={announcement} />
     </div>
   );

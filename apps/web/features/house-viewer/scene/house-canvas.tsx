@@ -146,6 +146,7 @@ function DrawnHouse({
             hiddenRef={hiddenRef}
             onSelect={picking.onSelect}
             onHiddenChange={picking.onHiddenChange}
+            guide={picking.guide}
           />
         )}
         {/* A câmera é da casa aberta, e por isso uma alteração não a recria (FR-081). */}

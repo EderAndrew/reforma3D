@@ -1,13 +1,17 @@
 import type { Analysis } from "@repo/geometry/analysis";
 import type { Issue } from "@repo/geometry/issues";
+import { changedOpeningLinks } from "@repo/geometry/opening-links";
 import {
   AREA_EPSILON_MM2,
+  MAX_DIMENSION_VALUE_MM,
+  MAX_OPENING_SIZE_MM,
   MAX_WALL_HEIGHT_MM,
   MAX_WALL_THICKNESS_MM,
   MIN_WALL_HEIGHT_MM,
   MIN_WALL_THICKNESS_MM,
 } from "@repo/geometry/limits";
 import type {
+  Dimension,
   EntityRef,
   Measurement,
   MeasurementRef,
@@ -29,7 +33,55 @@ export interface WallSizeEdit {
   readonly valueMm: number;
 }
 
-export type Edit = WallSizeEdit;
+/** A mesma altura em todas as paredes, em um só passo. Só as que diferem mudam (FR-105). */
+export interface AllWallsHeightEdit {
+  readonly type: "all-walls-height";
+  readonly heightMm: number;
+}
+
+export interface OpeningSizeEdit {
+  readonly type: "opening-size";
+  readonly openingId: string;
+  readonly field: "width" | "height" | "elevation";
+  readonly valueMm: number;
+}
+
+export interface DimensionValueEdit {
+  readonly type: "dimension-value";
+  readonly dimensionId: string;
+  readonly valueMm: number;
+}
+
+/** A cota, citada como as medidas de entrada: o que se confirma é o valor dela. */
+export interface DimensionRef {
+  readonly entity: "dimension";
+  readonly id: string;
+  readonly field: "value";
+}
+
+/** O que a pessoa pode revisar, uma a uma (FR-077). */
+export type ConfirmRef = MeasurementRef | DimensionRef;
+
+/** O valor de uma medida: um comprimento, ou as coordenadas de uma ponta. Em milímetros. */
+export type MeasureValue = number | { readonly x: number; readonly y: number };
+
+export interface ConfirmItem {
+  readonly ref: ConfirmRef;
+  /** O valor que a pessoa viu ao listar. Se mudou desde então, tudo é recusado (D-13, EC-66). */
+  readonly shown: MeasureValue;
+}
+
+export interface ConfirmEdit {
+  readonly type: "confirm";
+  readonly items: readonly ConfirmItem[];
+}
+
+export type Edit =
+  | WallSizeEdit
+  | AllWallsHeightEdit
+  | OpeningSizeEdit
+  | DimensionValueEdit
+  | ConfirmEdit;
 
 export interface EditEffects {
   /** `geometry` pede outra cena. */
@@ -38,8 +90,10 @@ export interface EditEffects {
   readonly resizedRoomIds: readonly string[];
   /** Aberturas com a posição recalculada, em ordem. */
   readonly repositionedOpeningIds: readonly string[];
-  /** Medidas que eram confirmadas e deixaram de ser. */
-  readonly unconfirmed: readonly MeasurementRef[];
+  /** Medidas e cotas que eram confirmadas e deixaram de ser. */
+  readonly unconfirmed: readonly ConfirmRef[];
+  /** Aberturas que passaram a dar para outro espaço, como o vão alargado até um limite virtual (FR-067). */
+  readonly relinkedOpeningIds: readonly string[];
   /** Cotas que combinavam com o desenho e deixaram de combinar, em ordem. */
   readonly divergentDimensionIds: readonly string[];
 }
@@ -56,9 +110,11 @@ export interface Rejection {
     | "invalid-value"
     | "out-of-range"
     | "invalid-project"
-    | "unintended-change";
+    | "unintended-change"
+    /** Um valor da lista de confirmação mudou, ou o item já estava confirmado (D-13). */
+    | "stale-list";
   /** O elemento do pedido, ou o que impede. */
-  readonly by: EntityRef | null;
+  readonly by: EntityRef | Pick<DimensionRef, "entity" | "id"> | null;
   readonly limits: ValueLimits | null;
   /** Diagnóstico do Geometry Core, completo. */
   readonly issues: readonly Issue[];
@@ -84,7 +140,7 @@ type DraftResult = Draft | "unchanged" | Rejection;
 
 const reject = (
   reason: Rejection["reason"],
-  by: EntityRef | null = null,
+  by: Rejection["by"] = null,
   details: Partial<Pick<Rejection, "limits" | "issues">> = {},
 ): Rejection => ({ reason, by, limits: null, issues: [], ...details });
 
@@ -117,8 +173,20 @@ export function proposeEdit(house: House, edit: Edit): EditResult {
   };
 }
 
-const draftOf = (project: Project, edit: Edit): DraftResult =>
-  draftWallSize(project, edit);
+function draftOf(project: Project, edit: Edit): DraftResult {
+  switch (edit.type) {
+    case "wall-size":
+      return draftWallSize(project, edit);
+    case "all-walls-height":
+      return draftAllWallsHeight(project, edit);
+    case "opening-size":
+      return draftOpeningSize(project, edit);
+    case "dimension-value":
+      return draftDimensionValue(project, edit);
+    case "confirm":
+      return draftConfirm(project, edit);
+  }
+}
 
 const WALL_LIMITS: Readonly<Record<WallSizeEdit["field"], ValueLimits>> = {
   height: { minimumMm: MIN_WALL_HEIGHT_MM, maximumMm: MAX_WALL_HEIGHT_MM },
@@ -150,6 +218,203 @@ function draftWallSize(
   };
 }
 
+/** As paredes de altura igual mantêm origem e revisão. As outras passam a ser do usuário e não revisadas (FR-105, E12). */
+function draftAllWallsHeight(
+  project: Project,
+  { heightMm }: AllWallsHeightEdit,
+): DraftResult {
+  const problem = checkValue(heightMm, WALL_LIMITS.height, null);
+  if (problem) return problem;
+  const changing = project.walls.filter(
+    ({ height }) => height.value !== heightMm,
+  );
+  if (changing.length === 0) return "unchanged";
+  return {
+    kind: "geometry",
+    declared: changing.map(({ id }) => ({
+      entity: "wall",
+      id,
+      field: "height",
+    })),
+    project: {
+      ...project,
+      walls: project.walls.map((wall) =>
+        changing.includes(wall) ? { ...wall, height: typed(heightMm) } : wall,
+      ),
+    },
+  };
+}
+
+/** Largura e altura: maiores que zero, até o limite do Geometry Core. A elevação cabe na parede mais alta (FR-046). */
+const OPENING_LIMITS: Readonly<Record<OpeningSizeEdit["field"], ValueLimits>> =
+  {
+    width: { minimumMm: 1, maximumMm: MAX_OPENING_SIZE_MM },
+    height: { minimumMm: 1, maximumMm: MAX_OPENING_SIZE_MM },
+    elevation: { minimumMm: 0, maximumMm: MAX_WALL_HEIGHT_MM },
+  };
+
+/** Só esse campo muda. A posição não: o início do vão fica parado e ele cresce para o outro lado (FR-063, P-07). */
+function draftOpeningSize(
+  project: Project,
+  { openingId, field, valueMm }: OpeningSizeEdit,
+): DraftResult {
+  const target: EntityRef = { entity: "opening", id: openingId };
+  const opening = project.openings.find(({ id }) => id === openingId);
+  if (!opening) return reject("not-found", target);
+  const problem = checkValue(valueMm, OPENING_LIMITS[field], target);
+  if (problem) return problem;
+  if (opening[field].value === valueMm) return "unchanged";
+  return {
+    kind: "geometry",
+    declared: [{ ...target, field }],
+    project: {
+      ...project,
+      openings: project.openings.map((item) =>
+        item === opening ? { ...item, [field]: typed(valueMm) } : item,
+      ),
+    },
+  };
+}
+
+/** Só essa cota. Ela nunca move a geometria, e nenhuma outra cota muda (FR-102, EC-69). */
+function draftDimensionValue(
+  project: Project,
+  { dimensionId, valueMm }: DimensionValueEdit,
+): DraftResult {
+  const target = { entity: "dimension", id: dimensionId } as const;
+  const dimension = project.dimensions.find(({ id }) => id === dimensionId);
+  if (!dimension) return reject("not-found", target);
+  const problem = checkValue(
+    valueMm,
+    { minimumMm: 1, maximumMm: MAX_DIMENSION_VALUE_MM },
+    target,
+  );
+  if (problem) return problem;
+  if (dimension.value === valueMm) return "unchanged";
+  const next: Dimension = {
+    ...dimension,
+    value: valueMm,
+    source: "user",
+    status: "unconfirmed",
+  };
+  return {
+    kind: "data",
+    declared: (["value", "source", "status"] as const).map((field) => ({
+      ...target,
+      field,
+    })),
+    project: {
+      ...project,
+      dimensions: project.dimensions.map((item) =>
+        item === dimension ? next : item,
+      ),
+    },
+  };
+}
+
+/** Cada item leva o valor que foi mostrado: se algum diferir, não existir ou já estiver confirmado, nada muda (D-13). */
+function draftConfirm(project: Project, { items }: ConfirmEdit): DraftResult {
+  const seen = new Set<string>();
+  const unique = items.filter(({ ref }) => {
+    const key = JSON.stringify([ref.entity, ref.id, ref.field]);
+    return !seen.has(key) && seen.add(key);
+  });
+  if (unique.length === 0) return "unchanged";
+  for (const { ref, shown } of unique) {
+    const current = measureOf(project, ref);
+    const target = { entity: ref.entity, id: ref.id } as Rejection["by"];
+    if (!current) return reject("not-found", target);
+    if (current.status !== "unconfirmed" || !sameValue(current.value, shown))
+      return reject("stale-list", target);
+  }
+  const confirmed = (ref: ConfirmRef) =>
+    unique.some((item) => sameRef(item.ref, ref));
+  return {
+    kind: "data",
+    declared: unique.map(({ ref }) =>
+      ref.entity === "dimension" ? { ...ref, field: "status" } : ref,
+    ),
+    project: {
+      ...project,
+      walls: project.walls.map((wall) =>
+        confirmedFields(wall, "wall", confirmed),
+      ),
+      openings: project.openings.map((opening) =>
+        confirmedFields(opening, "opening", confirmed),
+      ),
+      virtualBoundaries: project.virtualBoundaries.map((boundary) =>
+        confirmedFields(boundary, "virtualBoundary", confirmed),
+      ),
+      dimensions: project.dimensions.map((dimension) =>
+        confirmed({ entity: "dimension", id: dimension.id, field: "value" })
+          ? { ...dimension, status: "confirmed" }
+          : dimension,
+      ),
+    },
+  };
+}
+
+const sameRef = (a: ConfirmRef, b: ConfirmRef): boolean =>
+  a.entity === b.entity && a.id === b.id && a.field === b.field;
+
+const sameValue = (a: MeasureValue, b: MeasureValue): boolean =>
+  typeof a === "number" || typeof b === "number"
+    ? a === b
+    : a.x === b.x && a.y === b.y;
+
+/** A entidade com a revisão dos campos pedidos, e mais nada diferente. */
+function confirmedFields<Item extends { readonly id: string }>(
+  item: Item,
+  entity: MeasurementRef["entity"],
+  confirmed: (ref: ConfirmRef) => boolean,
+): Item {
+  const entries: (readonly [string, unknown])[] = Object.entries(item);
+  const fields = entries.flatMap(([field, measure]) =>
+    isMeasure(measure) && confirmed({ entity, id: item.id, field })
+      ? [[field, { ...measure, status: "confirmed" }] as const]
+      : [],
+  );
+  return fields.length === 0
+    ? item
+    : { ...item, ...Object.fromEntries(fields) };
+}
+
+/** Origem e revisão de qualquer medida de entrada, com um comprimento ou as coordenadas de uma ponta. */
+interface AnyMeasure {
+  readonly value: MeasureValue;
+  readonly source: string;
+  readonly status: string;
+}
+
+const isMeasure = (value: unknown): value is AnyMeasure =>
+  typeof value === "object" &&
+  value !== null &&
+  "status" in value &&
+  "source" in value &&
+  "value" in value;
+
+/** O valor e a revisão de uma medida de entrada ou de uma cota, ou `undefined` se não existe. */
+export function measureOf(
+  { walls, openings, virtualBoundaries, dimensions }: Project,
+  { entity, id, field }: ConfirmRef,
+): { readonly value: MeasureValue; readonly status: string } | undefined {
+  if (entity === "dimension") {
+    const dimension = dimensions.find((item) => item.id === id);
+    return dimension
+      ? { value: dimension.value, status: dimension.status }
+      : undefined;
+  }
+  const item = {
+    wall: walls,
+    opening: openings,
+    virtualBoundary: virtualBoundaries,
+  }[entity].find((candidate) => candidate.id === id);
+  const measure: unknown =
+    item && Object.entries(item).find(([key]) => key === field)?.[1];
+  if (!isMeasure(measure)) return undefined;
+  return { value: measure.value, status: measure.status };
+}
+
 /** A pessoa digitou o valor: a origem é dela, e a revisão anterior não vale mais (FR-070). */
 const typed = (valueMm: number): Measurement => ({
   value: valueMm,
@@ -161,7 +426,7 @@ const typed = (valueMm: number): Measurement => ({
 function checkValue(
   valueMm: number,
   limits: ValueLimits,
-  target: EntityRef,
+  target: Rejection["by"],
 ): Rejection | null {
   if (!Number.isFinite(valueMm)) return reject("invalid-value", target);
   return valueMm < limits.minimumMm || valueMm > limits.maximumMm
@@ -176,11 +441,13 @@ function effectsOf(
 ): EditEffects {
   const areas = areasOf(before.analysis);
   const divergent = divergentIn(before.analysis);
+  // Uma cota declara três campos, mas é uma só revisão: a do valor.
   const changed = declared.filter(
-    (change): change is MeasurementRef =>
+    (change): change is ConfirmRef =>
       change.entity === "wall" ||
       change.entity === "opening" ||
-      change.entity === "virtualBoundary",
+      change.entity === "virtualBoundary" ||
+      (change.entity === "dimension" && change.field === "value"),
   );
   return {
     kind,
@@ -195,10 +462,13 @@ function effectsOf(
       .filter(({ entity, field }) => entity === "opening" && field === "offset")
       .map(({ id }) => id)
       .sort(),
+    relinkedOpeningIds: [
+      ...changedOpeningLinks(before.analysis, after.analysis),
+    ].sort(),
     unconfirmed: changed.filter(
       (ref) =>
-        statusOf(before.project, ref) === "confirmed" &&
-        statusOf(after.project, ref) !== "confirmed",
+        measureOf(before.project, ref)?.status === "confirmed" &&
+        measureOf(after.project, ref)?.status !== "confirmed",
     ),
     divergentDimensionIds: [...divergentIn(after.analysis)]
       .filter((id) => !divergent.has(id))
@@ -222,20 +492,3 @@ const divergentIn = ({ dimensions }: Analysis): ReadonlySet<string> =>
         : [],
     ),
   );
-
-function statusOf(
-  { walls, openings, virtualBoundaries }: Project,
-  { entity, id, field }: MeasurementRef,
-): string | undefined {
-  const collections = {
-    wall: walls,
-    opening: openings,
-    virtualBoundary: virtualBoundaries,
-  };
-  const item = collections[entity].find((candidate) => candidate.id === id);
-  const measure = item && Object.entries(item).find(([key]) => key === field);
-  const value: unknown = measure?.[1];
-  return typeof value === "object" && value !== null && "status" in value
-    ? String(value.status)
-    : undefined;
-}

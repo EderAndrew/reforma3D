@@ -1,0 +1,106 @@
+/**
+ * Aplica o valor digitado em um campo (SPEC-004, FR-045, FR-080, data-model.md § Ciclo de uma alteração). Um só caminho,
+ * para o campo e para a janela de escolha: lê os metros, chama `applyEdit`, e só então tira o valor de pendente. Uma
+ * recusa não muda nada: o valor continua no campo, com o motivo ligado a ele (FR-056).
+ */
+import type { ConfirmItem, Rejection } from "@repo/editor/edits";
+import { parseMeters } from "@repo/editor/length-input";
+import type { buildHouseScene } from "@repo/renderer/house-scene";
+
+import { formatLength } from "../format";
+
+import { applyEdit, type ApplyResult } from "./apply-edit";
+import { confirmSummaryOf, editSummaryOf } from "./edit-summary";
+import type { EditorStoreApi } from "./editor-store";
+import { elementNamesOf } from "./element-names";
+import { editOf, refOf, type PendingValue } from "./pending-value";
+
+type SceneBuilder = typeof buildHouseScene;
+
+const NOT_A_LENGTH =
+  "Digite um valor em metros, como 2,75, com até três casas depois da vírgula.";
+const NO_CHANGE = "Nada mudou: a medida já é esta.";
+
+export async function applyField(
+  store: EditorStoreApi,
+  value: PendingValue,
+  announce: (message: string) => void,
+  loadBuilder?: () => Promise<SceneBuilder>,
+): Promise<boolean> {
+  // A pessoa pode digitar enquanto a cena é gerada: o texto novo não é deste pedido, e fica.
+  const isSameText = () =>
+    (store.getState().pending[value.key]?.text ?? value.text) === value.text;
+  const refuse = (message: string): false => {
+    if (isSameText()) store.getState().setPending({ ...value, message });
+    return false;
+  };
+  const parsed = parseMeters(value.text);
+  if (!parsed.ok) return refuse(NOT_A_LENGTH);
+
+  const result = await applyEdit(
+    store,
+    editOf(value.target, parsed.valueMm),
+    value.historyLabel,
+    loadBuilder,
+  );
+  if (!result.ok) return refuse(messageOf(result));
+  if (isSameText()) store.getState().dropPending([value.key]);
+  if (result.unchanged) {
+    announce(NO_CHANGE);
+    return true;
+  }
+  const { house, description } = store.getState();
+  announce(
+    editSummaryOf({
+      effects: result.effects,
+      subject: [refOf(value.target)],
+      house: description,
+      names: elementNamesOf(house.project, house.analysis),
+    }).join(" "),
+  );
+  return true;
+}
+
+/** Os textos de recusa completos vêm com a próxima história (US-004). */
+export function messageOf(result: Exclude<ApplyResult, { ok: true }>): string {
+  if ("outdated" in result)
+    return "A casa mudou enquanto isso. Digite o valor de novo.";
+  if ("sceneFailure" in result)
+    return "Não foi possível desenhar a casa com esta mudança.";
+  return rejectionMessage(result.rejection);
+}
+
+function rejectionMessage({ reason, limits }: Rejection): string {
+  if (reason === "out-of-range" && limits)
+    return `Digite um valor entre ${formatLength(limits.minimumMm)} e ${formatLength(limits.maximumMm)}.`;
+  if (reason === "unintended-change")
+    return "Esta mudança alteraria outras partes da casa.";
+  return "Esta mudança não cabe na casa.";
+}
+
+const STALE = "O valor mudou desde que foi mostrado. Confira e marque de novo.";
+
+/**
+ * "Marcar como revisada": só a situação muda, e o valor mostrado tem de ser o de hoje (FR-071, FR-076, D-13). Devolve o
+ * motivo quando não foi possível, e `null` quando foi.
+ */
+export async function confirmMeasure(
+  store: EditorStoreApi,
+  item: ConfirmItem,
+  label: string,
+  announce: (message: string) => void,
+): Promise<string | null> {
+  const result = await applyEdit(
+    store,
+    { type: "confirm", items: [item] },
+    `revisão: ${label}`,
+  );
+  if (!result.ok) return "outdated" in result ? STALE : rejectionText(result);
+  announce(confirmSummaryOf(1));
+  return null;
+}
+
+const rejectionText = (result: Exclude<ApplyResult, { ok: true }>): string =>
+  "rejection" in result && result.rejection.reason === "stale-list"
+    ? STALE
+    : messageOf(result);

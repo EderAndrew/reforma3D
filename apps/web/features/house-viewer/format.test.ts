@@ -1,8 +1,14 @@
 import { analyzeProject } from "@repo/geometry/analysis";
 import { referenceHouse } from "@repo/geometry/fixtures/reference-house";
+import { parseMeters } from "@repo/editor/length-input";
 import { describe, expect, it } from "vitest";
 
-import { formatArea, formatLength, formatRoomCount } from "./format";
+import {
+  formatArea,
+  formatLength,
+  formatMeters,
+  formatRoomCount,
+} from "./format";
 
 // Espaço que não quebra linha entre o número e a unidade.
 const NBSP = "\u00a0";
@@ -44,5 +50,20 @@ describe("formatRoomCount", () => {
     expect(formatRoomCount(0)).toBe("Nenhum ambiente");
     expect(formatRoomCount(1)).toBe("1 ambiente");
     expect(formatRoomCount(5)).toBe("5 ambientes");
+  });
+});
+
+describe("formatMeters: o texto de um campo de medida", () => {
+  it("o número com vírgula, sem a unidade, e com os milímetros quando existem", () => {
+    expect(formatMeters(2700)).toBe("2,70");
+    expect(formatMeters(3975)).toBe("3,975");
+    expect(formatMeters(50)).toBe("0,05");
+  });
+
+  it("o que se mostra volta a ser a mesma medida quando digitado (FR-045)", () => {
+    for (const mm of [1, 50, 2700, 3975, 10_000, 300_000]) {
+      const parsed = parseMeters(formatMeters(mm));
+      expect(parsed).toEqual({ ok: true, valueMm: mm });
+    }
   });
 });

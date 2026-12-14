@@ -1,5 +1,8 @@
 import { referenceHouse } from "@repo/geometry/fixtures/reference-house";
+import { reverseWall } from "@repo/geometry/reverse-wall";
 import {
+  MAX_DIMENSION_VALUE_MM,
+  MAX_OPENING_SIZE_MM,
   MAX_WALL_HEIGHT_MM,
   MAX_WALL_THICKNESS_MM,
   MIN_WALL_HEIGHT_MM,
@@ -7,7 +10,8 @@ import {
 } from "@repo/geometry/limits";
 import { validateProject } from "@repo/geometry/validation";
 import { describe, expect, it } from "vitest";
-import { type Edit, proposeEdit } from "./edits.ts";
+import { type ConfirmItem, type Edit, proposeEdit } from "./edits.ts";
+import { record, startHistory, undo } from "./history.ts";
 import { type House, openHouse } from "./house.ts";
 
 /** Valores feitos à mão em specs/004-interactive-residential-editor/contracts/fixtures.md, E5 e E6. */
@@ -71,6 +75,7 @@ describe("wall-size: altura (E6)", () => {
       kind: "geometry",
       resizedRoomIds: [],
       repositionedOpeningIds: [],
+      relinkedOpeningIds: [],
       unconfirmed: [{ entity: "wall", id: "middle", field: "height" }],
       divergentDimensionIds: [],
     });
@@ -225,5 +230,546 @@ describe("proposeEdit", () => {
     expect(
       edited(size("middle", "height", 3000), painted.house).house.appearance,
     ).toEqual(painted.house.appearance);
+  });
+});
+
+const openingOf = ({ project }: House, id: string) =>
+  project.openings.find((opening) => opening.id === id);
+const openingAnalysis = ({ analysis }: House, id: string) => {
+  const opening = analysis.openings.find((item) => item.id === id);
+  if (!opening?.available) throw new Error(`${id} indisponível`);
+  return opening;
+};
+const opening = (
+  openingId: string,
+  field: "width" | "height" | "elevation",
+  valueMm: number,
+): Edit => ({ type: "opening-size", openingId, field, valueMm });
+
+describe("opening-size (E6)", () => {
+  const result = edited(opening("bedroom-door", "width", 900));
+
+  it("a largura passa a ser 0,90, do usuário e não confirmada, e o vão é 0,90 × 2,10", () => {
+    expect(openingOf(result.house, "bedroom-door")?.width).toEqual({
+      value: 900,
+      source: "user",
+      status: "unconfirmed",
+    });
+    expect(openingAnalysis(result.house, "bedroom-door")).toMatchObject({
+      widthMm: 900,
+      heightMm: 2100,
+      areaMm2: expect.closeTo(1_890_000, 2) as unknown,
+    });
+  });
+
+  it("o início fica parado: a posição continua 0,575 e confirmada (FR-063, P-07)", () => {
+    expect(openingOf(result.house, "bedroom-door")?.offset).toEqual(
+      openingOf(house, "bedroom-door")?.offset,
+    );
+    expect(openingAnalysis(result.house, "bedroom-door").offsetMm).toBe(575);
+    expect(result.effects).toEqual({
+      kind: "geometry",
+      resizedRoomIds: [],
+      repositionedOpeningIds: [],
+      relinkedOpeningIds: [],
+      unconfirmed: [{ entity: "opening", id: "bedroom-door", field: "width" }],
+      divergentDimensionIds: [],
+    });
+  });
+
+  it("nenhuma outra abertura nem parede muda (FR-053)", () => {
+    for (const other of house.project.openings)
+      if (other.id !== "bedroom-door")
+        expect(openingOf(result.house, other.id)).toEqual(other);
+    expect(result.house.project.walls).toEqual(house.project.walls);
+  });
+
+  it("altura e elevação de janela também mudam só o campo", () => {
+    const taller = edited(opening("living-window", "height", 1300)).house;
+    expect(openingOf(taller, "living-window")).toMatchObject({
+      height: { value: 1300, source: "user", status: "unconfirmed" },
+      elevation: openingOf(house, "living-window")?.elevation,
+      width: openingOf(house, "living-window")?.width,
+    });
+    const higher = edited(opening("living-window", "elevation", 1000)).house;
+    expect(openingOf(higher, "living-window")?.elevation).toEqual({
+      value: 1000,
+      source: "user",
+      status: "unconfirmed",
+    });
+  });
+
+  it("com a parede invertida, o início parado é o da parede como está (EC-14)", () => {
+    const flipped = reverseWall(house.project, "middle");
+    if (!flipped.ok) throw new Error("reverseWall");
+    const opened = openHouse(flipped.value);
+    if (!opened.ok) throw new Error(opened.reason);
+    const before = openingOf(opened.house, "bedroom-door")?.offset;
+    const after = edited(opening("bedroom-door", "width", 900), opened.house);
+    expect(openingOf(after.house, "bedroom-door")?.offset).toEqual(before);
+    expect(openingAnalysis(after.house, "bedroom-door").widthMm).toBe(900);
+  });
+
+  it("valor igual não é alteração", () => {
+    expect(proposeEdit(house, opening("bedroom-door", "width", 800))).toEqual({
+      ok: true,
+      unchanged: true,
+    });
+  });
+});
+
+describe("opening-size: vão diante de um limite virtual (FR-067)", () => {
+  // `kitchen-window`, em `west`: de 5,70 m a 4,50 m, contados do norte. O limite entre a cozinha e a sala está a
+  // 3,80 m do chão: a janela o toca com 1,90 m e o cruza com 2,00 m.
+  it("tocar o limite não liga a janela à sala", () => {
+    expect(
+      edited(opening("kitchen-window", "width", 1900)).effects
+        .relinkedOpeningIds,
+    ).toEqual([]);
+  });
+
+  it("cruzar o limite é aceito, e a janela passa a dar também para a sala, informado", () => {
+    const result = edited(opening("kitchen-window", "width", 2000));
+    expect(result.effects.relinkedOpeningIds).toEqual(["kitchen-window"]);
+    expect(openingOf(result.house, "kitchen-window")?.offset).toEqual(
+      openingOf(house, "kitchen-window")?.offset,
+    );
+  });
+});
+
+describe("opening-size: recusas, sem mudar outra abertura (FR-069, EC-54)", () => {
+  it.each([
+    ["front-door", 1300, "opening.junction_conflict"],
+    ["laundry-passage", 2200, "opening.out_of_bounds"],
+  ] as const)(
+    "%s com %d não cabe: nada é deslocado nem reduzido",
+    (id, valueMm, code) => {
+      const snapshot = JSON.stringify(house);
+      const rejection = rejected(opening(id, "width", valueMm));
+      expect(rejection.reason).toBe("invalid-project");
+      expect(rejection.issues.map((issue) => issue.code)).toContain(code);
+      expect(JSON.stringify(house)).toBe(snapshot);
+    },
+  );
+
+  it("altura maior que a da parede cita a abertura e o limite", () => {
+    const rejection = rejected(opening("front-door", "height", 2800));
+    expect(rejection.issues).toMatchObject([
+      {
+        code: "opening.out_of_bounds",
+        entityId: "front-door",
+        details: { limitMm: 2700, reachedMm: 2800 },
+      },
+    ]);
+  });
+
+  it.each(["width", "height"] as const)(
+    "%s zero, negativa ou acima do limite traz a faixa (FR-046)",
+    (field) => {
+      for (const valueMm of [0, -1, MAX_OPENING_SIZE_MM + 1])
+        expect(rejected(opening("front-door", field, valueMm))).toEqual({
+          reason: "out-of-range",
+          by: { entity: "opening", id: "front-door" },
+          limits: { minimumMm: 1, maximumMm: MAX_OPENING_SIZE_MM },
+          issues: [],
+        });
+    },
+  );
+
+  it("elevação negativa e valores que não são número", () => {
+    expect(rejected(opening("living-window", "elevation", -1))).toMatchObject({
+      reason: "out-of-range",
+    });
+    for (const valueMm of [Number.NaN, Infinity])
+      expect(
+        rejected(opening("living-window", "width", valueMm)),
+      ).toMatchObject({ reason: "invalid-value" });
+  });
+
+  it("porta com elevação fica no piso (FR-077 do Geometry Core)", () => {
+    expect(rejected(opening("front-door", "elevation", 100))).toMatchObject({
+      reason: "invalid-project",
+      issues: [{ code: "opening.elevation_not_zero" }],
+    });
+  });
+
+  it("abertura inexistente", () => {
+    expect(rejected(opening("nowhere", "width", 900))).toMatchObject({
+      reason: "not-found",
+      by: { entity: "opening", id: "nowhere" },
+    });
+  });
+});
+
+const dimension = (dimensionId: string, valueMm: number): Edit => ({
+  type: "dimension-value",
+  dimensionId,
+  valueMm,
+});
+const dimensionOf = ({ project }: House, id: string) =>
+  project.dimensions.find((item) => item.id === id);
+
+describe("dimension-value (E6, EC-35, EC-36, EC-69)", () => {
+  it("4,05 no lugar de 4,00: diverge em +0,05 m, não confirmada, e a geometria não muda", () => {
+    // O desenho dá 4,00 (da face direita de `middle` à esquerda de `east`). 4,05 − 4,00 = +0,05, acima de 0,01.
+    const result = edited(dimension("bedroom-width", 4050));
+    expect(dimensionOf(result.house, "bedroom-width")).toMatchObject({
+      value: 4050,
+      source: "user",
+      status: "unconfirmed",
+    });
+    expect(result.house.analysis.dimensions[0]).toMatchObject({
+      declaredMm: 4050,
+      classification: "divergent",
+    });
+    expect(result.effects).toEqual({
+      kind: "data",
+      resizedRoomIds: [],
+      repositionedOpeningIds: [],
+      relinkedOpeningIds: [],
+      unconfirmed: [
+        { entity: "dimension", id: "bedroom-width", field: "value" },
+      ],
+      divergentDimensionIds: ["bedroom-width"],
+    });
+    expect(result.house.project.walls).toEqual(house.project.walls);
+    expect(result.house.project.openings).toEqual(house.project.openings);
+  });
+
+  it("o valor volta a 3,99: o aviso some, e nada é confirmado por isso (EC-36)", () => {
+    const divergent = edited(dimension("bedroom-width", 4050)).house;
+    const back = edited(dimension("bedroom-width", 3990), divergent);
+    expect(back.house.analysis.dimensions[0]).toMatchObject({
+      classification: "within-tolerance",
+    });
+    expect(dimensionOf(back.house, "bedroom-width")?.status).toBe(
+      "unconfirmed",
+    );
+    expect(back.effects.divergentDimensionIds).toEqual([]);
+    expect(back.effects.unconfirmed).toEqual([]);
+  });
+
+  it("outra cota do mesmo trecho continua como estava (FR-102, EC-69)", () => {
+    const { project } = referenceHouse;
+    const twin = {
+      ...project.dimensions[0],
+      id: "twin",
+    } as (typeof project.dimensions)[number];
+    const two = openHouse({
+      ...project,
+      dimensions: [...project.dimensions, twin],
+    });
+    if (!two.ok) throw new Error(two.reason);
+    const result = edited(dimension("bedroom-width", 4050), two.house);
+    expect(dimensionOf(result.house, "twin")).toEqual(twin);
+  });
+
+  it("valor igual não é alteração, e a faixa e o formato são conferidos", () => {
+    expect(proposeEdit(house, dimension("bedroom-width", 4000))).toEqual({
+      ok: true,
+      unchanged: true,
+    });
+    for (const valueMm of [0, -5, MAX_DIMENSION_VALUE_MM + 1])
+      expect(rejected(dimension("bedroom-width", valueMm))).toEqual({
+        reason: "out-of-range",
+        by: { entity: "dimension", id: "bedroom-width" },
+        limits: { minimumMm: 1, maximumMm: MAX_DIMENSION_VALUE_MM },
+        issues: [],
+      });
+    expect(rejected(dimension("bedroom-width", Number.NaN)).reason).toBe(
+      "invalid-value",
+    );
+    expect(rejected(dimension("nowhere", 4000))).toMatchObject({
+      reason: "not-found",
+      by: { entity: "dimension", id: "nowhere" },
+    });
+  });
+});
+
+const confirm = (...items: ConfirmItem[]): Edit => ({ type: "confirm", items });
+const unconfirmedHouse = () => {
+  const edit = edited(size("middle", "height", 3000)).house;
+  const second = edited(opening("bedroom-door", "width", 900), edit).house;
+  return edited(dimension("bedroom-width", 4050), second).house;
+};
+
+describe("confirm (E6, FR-071, FR-077)", () => {
+  const start = unconfirmedHouse();
+  const height: ConfirmItem = {
+    ref: { entity: "wall", id: "middle", field: "height" },
+    shown: 3000,
+  };
+  const width: ConfirmItem = {
+    ref: { entity: "opening", id: "bedroom-door", field: "width" },
+    shown: 900,
+  };
+  const value: ConfirmItem = {
+    ref: { entity: "dimension", id: "bedroom-width", field: "value" },
+    shown: 4050,
+  };
+
+  it("só a situação muda: o valor e a origem ficam", () => {
+    const result = edited(confirm(height), start);
+    expect(wallOf(result.house, "middle")?.height).toEqual({
+      value: 3000,
+      source: "user",
+      status: "confirmed",
+    });
+    expect(result.house.project.openings).toEqual(start.project.openings);
+    expect(result.house.project.dimensions).toEqual(start.project.dimensions);
+    expect(result.effects).toEqual({
+      kind: "data",
+      resizedRoomIds: [],
+      repositionedOpeningIds: [],
+      relinkedOpeningIds: [],
+      unconfirmed: [],
+      divergentDimensionIds: [],
+    });
+  });
+
+  it("confirma cota e abertura também, uma a uma ou em lista", () => {
+    const result = edited(confirm(width, value), start);
+    expect(openingOf(result.house, "bedroom-door")?.width.status).toBe(
+      "confirmed",
+    );
+    expect(dimensionOf(result.house, "bedroom-width")).toMatchObject({
+      value: 4050,
+      source: "user",
+      status: "confirmed",
+    });
+    expect(wallOf(result.house, "middle")?.height.status).toBe("unconfirmed");
+  });
+
+  it("confirmar uma ponta mantém as duas coordenadas", () => {
+    const wall = wallOf(start, "middle");
+    if (!wall) throw new Error("middle");
+    const unconfirmedEnd = openHouse({
+      ...start.project,
+      walls: start.project.walls.map((item) =>
+        item === wall
+          ? { ...item, end: { ...item.end, status: "unconfirmed" as const } }
+          : item,
+      ),
+    });
+    if (!unconfirmedEnd.ok) throw new Error(unconfirmedEnd.reason);
+    const result = edited(
+      confirm({
+        ref: { entity: "wall", id: "middle", field: "end" },
+        shown: { x: wall.end.value.x, y: wall.end.value.y },
+      }),
+      unconfirmedEnd.house,
+    );
+    expect(wallOf(result.house, "middle")?.end).toEqual({
+      ...wall.end,
+      status: "confirmed",
+    });
+  });
+
+  it("um valor diferente do mostrado recusa a lista inteira (D-13, EC-66)", () => {
+    const rejection = rejected(
+      confirm(height, { ...width, shown: 800 }, value),
+      start,
+    );
+    expect(rejection).toEqual({
+      reason: "stale-list",
+      by: { entity: "opening", id: "bedroom-door" },
+      limits: null,
+      issues: [],
+    });
+  });
+
+  it("um item já confirmado recusa a lista inteira", () => {
+    const once = edited(confirm(height), start).house;
+    expect(rejected(confirm(height, width), once).reason).toBe("stale-list");
+  });
+
+  it("um item que não existe recusa a lista inteira", () => {
+    expect(
+      rejected(
+        confirm(height, {
+          ref: { entity: "wall", id: "nowhere", field: "height" },
+          shown: 1,
+        }),
+        start,
+      ),
+    ).toMatchObject({
+      reason: "not-found",
+      by: { entity: "wall", id: "nowhere" },
+    });
+    expect(
+      rejected(
+        confirm({
+          ref: { entity: "wall", id: "middle", field: "nothing" },
+          shown: 1,
+        }),
+        start,
+      ).reason,
+    ).toBe("not-found");
+  });
+
+  it("lista vazia e item repetido", () => {
+    expect(proposeEdit(start, confirm())).toEqual({
+      ok: true,
+      unchanged: true,
+    });
+    const twice = edited(confirm(height, height), start);
+    expect(wallOf(twice.house, "middle")?.height.status).toBe("confirmed");
+  });
+
+  it("a casa recebida não muda", () => {
+    const snapshot = JSON.stringify(start);
+    rejected(confirm(height, { ...width, shown: 1 }), start);
+    edited(confirm(height, width, value), start);
+    expect(JSON.stringify(start)).toBe(snapshot);
+  });
+});
+
+const allHeights = (heightMm: number): Edit => ({
+  type: "all-walls-height",
+  heightMm,
+});
+
+describe("all-walls-height (E12)", () => {
+  const heights = ({ project }: House) =>
+    project.walls.map(({ id, height }) => [id, height.value]);
+
+  it("2,70 → 3,00: mudam 8 de 8, as áreas úteis ficam e as oito alturas não são revisadas", () => {
+    const result = edited(allHeights(3000));
+    expect(result.house.project.walls).toHaveLength(8);
+    for (const wall of result.house.project.walls)
+      expect(wall.height).toEqual({
+        value: 3000,
+        source: "user",
+        status: "unconfirmed",
+      });
+    expect(areasOf(result.house)).toEqual(areasOf(house));
+    // 3,50 × 3,00 em `middle`, no quarto.
+    expect(
+      result.house.analysis.surfaces.find(
+        ({ wallId, space }) =>
+          wallId === "middle" &&
+          space.kind === "room" &&
+          space.roomId === "bedroom",
+      ),
+    ).toMatchObject({ grossAreaMm2: expect.closeTo(10_500_000, 2) as unknown });
+    // As oito alturas da Fixture F eram revisadas, e todas mudaram.
+    expect(result.effects.unconfirmed).toHaveLength(8);
+    expect(result.effects.kind).toBe("geometry");
+  });
+
+  it("só a altura muda: espessura, pontas e aberturas ficam", () => {
+    const { house: tall } = edited(allHeights(3000));
+    const withoutHeight = ({ project }: House) =>
+      project.walls.map(({ id, start, end, thickness, baseElevation }) => ({
+        id,
+        start,
+        end,
+        thickness,
+        baseElevation,
+      }));
+    expect(withoutHeight(tall)).toEqual(withoutHeight(house));
+    expect(tall.project.openings).toEqual(house.project.openings);
+  });
+
+  it("uma parede já com 3,00 e revisada continua como está: mudam 7 de 8 (origem e revisão intactas)", () => {
+    const { project } = referenceHouse;
+    const middle = project.walls.find(({ id }) => id === "middle");
+    if (!middle) throw new Error("middle");
+    const reviewed = openHouse({
+      ...project,
+      walls: project.walls.map((wall) =>
+        wall === middle
+          ? {
+              ...wall,
+              height: { value: 3000, source: "plan", status: "confirmed" },
+            }
+          : wall,
+      ),
+    });
+    if (!reviewed.ok) throw new Error(reviewed.reason);
+    const result = edited(allHeights(3000), reviewed.house);
+    expect(wallOf(result.house, "middle")?.height).toEqual({
+      value: 3000,
+      source: "plan",
+      status: "confirmed",
+    });
+    expect(
+      result.house.project.walls.filter(
+        ({ height }) => height.source === "user",
+      ),
+    ).toHaveLength(7);
+    // Quem estava revisada e não mudou não perde a revisão: só as outras sete.
+    expect(result.effects.unconfirmed.map(({ id }) => id)).toEqual(
+      project.walls.map(({ id }) => id).filter((id) => id !== "middle"),
+    );
+  });
+
+  it("todas já com 3,00: não é alteração, e nada entra no histórico", () => {
+    const { house: tall } = edited(allHeights(3000));
+    expect(proposeEdit(tall, allHeights(3000))).toEqual({
+      ok: true,
+      unchanged: true,
+    });
+    expect(proposeEdit(house, allHeights(2700))).toEqual({
+      ok: true,
+      unchanged: true,
+    });
+  });
+
+  it("2,00: recusada inteira, e as nove aberturas chegam a 2,10", () => {
+    const snapshot = JSON.stringify(house);
+    const rejection = rejected(allHeights(2000));
+    expect(rejection.reason).toBe("invalid-project");
+    expect(
+      rejection.issues.map(({ code, details }) => [
+        code,
+        details.limitMm,
+        details.reachedMm,
+      ]),
+    ).toEqual(Array(9).fill(["opening.out_of_bounds", 2000, 2100]));
+    expect(heights(house)).toEqual(
+      house.project.walls.map(({ id }) => [id, 2700]),
+    );
+    expect(JSON.stringify(house)).toBe(snapshot);
+  });
+
+  it("faixa e formato antes do candidato", () => {
+    for (const valueMm of [MIN_WALL_HEIGHT_MM - 1, MAX_WALL_HEIGHT_MM + 1])
+      expect(rejected(allHeights(valueMm))).toEqual({
+        reason: "out-of-range",
+        by: null,
+        limits: {
+          minimumMm: MIN_WALL_HEIGHT_MM,
+          maximumMm: MAX_WALL_HEIGHT_MM,
+        },
+        issues: [],
+      });
+    expect(rejected(allHeights(Number.NaN)).reason).toBe("invalid-value");
+  });
+
+  it("é um só passo: desfazer uma vez devolve as oito alturas (SC-028)", () => {
+    const { house: tall } = edited(allHeights(3000));
+    const history = record(
+      startHistory(house),
+      tall,
+      "altura de todas as paredes",
+    );
+    expect(history.past).toHaveLength(1);
+    const back = undo(history);
+    expect(back?.present.project).toEqual(house.project);
+    expect(
+      back?.present.project.walls.map(({ height }) => height.value),
+    ).toEqual(Array(8).fill(2700));
+  });
+
+  it("a aparência escolhida continua na casa", () => {
+    const painted = openHouse(referenceHouse.project, {
+      walls: [],
+      floors: [{ roomId: "bedroom", color: "#dcbf9c" }],
+    });
+    if (!painted.ok) throw new Error(painted.reason);
+    expect(edited(allHeights(3000), painted.house).house.appearance).toEqual(
+      painted.house.appearance,
+    );
   });
 });

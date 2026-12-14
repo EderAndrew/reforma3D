@@ -198,3 +198,6 @@ A integração segue a ordem da tabela.
 - **PR 1b e 1c**, primeira execução: `e2e` reprovado em "cada botão muda a imagem, e restaurar devolve a inicial". As imagens do trace diferiam em 14 e 16 valores, todos de um nível e **todos no texto dos nomes dos ambientes**, que são HTML sobre o canvas. A cena era igual.
 - **Correção**: `isSameScene` aceita até 64 valores, e não 12, ainda com um só nível. Um arraste de 10 px, sem seleção, muda de 71.692 a 156.735 valores, com 190 a 220 níveis, e restaurar volta à imagem inicial com no máximo um valor de diferença.
 - Isso explica as diferenças vistas na CI. As da borda de sombra, descritas na parte 1c, continuam sem causa encontrada.
+- **PR 1b** ([#19](https://github.com/EderAndrew/reforma3D/pull/19), em `b71f320`) e **PR 1c** ([#20](https://github.com/EderAndrew/reforma3D/pull/20), em `7a71e37`): `quality`, `e2e` e `security` aprovados depois da correção. Integrados em 2026-12-14, na ordem da tabela, depois de passar a base do #20 para `main`.
+- **`main`** depois da integração (`320381e`): `quality`, `e2e` e `security` aprovados. A árvore da `main` era igual à testada no #20.
+- **Ressalva aceita pelo responsável**: o limite de `isSameScene` foi afrouxado de 12 para 64 antes de integrar o #19 e o #20.

@@ -2,11 +2,13 @@ import { Ruler } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 
+import { AllWallsHeightAction } from "./all-walls-height-action";
 import type {
   ElementProperties,
   Property,
   PropertyKind,
 } from "./element-properties";
+import { MeasureField } from "./measure-field";
 
 const GROUPS: readonly {
   readonly kind: PropertyKind;
@@ -19,14 +21,20 @@ const GROUPS: readonly {
 ];
 
 /**
- * As propriedades do elemento escolhido, só para leitura nesta fase (SPEC-004, FR-040 a FR-044). As medidas de entrada e
- * o que resulta delas ficam em grupos com título, e as de entrada têm ícone, origem e situação. O nome acessível de cada
- * valor também diz qual é o caso: nada depende só da cor (FR-041).
+ * As propriedades do elemento escolhido (SPEC-004, FR-040 a FR-044). As medidas de entrada e o que resulta delas ficam
+ * em grupos com título, e as de entrada têm ícone, origem e situação. As de entrada que podem ser mudadas são campos, e
+ * o resultado do desenho é texto, nunca um campo desabilitado. O nome acessível de cada valor também diz qual é o
+ * caso: nada depende só da cor (FR-041).
  */
 export function PropertyPanel({
   properties: { properties },
+  where,
+  announce,
 }: {
   properties: ElementProperties;
+  /** O elemento escolhido, para o aviso de valor não aplicado. */
+  where: string;
+  announce: (message: string) => void;
 }) {
   return GROUPS.map(({ kind, title, suffix }) => {
     const rows = properties.filter((property) => property.kind === kind);
@@ -39,11 +47,37 @@ export function PropertyPanel({
           )}
           {title}
         </h4>
-        <dl className="mt-3 flex flex-col gap-3">
-          {rows.map((property) => (
-            <Row key={property.id} suffix={suffix} {...property} />
-          ))}
-        </dl>
+        <div className="mt-3 flex flex-col gap-3">
+          {rows.map((property) => {
+            const { editor } = property;
+            if (!editor)
+              return (
+                <dl key={property.id}>
+                  <Row suffix={suffix} {...property} />
+                </dl>
+              );
+            const isWallHeight =
+              editor.target.type === "wall-size" &&
+              editor.target.field === "height";
+            return (
+              <MeasureField
+                key={property.id}
+                property={{ ...property, editor }}
+                where={where}
+                rank={properties.indexOf(property)}
+                announce={announce}
+              >
+                {isWallHeight && (
+                  <AllWallsHeightAction
+                    fieldKey={editor.key}
+                    currentMm={editor.valueMm}
+                    announce={announce}
+                  />
+                )}
+              </MeasureField>
+            );
+          })}
+        </div>
       </div>
     );
   });

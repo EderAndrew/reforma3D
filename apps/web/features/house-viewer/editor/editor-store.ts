@@ -21,6 +21,13 @@ import {
   type ViewState,
 } from "../view-state";
 
+import {
+  dropPending,
+  setPending,
+  type PendingValue,
+  type PendingValues,
+} from "./pending-value";
+
 /** data-model.md `Selection`. A seleção sobrevive a toda alteração e é limpa ao trocar a casa. */
 export type Selection =
   | { readonly kind: "wall"; readonly wallId: string }
@@ -32,6 +39,12 @@ export type Selection =
     }
   | { readonly kind: "room"; readonly roomId: string }
   | { readonly kind: "opening"; readonly openingId: string };
+
+/** A abertura e a medida que a pessoa está mudando, para a cena mostrar a ponta fixa e o sentido (FR-063). */
+export interface EditGuideTarget {
+  readonly openingId: string;
+  readonly field: "width" | "height";
+}
 
 /** O que uma alteração confirmada troca de uma vez: casa, descrição, cena e passo do histórico (FR-080, FR-085). */
 export interface Commit {
@@ -58,6 +71,10 @@ export interface EditorState {
   readonly selection: Selection | null;
   readonly viewpoints: Viewpoints;
   readonly view: ViewState;
+  /** O valor digitado e ainda não aplicado de cada campo aberto. Não é projeto, e não vai para o histórico (FR-121). */
+  readonly pending: PendingValues;
+  /** Só enquanto o campo está em uso. Não é projeto, e não vai para o histórico. */
+  readonly guide: EditGuideTarget | null;
 }
 
 export interface EditorActions {
@@ -67,6 +84,10 @@ export interface EditorActions {
   commit: (change: Commit) => void;
   select: (selection: Selection | null) => void;
   dispatchView: (action: ViewAction) => void;
+  /** Guarda o que foi digitado no campo, trocando o anterior. */
+  setPending: (value: PendingValue) => void;
+  dropPending: (keys: readonly string[]) => void;
+  setGuide: (guide: EditGuideTarget | null) => void;
 }
 
 export type EditorStore = EditorState & EditorActions;
@@ -85,6 +106,8 @@ function opening(house: House, openedCount: number) {
     selection: null,
     viewpoints,
     view: initialView(viewpoints),
+    pending: {},
+    guide: null,
   } satisfies EditorState;
 }
 
@@ -113,6 +136,23 @@ export function createEditorStore(house: House) {
     },
     select: (selection) => {
       set({ selection });
+    },
+    setPending: (value) => {
+      set((state) => ({ pending: setPending(state.pending, value) }));
+    },
+    dropPending: (keys) => {
+      set((state) => {
+        const pending = dropPending(state.pending, keys);
+        return pending === state.pending ? state : { pending };
+      });
+    },
+    setGuide: (guide) => {
+      set((state) =>
+        state.guide?.openingId === guide?.openingId &&
+        state.guide?.field === guide?.field
+          ? state
+          : { guide },
+      );
     },
     dispatchView: (action) => {
       set((state) => {
