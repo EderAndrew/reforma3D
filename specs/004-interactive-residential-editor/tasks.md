@@ -171,9 +171,9 @@ description: "Task list for SPEC-004 — Interactive Residential Editor"
 
 **Independent Test**: cada recusa de E5 pela tela, com casa, histórico e cena iguais.
 
-- [ ] T052 [US4] Escrever testes em `apps/web/features/house-viewer/editor/rejection-texts.test.ts` e implementar `apps/web/features/house-viewer/editor/rejection-texts.ts`, com todo motivo de `moveWall` e de `proposeEdit` e cada linha de `specs/004-interactive-residential-editor/contracts/ui-editor.md` § Motivos de recusa, a ordem da R-14, até três aberturas, limites em metros, e toda `ISSUE_CODES` com texto sem código nem identificador (FR-046, FR-056, FR-057, NFR-008, SEC-008)
-- [ ] T053 [US4] Mostrar a recusa junto ao campo em `apps/web/features/house-viewer/editor/measure-field.tsx`, ligada a ele, anunciada uma vez, com o valor digitado preservado (FR-056, US-004 cenários 3 e 5)
-- [ ] T054 [US4] Escrever `apps/web/e2e/editor-rejections.spec.ts`: altura de `south` para 2,00, porta larga demais, entradas inválidas, e projeto, histórico, cena e console iguais depois de cada uma (FR-051, SC-005, US-004)
+- [x] T052 [US4] Escrever testes em `apps/web/features/house-viewer/editor/rejection-texts.test.ts` e implementar `apps/web/features/house-viewer/editor/rejection-texts.ts`, com todo motivo de `moveWall` e de `proposeEdit` e cada linha de `specs/004-interactive-residential-editor/contracts/ui-editor.md` § Motivos de recusa, a ordem da R-14, até três aberturas, limites em metros, e toda `ISSUE_CODES` com texto sem código nem identificador (FR-046, FR-056, FR-057, NFR-008, SEC-008)
+- [x] T053 [US4] Mostrar a recusa junto ao campo em `apps/web/features/house-viewer/editor/measure-field.tsx`, ligada a ele, anunciada uma vez, com o valor digitado preservado (FR-056, US-004 cenários 3 e 5)
+- [x] T054 [US4] Escrever `apps/web/e2e/editor-rejections.spec.ts`: altura de `south` para 2,00, porta larga demais, entradas inválidas, e projeto, histórico, cena e console iguais depois de cada uma (FR-051, SC-005, US-004)
 
 **Checkpoint**: nenhuma recusa deixa rastro no projeto.
 
@@ -185,9 +185,9 @@ description: "Task list for SPEC-004 — Interactive Residential Editor"
 
 **Independent Test**: dez alterações misturadas, desfeitas e refeitas, com a casa comparada a cada passo.
 
-- [ ] T055 [US6] Escrever propriedades em `packages/editor/tests/history.properties.test.ts`, com sequências geradas e semente fixa, em dois grupos separados: até 100 alterações, e além de 100 ou do teto de caracteres (FR-153, SC-006, SC-023)
-- [ ] T056 [US6] Implementar `apps/web/features/house-viewer/editor/history-controls.tsx` e os atalhos em `apps/web/features/house-viewer/editor/use-history-shortcuts.ts`: descrição do passo no nome acessível, desabilitado sem passos, atalho do texto dentro de campos e seleção mantida. Na store, desfazer refaz a análise e só gera a cena se a geometria mudou (FR-028, FR-110, FR-113, FR-114, FR-117, EC-43, EC-45)
-- [ ] T057 [US6] Escrever `apps/web/e2e/editor-history.spec.ts`: ordem inversa, refazer, descarte depois de nova alteração, câmera e modo fora do histórico, confirmação desfeita sozinha e valor pendente com desfazer (US-006, EC-44, EC-59)
+- [x] T055 [US6] Escrever propriedades em `packages/editor/tests/history.properties.test.ts`, com sequências geradas e semente fixa, em dois grupos separados: até 100 alterações, e além de 100 ou do teto de caracteres (FR-153, SC-006, SC-023)
+- [x] T056 [US6] Implementar `apps/web/features/house-viewer/editor/history-controls.tsx` e os atalhos em `apps/web/features/house-viewer/editor/use-history-shortcuts.ts`: descrição do passo no nome acessível, desabilitado sem passos, atalho do texto dentro de campos e seleção mantida. Na store, desfazer refaz a análise e só gera a cena se a geometria mudou (FR-028, FR-110, FR-113, FR-114, FR-117, EC-43, EC-45)
+- [x] T057 [US6] Escrever `apps/web/e2e/editor-history.spec.ts`: ordem inversa, refazer, descarte depois de nova alteração, câmera e modo fora do histórico, confirmação desfeita sozinha e valor pendente com desfazer (US-006, EC-44, EC-59)
 
 **Checkpoint**: toda alteração existente pode ser desfeita.
 

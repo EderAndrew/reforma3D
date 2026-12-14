@@ -21,6 +21,7 @@ import {
   type ViewState,
 } from "../view-state";
 
+import { existsIn } from "./selection";
 import {
   dropPending,
   setPending,
@@ -55,6 +56,12 @@ export interface Commit {
   readonly scene: HouseScene | null;
 }
 
+/** O resultado de desfazer ou refazer, já calculado: `history.present` é a casa para a qual se vai. */
+export interface Travel {
+  readonly history: History;
+  readonly scene: HouseScene | null;
+}
+
 export interface EditorState {
   readonly house: House;
   /** A situação para os avisos e a cena, derivada da casa. Trocada junto com ela. */
@@ -82,6 +89,8 @@ export interface EditorActions {
   openHouse: (house: House) => void;
   /** Troca tudo o que uma alteração confirmada muda, de uma só vez. */
   commit: (change: Commit) => void;
+  /** Vai para outro ponto do histórico, com a cena nova só se a geometria é outra (FR-083, FR-111). */
+  travel: (move: Travel) => void;
   select: (selection: Selection | null) => void;
   dispatchView: (action: ViewAction) => void;
   /** Guarda o que foi digitado no campo, trocando o anterior. */
@@ -131,6 +140,28 @@ export function createEditorStore(house: House) {
           history: record(state.history, next, label),
           viewpoints,
           view: keepView(state.view, viewpoints),
+        };
+      });
+    },
+    travel: ({ history, scene }) => {
+      set((state) => {
+        const next = history.present;
+        const viewpoints = scene
+          ? viewpointsOf(next, state.origin)
+          : state.viewpoints;
+        return {
+          house: next,
+          description: describeProject(next.project, next.analysis),
+          scene: scene ?? state.scene,
+          sceneVersion: scene ? state.sceneVersion + 1 : state.sceneVersion,
+          history,
+          viewpoints,
+          view: keepView(state.view, viewpoints),
+          // A seleção fica, se o elemento ainda existe (FR-028, EC-43).
+          selection:
+            state.selection && existsIn(state.selection, next.project)
+              ? state.selection
+              : null,
         };
       });
     },

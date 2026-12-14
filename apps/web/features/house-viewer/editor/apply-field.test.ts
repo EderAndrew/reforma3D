@@ -86,7 +86,7 @@ describe("applyField: o valor digitado vira uma alteração (FR-045, FR-080)", (
       expect(store.getState().pending[value.key]).toMatchObject({
         text,
         message:
-          "Digite um valor em metros, como 2,75, com até três casas depois da vírgula.",
+          "Digite só números, como 2,75, com até 3 casas. Nada foi alterado.",
       });
       expect(announce).not.toHaveBeenCalled();
     }
@@ -98,7 +98,8 @@ describe("applyField: o valor digitado vira uma alteração (FR-045, FR-080)", (
     expect(await applyField(store, value, announce, builder)).toBe(false);
     expect(store.getState().pending[value.key]).toMatchObject({
       text: "0,05",
-      message: "Digite um valor entre 0,10 m e 10,00 m.".replaceAll(" m", " m"),
+      message:
+        "Use um valor entre 0,10\u00a0m e 10,00\u00a0m. Nada foi alterado.",
     });
     expect(store.getState().history.past).toEqual([]);
   });

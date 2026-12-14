@@ -311,7 +311,7 @@ test("uma entrada inválida fica no campo, com o motivo, sem mudar a casa (EC-14
     await type(height, text);
     await height.press("Enter");
     await expect(panel(page).getByRole("alert")).toHaveText(
-      "Digite um valor em metros, como 2,75, com até três casas depois da vírgula.",
+      "Digite só números, como 2,75, com até 3 casas. Nada foi alterado.",
     );
     await expect(height).toHaveValue(text);
     await expect(height).toHaveAttribute("aria-invalid", "true");
@@ -319,7 +319,7 @@ test("uma entrada inválida fica no campo, com o motivo, sem mudar a casa (EC-14
   await type(height, "0,05");
   await height.press("Enter");
   await expect(panel(page).getByRole("alert")).toHaveText(
-    `Digite um valor entre 0,10${NBSP}m e 10,00${NBSP}m.`,
+    `Use um valor entre 0,10${NBSP}m e 10,00${NBSP}m. Nada foi alterado.`,
   );
   // Esc no campo descarta o que foi digitado.
   await height.press("Escape");
