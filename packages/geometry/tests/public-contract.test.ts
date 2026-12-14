@@ -91,6 +91,11 @@ const SUBPATHS: Readonly<Record<string, readonly string[]>> = {
   project: [],
   "reverse-wall": ["reverseWall"],
   analysis: ["analyzeProject"],
+  "move-wall": ["wallMoveOf", "moveWall"],
+  "opening-links": ["changedOpeningLinks"],
+  clearances: ["clearancesOf"],
+  "pending-positions": ["pendingPositionsOf"],
+  "opening-position": ["openingGapOf", "offsetForGap"],
   validation: ["validateProject", "validateDraft"],
   serialization: [
     "serializeProject",

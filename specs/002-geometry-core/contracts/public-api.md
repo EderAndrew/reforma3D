@@ -17,6 +17,7 @@ implementação, registrados aqui no mesmo commit. As responsabilidades não mud
 | `/validation`                                                                                          | Validação completa                                                              | `validateProject`, `validateDraft`                                                                                                                                                                                  | 002.7         |
 | `/serialization`                                                                                       | Gravação e leitura                                                              | `serializeProject`, `deserializeProject`, `serializeDraft`, `deserializeDraft`                                                                                                                                      | 002.7         |
 | `/equivalence`                                                                                         | Comparação semântica                                                            | `areEquivalent`                                                                                                                                                                                                     | 002.7         |
+| `/move-wall`, `/opening-links`, `/clearances`, `/pending-positions`, `/opening-position`               | Apoio à edição                                                                  | `wallMoveOf`, `moveWall`, `changedOpeningLinks`, `clearancesOf`, `pendingPositionsOf`, `openingGapOf`, `offsetForGap`                                                                                               | SPEC-004      |
 | `/fixtures/rooms`, `/integrated`, `/openings`, `/dimensions`, `/draft`, `/reference-house`, `/invalid` | Fixtures e valores esperados, um subcaminho por arquivo, todos sob `/fixtures/` | `referenceHouse` e demais                                                                                                                                                                                           | 002.2 a 002.8 |
 
 Cada subcaminho aponta para **um só arquivo**, que define todos os seus símbolos. Nenhum arquivo reexporta outro.
@@ -134,3 +135,9 @@ A SPEC-003 acrescentou, sem mudar nada do que existia ([contrato da extensão](.
 Com `analyzeProject(referenceHouse)`, a renderização obtém polígonos de piso, trechos de face com início e fim,
 alturas, aberturas e limites do enquadramento, sem recalcular junções. A transformação de eixos está em R-01 e será
 implementada na SPEC-003.
+
+## Acréscimos da SPEC-004
+
+Cinco subcaminhos para a edição, sem mudar nada do que existia. O contrato, com os tipos e as regras, está em
+[geometry-extension.md](../../004-interactive-residential-editor/contracts/geometry-extension.md). `/project` ganhou os tipos `EntityRef` e `MeasurementRef`, que citam uma entidade e uma
+medida de entrada. A lista de códigos de `/issues` não mudou: recusar um deslocamento não é um erro de projeto.

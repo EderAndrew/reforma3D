@@ -8,6 +8,7 @@ import {
   buildWall,
 } from "../src/fixtures/build.ts";
 import { referenceHouse } from "../src/fixtures/reference-house.ts";
+import { moveWall, type WallMoveRequest } from "../src/geometry/move-wall.ts";
 import {
   MAX_DIMENSIONS,
   MAX_OPENINGS,
@@ -15,6 +16,7 @@ import {
   MAX_WALLS,
 } from "../src/limits.ts";
 import { analyzeProject } from "../src/measurement/analyze.ts";
+import { clearancesOf } from "../src/measurement/clearances.ts";
 import type { Project } from "../src/project/types.ts";
 import {
   deserializeProject,
@@ -244,6 +246,40 @@ describe("validação, gravação e leitura", () => {
       validateProject: () => validateProject(project),
       serializeProject: () => serializeProject(project),
       deserializeProject: () => deserializeProject(written.value),
+    };
+    for (const [operation, run] of Object.entries(operations)) {
+      const { latency } = await bench(operation, () => {
+        run();
+      }).run(OPTIONS);
+      report(`${operation}, ${name}`, latency);
+    }
+  });
+});
+
+/** Só a regra do deslocamento e as distâncias livres. Uma edição ainda valida e analisa o candidato (SPEC-004, R-13). */
+describe("deslocamento de parede", () => {
+  const moves: readonly {
+    name: string;
+    project: Project;
+    move: WallMoveRequest;
+  }[] = [
+    {
+      name: HOUSE.name,
+      project: HOUSE.project,
+      move: { wallId: "middle", side: "right", distanceMm: 100 },
+    },
+    {
+      // Nesta planta toda parede continua na seguinte, e nenhuma pode se mover: mede-se a recusa.
+      name: LIMIT.name,
+      project: LIMIT.project,
+      move: { wallId: "v-4-5", side: "right", distanceMm: 100 },
+    },
+  ];
+  test.for(moves)("$name", async ({ name, project, move }, { bench }) => {
+    const analysis = analyzeProject(project);
+    const operations = {
+      moveWall: () => moveWall(project, move),
+      clearancesOf: () => clearancesOf(project, analysis, move.wallId),
     };
     for (const [operation, run] of Object.entries(operations)) {
       const { latency } = await bench(operation, () => {

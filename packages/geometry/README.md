@@ -121,6 +121,11 @@ if (result.ok) {
 | `/limits`                   | Limites de segurança e tolerâncias                                                                        |
 | `/project`                  | Tipos do modelo: `Project`, `Draft`, `Wall`, `Room`, `Opening`, `WallFace`, etc.                          |
 | `/reverse-wall`             | Inverter o sentido de uma parede sem mudar a casa, inclusive nas cotas                                    |
+| `/move-wall`                | Deslocar uma parede em paralelo, com o que está ligado a ela, ou dizer por que não dá                     |
+| `/opening-links`            | Aberturas que passaram a ligar outros ambientes depois de uma edição                                      |
+| `/clearances`               | Distâncias livres de uma parede, face a face, por ambiente                                                |
+| `/pending-positions`        | Posições ainda não confirmadas ligadas a uma parede                                                       |
+| `/opening-position`         | Distância de uma abertura até o canto, e a posição que dá essa distância                                  |
 | `/analysis`                 | `analyzeProject`: paredes, corpos das paredes, ambientes, aberturas, superfícies, totais, cotas e limites |
 | `/validation`               | `validateProject`: validação completa. `validateDraft`: só a estrutura mínima                             |
 | `/serialization`            | Gravar e ler em JSON: `serializeProject`, `deserializeProject`, `serializeDraft` e `deserializeDraft`     |
@@ -423,6 +428,43 @@ cota com `status: "confirmed"`, sem mudar valor e origem. Uma medida calculada �
 - **`dimensionallyConfirmed`**: `true` só com todas as entradas e cotas confirmadas, sem erro, divergência nem conflito. Um projeto
   válido pode não ser confirmado: são respostas separadas (FR-095). Um projeto vazio não tem nada a confirmar e dá `true`.
 
+## Apoio à edição
+
+Estas funções não guardam nem validam nada: devolvem um candidato ou uma resposta, e quem edita decide
+([SPEC-004](../../specs/004-interactive-residential-editor/contracts/geometry-extension.md), [ADR-0009](../../docs/adr/0009-edicao-por-candidato-e-intencao.md)).
+
+```ts
+import { analyzeProject } from "@repo/geometry/analysis";
+import { moveWall } from "@repo/geometry/move-wall";
+import { changedOpeningLinks } from "@repo/geometry/opening-links";
+import { validateProject } from "@repo/geometry/validation";
+
+const result = moveWall(project, {
+  wallId: "middle",
+  side: "right",
+  distanceMm: 100,
+});
+if (result.ok) {
+  const candidate = validateProject(result.project); // a regra não substitui a validação
+  // Vazio: nenhuma porta passou a ligar outros ambientes.
+  if (candidate.ok)
+    changedOpeningLinks(
+      analyzeProject(project),
+      analyzeProject(candidate.value),
+    );
+}
+```
+
+- **Deslocar**: só paredes horizontais ou verticais, com as duas pontas apoiadas em paredes perpendiculares. As ligadas crescem ou encolhem, e os limites virtuais
+  acompanham. As aberturas das ligadas ficam paradas na casa: a posição só é recalculada quando a ponta que anda é o início da parede. Encontro, parede, limite
+  virtual ou vão no caminho recusam o pedido, com o primeiro obstáculo. Nada é ajustado para caber.
+- **Por que conferir as ligações**: a validação aceita plantas que ninguém pediu. Na Fixture F, mover `bath-west` 1,50 m é válido, mas a porta do banheiro passaria a abrir
+  para a lavanderia.
+- **Origem**: as pontas da parede deslocada ficam com `user`, e o que acompanha, com `derived`. Tudo o que muda deixa de ser confirmado, e o resto continua o mesmo objeto.
+- **Distância livre**: a face paralela vista pelo maior trecho, sem nada no meio. Ambientes ligados por limite virtual são um só espaço. Não é cota e não serve para
+  encaixe de móveis.
+- **Recusas** têm motivo próprio e não são `Issue`.
+
 ## Validação, gravação e leitura
 
 `validateProject` é o único caminho de um dado desconhecido para `Project`. O tipo do TypeScript e a marca `kind: "project"` não provam
@@ -571,6 +613,8 @@ plantas é privado: nomes e identificadores podem aparecer nos erros, e quem os 
 | Corpos das paredes                                             | O(lados × superfícies da parede + contatos × lados) |
 | Cotas                                                          | O(cotas × ambientes + cotas²), até 300              |
 | Vazios internos                                                | O(contornos² × vértices)                            |
+| Deslocar uma parede, posições pendentes                        | O(paredes + aberturas + limites)                    |
+| Distâncias livres de uma parede                                | O(trechos dela × superfícies à frente)              |
 | Barreiras antes do schema                                      | O(valores), até 50.000                              |
 
 Cada função de polígono valida de novo, porque pode receber qualquer dado. Os limites protegem contra entradas
@@ -608,11 +652,17 @@ geometry/cuts                  corte dos contornos pelos limites virtuais
 geometry/openings              regras das aberturas: medidas, limites da parede, junções e sobreposição
 geometry/rooms                 correspondência entre ambientes e contornos, vazios e vizinhos dos limites
 geometry/wall-bodies           forma de cada parede em planta, a partir dos cantos dos encontros
+geometry/attachments           o que está ligado a uma parede
+geometry/move-wall             deslocamento por regra fechada
+geometry/pending-positions     posições por confirmar ligadas a uma parede
 project/reverse-wall           inversão de uma parede
 measurement/surfaces           áreas dos trechos e das extremidades livres, e descontos das aberturas
 measurement/confirmation       quais medidas derivadas dependem só de entradas confirmadas
 measurement/dimensions         cotas comparadas com a geometria, divergência e conflito
 measurement/wall-bodies        lados dos corpos ligados às superfícies e aos contatos
+measurement/opening-links      para onde cada abertura dá, antes e depois
+measurement/clearances         distâncias livres, face a face
+measurement/opening-position   posição da abertura pelo canto
 measurement/check              todas as regras em uma passada, para a análise e a validação
 measurement/analyze            tudo o que é derivado do projeto ou rascunho, inclusive a área útil total
 serialization/input-guard      barreiras antes do schema: tamanho, profundidade, ciclos e quantidades

@@ -11,6 +11,7 @@
   },
   "exports": {
     "./analysis": "./src/measurement/analyze.ts",
+    "./clearances": "./src/measurement/clearances.ts",
     "./equivalence": "./src/serialization/equivalence.ts",
     "./fixtures/dimensions": "./src/fixtures/dimensions.ts",
     "./fixtures/draft": "./src/fixtures/draft.ts",
@@ -21,6 +22,10 @@
     "./fixtures/rooms": "./src/fixtures/rooms.ts",
     "./issues": "./src/issues.ts",
     "./limits": "./src/limits.ts",
+    "./move-wall": "./src/geometry/move-wall.ts",
+    "./opening-links": "./src/measurement/opening-links.ts",
+    "./opening-position": "./src/measurement/opening-position.ts",
+    "./pending-positions": "./src/geometry/pending-positions.ts",
     "./primitives": "./src/math/primitives.ts",
     "./project": "./src/project/types.ts",
     "./relations": "./src/math/relations.ts",
