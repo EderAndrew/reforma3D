@@ -87,7 +87,7 @@ Título "Aplicar a mudança?". Texto: "Você digitou [valor] em [campo] e ainda 
 
 ## Revisar
 
-- **Uma medida**: botão "Marcar como revisada" ao lado do valor não revisado. "Registra que o valor atual foi revisado. Não substitui medir no local."
+- **Uma medida**: botão "Marcar como revisada" ao lado do valor não revisado. "Este valor já está aplicado na casa. O botão só registra que ele foi revisado. Não substitui medir no local."
 - **Posição**: "Revisar posição" abre a lista, com caixa por item e "Marcar todos".
 
 | Parte do item          | Texto                                                                                        |

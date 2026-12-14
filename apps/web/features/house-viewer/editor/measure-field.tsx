@@ -14,6 +14,7 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 import { formatMeters } from "../format";
+import { REVIEW_HELP_TEXT } from "../review-texts";
 
 import { applyField, confirmMeasure } from "./apply-field";
 import { useEditorStore, useEditorStoreApi } from "./editor-store-provider";
@@ -133,6 +134,7 @@ export function MeasureField({
 
   const helpId = `${id}-help`;
   const stateId = `${id}-state`;
+  const reviewHelpId = `${id}-review`;
   const messageId = `${id}-message`;
 
   return (
@@ -210,18 +212,26 @@ export function MeasureField({
         {state}
       </p>
       {!hasPending && editor.confirm && (
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          className="mt-2"
-          disabled={isBusy}
-          onClick={() => {
-            void review();
-          }}
-        >
-          Marcar como revisada
-        </Button>
+        <div className="mt-2">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={isBusy}
+            aria-describedby={reviewHelpId}
+            onClick={() => {
+              void review();
+            }}
+          >
+            Marcar como revisada
+          </Button>
+          <p
+            id={reviewHelpId}
+            className="mt-1 text-sm text-pretty text-muted-foreground"
+          >
+            {REVIEW_HELP_TEXT}
+          </p>
+        </div>
       )}
       {children}
     </div>

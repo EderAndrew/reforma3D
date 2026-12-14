@@ -25,6 +25,13 @@ export const measurementStateOf = (
   status: MeasurementStatus,
 ): string => `${ORIGIN_TEXTS[source]} · ${STATUS_TEXTS[status]}`;
 
+/**
+ * Explica "Marcar como revisada". A primeira frase responde à sessão com uma pessoa de fora, que leu o botão como "uma
+ * confirmação" (SC-031): o valor já vale antes de marcar.
+ */
+export const REVIEW_HELP_TEXT =
+  "Este valor já está aplicado na casa. O botão só registra que ele foi revisado. Não substitui medir no local.";
+
 /** Valor calculado: nunca vem de uma entrada, e por isso não tem origem a mostrar. */
 export const NOT_CALCULATED = "Não calculado";
 export const NOT_CALCULATED_AREA = "Não calculada";
