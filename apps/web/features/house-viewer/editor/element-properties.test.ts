@@ -254,3 +254,99 @@ describe("valor não calculado e medida não revisada", () => {
     }
   });
 });
+
+describe("o que pode ser mudado em cada medida de entrada (FR-060, FR-063, FR-077)", () => {
+  const names = elementNamesOf(F, analysisOf(F));
+  const editorOf = (properties: ElementProperties, id: string) =>
+    valueOf(properties, id).editor;
+
+  it("a parede: altura e espessura, com o valor de hoje em milímetros e a ajuda", () => {
+    const wall = read({ kind: "wall", wallId: "middle" });
+    expect(editorOf(wall, "height")).toMatchObject({
+      key: "wall:middle:height",
+      target: { type: "wall-size", wallId: "middle", field: "height" },
+      valueMm: 2700,
+      help: "A parede cresce para cima, a partir do chão.",
+      historyLabel: `altura da ${names.wall("middle").charAt(0).toLowerCase()}${names.wall("middle").slice(1)}`,
+    });
+    expect(editorOf(wall, "thickness")).toMatchObject({
+      key: "wall:middle:thickness",
+      valueMm: 100,
+      help: "A parede cresce metade para cada lado.",
+    });
+  });
+
+  it("a abertura: largura, altura e, só na janela, a distância do chão", () => {
+    const door = read({ kind: "opening", openingId: "bedroom-door" });
+    expect(editorOf(door, "width")).toMatchObject({
+      target: {
+        type: "opening-size",
+        openingId: "bedroom-door",
+        field: "width",
+      },
+      valueMm: 800,
+    });
+    expect(editorOf(door, "height")?.help).toBe(
+      "A parte de baixo fica parada.",
+    );
+    expect(door.properties.some(({ id }) => id === "elevation")).toBe(false);
+    const window = read({ kind: "opening", openingId: "living-window" });
+    expect(editorOf(window, "elevation")).toMatchObject({
+      target: {
+        type: "opening-size",
+        openingId: "living-window",
+        field: "elevation",
+      },
+      valueMm: 900,
+    });
+  });
+
+  it("a largura diz qual ponta fica parada, pelo canto, em palavras da casa", () => {
+    const help = editorOf(
+      read({ kind: "opening", openingId: "bedroom-door" }),
+      "width",
+    )?.help;
+    // A posição é medida até o canto com `south`: é essa a ponta que fica parada.
+    expect(help).toBe(
+      `A ponta perto do canto com ${names.wall("south")} fica parada. A abertura cresce para o outro lado.`,
+    );
+    expect(forbiddenWordsIn(help ?? "")).toEqual([]);
+  });
+
+  it("a posição da abertura e todo resultado do desenho não são editáveis aqui", () => {
+    const door = read({ kind: "opening", openingId: "bedroom-door" });
+    expect(
+      door.properties.find(({ id }) => id === "offset")?.editor,
+    ).toBeNull();
+    for (const property of door.properties.filter(
+      ({ kind }) => kind === "calculated",
+    ))
+      expect(property.editor).toBeNull();
+    for (const selection of [
+      { kind: "room", roomId: "bedroom" },
+      { kind: "face", wallId: "middle", side: "right", roomId: "bedroom" },
+    ] as const)
+      for (const property of read(selection).properties)
+        expect(property.editor).toBeNull();
+  });
+
+  it("revisada: não oferece marcar como revisada. Não revisada: leva o valor mostrado", () => {
+    const wall = read({ kind: "wall", wallId: "middle" });
+    expect(editorOf(wall, "height")?.confirm).toBeNull();
+    const unreviewed: Project = {
+      ...F,
+      walls: F.walls.map((item) =>
+        item.id === "middle"
+          ? { ...item, height: { ...item.height, status: "unconfirmed" } }
+          : item,
+      ),
+    };
+    expect(
+      editorOf(read({ kind: "wall", wallId: "middle" }, unreviewed), "height")
+        ?.confirm,
+    ).toEqual({
+      ref: { entity: "wall", id: "middle", field: "height" },
+      shown: 2700,
+    });
+  });
+});

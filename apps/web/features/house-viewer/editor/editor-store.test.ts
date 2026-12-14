@@ -58,6 +58,48 @@ describe("createEditorStore", () => {
     expect(state.house).toBe(A);
   });
 
+  it("o valor pendente é um por campo, não é projeto, e uma alteração aceita não o leva junto", () => {
+    const store = createEditorStore(F);
+    const value = {
+      key: "wall:middle:height",
+      rank: 2,
+      text: "2,8",
+      target: { type: "wall-size", wallId: "middle", field: "height" },
+      label: "Altura",
+      where: "Parede",
+      historyLabel: "altura da parede",
+    } as const;
+    store.getState().setPending(value);
+    store.getState().setPending({ ...value, text: "2,85" });
+    expect(Object.values(store.getState().pending).map((v) => v.text)).toEqual([
+      "2,85",
+    ]);
+    // A casa e o histórico ficam como estavam: digitar não é alterar.
+    expect(store.getState().house).toBe(F);
+    expect(store.getState().history.past).toEqual([]);
+    store.getState().commit({ house: A, label: "Altura", scene: null });
+    expect(Object.keys(store.getState().pending)).toEqual([
+      "wall:middle:height",
+    ]);
+    store.getState().dropPending(["wall:middle:height"]);
+    expect(store.getState().pending).toEqual({});
+  });
+
+  it("abrir outra casa descarta os valores pendentes", () => {
+    const store = createEditorStore(F);
+    store.getState().setPending({
+      key: "k",
+      rank: 0,
+      text: "1",
+      target: { type: "dimension-value", dimensionId: "d" },
+      label: "Cota",
+      where: "Quarto",
+      historyLabel: "cota",
+    });
+    store.getState().openHouse(A);
+    expect(store.getState().pending).toEqual({});
+  });
+
   it("uma escolha de visualização que não pode ser atendida mantém o mesmo estado", () => {
     const store = createEditorStore(F);
     const before = store.getState().view;

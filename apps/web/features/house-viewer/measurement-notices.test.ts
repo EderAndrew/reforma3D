@@ -36,7 +36,7 @@ const unconfirmed = (dimension: Dimension): Dimension => ({
 
 describe("noticesOf: situação", () => {
   it("confirma as medidas da casa de referência, sem nenhum detalhe", () => {
-    expect(noticesFor(referenceHouse.project)).toEqual({
+    expect(noticesFor(referenceHouse.project)).toMatchObject({
       notices: [
         {
           kind: "confirmed",
@@ -49,7 +49,7 @@ describe("noticesOf: situação", () => {
   });
 
   it("avisa que há medidas não confirmadas na Fixture P", () => {
-    expect(noticesFor(unconfirmedRoom.project)).toEqual({
+    expect(noticesFor(unconfirmedRoom.project)).toMatchObject({
       notices: [
         {
           kind: "unconfirmed",
@@ -62,7 +62,7 @@ describe("noticesOf: situação", () => {
   });
 
   it("avisa que as medidas não combinam na Fixture I", () => {
-    expect(noticesFor(dimensionedRoom.project).notices).toEqual([
+    expect(noticesFor(dimensionedRoom.project).notices).toMatchObject([
       {
         kind: "inconsistent",
         title: "Há medidas que diferem do desenho",
@@ -88,7 +88,7 @@ describe("noticesOf: situação", () => {
       virtualBoundaries: [],
       dimensions: [],
     };
-    expect(noticesFor(empty)).toEqual({
+    expect(noticesFor(empty)).toMatchObject({
       notices: [
         {
           kind: "empty",
@@ -106,6 +106,7 @@ describe("noticesOf: detalhe por cota", () => {
     expect(noticesFor(dimensionedRoom.project).details).toEqual([
       {
         id: "length",
+        declaredMm: 5050,
         place: dimensionedRoom.project.rooms[0]?.name,
         declared: `5,05${NBSP}m`,
         drawn: `5,00${NBSP}m`,
@@ -189,12 +190,47 @@ describe("noticesOf: detalhe por cota", () => {
     ]);
   });
 
-  it("detalha a divergência não confirmada sem dizer que as medidas não combinam", () => {
+  it("uma cota não revisada que difere do desenho dá o aviso de divergência, neutro, e o de medidas não revisadas (FR-074)", () => {
     const { notices, details } = noticesFor(roomWith(unconfirmed(length)));
-    expect(notices).toMatchObject([{ kind: "unconfirmed" }]);
+    expect(notices).toMatchObject([
+      { kind: "inconsistent" },
+      { kind: "unconfirmed" },
+    ]);
     expect(details).toMatchObject([
       { id: "length", difference: `0,05${NBSP}m`, isUnconfirmed: true },
     ]);
+  });
+
+  it("o aviso traz trecho, valores, diferença e situação, no mesmo tom com a cota revisada ou não (FR-103, EC-81)", () => {
+    const linesOf = (dimension: Dimension) =>
+      noticesFor(roomWith(dimension)).notices.find(
+        ({ kind }) => kind === "inconsistent",
+      )?.lines;
+    const place = dimensionedRoom.project.rooms[0]?.name ?? "";
+    const text = `${place}: a medida informada (5,05\u00a0m) difere do desenho (5,00\u00a0m) em 0,05\u00a0m. Pode ser uma mudança em teste ou uma medida a corrigir.`;
+    expect(linesOf(length)).toEqual([`${text} Revisada.`]);
+    expect(linesOf(unconfirmed(length))).toEqual([
+      `${text} Ainda não revisada.`,
+    ]);
+  });
+
+  it("com mais de três, mostra três e a quantidade restante", () => {
+    const many = ["a", "b", "c", "d", "e"].map((id) => ({
+      ...unconfirmed(length),
+      id,
+    }));
+    const lines = noticesFor(roomWith(...many)).notices[0]?.lines;
+    expect(lines).toHaveLength(4);
+    expect(lines?.at(-1)).toBe("Mais 2 medidas diferem do desenho.");
+  });
+
+  it("uma cota não revisada que corresponde ao desenho não dá o aviso de divergência", () => {
+    expect(kindsOf(roomWith(unconfirmed(width)))).toEqual(["unconfirmed"]);
+  });
+
+  it("voltar a até 1 cm do desenho tira o aviso, e nada é revisado por isso (EC-36)", () => {
+    const near = { ...unconfirmed(length), value: 5005 };
+    expect(kindsOf(roomWith(near))).toEqual(["unconfirmed"]);
   });
 
   it("lista a cota não confirmada que corresponde ao desenho, sem diferença", () => {
@@ -209,6 +245,42 @@ describe("noticesOf: detalhe por cota", () => {
         },
       ],
     });
+  });
+});
+
+describe("noticesOf: lista de todas as cotas (FR-102)", () => {
+  it("traz cada cota, com valor informado, valor do desenho, diferença e revisão, mesmo as que combinam", () => {
+    const { dimensions } = noticesFor(roomWith(width, unconfirmed(length)));
+    expect(dimensions).toMatchObject([
+      {
+        id: "width",
+        declaredMm: 4000,
+        declared: `4,00${NBSP}m`,
+        drawn: `4,00${NBSP}m`,
+        difference: null,
+        isUnconfirmed: false,
+      },
+      {
+        id: "length",
+        declaredMm: 5050,
+        declared: `5,05${NBSP}m`,
+        drawn: `5,00${NBSP}m`,
+        difference: `0,05${NBSP}m`,
+        isUnconfirmed: true,
+      },
+    ]);
+  });
+
+  it("os detalhes continuam sendo só as cotas que pedem atenção", () => {
+    const { details } = noticesFor(roomWith(width, unconfirmed(length)));
+    expect(details.map(({ id }) => id)).toEqual(["length"]);
+  });
+
+  it("uma casa sem cotas tem lista vazia", () => {
+    expect(noticesFor(referenceHouse.project).dimensions).toHaveLength(1);
+    expect(noticesFor({ ...roomWith(), dimensions: [] }).dimensions).toEqual(
+      [],
+    );
   });
 });
 

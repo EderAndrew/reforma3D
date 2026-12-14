@@ -8,7 +8,8 @@ import { instrumentWebGL, waitForIdle } from "./webgl-probe";
 
 /**
  * O painel de propriedades de `/visualizacao` (SPEC-004, US-002, FR-040 a FR-044, NFR-003, SC-003, SC-030), na Fixture F.
- * Só leitura: nada aqui muda a casa.
+ * Uma medida de entrada é um campo, e o resultado do desenho é texto de só leitura: o nome acessível diz qual é qual.
+ * Nada aqui muda a casa: as mudanças são de `editor-measures.spec.ts`.
  */
 const region = (page: Page, name: string) =>
   page.getByRole("region", { name, exact: true });
@@ -65,19 +66,22 @@ test("o quarto mostra 14,00 m² e 15,00 m, só leitura", async ({ page }) => {
   await expect(panel(page).getByRole("textbox")).toHaveCount(0);
 });
 
-test("a parede mostra medidas de entrada, e o comprimento é calculado", async ({
+test("a parede mostra medidas de entrada como campos, e o comprimento é calculado", async ({
   page,
 }) => {
   await select(page, "Divisória em Sala de estar");
-  const terms = panel(page).getByRole("term");
+  const fields = panel(page).getByRole("textbox");
   await expect(
-    terms.filter({ hasText: "Altura, medida de entrada" }),
+    fields.and(page.getByLabel(/^Altura, medida de entrada/)),
   ).toHaveCount(1);
   await expect(
-    terms.filter({ hasText: "Espessura, medida de entrada" }),
+    fields.and(page.getByLabel(/^Espessura, medida de entrada/)),
   ).toHaveCount(1);
+  await expect(fields).toHaveCount(2);
   await expect(
-    terms.filter({ hasText: "Comprimento, só leitura" }),
+    panel(page)
+      .getByRole("term")
+      .filter({ hasText: "Comprimento, só leitura" }),
   ).toHaveCount(1);
   await expect(panel(page)).toContainText(
     /Informada no projeto · (não )?revisada/,
@@ -108,7 +112,9 @@ test("a passagem nunca é chamada de porta, e a janela tem distância do chão",
   await expect(valueOf(page, "Área do vão")).toHaveText(/^1,89\sm²$/);
 
   await select(page, "Janela em Sala de estar");
-  await expect(valueOf(page, "Distância do chão")).toHaveText(/^0,90\sm$/);
+  await expect(
+    panel(page).getByRole("textbox", { name: /^Distância do chão/ }),
+  ).toHaveValue("0,90");
 
   await select(page, "Porta entre Sala de estar e Quarto");
   await expect(

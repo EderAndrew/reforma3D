@@ -26,6 +26,12 @@ export function formatLength(lengthMm: number): string {
   return meters.ok ? `${length.format(meters.value)}\u00a0m` : "Não calculado";
 }
 
+/** Só o número, como a pessoa o digita em um campo: "2,70", "3,975" (FR-045). A unidade fica ao lado do campo. */
+export function formatMeters(lengthMm: number): string {
+  const meters = fromMillimeters(lengthMm, "m");
+  return meters.ok ? length.format(meters.value) : "";
+}
+
 export function formatRoomCount(count: number): string {
   if (count === 0) return "Nenhum ambiente";
   return count === 1 ? "1 ambiente" : `${String(count)} ambientes`;

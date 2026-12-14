@@ -6,11 +6,12 @@ import type { HouseScene } from "@repo/renderer/house-scene";
 import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { BufferAttribute, type Group } from "three";
 
-import type { Selection } from "../editor/editor-store";
+import type { EditGuideTarget, Selection } from "../editor/editor-store";
 
 import { sameSelection } from "../editor/selection";
 
 import { ElementPicker } from "./element-picker";
+import { EditGuideLayer } from "./edit-guide";
 import { highlightOf } from "./highlight-geometry";
 
 /**
@@ -155,6 +156,7 @@ export function ElementPointerLayer({
   hiddenRef,
   onSelect,
   onHiddenChange,
+  guide,
 }: {
   scene: HouseScene;
   selection: Selection | null;
@@ -162,6 +164,7 @@ export function ElementPointerLayer({
   /** Com identidade estável: trocá-la no meio de um gesto o perderia. */
   onSelect: (selection: Selection | null) => void;
   onHiddenChange: (isHidden: boolean) => void;
+  guide: EditGuideTarget | null;
 }) {
   const [hovered, setHovered] = useState<Selection | null>(null);
   const showsHover = hovered !== null && !sameSelection(hovered, selection);
@@ -177,6 +180,7 @@ export function ElementPointerLayer({
           onHiddenChange={onHiddenChange}
         />
       )}
+      <EditGuideLayer scene={scene} guide={guide} />
       {showsHover && (
         <ElementHighlight
           scene={scene}

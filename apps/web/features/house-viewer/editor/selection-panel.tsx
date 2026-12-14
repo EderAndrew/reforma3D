@@ -17,8 +17,8 @@ const NOTE = "mt-3 rounded-md bg-muted px-3 py-2 text-sm";
 const BUTTON = "h-auto justify-start py-2 text-left whitespace-normal";
 
 /**
- * O elemento escolhido, só para leitura (SPEC-004, FR-040 a FR-044). Mostra as medidas, e o que se pode fazer é limpar a
- * escolha e passar do lado para a parede inteira, e de volta. Os campos de edição vêm com as histórias seguintes.
+ * O elemento escolhido (SPEC-004, FR-040 a FR-044, FR-060). Mostra as medidas, com campos nas que podem ser mudadas, e
+ * permite limpar a escolha e passar do lado para a parede inteira, e de volta.
  */
 export function SelectionPanel({
   selection,
@@ -28,10 +28,11 @@ export function SelectionPanel({
   isHidden,
   viewedRoomId,
   onSelect,
+  announce,
 }: {
   selection: Selection;
   names: ElementNames;
-  /** As medidas do elemento, só para leitura. `null` quando o elemento não está mais na casa. */
+  /** As medidas do elemento. `null` quando o elemento não está mais na casa. */
   properties: ElementProperties | null;
   sections: readonly ListSection[];
   /** A parede do elemento está oculta nesta visão. */
@@ -39,6 +40,8 @@ export function SelectionPanel({
   /** O ambiente da visão interna. `null` nos outros modos. */
   viewedRoomId: string | null;
   onSelect: (selection: Selection | null) => void;
+  /** Diz o que uma alteração aplicada mudou. */
+  announce: (message: string) => void;
 }) {
   const id = useId();
   const wallId =
@@ -78,7 +81,13 @@ export function SelectionPanel({
             Este elemento é de outro ambiente e pode não estar à vista.
           </p>
         )}
-      {properties && <PropertyPanel properties={properties} />}
+      {properties && (
+        <PropertyPanel
+          properties={properties}
+          where={names.of(selection)}
+          announce={announce}
+        />
+      )}
       <div className="mt-4 flex flex-col gap-2">
         {selection.kind === "face" && (
           <Button

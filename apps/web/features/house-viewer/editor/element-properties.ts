@@ -5,6 +5,7 @@
  *
  * Este módulo descreve o que a tela mostra. Os campos de edição vêm com as histórias seguintes.
  */
+import type { ConfirmItem } from "@repo/editor/edits";
 import type { Analysis } from "@repo/geometry/analysis";
 import { openingGapOf } from "@repo/geometry/opening-position";
 import type {
@@ -21,12 +22,27 @@ import { measurementStateOf, NOT_CALCULATED } from "../review-texts";
 
 import type { Selection } from "./editor-store";
 import type { ElementNames } from "./element-names";
+import { keyOf, refOf, type FieldTarget } from "./pending-value";
 
 /**
  * `input` é uma medida de entrada, que a pessoa poderá mudar, com origem e situação. `calculated` é só leitura, derivada
  * pelo Geometry Core.
  */
 export type PropertyKind = "input" | "calculated";
+
+/** O que se pode mudar nesta medida de entrada (FR-060). */
+export interface PropertyEditor {
+  readonly key: string;
+  readonly target: FieldTarget;
+  /** O valor de hoje, em milímetros. */
+  readonly valueMm: number;
+  /** Quem cresce e para onde, em palavras da casa (FR-063). */
+  readonly help: string;
+  /** O passo do histórico: "altura da parede …" (FR-117). */
+  readonly historyLabel: string;
+  /** O que "Marcar como revisada" leva. `null` quando já está revisada (FR-077). */
+  readonly confirm: ConfirmItem | null;
+}
 
 export interface Property {
   readonly id: string;
@@ -39,6 +55,8 @@ export interface Property {
   readonly state: string | null;
   /** A medida de entrada ainda não foi revisada. */
   readonly isUnreviewed: boolean;
+  /** `null` quando a medida não é editável nesta tela, ou é só um resultado. */
+  readonly editor: PropertyEditor | null;
 }
 
 export interface ElementProperties {
@@ -62,13 +80,22 @@ const calculated = (id: string, label: string, value: string): Property => ({
   value,
   state: null,
   isUnreviewed: false,
+  editor: null,
 });
+
+/** Como a edição de uma medida é descrita, com o que só quem monta a propriedade sabe. */
+interface EditorSpec {
+  readonly target: FieldTarget;
+  readonly help: string;
+  readonly historyLabel: string;
+}
 
 const input = (
   id: string,
   label: string,
   measure: Measurement,
   valueMm: number | null,
+  spec: EditorSpec | null = null,
 ): Property => ({
   id,
   label,
@@ -76,7 +103,25 @@ const input = (
   value: valueMm === null ? NOT_CALCULATED : formatLength(valueMm),
   state: measurementStateOf(measure.source, measure.status),
   isUnreviewed: measure.status !== "confirmed",
+  editor:
+    spec === null
+      ? null
+      : {
+          key: keyOf(spec.target),
+          target: spec.target,
+          valueMm: measure.value,
+          help: spec.help,
+          historyLabel: spec.historyLabel,
+          confirm:
+            measure.status === "confirmed"
+              ? null
+              : { ref: refOf(spec.target), shown: measure.value },
+        },
 });
+
+/** Só a primeira letra, para o nome entrar no meio de uma frase. */
+const lowered = (name: string): string =>
+  name.charAt(0).toLocaleLowerCase("pt-BR") + name.slice(1);
 
 const lengthOf = (valueMm: number | null): string =>
   valueMm === null ? NOT_CALCULATED : formatLength(valueMm);
@@ -147,8 +192,16 @@ function wallProperties(
   return {
     kind: "Parede",
     properties: [
-      input("height", "Altura", wall.height, wall.height.value),
-      input("thickness", "Espessura", wall.thickness, wall.thickness.value),
+      input("height", "Altura", wall.height, wall.height.value, {
+        target: { type: "wall-size", wallId, field: "height" },
+        help: "A parede cresce para cima, a partir do chão.",
+        historyLabel: `altura da ${lowered(names.wall(wallId))}`,
+      }),
+      input("thickness", "Espessura", wall.thickness, wall.thickness.value, {
+        target: { type: "wall-size", wallId, field: "thickness" },
+        help: "A parede cresce metade para cada lado.",
+        historyLabel: `espessura da ${lowered(names.wall(wallId))}`,
+      }),
       calculated(
         "length",
         "Comprimento",
@@ -335,12 +388,23 @@ function openingProperties(
         "Largura",
         opening.width,
         available ? measured.widthMm : null,
+        {
+          target: { type: "opening-size", openingId, field: "width" },
+          // A ponta de referência é a que a posição usa, e é ela que fica parada (FR-063).
+          help: `A ponta ${corner ? `perto do canto com ${names.wall(corner)}` : "do começo do trecho de parede"} fica parada. A abertura cresce para o outro lado.`,
+          historyLabel: `largura da ${lowered(names.opening(openingId))}`,
+        },
       ),
       input(
         "height",
         "Altura",
         opening.height,
         available ? measured.heightMm : null,
+        {
+          target: { type: "opening-size", openingId, field: "height" },
+          help: "A parte de baixo fica parada.",
+          historyLabel: `altura da ${lowered(names.opening(openingId))}`,
+        },
       ),
       input(
         "offset",
@@ -357,6 +421,11 @@ function openingProperties(
               "Distância do chão",
               opening.elevation,
               available ? measured.elevationMm : null,
+              {
+                target: { type: "opening-size", openingId, field: "elevation" },
+                help: "Muda a altura da parte de baixo, sem mudar o tamanho do vão.",
+                historyLabel: `distância do chão da ${lowered(names.opening(openingId))}`,
+              },
             ),
           ]
         : []),

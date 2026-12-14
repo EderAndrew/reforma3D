@@ -2,7 +2,7 @@ import type { HouseScene } from "@repo/renderer/house-scene";
 import type { OpenedProject } from "@repo/renderer/open-project";
 import { createContext, useContext, type RefObject } from "react";
 
-import type { Selection } from "../editor/editor-store";
+import type { EditGuideTarget, Selection } from "../editor/editor-store";
 import type { Viewpoints, ViewState } from "../view-state";
 
 import type { CommandCamera } from "./camera-commands";
@@ -28,6 +28,8 @@ export interface Picking {
   readonly onSelect: (selection: Selection | null) => void;
   /** A parede do elemento selecionado passou a estar oculta, ou deixou de estar. Com identidade estável. */
   readonly onHiddenChange: (isHidden: boolean) => void;
+  /** A abertura que está sendo mudada, para a cena mostrar a ponta que fica parada (FR-063). */
+  readonly guide: EditGuideTarget | null;
 }
 
 export interface ShownHouse {

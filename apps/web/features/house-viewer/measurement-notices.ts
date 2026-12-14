@@ -11,11 +11,15 @@ export type { NoticeKind };
 
 export interface MeasurementNotice extends NoticeText {
   readonly kind: NoticeKind;
+  /** Uma frase por cota que difere do desenho, no lugar do texto geral (FR-103). Vazio nos outros avisos. */
+  readonly lines: readonly string[];
 }
 
-/** Cota divergente, em conflito ou não confirmada. Comprimentos já em metros, prontos para exibir. */
+/** Uma cota, com os comprimentos já em metros, prontos para exibir. */
 export interface DimensionDetail {
   readonly id: string;
+  /** O valor informado, em milímetros: o que a confirmação leva como valor mostrado (D-13). */
+  readonly declaredMm: number;
   /** Nome do ambiente em que a cota foi tirada. */
   readonly place: string;
   readonly declared: string;
@@ -30,17 +34,49 @@ export interface DimensionDetail {
 export interface MeasurementNotices {
   /** Nunca vazio. Uma casa com os dois problemas traz os dois avisos (FR-010). */
   readonly notices: readonly MeasurementNotice[];
+  /** Só as cotas divergentes, em conflito ou não confirmadas. */
   readonly details: readonly DimensionDetail[];
+  /** Todas as cotas, na ordem do projeto, as que combinam também (FR-102). */
+  readonly dimensions: readonly DimensionDetail[];
 }
 
 /** Com até 300 cotas do mesmo trecho, listar todas em cada uma encheria a página. */
 const MAX_CONFLICTS_SHOWN = 3;
+const MAX_DIVERGENCES_SHOWN = 3;
 
 export function noticesOf(house: ReadyHouse): MeasurementNotices {
+  const rows = rowsOf(house);
+  const lines = divergenceLines(rows.map(({ detail }) => detail));
   return {
-    notices: kindsOf(house).map((kind) => ({ kind, ...NOTICE_TEXTS[kind] })),
-    details: detailsOf(house),
+    notices: kindsOf(house).map((kind) => ({
+      kind,
+      ...NOTICE_TEXTS[kind],
+      lines: kind === "inconsistent" ? lines : [],
+    })),
+    details: rows
+      .filter(({ needsAttention }) => needsAttention)
+      .map(({ detail }) => detail),
+    dimensions: rows.map(({ detail }) => detail),
   };
+}
+
+/** O mesmo tom com a cota revisada ou não: pode ser uma mudança em teste ou uma medida a corrigir (EC-81). */
+function divergenceLines(dimensions: readonly DimensionDetail[]): string[] {
+  const divergent = dimensions.filter(({ difference }) => difference !== null);
+  const lines = divergent
+    .slice(0, MAX_DIVERGENCES_SHOWN)
+    .map(
+      ({ place, declared, drawn, difference, isUnconfirmed }) =>
+        `${place}: a medida informada (${declared}) difere do desenho (${drawn}) em ${String(difference)}. Pode ser uma mudança em teste ou uma medida a corrigir. ${isUnconfirmed ? "Ainda não revisada" : "Revisada"}.`,
+    );
+  const hidden = divergent.length - lines.length;
+  if (hidden === 0) return lines;
+  return [
+    ...lines,
+    hidden === 1
+      ? "Mais 1 medida difere do desenho."
+      : `Mais ${String(hidden)} medidas diferem do desenho.`,
+  ];
 }
 
 /** Uma casa vazia não é apresentada como confirmada, embora o Geometry Core a classifique assim (EC-01, C-6). */
@@ -48,18 +84,28 @@ function kindsOf({
   isEmpty,
   hasInconsistency,
   hasUnconfirmed,
+  analysis: { dimensions },
 }: ReadyHouse): NoticeKind[] {
   const kinds: NoticeKind[] = [];
   if (isEmpty) kinds.push("empty");
-  if (hasInconsistency) kinds.push("inconsistent");
+  // O Geometry Core só aponta como problema a cota revisada (L-16). Para a pessoa, o desenho diferir de um valor
+  // informado é o mesmo aviso, revisado ou não, pela classificação (FR-074, C-10).
+  if (
+    hasInconsistency ||
+    dimensions.some(
+      (dimension) =>
+        dimension.available && dimension.classification === "divergent",
+    )
+  )
+    kinds.push("inconsistent");
   if (hasUnconfirmed) kinds.push("unconfirmed");
   return kinds.length > 0 ? kinds : ["confirmed"];
 }
 
-function detailsOf({
+function rowsOf({
   project: { rooms },
   analysis: { dimensions },
-}: ReadyHouse): DimensionDetail[] {
+}: ReadyHouse): { detail: DimensionDetail; needsAttention: boolean }[] {
   const declaredById = new Map(
     dimensions.map(({ id, declaredMm }) => [id, declaredMm]),
   );
@@ -70,8 +116,6 @@ function detailsOf({
       dimension;
     const isDivergent = dimension.classification === "divergent";
     const isUnconfirmed = dimension.status !== "confirmed";
-    if (!isDivergent && !isUnconfirmed && conflictingIds.length === 0)
-      return [];
 
     // As duas faces de uma cota medida são sempre de um mesmo ambiente.
     const room = rooms.find(({ walls }) =>
@@ -81,8 +125,9 @@ function detailsOf({
         ),
       ),
     );
-    return {
+    const detail: DimensionDetail = {
       id,
+      declaredMm,
       place: room?.name ?? "Medida da casa",
       declared: formatLength(declaredMm),
       drawn: formatLength(calculatedMm),
@@ -93,6 +138,10 @@ function detailsOf({
       conflictsWith: conflictValues(
         conflictingIds.flatMap((other) => declaredById.get(other) ?? []),
       ),
+    };
+    return {
+      detail,
+      needsAttention: isDivergent || isUnconfirmed || conflictingIds.length > 0,
     };
   });
 }

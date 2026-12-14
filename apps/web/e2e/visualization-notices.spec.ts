@@ -76,7 +76,7 @@ test.describe("avisos de medidas", () => {
     await openFixture(page, FIXTURE_I);
     await expectNotices(page, [INCONSISTENT]);
     await expect(measurements(page)).toContainText(
-      "O desenho não foi alterado.",
+      "Pode ser uma mudança em teste ou uma medida a corrigir. Revisada.",
     );
 
     // O detalhe abre e fecha só com o teclado.

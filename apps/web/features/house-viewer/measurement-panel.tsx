@@ -5,7 +5,7 @@ import {
   CircleHelp,
   TriangleAlert,
 } from "lucide-react";
-import { useMemo } from "react";
+import { useMemo, type ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
 
@@ -27,14 +27,26 @@ const list = new Intl.ListFormat("pt-BR", { type: "conjunction" });
 
 /**
  * Quanto se pode confiar nas medidas (US-008): o resumo fica sempre à vista, com ícone e texto, e o detalhe de cada
- * cota abre sob demanda (P-08). Nada é marcado na cena.
+ * cota abre sob demanda (P-08). Nada é marcado na cena. No editor, `renderField` traz o campo do valor informado, e a
+ * lista passa a ter todas as cotas, e não só as que pedem atenção (FR-102).
  */
-export function MeasurementPanel({ house }: { house: ReadyHouse }) {
-  const { notices, details } = useMemo(() => noticesOf(house), [house]);
+export function MeasurementPanel({
+  house,
+  renderField,
+}: {
+  house: ReadyHouse;
+  /** O campo que muda o valor informado de uma cota. Sem ele, a lista é só para leitura. */
+  renderField?: (detail: DimensionDetail, index: number) => ReactNode;
+}) {
+  const { notices, details, dimensions } = useMemo(
+    () => noticesOf(house),
+    [house],
+  );
+  const shown = renderField ? dimensions : details;
   return (
     <>
       <ul className="mt-4 flex flex-col gap-4">
-        {notices.map(({ kind, title, text }) => {
+        {notices.map(({ kind, title, text, lines }) => {
           const { Icon, color } = ICONS[kind];
           return (
             <li key={kind} className="flex gap-3">
@@ -44,29 +56,42 @@ export function MeasurementPanel({ house }: { house: ReadyHouse }) {
               />
               <div className="min-w-0">
                 <p className="font-semibold">{title}</p>
-                <p className="mt-1 text-sm text-pretty text-muted-foreground">
-                  {text}
-                </p>
+                {(lines.length > 0 ? lines : [text]).map((line, index) => (
+                  <p
+                    key={index}
+                    className="mt-1 text-sm text-pretty wrap-anywhere text-muted-foreground"
+                  >
+                    {line}
+                  </p>
+                ))}
               </div>
             </li>
           );
         })}
       </ul>
 
-      {details.length > 0 && (
+      {shown.length > 0 && (
         <details className="group mt-5 border-t border-border pt-3">
           <summary className="flex min-h-8 cursor-pointer list-none items-center gap-2 rounded-md text-sm font-medium text-primary-text hover:underline [&::-webkit-details-marker]:hidden">
             <ChevronRight
               aria-hidden="true"
               className="size-4 shrink-0 transition-transform group-open:rotate-90"
             />
-            {details.length === 1
-              ? "Ver 1 medida para conferir"
-              : `Ver ${String(details.length)} medidas para conferir`}
+            {renderField
+              ? shown.length === 1
+                ? "Ver 1 medida informada"
+                : `Ver ${String(shown.length)} medidas informadas`
+              : shown.length === 1
+                ? "Ver 1 medida para conferir"
+                : `Ver ${String(shown.length)} medidas para conferir`}
           </summary>
           <ul className="mt-2 flex flex-col divide-y divide-border">
-            {details.map((detail) => (
-              <Detail key={detail.id} {...detail} />
+            {shown.map((detail, index) => (
+              <Detail
+                key={detail.id}
+                {...detail}
+                field={renderField?.(detail, index)}
+              />
             ))}
           </ul>
         </details>
@@ -82,12 +107,14 @@ function Detail({
   difference,
   isUnconfirmed,
   conflictsWith,
-}: DimensionDetail) {
+  field,
+}: DimensionDetail & { field?: ReactNode }) {
   return (
     <li className="py-3 text-sm last:pb-0">
       <p className="font-semibold wrap-anywhere">{place}</p>
-      <dl className="mt-1 flex flex-col gap-1">
-        <Value label="Medida informada" value={declared} />
+      {field && <div className="mt-2">{field}</div>}
+      <dl className="mt-2 flex flex-col gap-1">
+        {field ? null : <Value label="Medida informada" value={declared} />}
         <Value label="Medida no desenho" value={drawn} />
         {difference !== null && <Value label="Diferença" value={difference} />}
       </dl>
@@ -96,7 +123,7 @@ function Detail({
           O mesmo trecho também foi informado com {list.format(conflictsWith)}.
         </p>
       )}
-      {isUnconfirmed && (
+      {isUnconfirmed && !field && (
         <p className="mt-2 text-pretty">
           A medida informada ainda não foi revisada.
         </p>
