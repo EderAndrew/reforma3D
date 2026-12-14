@@ -146,12 +146,26 @@ export function readProbe(page: Page): Promise<ProbeSnapshot> {
 
 export const draws = async (page: Page) => (await readProbe(page)).draws;
 
-/** Espera a cena ficar parada: a contagem de desenhos não muda por 750 ms. */
+/** Dois quadros do navegador: um desenho já pedido é feito antes disto, mesmo com a máquina ocupada. */
+const pendingFrames = (page: Page) =>
+  page.evaluate(
+    () =>
+      new Promise<void>((resolve) => {
+        requestAnimationFrame(() =>
+          requestAnimationFrame(() => {
+            resolve();
+          }),
+        );
+      }),
+  );
+
+/** Espera a cena ficar parada: a contagem de desenhos não muda por 750 ms, sem nenhum quadro à espera. */
 export async function waitForIdle(page: Page) {
   let previous = -1;
   await expect
     .poll(
       async () => {
+        await pendingFrames(page);
         const current = await draws(page);
         const stable = current === previous && current > 0;
         previous = current;
@@ -172,4 +186,43 @@ export async function imageOfScene(canvas: Locator) {
     element.closest("section")?.style.setProperty("border-radius", "0");
   });
   return canvas.screenshot();
+}
+
+/**
+ * A mesma imagem, a menos de um nível de cor em poucos pixels. Depois que as paredes ocultas mudam e voltam, o mapa de
+ * sombras é refeito, e conforme o tamanho do canvas um pixel na borda de uma sombra sai com um nível de diferença, com a
+ * mesma câmera e os mesmos objetos visíveis (SPEC-004, validation/stage-1.md). Qualquer movimento de câmera muda
+ * milhares de pixels por dezenas de níveis.
+ */
+export async function isSameScene(page: Page, a: Buffer, b: Buffer) {
+  if (a.equals(b)) return true;
+  const { changed, largest } = await page.evaluate(
+    async (images) => {
+      const [first, second] = await Promise.all(
+        images.map(async (base64) => {
+          const bytes = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
+          const bitmap = await createImageBitmap(new Blob([bytes]));
+          const context = new OffscreenCanvas(
+            bitmap.width,
+            bitmap.height,
+          ).getContext("2d");
+          if (!context) throw new Error("sem canvas 2D");
+          context.drawImage(bitmap, 0, 0);
+          return context.getImageData(0, 0, bitmap.width, bitmap.height).data;
+        }),
+      );
+      if (first?.length !== second?.length || !first || !second)
+        return { changed: Infinity, largest: Infinity };
+      let changed = 0;
+      let largest = 0;
+      first.forEach((value, index) => {
+        const difference = Math.abs(value - (second[index] ?? 0));
+        if (difference > 0) changed += 1;
+        largest = Math.max(largest, difference);
+      });
+      return { changed, largest };
+    },
+    [a.toString("base64"), b.toString("base64")],
+  );
+  return largest <= 1 && changed <= 12;
 }

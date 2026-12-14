@@ -24,10 +24,10 @@ import {
 } from "./view-state";
 
 /** Texto de contracts/ui-visualization.md (SPEC-003). */
-const UNSUPPORTED_BROWSER =
+export const UNSUPPORTED_BROWSER =
   "Seu navegador ou dispositivo não suporta a visualização 3D. As informações da casa continuam disponíveis.";
 
-const loadHouse: SceneLoader = () =>
+export const loadHouse: SceneLoader = () =>
   import("./scene/house-canvas").then((module) => module.HouseCanvas);
 
 /**
@@ -158,12 +158,12 @@ export function HouseViewer({ project }: { project: unknown }) {
   );
 }
 
-const PANEL = "rounded-xl border border-border bg-card p-6 shadow-card";
+export const PANEL = "rounded-xl border border-border bg-card p-6 shadow-card";
 
 const HOW_TO_ZOOM = "Use a roda do mouse ou dois dedos para aproximar.";
 
 /** O que a cena mostra e o que se pode fazer nela, no modo atual. */
-function descriptionOf(
+export function descriptionOf(
   { project: { rooms } }: ReadyHouse,
   { mode, roomId }: ViewState,
 ): string {

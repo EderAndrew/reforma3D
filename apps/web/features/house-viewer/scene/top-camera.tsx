@@ -47,28 +47,41 @@ export function TopCamera({
   bounds: HouseScene["bounds"];
   ref: Ref<CommandCamera>;
 }) {
-  const size = useThree((state) => state.size);
+  // Só as medidas: rolar a página troca o objeto `size` inteiro, e não pede outro desenho.
+  const width = useThree((state) => state.size.width);
+  const height = useThree((state) => state.size.height);
   const invalidate = useThree((state) => state.invalidate);
-  const framing = useMemo(() => frameTop(bounds, size), [bounds, size]);
+  const framing = useMemo(
+    () => frameTop(bounds, { width, height }),
+    [bounds, width, height],
+  );
   // Em estado, e não em ref: os controles precisam nascer com esta câmera, e não com a do modo anterior.
   const [camera, setCamera] = useState<TopCameraImpl | null>(null);
   const controls = useRef<ComponentRef<typeof OrbitControls>>(null);
   /** A tela e a aproximação do enquadramento já aplicado, para manter a da pessoa ao redimensionar. */
-  const applied = useRef<{ size: typeof size; zoom: number } | null>(null);
+  const applied = useRef<{
+    width: number;
+    height: number;
+    zoom: number;
+  } | null>(null);
 
   useLayoutEffect(() => {
     const orbit = controls.current;
     if (!orbit) return;
     const view = orbit.object as TopCameraImpl;
     const previous = applied.current;
-    applied.current = { size, zoom: framing.zoom };
+    applied.current = {
+      width,
+      height,
+      zoom: framing.zoom,
+    };
 
     if (previous === null) {
       const [x, y, z] = framing.position;
       view.position.set(x, y, z);
       orbit.target.set(x, 0, z);
       view.zoom = framing.zoom;
-    } else if (previous.size !== size) {
+    } else if (previous.width !== width || previous.height !== height) {
       view.zoom *= framing.zoom / previous.zoom;
     }
     // Se só a casa mudou, a câmera não se move (FR-081).
@@ -80,7 +93,7 @@ export function TopCamera({
     Object.assign(view, { near, far });
     view.updateProjectionMatrix();
     invalidate();
-  }, [camera, framing, size, invalidate]);
+  }, [camera, framing, width, height, invalidate]);
 
   const keepOverHouse = useCallback(() => {
     if (!controls.current) return;

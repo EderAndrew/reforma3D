@@ -117,9 +117,17 @@ function Part({
     }),
     [mesh, floorColors, colorOf],
   );
+  // O mesmo objeto enquanto a malha é a mesma: um novo a cada render pediria outro desenho.
+  const userData = useMemo(() => ({ parts: mesh.parts }), [mesh]);
   if (mesh.parts.length === 0) return null;
   return (
-    <mesh material={material} castShadow={castShadow} receiveShadow>
+    <mesh
+      material={material}
+      castShadow={castShadow}
+      receiveShadow
+      // A tabela de trechos, para o ponteiro achar a origem do triângulo atingido (SPEC-004, R-07).
+      userData={userData}
+    >
       <bufferGeometry attributes={attributes} />
     </mesh>
   );

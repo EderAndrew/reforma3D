@@ -6,6 +6,7 @@ import {
   instrumentWebGL,
   waitForIdle,
   imageOfScene,
+  isSameScene,
 } from "./webgl-probe";
 
 /**
@@ -115,12 +116,15 @@ for (const mode of MODES) {
     const start = await imageOf(page);
 
     await restore(page).click();
-    expect((await imageOf(page)).equals(start), "sem mover").toBe(true);
+    expect(
+      await isSameScene(page, await imageOf(page), start),
+      "sem mover",
+    ).toBe(true);
 
     // Na vista superior, a menor aproximação já é a inicial.
     if (mode === "Vista superior") {
       await button(page, "Afastar").click();
-      expect((await imageOf(page)).equals(start)).toBe(true);
+      expect(await isSameScene(page, await imageOf(page), start)).toBe(true);
     }
 
     const seen = [start];
@@ -134,9 +138,10 @@ for (const mode of MODES) {
       ).toBe(false);
       seen.push(image);
       await restore(page).click();
-      expect((await imageOf(page)).equals(start), `${name}, restaurada`).toBe(
-        true,
-      );
+      expect(
+        await isSameScene(page, await imageOf(page), start),
+        `${name}, restaurada`,
+      ).toBe(true);
     }
   });
 
@@ -155,7 +160,7 @@ for (const mode of MODES) {
     );
 
     await restore(page).click();
-    expect((await imageOf(page)).equals(start)).toBe(true);
+    expect(await isSameScene(page, await imageOf(page), start)).toBe(true);
   });
 
   test(`${mode}: redimensionar mantém o que se vê, e restaurar enquadra no tamanho atual (FR-101)`, async ({
@@ -175,15 +180,18 @@ for (const mode of MODES) {
     await page.setViewportSize(DESKTOP);
     expect((await imageOf(page)).equals(start)).toBe(false);
     await page.setViewportSize(phone);
-    expect((await imageOf(page)).equals(phoneMoved), "ida e volta").toBe(true);
+    expect(
+      await isSameScene(page, await imageOf(page), phoneMoved),
+      "ida e volta",
+    ).toBe(true);
 
     // Restaurar no outro tamanho: o início é o desse tamanho, e não o de quando a câmera foi movida.
     await page.setViewportSize(DESKTOP);
     expect((await imageOf(page)).equals(start)).toBe(false);
     await restore(page).click();
-    expect((await imageOf(page)).equals(start)).toBe(true);
+    expect(await isSameScene(page, await imageOf(page), start)).toBe(true);
     await page.setViewportSize(phone);
-    expect((await imageOf(page)).equals(phoneStart)).toBe(true);
+    expect(await isSameScene(page, await imageOf(page), phoneStart)).toBe(true);
   });
 }
 
@@ -201,7 +209,8 @@ test("restaurar logo após trocar de modo usa o enquadramento do modo novo (EC-3
     await choose(page, mode);
     await restore(page).click();
     const image = await imageOf(page);
-    expect(starts.get(mode)?.equals(image), mode).toBe(true);
+    const start = starts.get(mode);
+    expect(start && (await isSameScene(page, image, start)), mode).toBe(true);
   }
 });
 
@@ -215,7 +224,9 @@ test("os limites param a câmera, e não a passam para baixo do piso (FR-111)", 
       await button(page, name).click();
     const limit = await imageOf(page);
     await button(page, name).click();
-    expect((await imageOf(page)).equals(limit), name).toBe(true);
+    expect(await isSameScene(page, await imageOf(page), limit), name).toBe(
+      true,
+    );
   }
 });
 
@@ -244,7 +255,7 @@ test("só com o teclado: gira, aproxima e restaura, com o foco mantido (NFR-003)
   expect(reached).toContain("Aproximar");
   expect((await imageOf(page)).equals(turned)).toBe(false);
   await page.keyboard.press("Enter");
-  expect((await imageOf(page)).equals(start)).toBe(true);
+  expect(await isSameScene(page, await imageOf(page), start)).toBe(true);
 });
 
 test("cada modo só oferece os movimentos que permite", async ({ page }) => {
@@ -280,10 +291,12 @@ for (const mode of MODES) {
     expect(dragged.equals(resized)).toBe(false);
 
     await page.mouse.up();
-    await page.mouse.move(x, y, { steps: 3 });
-    expect((await imageOf(page)).equals(dragged), "depois de soltar").toBe(
-      true,
-    );
+    // Fora da cena: sobre ela, o contorno fino do que está sob o ponteiro entra na imagem (SPEC-004, FR-031).
+    await page.mouse.move(1, 1, { steps: 3 });
+    expect(
+      await isSameScene(page, await imageOf(page), dragged),
+      "depois de soltar",
+    ).toBe(true);
   });
 }
 

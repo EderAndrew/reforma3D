@@ -6,6 +6,7 @@ import {
   instrumentWebGL,
   waitForIdle,
   imageOfScene,
+  isSameScene,
 } from "./webgl-probe";
 
 /**
@@ -79,7 +80,7 @@ test.describe("exibição", () => {
 
     await walls(page).click();
     await expect(hidingStatus(page)).toHaveText("Ocultação ligada");
-    expect((await imageOf(page)).equals(start)).toBe(true);
+    expect(await isSameScene(page, await imageOf(page), start)).toBe(true);
   });
 
   test("as molduras de uma parede oculta somem com ela (FR-122)", async ({
@@ -101,11 +102,11 @@ test.describe("exibição", () => {
     await walls(page).click();
     expect((await imageOf(page)).equals(behind)).toBe(false);
     await walls(page).click();
-    expect((await imageOf(page)).equals(behind)).toBe(true);
+    expect(await isSameScene(page, await imageOf(page), behind)).toBe(true);
 
     // A volta inteira devolve as mesmas paredes, e restaurar, a mesma imagem.
     await press(page, "Restaurar câmera");
-    expect((await imageOf(page)).equals(start)).toBe(true);
+    expect(await isSameScene(page, await imageOf(page), start)).toBe(true);
   });
 
   test("restaurar mantém a escolha de não ocultar (FR-116)", async ({
@@ -116,7 +117,7 @@ test.describe("exibição", () => {
     await press(page, "Girar para a direita");
     expect((await imageOf(page)).equals(start)).toBe(false);
     await press(page, "Restaurar câmera");
-    expect((await imageOf(page)).equals(start)).toBe(true);
+    expect(await isSameScene(page, await imageOf(page), start)).toBe(true);
     await expect(walls(page)).not.toBeChecked();
   });
 
@@ -138,7 +139,7 @@ test.describe("exibição", () => {
       }
       await choose(page, "Visão 3D");
       await expect(walls(page)).toBeEnabled();
-      expect((await imageOf(page)).equals(overview)).toBe(true);
+      expect(await isSameScene(page, await imageOf(page), overview)).toBe(true);
     });
 
   test("a escolha não muda a vista superior nem a interna (FR-125)", async ({
@@ -155,8 +156,14 @@ test.describe("exibição", () => {
       }
     }
     const [topOn, insideOn, topOff, insideOff] = images;
-    expect(topOn && topOff?.equals(topOn), "vista superior").toBe(true);
-    expect(insideOn && insideOff?.equals(insideOn), "interna").toBe(true);
+    expect(
+      topOn && topOff && (await isSameScene(page, topOn, topOff)),
+      "vista superior",
+    ).toBe(true);
+    expect(
+      insideOn && insideOff && (await isSameScene(page, insideOn, insideOff)),
+      "interna",
+    ).toBe(true);
   });
 
   test("as informações da casa não mudam (SC-012)", async ({ page }) => {
@@ -180,7 +187,7 @@ test.describe("exibição", () => {
       // De cima, sem luz inclinada na imagem, a sombra sobre os pisos ainda aparece.
       expect((await imageOf(page)).equals(start)).toBe(false);
       await shadows(page).click();
-      expect((await imageOf(page)).equals(start)).toBe(true);
+      expect(await isSameScene(page, await imageOf(page), start)).toBe(true);
     });
 
   test("com as sombras desligadas, mudar as paredes e religar dá a sombra certa", async ({
@@ -194,7 +201,7 @@ test.describe("exibição", () => {
     await walls(page).click();
     await waitForIdle(page);
     await shadows(page).click();
-    expect((await imageOf(page)).equals(allWalls)).toBe(true);
+    expect(await isSameScene(page, await imageOf(page), allWalls)).toBe(true);
   });
 
   test("volta igual, com as paredes ocultas, depois de perder o contexto (EC-41)", async ({
@@ -213,7 +220,7 @@ test.describe("exibição", () => {
       return !gl.isContextLost();
     });
     expect(restored).toBe(true);
-    expect((await imageOf(page)).equals(before)).toBe(true);
+    expect(await isSameScene(page, await imageOf(page), before)).toBe(true);
   });
 
   test("só com o teclado: alterna os dois interruptores (NFR-003)", async ({

@@ -34,14 +34,23 @@ export function OverviewCamera({
   onStart: () => void;
   ref: Ref<CommandCamera>;
 }) {
-  const size = useThree((state) => state.size);
+  // Só as medidas: rolar a página troca o objeto `size` inteiro, e não pede outro desenho.
+  const width = useThree((state) => state.size.width);
+  const height = useThree((state) => state.size.height);
   const invalidate = useThree((state) => state.invalidate);
-  const framing = useMemo(() => frameOverview(bounds, size), [bounds, size]);
+  const framing = useMemo(
+    () => frameOverview(bounds, { width, height }),
+    [bounds, width, height],
+  );
   // Em estado, e não em ref: os controles precisam nascer com esta câmera, e não com a do modo anterior.
   const [camera, setCamera] = useState<OverviewCameraImpl | null>(null);
   const controls = useRef<ComponentRef<typeof OrbitControls>>(null);
   /** A tela e a distância do enquadramento já aplicado, para manter a aproximação ao redimensionar. */
-  const applied = useRef<{ size: typeof size; distance: number } | null>(null);
+  const applied = useRef<{
+    width: number;
+    height: number;
+    distance: number;
+  } | null>(null);
 
   useLayoutEffect(() => {
     const orbit = controls.current;
@@ -51,13 +60,13 @@ export function OverviewCamera({
     const distance = new Vector3(...framing.position).distanceTo(
       new Vector3(...framing.target),
     );
-    applied.current = { size, distance };
+    applied.current = { width, height, distance };
 
     if (previous === null) {
       orbit.target.set(...framing.target);
       view.position.set(...framing.position);
       onStart();
-    } else if (previous.size !== size) {
+    } else if (previous.width !== width || previous.height !== height) {
       const seen = view.position.clone().sub(orbit.target);
       view.position
         .copy(orbit.target)
@@ -73,7 +82,7 @@ export function OverviewCamera({
     view.updateProjectionMatrix();
     orbit.update();
     invalidate();
-  }, [camera, framing, size, invalidate, onStart]);
+  }, [camera, framing, width, height, invalidate, onStart]);
   useImperativeHandle(
     ref,
     (): CommandCamera => (command) => {

@@ -7,6 +7,7 @@ import {
   readProbe,
   waitForIdle,
   imageOfScene,
+  isSameScene,
 } from "./webgl-probe";
 
 /**
@@ -31,9 +32,9 @@ test.describe("visualização da casa", () => {
   test("carrega com título, região e descrição", async ({ page }) => {
     await openHouse(page);
 
-    await expect(page).toHaveTitle("Visualização da casa · Reforma3D");
+    await expect(page).toHaveTitle("Casa de exemplo · Reforma3D");
     await expect(
-      page.getByRole("heading", { level: 1, name: "Visualização da casa" }),
+      page.getByRole("heading", { level: 1, name: "Casa de exemplo" }),
     ).toBeVisible();
     await expect(house(page)).toHaveAccessibleDescription(/5 ambientes/);
   });
@@ -158,7 +159,9 @@ test.describe("visualização da casa", () => {
     });
     expect(restored).toBe(true);
     await waitForIdle(page);
-    expect((await imageOfScene(canvas)).equals(before)).toBe(true);
+    expect(await isSameScene(page, await imageOfScene(canvas), before)).toBe(
+      true,
+    );
   });
 
   test("a CSP de produção vale sem exceção nova", async ({ page }) => {

@@ -6,6 +6,7 @@ import {
   instrumentWebGL,
   waitForIdle,
   imageOfScene,
+  isSameScene,
 } from "./webgl-probe";
 
 /**
@@ -107,7 +108,7 @@ test.describe("modos de visualização", () => {
     await page.keyboard.press("Shift+Tab");
     await arrow(page, "ArrowDown");
     await expect(mode(page, "Visão 3D")).toBeChecked();
-    expect((await imageOf(page)).equals(overview)).toBe(true);
+    expect(await isSameScene(page, await imageOf(page), overview)).toBe(true);
     await arrow(page, "ArrowUp");
     await expect(room(page, "Lavanderia")).toBeChecked();
   });
@@ -126,7 +127,7 @@ test.describe("modos de visualização", () => {
 
     await mode(page, "Visão 3D").click();
     await mode(page, "Vista superior").click();
-    expect((await imageOf(page)).equals(start)).toBe(true);
+    expect(await isSameScene(page, await imageOf(page), start)).toBe(true);
   });
 
   test("visão interna: arrastar gira sem sair do lugar, e a roda não aproxima", async ({
@@ -139,7 +140,7 @@ test.describe("modos de visualização", () => {
     const turned = await imageOf(page);
     expect(turned.equals(start)).toBe(false);
     await page.mouse.wheel(0, -300);
-    expect((await imageOf(page)).equals(turned)).toBe(true);
+    expect(await isSameScene(page, await imageOf(page), turned)).toBe(true);
     await drag(page, 0, 100);
     expect((await imageOf(page)).equals(turned)).toBe(false);
   });
@@ -167,7 +168,7 @@ test.describe("modos de visualização", () => {
       expect((await imageOf(page)).equals(start)).toBe(false);
       await page.setViewportSize({ width: 1280, height: 720 });
       await expect(mode(page, name)).toBeChecked();
-      expect((await imageOf(page)).equals(start)).toBe(true);
+      expect(await isSameScene(page, await imageOf(page), start)).toBe(true);
     }
   });
 
