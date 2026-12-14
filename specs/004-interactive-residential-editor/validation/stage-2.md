@@ -1,6 +1,6 @@
 # Evidência: etapa 004.2 — Editar medidas e voltar atrás (PR 2)
 
-**Status**: código e verificações locais concluídos em 2026-12-14. Faltam a divisão do PR, a CI (T064) e a sessão com uma pessoa (T065). Registro por tarefa, na ordem em que foram feitas.
+**Status**: código e verificações locais concluídos em 2026-12-14. Os três PRs estão abertos, com a CI aprovada. Faltam a integração e a sessão com uma pessoa (T065). Registro por tarefa, na ordem em que foram feitas.
 
 **Ambiente**: MacBook Air, Apple M4, macOS (Darwin 27.2.0), Node.js 26.15.0, pnpm 11.29.1.
 
@@ -116,7 +116,7 @@ As verificações de US-004, US-006 e US-007 feitas antes do encerramento usaram
 
 ## Tamanho do PR 2 (T064)
 
-Contra `main`, a etapa soma 62 arquivos e cerca de 7.400 linhas novas: 3.980 de testes, 550 de documentos e 2.890 de código. O PR 1 foi dividido por tamanho, e a maior parte dele tinha 2.685 linhas em 34 arquivos. **O PR 2 não é revisável em um só.** Divisão proposta, cada um sobre o anterior:
+Contra `main`, a etapa soma 62 arquivos e cerca de 7.400 linhas novas: 3.980 de testes, 550 de documentos e 2.890 de código. O PR 1 foi dividido por tamanho, e a maior parte dele tinha 2.685 linhas em 34 arquivos. **O PR 2 não é revisável em um só.** Divisão, cada um sobre o anterior:
 
 | PR  | Conteúdo                                                                                      | Arquivos | Linhas novas   | Das quais, código |
 | --- | --------------------------------------------------------------------------------------------- | -------- | -------------- | ----------------- |
@@ -124,4 +124,12 @@ Contra `main`, a etapa soma 62 arquivos e cerca de 7.400 linhas novas: 3.980 de 
 | 2b  | Motivos de recusa (US-004), commit `e069e5d`, e desfazer e refazer (US-006), commit `3de4875` | 21       | 1.658          | 567               |
 | 2c  | Aberturas e nomes (US-007) e encerramento                                                     | 28       | cerca de 1.850 | 596               |
 
-Aguarda a decisão do responsável. A CI é registrada aqui depois de abertos os PRs.
+O responsável aprovou a divisão em 2026-12-14. CI dos três, no mesmo dia (`quality`, `e2e` e `security`):
+
+| PR  | Pull request                                           | Commit    | Resultado                                                                                            |
+| --- | ------------------------------------------------------ | --------- | ---------------------------------------------------------------------------------------------------- |
+| 2a  | [#21](https://github.com/EderAndrew/reforma3D/pull/21) | `48c58ca` | [Aprovada](https://github.com/EderAndrew/reforma3D/actions/runs/49322544979)                         |
+| 2b  | [#22](https://github.com/EderAndrew/reforma3D/pull/22) | `3de4875` | [Aprovada na segunda tentativa](https://github.com/EderAndrew/reforma3D/actions/runs/49322554208)    |
+| 2c  | [#23](https://github.com/EderAndrew/reforma3D/pull/23) | `61dded9` | [Aprovada](https://github.com/EderAndrew/reforma3D/actions/runs/49322564008), com 189 E2E em 8,7 min |
+
+Na primeira tentativa do 2b, instalar o Chromium levou 13 min, e o `e2e` foi cancelado no limite de 20 min do job, sem nenhum teste reprovado até ali. Só esse job foi repetido. Com cerca de 10 min em uma rodada normal, uma instalação lenta assim basta para estourar o limite.
