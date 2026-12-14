@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Reforma3D (by NativCode) is a web app for home-renovation planning by non-experts: turn floor plans into interactive 3D, try finishes/furniture, check dimensions, estimate material costs (never labor). Project docs and the constitution are written in Brazilian Portuguese.
 
-**Current state:** SPEC-001 to SPEC-003 are complete (SC-026 of SPEC-003 is still pending) and SPEC-004 is in progress. Each feature's state is in its `specs/NNN-*/tasks.md` and `validation/`, and each package's API is in its README. A draft only becomes a project through `validateProject`. `/visualizacao` is the editor. `/verificacao`, with the test houses, is temporary. Don't assume the target architecture below already exists.
+**Current state:** SPEC-001 to SPEC-003 are complete and SPEC-004 is in progress. Each feature's state is in its `specs/NNN-*/tasks.md` and `validation/`, and each package's API is in its README. A draft only becomes a project through `validateProject`. `/visualizacao` is the editor. `/verificacao`, with the test houses, is temporary. Don't assume the target architecture below already exists.
 
 Read before changing code: the README of the package you touch, `docs/architecture.md` (boundaries, import direction, code conventions), `docs/design-system.md` (tokens and states), `docs/adr/` (decisions) and `SECURITY.md` (controls and CSP exceptions).
 

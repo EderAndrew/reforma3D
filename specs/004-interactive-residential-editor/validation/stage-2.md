@@ -1,6 +1,6 @@
 # Evidência: etapa 004.2 — Editar medidas e voltar atrás (PR 2)
 
-**Status**: código e verificações locais concluídos em 2026-12-14. Os três PRs estão abertos, com a CI aprovada. Faltam a integração e a sessão com uma pessoa (T065). Registro por tarefa, na ordem em que foram feitas.
+**Status**: código e verificações locais concluídos em 2026-12-14. Os três PRs estão abertos. A sessão com uma pessoa (T065) foi feita, com o critério 3 pendente. Falta a integração. Registro por tarefa, na ordem em que foram feitas.
 
 **Ambiente**: MacBook Air, Apple M4, macOS (Darwin 27.2.0), Node.js 26.15.0, pnpm 11.29.1.
 
@@ -133,3 +133,34 @@ O responsável aprovou a divisão em 2026-12-14. CI dos três, no mesmo dia (`qu
 | 2c  | [#23](https://github.com/EderAndrew/reforma3D/pull/23) | `61dded9` | [Aprovada](https://github.com/EderAndrew/reforma3D/actions/runs/49322564008), com 189 E2E em 8,7 min |
 
 Na primeira tentativa do 2b, instalar o Chromium levou 13 min, e o `e2e` foi cancelado no limite de 20 min do job, sem nenhum teste reprovado até ali. Só esse job foi repetido. Com cerca de 10 min em uma rodada normal, uma instalação lenta assim basta para estourar o limite.
+
+## Sessão com uma pessoa (T065, V21, FR-163, SC-031)
+
+**Status**: feita em 2026-12-14, pelo [roteiro](session-pr2.md), com uma pessoa de fora do projeto e sem formação técnica. Relatada pelo responsável em texto, sem a ficha. **Três dos quatro critérios atendidos. O terceiro não**, e por isso o fluxo precisa ser revisto (FR-163).
+
+| Critério do SC-031      | Relato                                                                | Resultado |
+| ----------------------- | --------------------------------------------------------------------- | --------- |
+| 1. Selecionou a porta   | Achou sem nenhuma dica                                                | Sim       |
+| 2. Mudou a largura      | Mudou sem nenhuma dica, "bem simples"                                 | Sim       |
+| 3. Explicou a diferença | Sobre "Marcar como revisada": dá para entender "como uma confirmação" | **Não**   |
+| 4. Desfez               | Conseguiu. Procurou o botão junto das medidas, e ele estava no alto   | Sim       |
+
+No terceiro, "confirmação" serve para duas ideias: confirmar que a medida foi conferida, que é a certa, ou confirmar a mudança, que é o engano previsto no roteiro. O relato não diz qual, nem traz a diferença para aplicar. O roteiro manda tratar a dúvida como "não".
+
+Obstáculos relatados:
+
+- **Desfazer longe das medidas**: era esperado ao lado dos campos, e não na barra do alto.
+- **Porta na lavanderia**: pode confundir quem procura a entrada. Os nomes escritos dos ambientes resolveram.
+
+Avaliação geral do responsável: "bem satisfatório".
+
+### O que mudou depois da sessão
+
+- **Explicação de "Marcar como revisada"**: o contrato já pedia um texto junto do botão, e ele **não estava na tela**. Agora está, e começa por dizer que o valor já está aplicado. O contrato foi ajustado, e `editor-measures.spec.ts` confere o texto. Conferido em 390 px, com Lighthouse em 100 e sem rolagem lateral. Depois da mudança, a bateria foi repetida: 2.418 testes unitários e 189 E2E aprovados.
+- **Desfazer e Refazer** ficam na barra por enquanto, por decisão do responsável.
+
+### Pendência
+
+**Critério 3 do SC-031**: repetir a pergunta da tarefa 3, com o texto novo, com outra pessoa. Não há ninguém disponível, e isso não bloqueia o PR 3 (FR-163). **O SC-031 não está declarado como atendido.**
+
+**SC-026 da SPEC-003**: atendido, pelo relato do responsável. A pessoa identificou a porta de entrada, os ambientes foram ditos bem reconhecíveis, e as cores do piso e os rótulos deixam clara a integração entre sala e cozinha. Os cinco ambientes não foram relatados um a um.

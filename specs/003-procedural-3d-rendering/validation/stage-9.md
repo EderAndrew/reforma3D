@@ -1,6 +1,6 @@
 # Etapa 003.9 — Convergência
 
-**Status**: concluída em 2026-12-13, com a SPEC-003 formalmente aprovada. O SC-026 continua pendente, como informado na aprovação.
+**Status**: concluída em 2026-12-13, com a SPEC-003 formalmente aprovada. O SC-026 ficou pendente na aprovação e foi atendido depois, em 2026-12-14, na [sessão da SPEC-004](../../004-interactive-residential-editor/validation/stage-2.md). O texto abaixo é o da época.
 
 ## Phase 15 — Consumo extensível (US-012)
 

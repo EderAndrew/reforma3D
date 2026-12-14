@@ -8,7 +8,7 @@ Liga cada requisito da [spec](../spec.md) ao teste ou à evidência que o compro
 **Como foi conferido**: um script avulso comparou os identificadores com os da spec e procurou cada trecho entre os testes aprovados na última execução. São 102 FR, 10 SEC,
 8 NFR, 30 SC e 52 casos de borda, e nenhum ficou de fora. Ele prova que o teste existe e passa. Que o teste cobre o requisito foi conferido por leitura.
 
-**Pendente**: SC-026 (pessoa de fora), informado na aprovação formal. O FR-140 está atendido, com o Edge declarado como não verificado.
+O SC-026 (pessoa de fora) estava pendente na aprovação formal e foi atendido em 2026-12-14. O FR-140 está atendido, com o Edge declarado como não verificado.
 
 ## Requisitos funcionais
 
@@ -174,7 +174,7 @@ Liga cada requisito da [spec](../spec.md) ao teste ou à evidência que o compro
 | SC-023 | [etapa 9](stage-9.md)                                                                                                                                                                                    |
 | SC-024 | `e2e/visualization-notices`: avisos de medidas. `web/measurement-notices`: nenhum texto chama. `web/measurement-notices`: não chama de confirmada uma casa vazia                                         |
 | SC-025 | `e2e/visualization-lifecycle`: parada por 5 s. [navegadores](browsers.md)                                                                                                                                |
-| SC-026 | **Pendente**: nenhuma pessoa de fora descreveu a casa ainda. [etapa 9](stage-9.md)                                                                                                                       |
+| SC-026 | Atendido em 2026-12-14, por relato do responsável. [Sessão da SPEC-004](../../004-interactive-residential-editor/validation/stage-2.md)                                                                  |
 | SC-027 | [navegadores](browsers.md)                                                                                                                                                                               |
 | SC-028 | `wall-hiding`: cada externa some e volta uma vez. `e2e/visualization-hiding`: as molduras de uma parede oculta somem. `e2e/visualization-hiding`: começa ligada                                          |
 | SC-029 | `viewpoint`: dentro de cada ambiente, a 300 mm. `viewpoint`: fica sem ponto, sem erro. `viewpoint`: não usa o centroide                                                                                  |
