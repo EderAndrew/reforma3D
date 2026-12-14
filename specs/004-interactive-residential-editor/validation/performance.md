@@ -88,3 +88,33 @@ Entre parênteses, o número de alterações. O histórico guarda até 100 passo
 - A abertura ficou a 7 ms do limite, com pior caso de 515,5 ms. Outra rodada depois da correção deu 498,0 ms, e as duas anteriores a ela, 516,2 e 502,5 ms. **A primeira dessas passou de 510 ms**: a folga é menor que a variação entre rodadas, e a próxima etapa pode estourar a meta.
 - Aplicar no limite é quase todo cálculo na thread principal. Está dentro da meta, mas é o primeiro lugar a olhar se algo ficar lento.
 - **Risco para a 004.3**: `scene/house-model.tsx` também passa atributos a uma geometria declarada. Trocar só as cores do piso, sem trocar a cena, vazaria do mesmo jeito. A T069 precisa atualizar o atributo no lugar, e o teste de ciclo de vida deve cobrir a troca de cor.
+
+## Etapa 004.3: abertura da página (R-13, NFR-005)
+
+**Status**: medido em 2026-12-14. **A meta de 510 ms não foi atingida**: 514,8 ms pela mediana. A `main`, sem esta etapa, também passou dela no mesmo dia (518,6 ms). Levado ao responsável, que **aceitou a etapa** e trocou o critério: daqui em diante, a mediana da versão nova fica no máximo 15 ms acima da `main`, medida junto com este método. Por ele, a 004.3 é aprovada (3,8 ms abaixo).
+
+### Método
+
+O da 004.2, só com a parte da abertura. Como a variação entre rodadas é maior que a folga, a versão nova e a `main` (`7a70181`) foram medidas intercaladas, no mesmo lugar do disco, em duas séries de 8 rodadas com a ordem invertida. Cada rodada são sete navegadores novos: 56 aberturas por versão.
+
+### Resultados, com o código baixado
+
+| Série                            | `main`, mediana de cada rodada | 004.3, mediana de cada rodada |
+| -------------------------------- | ------------------------------ | ----------------------------- |
+| 1, carga da máquina de 2,9 a 4,2 | 507,1, 517,7, 507,6 e 566,8    | 514,0, 515,9, 515,6 e 522,4   |
+| 2, carga da máquina de 5,1 a 8,1 | 512,2, 572,0, 561,3 e 503,1    | 513,7, 538,0, 564,5 e 505,2   |
+
+| Todas as 56 aberturas | `main`   | 004.3    |
+| --------------------- | -------- | -------- |
+| Com o código baixado  | 518,6 ms | 514,8 ms |
+| Pior                  | 646,4 ms | 717,7 ms |
+| Sem cache             | 564,7 ms | 555,1 ms |
+| Acima de 510 ms       | 39 de 56 | 43 de 56 |
+
+O código da página e dos outros caminhos, somado e comprimido, foi de 579,5 para 589,7 kB (+1,8%).
+
+### Leitura
+
+- **Nenhuma diferença clara entre as versões**: no total, a 004.3 ficou 4 ms abaixo, mas na série mais calma duas rodadas da `main` ficaram dentro de 510 ms, e nenhuma da 004.3. Um custo de poucos milissegundos não pode ser descartado, porque a variação entre rodadas da mesma versão passa de 50 ms.
+- Havia outros programas abertos, e a carga era maior que o ideal, sobretudo na série 2. Os números servem para comparar as versões, e menos como valor absoluto: a 004.2 tinha medido 502,6 ms para o mesmo código da `main`.
+- O limite de 510 ms está dentro do ruído: o mesmo código passa ou reprova conforme a rodada.

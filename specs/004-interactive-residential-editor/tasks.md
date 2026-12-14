@@ -222,13 +222,13 @@ description: "Task list for SPEC-004 — Interactive Residential Editor"
 
 **Independent Test**: E10 pela tela, sem nenhuma medida mudar (V10).
 
-- [ ] T066 [US5] Escrever testes e implementar `wall-color` e `floor-color` em `packages/editor/src/edits.ts`, com testes em `packages/editor/src/edits.test.ts`: E10, vários trechos em um passo, `null` restaurando o padrão, cor inválida e projeto e análise com a mesma referência (FR-090, FR-092, FR-093, FR-095, FR-096, SC-008)
-- [ ] T067 [US5] Escrever testes e implementar `reverseWallIn` em `packages/editor/src/appearance.ts`, com testes em `packages/editor/src/appearance.test.ts`: depois de `reverseWall`, cada cor continua voltada para o mesmo ambiente (FR-097, EC-60)
-- [ ] T068 [US5] Escrever testes em `apps/web/features/house-viewer/scene/palette.test.ts` e estender `apps/web/features/house-viewer/scene/palette.ts` com as doze cores da R-10, todas com 3:1 sobre o topo, e com a cor escolhida por trecho e por piso. Topos, pontas livres, vãos, molduras, soleiras e espaços sem ambiente ficam no padrão (FR-090, FR-091, FR-094, EC-10, EC-38)
-- [ ] T069 [US5] Fazer `apps/web/features/house-viewer/scene/house-model.tsx` atualizar só as cores do trecho mudado, com a prévia durante o arraste, sem tocar em posições nem criar material (FR-083, SC-022)
-- [ ] T070 [US5] Implementar `apps/web/features/house-viewer/editor/color-picker.tsx`, com amostras nomeadas, marca além da cor, campo nativo, código em texto, uma alteração no fim do arraste, "Restaurar a cor padrão" e "Pintar todas as paredes", e ligá-lo a `apps/web/features/house-viewer/editor/property-panel.tsx` e à amostra de piso de `apps/web/features/house-viewer/house-summary.tsx` (FR-091, FR-093, FR-098, FR-114, EC-39 a EC-41)
-- [ ] T071 [US5] Escrever `apps/web/e2e/editor-colors.spec.ts`: lados diferentes, ambiente inteiro em um passo, piso, lado de fora, restaurar, desfazer, medidas iguais e zero gerações de cena (US-005, SC-008, SC-021, SC-022)
-- [ ] T072 [US5] Encerrar a etapa 004.3: verificação de design, captura em GPU por modo com cores claras, escuras e destaque, V1, V10 e V17, e registro em `specs/004-interactive-residential-editor/validation/stage-3.md`. Atualizar `docs/design-system.md` com a paleta e o destaque
+- [x] T066 [US5] Escrever testes e implementar `wall-color` e `floor-color` em `packages/editor/src/edits.ts`, com testes em `packages/editor/src/edits.test.ts`: E10, vários trechos em um passo, `null` restaurando o padrão, cor inválida e projeto e análise com a mesma referência (FR-090, FR-092, FR-093, FR-095, FR-096, SC-008)
+- [x] T067 [US5] Escrever testes e implementar `reverseWallIn` em `packages/editor/src/appearance.ts`, com testes em `packages/editor/src/appearance.test.ts`: depois de `reverseWall`, cada cor continua voltada para o mesmo ambiente (FR-097, EC-60)
+- [x] T068 [US5] Escrever testes em `apps/web/features/house-viewer/scene/palette.test.ts` e estender `apps/web/features/house-viewer/scene/palette.ts` com as doze cores da R-10, todas com 3:1 sobre o topo, e com a cor escolhida por trecho e por piso. Topos, pontas livres, vãos, molduras, soleiras e espaços sem ambiente ficam no padrão (FR-090, FR-091, FR-094, EC-10, EC-38)
+- [x] T069 [US5] Fazer `apps/web/features/house-viewer/scene/house-model.tsx` atualizar só as cores do trecho mudado, com a prévia durante o arraste, sem tocar em posições nem criar material (FR-083, SC-022)
+- [x] T070 [US5] Implementar `apps/web/features/house-viewer/editor/color-picker.tsx`, com amostras nomeadas, marca além da cor, campo nativo, código em texto, uma alteração no fim do arraste, "Restaurar a cor padrão" e "Pintar todas as paredes", e ligá-lo a `apps/web/features/house-viewer/editor/property-panel.tsx` e à amostra de piso de `apps/web/features/house-viewer/house-summary.tsx` (FR-091, FR-093, FR-098, FR-114, EC-39 a EC-41)
+- [x] T071 [US5] Escrever `apps/web/e2e/editor-colors.spec.ts`: lados diferentes, ambiente inteiro em um passo, piso, lado de fora, restaurar, desfazer, medidas iguais e zero gerações de cena (US-005, SC-008, SC-021, SC-022)
+- [x] T072 [US5] Encerrar a etapa 004.3: verificação de design, captura em GPU por modo com cores claras, escuras e destaque, V1, V10 e V17, e registro em `specs/004-interactive-residential-editor/validation/stage-3.md`. Atualizar `docs/design-system.md` com a paleta e o destaque
 
 **Checkpoint**: a casa pode ser pintada sem mudar nenhuma medida.
 
@@ -374,4 +374,4 @@ Phase 16: segurança  |  documentação
 - **Incrementos**: cada PR deixa a `main` funcional. Até o PR 4, a página diz que as mudanças se perdem ao fechar.
 - **Riscos primeiro**: regras geométricas no PR 0, câmera e abertura no PR 1, desempenho e recursos no PR 2.
 - **Ouvir cedo**: a sessão depois do PR 2 vem antes de mover paredes e gravar. Não bloqueia por falta de participante.
-- **Pontos de parada**: aumento acima de 25% no `bench`, abertura acima de 510 ms (500 até 2026-12-14), PR 1 ou PR 2 grande demais e meta da R-13 não atingida voltam ao responsável.
+- **Pontos de parada**: aumento acima de 25% no `bench`, abertura mais de 15 ms acima da `main`, medida junto (até 2026-12-14, 510 ms), PR 1 ou PR 2 grande demais e meta da R-13 não atingida voltam ao responsável.
