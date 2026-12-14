@@ -8,6 +8,7 @@ import {
   MIN_WALL_HEIGHT_MM,
   MIN_WALL_THICKNESS_MM,
 } from "@repo/geometry/limits";
+import { openingGapOf } from "@repo/geometry/opening-position";
 import { validateProject } from "@repo/geometry/validation";
 import { describe, expect, it } from "vitest";
 import { type ConfirmItem, type Edit, proposeEdit } from "./edits.ts";
@@ -770,6 +771,190 @@ describe("all-walls-height (E12)", () => {
     if (!painted.ok) throw new Error(painted.reason);
     expect(edited(allHeights(3000), painted.house).house.appearance).toEqual(
       painted.house.appearance,
+    );
+  });
+});
+
+describe("opening-gap: posição pelo canto (E8, E5, FR-064, FR-067)", () => {
+  const gap = (openingId: string, gapMm: number): Edit => ({
+    type: "opening-gap",
+    openingId,
+    gapMm,
+  });
+  const gapOf = ({ analysis }: House, id: string) =>
+    openingGapOf(analysis, id)?.gapMm;
+
+  it("as distâncias de partida são as do E8", () => {
+    expect(
+      Object.fromEntries(
+        house.project.openings.map(({ id }) => [id, gapOf(house, id)]),
+      ),
+    ).toEqual({
+      "front-door": 300,
+      "living-window": 1400,
+      "bedroom-door": 500,
+      "laundry-passage": 400,
+      "kitchen-window": 400,
+      "bath-door": 500,
+      "service-door": 600,
+      "bedroom-window": 1000,
+      "bath-window": 900,
+    });
+  });
+
+  it("a porta do quarto a 0,60 do canto: só a posição muda, do usuário e não confirmada", () => {
+    const result = edited(gap("bedroom-door", 600));
+    // Posição 0,575 no eixo, e 0,10 a mais.
+    expect(openingOf(result.house, "bedroom-door")?.offset).toEqual({
+      value: 675,
+      source: "user",
+      status: "unconfirmed",
+    });
+    expect(gapOf(result.house, "bedroom-door")).toBe(600);
+    expect(openingOf(result.house, "bedroom-door")?.width).toEqual(
+      openingOf(house, "bedroom-door")?.width,
+    );
+    expect(result.effects).toMatchObject({
+      kind: "geometry",
+      repositionedOpeningIds: ["bedroom-door"],
+      relinkedOpeningIds: [],
+    });
+    expect(areasOf(result.house)).toEqual(areasOf(house));
+  });
+
+  it("uma abertura medida pela face direita também anda para onde a pessoa pede", () => {
+    const result = edited(gap("laundry-passage", 500));
+    expect(gapOf(result.house, "laundry-passage")).toBe(500);
+    expect(
+      gapOf(edited(gap("laundry-passage", 300)).house, "laundry-passage"),
+    ).toBe(300);
+  });
+
+  it("a mesma distância não tem efeito", () => {
+    expect(proposeEdit(house, gap("bedroom-door", 500))).toEqual({
+      ok: true,
+      unchanged: true,
+    });
+  });
+
+  it("levar a porta do quarto ao trecho entre cozinha e lavanderia troca os ambientes: recusada (E5, P-26, EC-55)", () => {
+    expect(rejected(gap("bedroom-door", 5000))).toMatchObject({
+      reason: "link-changed",
+      by: { entity: "opening", id: "bedroom-door" },
+    });
+  });
+
+  it("recusas: fora da faixa, não é número, sobre outra abertura, fora da parede e inexistente", () => {
+    expect(rejected(gap("bedroom-door", -1))).toMatchObject({
+      reason: "out-of-range",
+    });
+    expect(rejected(gap("bedroom-door", Number.NaN))).toMatchObject({
+      reason: "invalid-value",
+    });
+    expect(rejected(gap("bedroom-door", 4000))).toMatchObject({
+      reason: "invalid-project",
+      issues: [{ code: "opening.overlap" }],
+    });
+    expect(rejected(gap("bedroom-door", 5500))).toMatchObject({
+      reason: "invalid-project",
+      issues: [{ code: "opening.out_of_bounds" }],
+    });
+    expect(rejected(gap("nowhere", 500))).toMatchObject({
+      reason: "not-found",
+      by: { entity: "opening", id: "nowhere" },
+    });
+  });
+});
+
+describe("opening-size: distância do chão da janela (E5, E8)", () => {
+  it("1,60 chegaria a 2,80, acima das paredes de 2,70: recusada", () => {
+    expect(rejected(opening("living-window", "elevation", 1600))).toMatchObject(
+      { reason: "invalid-project" },
+    );
+  });
+
+  it("a janela sobe e só a distância do chão muda", () => {
+    const result = edited(opening("living-window", "elevation", 1000));
+    expect(openingOf(result.house, "living-window")).toEqual({
+      ...openingOf(house, "living-window"),
+      elevation: { value: 1000, source: "user", status: "unconfirmed" },
+    });
+  });
+});
+
+describe("room-name e project-name (FR-100, FR-101, FR-109, EC-12)", () => {
+  const room = (name: string): Edit => ({
+    type: "room-name",
+    roomId: "living",
+    name,
+  });
+  const project = (name: string): Edit => ({ type: "project-name", name });
+  const roomOf = ({ project: { rooms } }: House, id: string) =>
+    rooms.find((item) => item.id === id);
+
+  it("só o nome do ambiente muda, e a identidade e o que está ligado a ele ficam", () => {
+    const result = edited(room("Sala"));
+    expect(roomOf(result.house, "living")).toEqual({
+      ...roomOf(house, "living"),
+      name: "Sala",
+    });
+    expect(result.effects).toMatchObject({
+      kind: "data",
+      resizedRoomIds: [],
+      repositionedOpeningIds: [],
+      unconfirmed: [],
+    });
+    expect(areasOf(result.house)).toEqual(areasOf(house));
+    expect(result.house.project.walls).toEqual(house.project.walls);
+  });
+
+  it("aceita nome repetido, 100 caracteres e espaços nas pontas, que não são guardados", () => {
+    expect(roomOf(edited(room("Cozinha")).house, "living")?.name).toBe(
+      "Cozinha",
+    );
+    expect(
+      roomOf(edited(room("a".repeat(100))).house, "living")?.name,
+    ).toHaveLength(100);
+    expect(roomOf(edited(room("  Sala  ")).house, "living")?.name).toBe("Sala");
+  });
+
+  it("recusa vazio, só espaços e 101 caracteres, e a casa não muda", () => {
+    for (const name of ["", "   ", "\t\n", "a".repeat(101)])
+      expect(rejected(room(name))).toMatchObject({
+        reason: "invalid-name",
+        issues: [],
+      });
+  });
+
+  it("o mesmo nome não tem efeito, e o ambiente inexistente é recusado", () => {
+    expect(proposeEdit(house, room("Sala de estar"))).toEqual({
+      ok: true,
+      unchanged: true,
+    });
+    expect(proposeEdit(house, room("  Sala de estar "))).toEqual({
+      ok: true,
+      unchanged: true,
+    });
+    expect(
+      rejected({ type: "room-name", roomId: "nowhere", name: "x" }),
+    ).toMatchObject({ reason: "not-found" });
+  });
+
+  it("o nome do projeto segue as mesmas regras e só ele muda", () => {
+    const result = edited(project("Reforma da casa"));
+    expect(result.house.project).toEqual({
+      ...house.project,
+      name: "Reforma da casa",
+    });
+    expect(result.effects.kind).toBe("data");
+    for (const name of ["", "  ", "a".repeat(101)])
+      expect(rejected(project(name))).toMatchObject({ reason: "invalid-name" });
+    expect(proposeEdit(house, project(house.project.name))).toEqual({
+      ok: true,
+      unchanged: true,
+    });
+    expect(edited(project("a".repeat(100))).house.project.name).toHaveLength(
+      100,
     );
   });
 });

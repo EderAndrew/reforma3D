@@ -6,8 +6,8 @@
 
 import type { ConfirmRef, Edit } from "@repo/editor/edits";
 
-/** O que o campo muda. Serializável: a janela de escolha aplica um valor sem ter o campo na tela. */
-export type FieldTarget =
+/** O que o campo de medida muda. Serializável: a janela de escolha aplica um valor sem ter o campo na tela. */
+export type MeasureTarget =
   | {
       readonly type: "wall-size";
       readonly wallId: string;
@@ -18,7 +18,19 @@ export type FieldTarget =
       readonly openingId: string;
       readonly field: "width" | "height" | "elevation";
     }
+  /** A distância da abertura até o canto, medida na face (FR-064). */
+  | { readonly type: "opening-gap"; readonly openingId: string }
   | { readonly type: "dimension-value"; readonly dimensionId: string };
+
+/** Um nome digitado, e não uma medida (FR-100, FR-109). */
+export type NameTarget =
+  | { readonly type: "room-name"; readonly roomId: string }
+  | { readonly type: "project-name" };
+
+export type FieldTarget = MeasureTarget | NameTarget;
+
+export const isNameTarget = (target: FieldTarget): target is NameTarget =>
+  target.type === "room-name" || target.type === "project-name";
 
 export const keyOf = (target: FieldTarget): string => {
   switch (target.type) {
@@ -26,24 +38,38 @@ export const keyOf = (target: FieldTarget): string => {
       return `wall:${target.wallId}:${target.field}`;
     case "opening-size":
       return `opening:${target.openingId}:${target.field}`;
+    case "opening-gap":
+      return `opening:${target.openingId}:gap`;
     case "dimension-value":
       return `dimension:${target.dimensionId}`;
+    case "room-name":
+      return `room:${target.roomId}:name`;
+    case "project-name":
+      return "project:name";
   }
 };
 
-/** A alteração que o valor digitado pede. */
-export const editOf = (target: FieldTarget, valueMm: number): Edit => ({
-  ...target,
-  valueMm,
-});
+/** A alteração que o valor digitado pede, em milímetros. */
+export const editOf = (target: MeasureTarget, valueMm: number): Edit =>
+  target.type === "opening-gap"
+    ? { type: "opening-gap", openingId: target.openingId, gapMm: valueMm }
+    : { ...target, valueMm };
+
+/** A alteração que o nome digitado pede. */
+export const nameEditOf = (target: NameTarget, name: string): Edit =>
+  target.type === "room-name"
+    ? { type: "room-name", roomId: target.roomId, name }
+    : { type: "project-name", name };
 
 /** A medida que o campo muda, para dizer o que perdeu a revisão. */
-export function refOf(target: FieldTarget): ConfirmRef {
+export function refOf(target: MeasureTarget): ConfirmRef {
   switch (target.type) {
     case "wall-size":
       return { entity: "wall", id: target.wallId, field: target.field };
     case "opening-size":
       return { entity: "opening", id: target.openingId, field: target.field };
+    case "opening-gap":
+      return { entity: "opening", id: target.openingId, field: "offset" };
     case "dimension-value":
       return { entity: "dimension", id: target.dimensionId, field: "value" };
   }

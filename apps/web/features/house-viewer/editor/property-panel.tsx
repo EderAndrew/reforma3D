@@ -9,6 +9,7 @@ import type {
   PropertyKind,
 } from "./element-properties";
 import { MeasureField } from "./measure-field";
+import { NameField } from "./name-field";
 
 const GROUPS: readonly {
   readonly kind: PropertyKind;
@@ -27,7 +28,7 @@ const GROUPS: readonly {
  * caso: nada depende só da cor (FR-041).
  */
 export function PropertyPanel({
-  properties: { properties },
+  properties: { properties, name },
   where,
   announce,
 }: {
@@ -36,7 +37,7 @@ export function PropertyPanel({
   where: string;
   announce: (message: string) => void;
 }) {
-  return GROUPS.map(({ kind, title, suffix }) => {
+  const groups = GROUPS.map(({ kind, title, suffix }) => {
     const rows = properties.filter((property) => property.kind === kind);
     if (rows.length === 0) return null;
     return (
@@ -81,6 +82,21 @@ export function PropertyPanel({
       </div>
     );
   });
+  return (
+    <>
+      {name && (
+        <NameField
+          editor={name}
+          label="Nome do ambiente"
+          where={where}
+          rank={-1}
+          announce={announce}
+          className="mt-5 border-t border-border pt-4"
+        />
+      )}
+      {groups}
+    </>
+  );
 }
 
 function Row({

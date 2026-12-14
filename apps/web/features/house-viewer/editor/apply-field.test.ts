@@ -227,3 +227,88 @@ describe("confirmMeasure: marcar como revisada (FR-071, FR-076)", () => {
     expect(store.getState().history.past).toEqual([]);
   });
 });
+
+describe("applyField: nomes e posição (FR-064, FR-100, FR-109)", () => {
+  const roomName = (text: string) =>
+    fieldOf({ type: "room-name", roomId: "living" }, text, "nome do ambiente");
+  const projectName = (text: string) =>
+    fieldOf({ type: "project-name" }, text, "nome do projeto");
+
+  it("renomeia o ambiente sem gerar a cena, e anuncia", async () => {
+    const value = roomName("Sala");
+    const { store, announce } = setup(value);
+    const load = vi.fn(builder);
+    expect(await applyField(store, value, announce, load)).toBe(true);
+    const state = store.getState();
+    expect(
+      state.house.project.rooms.find(({ id }) => id === "living")?.name,
+    ).toBe("Sala");
+    expect(load).not.toHaveBeenCalled();
+    expect(state.sceneVersion).toBe(0);
+    expect(state.history.past.map(({ label }) => label)).toEqual([
+      "nome do ambiente",
+    ]);
+    expect(state.history.present.project.rooms[0]?.name).toBe("Sala");
+    expect(state.pending).toEqual({});
+    expect(announce).toHaveBeenCalledWith("Nome alterado.");
+  });
+
+  it("nome vazio: recusado com o motivo, e o texto fica no campo", async () => {
+    const value = projectName("   ");
+    const { store, announce } = setup(value);
+    expect(await applyField(store, value, announce)).toBe(false);
+    expect(store.getState().pending[value.key]).toMatchObject({
+      text: "   ",
+      message: "Digite um nome de 1 a 100 caracteres. Nada foi alterado.",
+    });
+    expect(store.getState().history.past).toEqual([]);
+  });
+
+  it("o mesmo nome não é alteração, e o nome do projeto muda só ele", async () => {
+    const same = projectName(house.project.name);
+    const first = setup(same);
+    expect(await applyField(first.store, same, first.announce)).toBe(true);
+    expect(first.store.getState().history.past).toEqual([]);
+    expect(first.announce).toHaveBeenCalledWith(
+      "Nada mudou: o nome já é este.",
+    );
+
+    const next = projectName("Reforma da casa");
+    const second = setup(next);
+    expect(await applyField(second.store, next, second.announce)).toBe(true);
+    expect(second.store.getState().house.project).toEqual({
+      ...house.project,
+      name: "Reforma da casa",
+    });
+    expect(second.store.getState().history.past).toHaveLength(1);
+  });
+
+  it("a distância até o canto move a abertura, com cena nova, e uma ligação trocada é recusada", async () => {
+    const gap = (text: string) =>
+      fieldOf(
+        { type: "opening-gap", openingId: "bedroom-door" },
+        text,
+        "posição",
+      );
+    const moved = gap("0,60");
+    const ok = setup(moved);
+    expect(await applyField(ok.store, moved, ok.announce, builder)).toBe(true);
+    expect(ok.store.getState().sceneVersion).toBe(1);
+    expect(
+      ok.store
+        .getState()
+        .house.project.openings.find(({ id }) => id === "bedroom-door")?.offset
+        .value,
+    ).toBe(675);
+
+    const relinked = gap("5,00");
+    const refused = setup(relinked);
+    expect(
+      await applyField(refused.store, relinked, refused.announce, builder),
+    ).toBe(false);
+    expect(refused.store.getState().pending[relinked.key]?.message).toBe(
+      "Porta entre Sala de estar e Quarto passaria a ligar outros ambientes. Nada foi alterado.",
+    );
+    expect(refused.store.getState().house).toBe(house);
+  });
+});

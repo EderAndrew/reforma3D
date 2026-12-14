@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 
 import { Button } from "@/components/ui/button";
 
-import type { Choice, PendingValue } from "./pending-value";
+import { isNameTarget, type Choice, type PendingValue } from "./pending-value";
 
 /**
  * O aviso de valor digitado e não aplicado (SPEC-004, FR-059, data-model.md § Ciclo de uma alteração). Aplicar, descartar
@@ -48,10 +48,12 @@ export function PendingDialog({
           : `Há ${String(values.length)} valores digitados que ainda não foram aplicados`}
       </h1>
       <ul className="mt-3 flex flex-col gap-2 text-sm">
-        {values.map(({ key, label, where, text }) => (
+        {values.map(({ key, label, where, text, target }) => (
           <li key={key} className="wrap-anywhere">
             <span className="font-medium">{label}</span>, {where}:{" "}
-            <span className="font-medium tabular-nums">{text} m</span>
+            <span className="font-medium tabular-nums">
+              {isNameTarget(target) ? text : `${text} m`}
+            </span>
           </li>
         ))}
       </ul>

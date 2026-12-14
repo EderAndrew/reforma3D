@@ -3,7 +3,7 @@
  * para o campo e para a janela de escolha: lê os metros, chama `applyEdit`, e só então tira o valor de pendente. Uma
  * recusa não muda nada: o valor continua no campo, com o motivo ligado a ele (FR-056).
  */
-import type { ConfirmItem } from "@repo/editor/edits";
+import type { ConfirmItem, Edit } from "@repo/editor/edits";
 import { parseMeters } from "@repo/editor/length-input";
 import type { buildHouseScene } from "@repo/renderer/house-scene";
 
@@ -11,7 +11,13 @@ import { applyEdit, type ApplyResult } from "./apply-edit";
 import { confirmSummaryOf, editSummaryOf } from "./edit-summary";
 import type { EditorStoreApi } from "./editor-store";
 import { elementNamesOf } from "./element-names";
-import { editOf, refOf, type PendingValue } from "./pending-value";
+import {
+  editOf,
+  isNameTarget,
+  nameEditOf,
+  refOf,
+  type PendingValue,
+} from "./pending-value";
 import {
   editRejectionMessage,
   NOT_A_NUMBER,
@@ -22,6 +28,8 @@ import {
 type SceneBuilder = typeof buildHouseScene;
 
 const NO_CHANGE = "Nada mudou: a medida já é esta.";
+const NO_NAME_CHANGE = "Nada mudou: o nome já é este.";
+const NAME_CHANGED = "Nome alterado.";
 
 export async function applyField(
   store: EditorStoreApi,
@@ -36,26 +44,32 @@ export async function applyField(
     if (isSameText()) store.getState().setPending({ ...value, message });
     return false;
   };
-  const parsed = parseMeters(value.text);
-  if (!parsed.ok) return refuse(withNothingChanged(NOT_A_NUMBER));
+  const { target } = value;
+  let edit: Edit;
+  if (isNameTarget(target)) edit = nameEditOf(target, value.text);
+  else {
+    const parsed = parseMeters(value.text);
+    if (!parsed.ok) return refuse(withNothingChanged(NOT_A_NUMBER));
+    edit = editOf(target, parsed.valueMm);
+  }
 
-  const result = await applyEdit(
-    store,
-    editOf(value.target, parsed.valueMm),
-    value.historyLabel,
-    loadBuilder,
-  );
+  const result = await applyEdit(store, edit, value.historyLabel, loadBuilder);
   if (!result.ok) return refuse(messageOf(result, store));
   if (isSameText()) store.getState().dropPending([value.key]);
   if (result.unchanged) {
-    announce(NO_CHANGE);
+    announce(isNameTarget(target) ? NO_NAME_CHANGE : NO_CHANGE);
+    return true;
+  }
+  if (isNameTarget(target)) {
+    // Só o nome mudou: não há área, revisão nem cota a avisar.
+    announce(NAME_CHANGED);
     return true;
   }
   const { house, description } = store.getState();
   announce(
     editSummaryOf({
       effects: result.effects,
-      subject: [refOf(value.target)],
+      subject: [refOf(target)],
       house: description,
       names: elementNamesOf(house.project, house.analysis),
     }).join(" "),

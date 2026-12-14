@@ -243,6 +243,12 @@ export function editRejectionText(
       return UNINTENDED_TEXT;
     case "stale-list":
       return STALE_LIST_TEXT;
+    case "invalid-name":
+      return NAME_TEXT;
+    case "link-changed":
+      return by?.entity === "opening"
+        ? `${context.names.opening(by.id)} passaria a ligar outros ambientes.`
+        : GENERIC_TEXT;
     case "not-found":
       return NOT_FOUND_TEXT;
     case "invalid-project": {

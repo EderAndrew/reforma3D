@@ -1,9 +1,12 @@
 import type { Analysis } from "@repo/geometry/analysis";
 import type { Issue } from "@repo/geometry/issues";
 import { changedOpeningLinks } from "@repo/geometry/opening-links";
+import { offsetForGap } from "@repo/geometry/opening-position";
 import {
   AREA_EPSILON_MM2,
+  MAX_COORDINATE_MM,
   MAX_DIMENSION_VALUE_MM,
+  MAX_NAME_LENGTH,
   MAX_OPENING_SIZE_MM,
   MAX_WALL_HEIGHT_MM,
   MAX_WALL_THICKNESS_MM,
@@ -46,6 +49,26 @@ export interface OpeningSizeEdit {
   readonly valueMm: number;
 }
 
+/** A distância da abertura até o canto, medida na face (FR-064). Só a posição muda, e as ligações ficam (FR-067). */
+export interface OpeningGapEdit {
+  readonly type: "opening-gap";
+  readonly openingId: string;
+  readonly gapMm: number;
+}
+
+/** De 1 a 100 caracteres, com ao menos um que não seja espaço. Nomes repetidos são aceitos (FR-100, EC-12). */
+export interface RoomNameEdit {
+  readonly type: "room-name";
+  readonly roomId: string;
+  readonly name: string;
+}
+
+/** O nome do projeto, com as regras do nome de ambiente (FR-109). */
+export interface ProjectNameEdit {
+  readonly type: "project-name";
+  readonly name: string;
+}
+
 export interface DimensionValueEdit {
   readonly type: "dimension-value";
   readonly dimensionId: string;
@@ -80,6 +103,9 @@ export type Edit =
   | WallSizeEdit
   | AllWallsHeightEdit
   | OpeningSizeEdit
+  | OpeningGapEdit
+  | RoomNameEdit
+  | ProjectNameEdit
   | DimensionValueEdit
   | ConfirmEdit;
 
@@ -111,6 +137,10 @@ export interface Rejection {
     | "out-of-range"
     | "invalid-project"
     | "unintended-change"
+    /** Nome vazio, só com espaços ou acima de 100 caracteres. */
+    | "invalid-name"
+    /** A abertura passaria a ligar outros ambientes: `by` é ela (FR-067, EC-55). */
+    | "link-changed"
     /** Um valor da lista de confirmação mudou, ou o item já estava confirmado (D-13). */
     | "stale-list";
   /** O elemento do pedido, ou o que impede. */
@@ -132,6 +162,8 @@ export type EditResult =
 
 /** O candidato e o que ele pode mudar, antes de qualquer conferência. */
 interface Draft {
+  /** A posição de uma abertura não pode trocar os ambientes que ela liga. */
+  readonly keepsLinks?: boolean;
   readonly project: Project;
   readonly declared: readonly DeclaredChange[];
   readonly kind: EditEffects["kind"];
@@ -146,7 +178,7 @@ const reject = (
 
 /** Não tem efeito: quem chama decide se a casa devolvida passa a valer. */
 export function proposeEdit(house: House, edit: Edit): EditResult {
-  const draft = draftOf(house.project, edit);
+  const draft = draftOf(house, edit);
   if (draft === "unchanged") return { ok: true, unchanged: true };
   if ("reason" in draft) return { ok: false, rejection: draft };
 
@@ -165,6 +197,17 @@ export function proposeEdit(house: House, edit: Edit): EditResult {
       .length > 0
   )
     return { ok: false, rejection: reject("unintended-change") };
+  if (draft.keepsLinks) {
+    const [relinked] = changedOpeningLinks(
+      house.analysis,
+      opened.house.analysis,
+    );
+    if (relinked !== undefined)
+      return {
+        ok: false,
+        rejection: reject("link-changed", { entity: "opening", id: relinked }),
+      };
+  }
   return {
     ok: true,
     unchanged: false,
@@ -173,7 +216,8 @@ export function proposeEdit(house: House, edit: Edit): EditResult {
   };
 }
 
-function draftOf(project: Project, edit: Edit): DraftResult {
+function draftOf(house: House, edit: Edit): DraftResult {
+  const { project } = house;
   switch (edit.type) {
     case "wall-size":
       return draftWallSize(project, edit);
@@ -181,6 +225,12 @@ function draftOf(project: Project, edit: Edit): DraftResult {
       return draftAllWallsHeight(project, edit);
     case "opening-size":
       return draftOpeningSize(project, edit);
+    case "opening-gap":
+      return draftOpeningGap(house, edit);
+    case "room-name":
+      return draftRoomName(project, edit);
+    case "project-name":
+      return draftProjectName(project, edit);
     case "dimension-value":
       return draftDimensionValue(project, edit);
     case "confirm":
@@ -273,6 +323,79 @@ function draftOpeningSize(
         item === opening ? { ...item, [field]: typed(valueMm) } : item,
       ),
     },
+  };
+}
+
+/** Só a posição: o tamanho e o tipo ficam. A abertura continua ligando os mesmos ambientes (FR-067, P-26). */
+function draftOpeningGap(
+  { project, analysis }: House,
+  { openingId, gapMm }: OpeningGapEdit,
+): DraftResult {
+  const target: EntityRef = { entity: "opening", id: openingId };
+  const opening = project.openings.find(({ id }) => id === openingId);
+  if (!opening) return reject("not-found", target);
+  const problem = checkValue(
+    gapMm,
+    { minimumMm: 0, maximumMm: MAX_COORDINATE_MM },
+    target,
+  );
+  if (problem) return problem;
+  const offsetMm = offsetForGap(project, analysis, openingId, gapMm);
+  if (offsetMm === null) return reject("not-found", target);
+  if (offsetMm === opening.offset.value) return "unchanged";
+  return {
+    kind: "geometry",
+    keepsLinks: true,
+    declared: [{ ...target, field: "offset" }],
+    project: {
+      ...project,
+      openings: project.openings.map((item) =>
+        item === opening ? { ...item, offset: typed(offsetMm) } : item,
+      ),
+    },
+  };
+}
+
+/** O nome como será guardado, ou `null` se não vale. As pontas sem espaço: o que se vê é o que se guarda. */
+function checkedName(name: string): string | null {
+  const trimmed = name.trim();
+  return trimmed.length >= 1 && trimmed.length <= MAX_NAME_LENGTH
+    ? trimmed
+    : null;
+}
+
+function draftRoomName(
+  project: Project,
+  { roomId, name }: RoomNameEdit,
+): DraftResult {
+  const room = project.rooms.find(({ id }) => id === roomId);
+  if (!room) return reject("not-found");
+  const checked = checkedName(name);
+  if (checked === null) return reject("invalid-name");
+  if (room.name === checked) return "unchanged";
+  return {
+    kind: "data",
+    declared: [{ entity: "room", id: roomId, field: "name" }],
+    project: {
+      ...project,
+      rooms: project.rooms.map((item) =>
+        item === room ? { ...item, name: checked } : item,
+      ),
+    },
+  };
+}
+
+function draftProjectName(
+  project: Project,
+  { name }: ProjectNameEdit,
+): DraftResult {
+  const checked = checkedName(name);
+  if (checked === null) return reject("invalid-name");
+  if (project.name === checked) return "unchanged";
+  return {
+    kind: "data",
+    declared: [{ entity: "project", id: "", field: "name" }],
+    project: { ...project, name: checked },
   };
 }
 

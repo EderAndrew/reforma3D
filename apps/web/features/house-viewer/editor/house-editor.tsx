@@ -9,6 +9,7 @@ import {
   useMemo,
   useRef,
   useState,
+  type ReactNode,
 } from "react";
 
 import { SceneSlot } from "@/components/scene/scene-slot";
@@ -43,6 +44,7 @@ import { elementNamesOf, type ElementNames } from "./element-names";
 import { propertiesOf } from "./element-properties";
 import { HistoryControls } from "./history-controls";
 import { PendingDialog } from "./pending-dialog";
+import { PROJECT_NAME_KEY, ProjectName } from "./project-name";
 import {
   inScreenOrder,
   keyOf,
@@ -68,28 +70,42 @@ export function HouseEditor({ project }: { project: unknown }) {
       opened.house.project.rooms.length > 0);
   return (
     <>
-      <EditorBar name={opened.ok ? opened.house.project.name : null} />
       {editable ? (
         <EditorStoreProvider house={opened.house}>
           <EditorWorkspace />
         </EditorStoreProvider>
       ) : (
-        <HouseViewer project={project} />
+        <>
+          <EditorBar name={opened.ok ? opened.house.project.name : null} />
+          <HouseViewer project={project} />
+        </>
       )}
     </>
   );
 }
 
 /** Sempre visível. As mudanças ainda não são gravadas, e a barra diz isso (FR-010, FR-011). */
-function EditorBar({ name }: { name: string | null }) {
+function EditorBar({
+  name,
+  children,
+}: {
+  /** O nome em texto, quando não há campo para mudá-lo. */
+  name: string | null;
+  children?: ReactNode;
+}) {
   return (
     <div className="flex flex-col gap-1 border-b border-border pb-4">
-      <h1 className="text-3xl font-semibold tracking-[-0.04em] text-balance sm:text-4xl">
-        Casa de exemplo
-      </h1>
+      <div className="flex flex-wrap items-end gap-x-6 gap-y-3">
+        <h1 className="text-3xl font-semibold tracking-[-0.04em] text-balance sm:text-4xl">
+          Casa de exemplo
+        </h1>
+        {children}
+      </div>
       <p className="text-sm text-muted-foreground">
         {name !== null && (
-          <span className="font-medium text-foreground">{name}. </span>
+          <span className="font-medium text-foreground wrap-anywhere">
+            {name}.{" "}
+          </span>
         )}
         Este projeto é um exemplo. As mudanças se perdem ao fechar a página.
       </p>
@@ -106,23 +122,27 @@ function fieldKeysOf(
   house: House,
   names: ElementNames,
 ): ReadonlySet<string> {
+  // O nome do projeto está na barra, com qualquer seleção.
   if (selection === null)
-    return new Set(
-      house.project.dimensions.map(({ id }) =>
+    return new Set([
+      PROJECT_NAME_KEY,
+      ...house.project.dimensions.map(({ id }) =>
         keyOf({ type: "dimension-value", dimensionId: id }),
       ),
-    );
+    ]);
   const properties = propertiesOf(
     selection,
     house.project,
     house.analysis,
     names,
   );
-  return new Set(
-    properties?.properties.flatMap(({ editor }) =>
+  return new Set([
+    PROJECT_NAME_KEY,
+    ...(properties?.name ? [properties.name.key] : []),
+    ...(properties?.properties.flatMap(({ editor }) =>
       editor ? [editor.key] : [],
-    ),
-  );
+    ) ?? []),
+  ]);
 }
 
 const announcementOf = (selection: Selection | null, names: ElementNames) =>
@@ -280,125 +300,133 @@ function EditorWorkspace() {
   );
 
   return (
-    <div className="mt-6 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
-      <section
-        aria-labelledby={`${id}-scene`}
-        aria-describedby={hasScene ? `${id}-description` : undefined}
-        className="group/scene flex flex-col overflow-hidden rounded-xl border border-border bg-card shadow-card lg:sticky lg:top-6 lg:min-h-[36rem]"
-      >
-        <h2 id={`${id}-scene`} className="sr-only">
-          Casa em 3D
-        </h2>
-        <HouseContext
-          value={{
-            house: description,
-            viewpoints,
-            view,
-            camera,
-            edited,
-            picking,
-            onSceneChange: setHasScene,
-          }}
-        >
-          <SceneSlot
-            loadScene={loadHouse}
-            unsupportedMessage={UNSUPPORTED_BROWSER}
-          />
-        </HouseContext>
-        <p
-          id={`${id}-description`}
-          className="border-t border-border px-5 py-3 text-sm text-muted-foreground group-has-[[role=alert]]/scene:hidden"
-        >
-          {descriptionOf(description, view)}
-        </p>
-      </section>
-      <div className="flex min-w-0 flex-col gap-6">
+    <>
+      <EditorBar name={null}>
+        <ProjectName announce={announce} />
         <HistoryControls onTravel={travel} />
-        {/* Primeiro, para o resultado de um clique na cena estar à vista (FR-011). */}
-        {selection && (
-          <SelectionPanel
-            selection={selection}
-            names={names}
-            properties={propertiesOf(
-              selection,
-              house.project,
-              house.analysis,
-              names,
-            )}
-            sections={sections}
-            isHidden={isHidden}
-            viewedRoomId={view.mode === "interior" ? view.roomId : null}
-            onSelect={choose}
-            announce={announce}
-          />
-        )}
-        <section aria-labelledby={`${id}-controls`} className={PANEL}>
-          <h2 id={`${id}-controls`} className="text-base font-semibold">
-            Controles de visualização
+      </EditorBar>
+      <div className="mt-6 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
+        <section
+          aria-labelledby={`${id}-scene`}
+          aria-describedby={hasScene ? `${id}-description` : undefined}
+          className="group/scene flex flex-col overflow-hidden rounded-xl border border-border bg-card shadow-card lg:sticky lg:top-6 lg:min-h-[36rem]"
+        >
+          <h2 id={`${id}-scene`} className="sr-only">
+            Casa em 3D
           </h2>
-          <ModeControls
-            rooms={description.project.rooms}
-            viewpoints={viewpoints}
-            view={view}
-            disabled={!hasScene}
-            onAction={dispatchView}
-          />
-          <CameraControls
-            mode={view.mode}
-            disabled={!hasScene}
-            onCommand={(command) => camera.current?.(command)}
-          />
-          <DisplayControls
-            view={view}
-            disabled={!hasScene}
-            onAction={dispatchView}
-          />
+          <HouseContext
+            value={{
+              house: description,
+              viewpoints,
+              view,
+              camera,
+              edited,
+              picking,
+              onSceneChange: setHasScene,
+            }}
+          >
+            <SceneSlot
+              loadScene={loadHouse}
+              unsupportedMessage={UNSUPPORTED_BROWSER}
+            />
+          </HouseContext>
+          <p
+            id={`${id}-description`}
+            className="border-t border-border px-5 py-3 text-sm text-muted-foreground group-has-[[role=alert]]/scene:hidden"
+          >
+            {descriptionOf(description, view)}
+          </p>
         </section>
-        {!selection && (
-          <>
-            <section aria-labelledby={`${id}-summary`} className={PANEL}>
-              <h2 id={`${id}-summary`} className="text-base font-semibold">
-                Sobre a casa
-              </h2>
-              <HouseSummary {...description} />
-              <p className="mt-4 text-sm text-muted-foreground">
-                Este projeto tem uma só versão. O editor não compara a casa de
-                hoje com a mudança que você está testando.
-              </p>
-            </section>
-            <section aria-labelledby={`${id}-measurements`} className={PANEL}>
-              <h2 id={`${id}-measurements`} className="text-base font-semibold">
-                Medidas
-              </h2>
-              <MeasurementPanel
-                key={description.project.id}
-                house={description}
-                renderField={(detail, index) => (
-                  <DimensionField
-                    detail={detail}
-                    rank={DIMENSION_RANK + index}
-                    announce={announce}
-                  />
-                )}
-              />
-            </section>
-          </>
+        <div className="flex min-w-0 flex-col gap-6">
+          {/* Primeiro, para o resultado de um clique na cena estar à vista (FR-011). */}
+          {selection && (
+            <SelectionPanel
+              selection={selection}
+              names={names}
+              properties={propertiesOf(
+                selection,
+                house.project,
+                house.analysis,
+                names,
+              )}
+              sections={sections}
+              isHidden={isHidden}
+              viewedRoomId={view.mode === "interior" ? view.roomId : null}
+              onSelect={choose}
+              announce={announce}
+            />
+          )}
+          <section aria-labelledby={`${id}-controls`} className={PANEL}>
+            <h2 id={`${id}-controls`} className="text-base font-semibold">
+              Controles de visualização
+            </h2>
+            <ModeControls
+              rooms={description.project.rooms}
+              viewpoints={viewpoints}
+              view={view}
+              disabled={!hasScene}
+              onAction={dispatchView}
+            />
+            <CameraControls
+              mode={view.mode}
+              disabled={!hasScene}
+              onCommand={(command) => camera.current?.(command)}
+            />
+            <DisplayControls
+              view={view}
+              disabled={!hasScene}
+              onAction={dispatchView}
+            />
+          </section>
+          {!selection && (
+            <>
+              <section aria-labelledby={`${id}-summary`} className={PANEL}>
+                <h2 id={`${id}-summary`} className="text-base font-semibold">
+                  Sobre a casa
+                </h2>
+                <HouseSummary {...description} />
+                <p className="mt-4 text-sm text-muted-foreground">
+                  Este projeto tem uma só versão. O editor não compara a casa de
+                  hoje com a mudança que você está testando.
+                </p>
+              </section>
+              <section aria-labelledby={`${id}-measurements`} className={PANEL}>
+                <h2
+                  id={`${id}-measurements`}
+                  className="text-base font-semibold"
+                >
+                  Medidas
+                </h2>
+                <MeasurementPanel
+                  key={description.project.id}
+                  house={description}
+                  renderField={(detail, index) => (
+                    <DimensionField
+                      detail={detail}
+                      rank={DIMENSION_RANK + index}
+                      announce={announce}
+                    />
+                  )}
+                />
+              </section>
+            </>
+          )}
+          <ElementList
+            sections={sections}
+            selection={selection}
+            onSelect={choose}
+          />
+        </div>
+        {asking && (
+          <PendingDialog
+            values={inScreenOrder(store.getState().pending)}
+            onChoose={(choice) => {
+              void onChoose(choice);
+            }}
+          />
         )}
-        <ElementList
-          sections={sections}
-          selection={selection}
-          onSelect={choose}
-        />
+        <Announcer message={announcement} />
       </div>
-      {asking && (
-        <PendingDialog
-          values={inScreenOrder(store.getState().pending)}
-          onChoose={(choice) => {
-            void onChoose(choice);
-          }}
-        />
-      )}
-      <Announcer message={announcement} />
-    </div>
+    </>
   );
 }

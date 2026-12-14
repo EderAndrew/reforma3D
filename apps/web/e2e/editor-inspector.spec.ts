@@ -63,7 +63,11 @@ test("o quarto mostra 14,00 m² e 15,00 m, só leitura", async ({ page }) => {
     panel(page).getByRole("term").filter({ hasText: "só leitura" }).first(),
   ).toBeVisible();
   await expect(panel(page).getByRole("spinbutton")).toHaveCount(0);
-  await expect(panel(page).getByRole("textbox")).toHaveCount(0);
+  // O único campo de texto é o nome do ambiente (FR-100): nenhum resultado do desenho é campo.
+  await expect(panel(page).getByRole("textbox")).toHaveCount(1);
+  await expect(
+    panel(page).getByRole("textbox", { name: "Nome do ambiente" }),
+  ).toHaveValue("Quarto");
 });
 
 test("a parede mostra medidas de entrada como campos, e o comprimento é calculado", async ({
@@ -118,8 +122,10 @@ test("a passagem nunca é chamada de porta, e a janela tem distância do chão",
 
   await select(page, "Porta entre Sala de estar e Quarto");
   await expect(
-    valueOf(page, String.raw`Distância até o canto com .*`),
-  ).toHaveText(/^0,50\sm$/);
+    panel(page).getByRole("textbox", {
+      name: /^Distância até o canto com .*, medida de entrada, em metros$/,
+    }),
+  ).toHaveValue("0,50");
   await expect(
     panel(page).getByRole("term").filter({ hasText: "Distância do chão" }),
   ).toHaveCount(0);

@@ -108,13 +108,10 @@ test("largura da porta para 0,90: a posição não muda, e o aviso diz qual pont
   page,
 }) => {
   await select(page, BEDROOM_DOOR);
-  const position = panel(page)
-    .getByRole("term")
-    .filter({ hasText: /^Distância até o canto com/ })
-    .locator("xpath=..")
-    .getByRole("definition")
-    .first();
-  await expect(position).toHaveText(`0,50${NBSP}m`);
+  const position = panel(page).getByRole("textbox", {
+    name: /^Distância até o canto com .*, medida de entrada, em metros$/,
+  });
+  await expect(position).toHaveValue("0,50");
   const width = field(page, "Largura");
   await expect(width).toHaveValue("0,80");
   await expect(panel(page)).toContainText(
@@ -123,7 +120,7 @@ test("largura da porta para 0,90: a posição não muda, e o aviso diz qual pont
   await type(width, "0,90");
   await width.press("Enter");
   await expect(width).toHaveValue("0,90");
-  await expect(position).toHaveText(`0,50${NBSP}m`);
+  await expect(position).toHaveValue("0,50");
   await expect(
     panel(page)
       .getByRole("term")

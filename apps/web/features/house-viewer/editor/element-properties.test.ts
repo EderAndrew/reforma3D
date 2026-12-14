@@ -313,14 +313,53 @@ describe("o que pode ser mudado em cada medida de entrada (FR-060, FR-063, FR-07
     expect(forbiddenWordsIn(help ?? "")).toEqual([]);
   });
 
-  it("a posição da abertura e todo resultado do desenho não são editáveis aqui", () => {
+  it("a posição é editada pela distância até o canto, e a revisão leva a posição no eixo (E8, FR-064)", () => {
     const door = read({ kind: "opening", openingId: "bedroom-door" });
+    const editor = editorOf(door, "offset");
+    // 0,50 do canto com `south`, e 0,575 no eixo, que é o que a revisão confere.
+    expect(editor).toMatchObject({
+      key: "opening:bedroom-door:gap",
+      target: { type: "opening-gap", openingId: "bedroom-door" },
+      valueMm: 500,
+      historyLabel: "posição da porta entre Sala de estar e Quarto",
+    });
+    expect(forbiddenWordsIn(editor?.help ?? "")).toEqual([]);
+    expect(door.properties.find(({ id }) => id === "offset")?.label).toBe(
+      `Distância até o canto com ${names.wall("south")}`,
+    );
+  });
+
+  it("porta e passagem não têm campo de distância do chão, e a janela tem", () => {
+    for (const openingId of ["bedroom-door", "laundry-passage"])
+      expect(
+        read({ kind: "opening", openingId }).properties.some(
+          ({ id }) => id === "elevation",
+        ),
+      ).toBe(false);
     expect(
-      door.properties.find(({ id }) => id === "offset")?.editor,
-    ).toBeNull();
-    for (const property of door.properties.filter(
-      ({ kind }) => kind === "calculated",
-    ))
+      editorOf(
+        read({ kind: "opening", openingId: "living-window" }),
+        "elevation",
+      )?.target,
+    ).toEqual({
+      type: "opening-size",
+      openingId: "living-window",
+      field: "elevation",
+    });
+  });
+
+  it("o ambiente tem nome editável, e todo resultado do desenho não é editável", () => {
+    const room = read({ kind: "room", roomId: "bedroom" });
+    expect(room.name).toEqual({
+      key: "room:bedroom:name",
+      target: { type: "room-name", roomId: "bedroom" },
+      value: "Quarto",
+      historyLabel: "nome do ambiente Quarto",
+    });
+    for (const property of read({
+      kind: "opening",
+      openingId: "bedroom-door",
+    }).properties.filter(({ kind }) => kind === "calculated"))
       expect(property.editor).toBeNull();
     for (const selection of [
       { kind: "room", roomId: "bedroom" },
@@ -328,6 +367,7 @@ describe("o que pode ser mudado em cada medida de entrada (FR-060, FR-063, FR-07
     ] as const)
       for (const property of read(selection).properties)
         expect(property.editor).toBeNull();
+    expect(read({ kind: "wall", wallId: "middle" }).name).toBeUndefined();
   });
 
   it("revisada: não oferece marcar como revisada. Não revisada: leva o valor mostrado", () => {
