@@ -23,13 +23,13 @@ type WallMove =
 /** O lado para onde a parede vai, e os ambientes que encolhem. Vazio quando é para fora. */
 interface MoveSide { readonly side: WallSide; readonly roomIds: readonly string[] }
 
-type FixedReason = "not-orthogonal" | "free-end" | "not-perpendicular" | "boundary-not-perpendicular";
+type FixedReason = "wall-not-found" | "not-orthogonal" | "free-end" | "not-perpendicular" | "boundary-not-perpendicular";
 
 wallMoveOf(project: Project, wallId: string): WallMove
 
 moveWall(project: Project, move: { wallId: string; side: WallSide; distanceMm: number }):
   | { ok: true; project: Project; changed: readonly MeasurementRef[] }
-  | { ok: false; reason: FixedReason | "invalid-distance" | "blocked" | "linked-wall-consumed"; by: EntityRef | null }
+  | { ok: false; reason: FixedReason | "invalid-distance" | "blocked" | "linked-wall-consumed" | "support-lost"; by: EntityRef | null }
 ```
 
 | Regra da spec | Conta                                                                                                                                                                                          |
@@ -47,6 +47,12 @@ moveWall(project: Project, move: { wallId: string; side: WallSide; distanceMm: n
 - `distanceMm` precisa ser finita e maior que zero.
 - O resultado é um **candidato**: quem chama ainda passa por `validateProject` e por G2. R-08 é garantida pelas duas.
 - Recusas não são `Issue`: a lista de códigos da SPEC-002 não muda.
+- `EntityRef` e `MeasurementRef` ficam em `/project`, porque G1 e G4 usam os dois.
+
+**Completado na implementação e confirmado pelo responsável em 2026-12-13**: o contrato aprovado não tinha motivo para dois casos.
+
+- `wall-not-found`: o contrato pedia o teste de parede inexistente, sem dizer a resposta.
+- `support-lost`: a regra R-04 da spec recusa quando a ponta sairia da parede que a sustenta. Acontece quando essa parede termina em ponta solta. `linked-wall-consumed` diria que ela some, o que é falso.
 
 ## G2 — `changedOpeningLinks(before: Analysis, after: Analysis): readonly string[]`
 

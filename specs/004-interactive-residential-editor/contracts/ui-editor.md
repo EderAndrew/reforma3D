@@ -128,6 +128,7 @@ Botões e `Ctrl`/`⌘`+`Z`, e `Ctrl`/`⌘`+`Shift`+`Z`. Dentro de um campo de te
 | `blocked`, por abertura                        | "Não dá para mover até aí: [porta] está no caminho."                                                 |
 | `blocked`, por parede ou limite                | "Não dá para mover até aí: há outra parede no caminho." ou "…a divisão entre [ambientes]…"           |
 | `linked-wall-consumed`                         | "Não dá para mover até aí: [parede] ficaria sem comprimento."                                        |
+| `support-lost`                                 | "Não dá para mover até aí: [parede] termina antes."                                                  |
 | `not-orthogonal`                               | "Paredes inclinadas ainda não podem ser movidas."                                                    |
 | `free-end`                                     | "Divisórias e paredes com uma ponta solta ainda não podem ser movidas."                              |
 | `not-perpendicular`                            | "Esta parede encontra [parede] em um ângulo que o editor ainda não aceita mover."                    |
