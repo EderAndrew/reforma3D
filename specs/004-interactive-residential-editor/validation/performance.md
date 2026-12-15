@@ -150,3 +150,24 @@ Cada medida inclui até dois quadros de espera (cerca de 33 ms a 60 Hz): são te
 - A **primeira prévia** (225 ms) inclui carregar código e aquecer a conta, e passa da meta de 100 ms da R-13. É registro, como a R-13 prevê para a primeira.
 - "Aplicar com a prévia pronta" **não ficou mais rápido** que sem ela (a medida é ruidosa e o pior de "sem prévia" é a primeira repetição). O aproveitamento do resultado está provado por contagem de cálculos (`move-preview.test.ts`, `apply-edit.test.ts`), não por tempo. Uma medição melhor pede a página de `measurement-page`, que não foi usada aqui.
 - A saída do campo leva uns 50 ms em tela, quase todo redesenho do painel, e não a conta (menos de 2 ms).
+
+## Etapa 004.5 (T087, R-11, NFR-005)
+
+### Método
+
+Build de produção (`pnpm start`), Chrome do Chrome DevTools MCP no mesmo MacBook Air M4, contexto isolado, 2026-12-14. Medido por script na própria página: um `MutationObserver` instalado antes do carregamento marca o primeiro instante em que a situação da gravação e o `<canvas>` existem (`performance.now()`, a partir do início da navegação). O salvamento é medido do `Enter` no nome do projeto até a situação "Salvo neste navegador", dez vezes seguidas, com um `PerformanceObserver` de `longtask` ligado. Uma amostra por abertura: os números são de ordem de grandeza, e não de capacidade.
+
+### Resultados
+
+| Medida                                                      | Resultado              |
+| ----------------------------------------------------------- | ---------------------- |
+| Abertura sem casa gravada: situação na barra                | 118 ms                 |
+| Abertura sem casa gravada: `<canvas>` na página             | 417 ms                 |
+| Abertura com casa gravada: situação na barra                | 68 ms                  |
+| Abertura com casa gravada: `<canvas>` na página             | 369 ms                 |
+| Salvar (do `Enter` a "Salvo neste navegador"), dez seguidas | 6 a 22 ms (mediana 12) |
+| Tarefas longas (mais de 50 ms) durante as dez gravações     | nenhuma                |
+
+### Leitura
+
+A leitura do IndexedDB não atrasa a cena: o código 3D começa a carregar junto com ela, e a casa gravada abriu antes do exemplo (cache quente na segunda abertura). A gravação não bloqueia a página: nenhuma tarefa longa, e o tempo inclui aplicar a alteração, gerar o texto e a transação até `complete`. Não medido: casa grande perto dos limites, navegador lento, Firefox e Safari.
