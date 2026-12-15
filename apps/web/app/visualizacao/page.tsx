@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 import { Reforma3DLogo } from "@/components/brand/reforma3d-logo";
-import { HouseEditor } from "@/features/house-viewer/editor/house-editor";
+import { OpenSavedHouse } from "@/features/house-viewer/editor/open-saved-house";
 import { defaultProject } from "@/features/house-viewer/verification/default-project";
 
 export const metadata: Metadata = {
@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 
 /**
  * Página do editor (SPEC-004, contracts/ui-editor.md). Continua Server Component: só o editor é de cliente. A casa de
- * exemplo é fixa até haver projetos de verdade.
+ * exemplo é fixa até haver projetos de verdade, e a casa gravada no navegador a substitui ao abrir.
  */
 export default function VisualizationPage() {
   return (
@@ -24,7 +24,7 @@ export default function VisualizationPage() {
       </header>
 
       <main className="mx-auto max-w-screen-2xl px-6 py-6">
-        <HouseEditor project={defaultProject.project} />
+        <OpenSavedHouse example={defaultProject.project} />
       </main>
     </>
   );

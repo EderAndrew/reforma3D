@@ -1,0 +1,121 @@
+"use client";
+
+import { useEffect, useSyncExternalStore } from "react";
+
+import { Button } from "@/components/ui/button";
+
+import type { SaveQueue, SaveStatus } from "./storage/save-queue";
+import { ANNOUNCED, SAVE_TEXTS, UNAVAILABLE_TEXT } from "./storage/save-texts";
+
+/**
+ * A situação da gravação na barra, em texto (SPEC-004, contracts/ui-editor.md § Gravação, FR-132 a FR-136). Só falha,
+ * conflito e gravação desligada são anunciados. As ações são as de cada situação: nenhuma troca a casa sozinha.
+ */
+export function SaveStatusView({
+  queue,
+  announce,
+  onOpenOther,
+  onDownloadKept,
+  onEraseAndStart,
+}: {
+  /** `null`: o navegador não deixou usar o armazenamento. */
+  queue: SaveQueue | null;
+  announce: (message: string) => void;
+  onOpenOther: () => void;
+  onDownloadKept: (() => void) | null;
+  onEraseAndStart: () => void;
+}) {
+  if (queue === null)
+    return (
+      <p role="status" className="text-sm text-muted-foreground">
+        {UNAVAILABLE_TEXT}
+      </p>
+    );
+  return (
+    <Situation
+      queue={queue}
+      announce={announce}
+      onOpenOther={onOpenOther}
+      onDownloadKept={onDownloadKept}
+      onEraseAndStart={onEraseAndStart}
+    />
+  );
+}
+
+function Situation({
+  queue,
+  announce,
+  onOpenOther,
+  onDownloadKept,
+  onEraseAndStart,
+}: {
+  queue: SaveQueue;
+  announce: (message: string) => void;
+  onOpenOther: () => void;
+  onDownloadKept: (() => void) | null;
+  onEraseAndStart: () => void;
+}) {
+  const status = useSyncExternalStore<SaveStatus>(
+    queue.subscribe,
+    queue.status,
+    () => "unchanged",
+  );
+  useEffect(() => {
+    if (ANNOUNCED.has(status)) announce(SAVE_TEXTS[status]);
+  }, [status, announce]);
+
+  return (
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+      <p className="text-sm text-muted-foreground" data-save-status={status}>
+        {SAVE_TEXTS[status]}
+      </p>
+      {status === "failed" && (
+        <Button type="button" size="sm" variant="outline" onClick={queue.retry}>
+          Tentar de novo
+        </Button>
+      )}
+      {status === "other-tab" && (
+        <>
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            onClick={onOpenOther}
+          >
+            Abrir a outra
+          </Button>
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            onClick={queue.keepThis}
+          >
+            Manter esta
+          </Button>
+        </>
+      )}
+      {status === "disabled" && (
+        <>
+          {onDownloadKept && (
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              onClick={onDownloadKept}
+            >
+              Baixar os dados guardados
+            </Button>
+          )}
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            onClick={onEraseAndStart}
+          >
+            Apagar e começar
+          </Button>
+        </>
+      )}
+    </div>
+  );
+}

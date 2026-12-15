@@ -1,6 +1,7 @@
 "use client";
 
 import { openHouse, type House } from "@repo/editor/house";
+import { readHouse } from "@repo/editor/house-file";
 import {
   useCallback,
   useEffect,
@@ -31,7 +32,9 @@ import { HouseContext } from "../scene/house-context";
 
 import { Announcer } from "./announcer";
 import { applyField } from "./apply-field";
+import { ConfirmDialog } from "./confirm-dialog";
 import { DimensionField } from "./dimension-field";
+import { downloadText } from "./storage/download-text";
 import type { Selection } from "./editor-store";
 import {
   EditorStoreProvider,
@@ -42,6 +45,7 @@ import { ElementList } from "./element-list";
 import { elementListOf } from "./element-list-items";
 import { elementNamesOf, type ElementNames } from "./element-names";
 import { propertiesOf } from "./element-properties";
+import { FileMenu } from "./file-menu";
 import { HistoryControls } from "./history-controls";
 import { PendingDialog } from "./pending-dialog";
 import { PROJECT_NAME_KEY, ProjectName } from "./project-name";
@@ -53,7 +57,16 @@ import {
   type Choice,
   type PendingAction,
 } from "./pending-value";
+import { SaveStatusView } from "./save-status";
 import { SelectionPanel } from "./selection-panel";
+import { houseFileName } from "./storage/house-file-name";
+import { readStoredHouse, removeStoredHouse } from "./storage/house-storage";
+import type { SavingSession } from "./storage/save-session";
+import {
+  ERASE_FAILED,
+  ERASE_QUESTION,
+  OTHER_TAB_FAILED,
+} from "./storage/save-texts";
 import { nextStepLabel, travelHistory, type Direction } from "./travel-history";
 import { useHistoryShortcuts } from "./use-history-shortcuts";
 
@@ -62,8 +75,22 @@ import { useHistoryShortcuts } from "./use-history-shortcuts";
  * como projeto. Só uma casa válida e com algo para desenhar é editável. Vazia, incompleta ou não apresentável, ela
  * aparece como na SPEC-003, sem edição (EC-52).
  */
-export function HouseEditor({ project }: { project: unknown }) {
-  const opened = useMemo(() => openHouse(project), [project]);
+export function HouseEditor({
+  project,
+  initial = null,
+  session,
+}: {
+  project: unknown;
+  /** Uma casa já conferida, como a lida do navegador: evita conferir de novo. */
+  initial?: House | null;
+  /** Sem sessão, a casa não é gravada nem tem o menu "Arquivo". */
+  session?: SavingSession;
+}) {
+  const opened = useMemo(
+    () =>
+      initial ? { ok: true as const, house: initial } : openHouse(project),
+    [project, initial],
+  );
   const editable =
     opened.ok &&
     (opened.house.project.walls.length > 0 ||
@@ -72,7 +99,7 @@ export function HouseEditor({ project }: { project: unknown }) {
     <>
       {editable ? (
         <EditorStoreProvider house={opened.house}>
-          <EditorWorkspace />
+          <EditorWorkspace session={session} />
         </EditorStoreProvider>
       ) : (
         <>
@@ -84,14 +111,17 @@ export function HouseEditor({ project }: { project: unknown }) {
   );
 }
 
-/** Sempre visível. As mudanças ainda não são gravadas, e a barra diz isso (FR-010, FR-011). */
+/** Sempre visível, com a situação da gravação quando há uma (FR-010, FR-011, FR-132). */
 function EditorBar({
   name,
   children,
+  status,
 }: {
   /** O nome em texto, quando não há campo para mudá-lo. */
   name: string | null;
   children?: ReactNode;
+  /** A situação da gravação e as ações dela. */
+  status?: ReactNode;
 }) {
   return (
     <div className="flex flex-col gap-1 border-b border-border pb-4">
@@ -101,14 +131,10 @@ function EditorBar({
         </h1>
         {children}
       </div>
-      <p className="text-sm text-muted-foreground">
-        {name !== null && (
-          <span className="font-medium text-foreground wrap-anywhere">
-            {name}.{" "}
-          </span>
-        )}
-        Este projeto é um exemplo. As mudanças se perdem ao fechar a página.
-      </p>
+      {name !== null && (
+        <p className="text-sm font-medium wrap-anywhere">{name}</p>
+      )}
+      {status}
     </div>
   );
 }
@@ -148,7 +174,7 @@ function fieldKeysOf(
 const announcementOf = (selection: Selection | null, names: ElementNames) =>
   selection ? `${names.of(selection)}, selecionado` : "Seleção limpa";
 
-function EditorWorkspace() {
+function EditorWorkspace({ session }: { session: SavingSession | undefined }) {
   const id = useId();
   const store = useEditorStoreApi();
   const house = useEditorStore((state) => state.house);
@@ -246,6 +272,74 @@ function EditorWorkspace() {
   );
   useHistoryShortcuts(travel);
 
+  // Gravação (FR-130 a FR-138). Toda alteração confirmada, inclusive desfazer e refazer, segue para a fila. Abrir outra
+  // casa troca o número de abertura e não é uma alteração: quem a abre recomeça a fila.
+  const queue = session?.queue ?? null;
+  const [keptText, setKeptText] = useState(session?.keptText ?? null);
+  const [confirming, setConfirming] = useState(false);
+  useEffect(() => {
+    if (!queue) return;
+    return store.subscribe((state, previous) => {
+      if (
+        state.house !== previous.house &&
+        state.openedCount === previous.openedCount
+      )
+        queue.change(state.house);
+    });
+  }, [store, queue]);
+
+  async function eraseSaved() {
+    if (!queue || !session) return;
+    const before = queue.status();
+    const revision = queue.revision();
+    // Para o que esperava e ignora o que está em andamento: nada renasce depois de apagar (EC-73).
+    queue.restart({ status: "unchanged", revision: null });
+    const done = await removeStoredHouse();
+    const example = openHouse(session.example);
+    if (done && example.ok) {
+      store.getState().openHouse(example.house);
+      setKeptText(null);
+      announce("Dados salvos apagados. O exemplo original foi aberto.");
+      return;
+    }
+    // Nada mudou: a fila volta ao ponto em que estava, e o que ainda não estava gravado volta a esperar.
+    if (before === "disabled") queue.disable();
+    else {
+      queue.restart({
+        status: before === "unchanged" ? "unchanged" : "saved",
+        revision,
+      });
+      if (before !== "unchanged" && before !== "saved")
+        queue.change(store.getState().house);
+    }
+    announce(
+      done ? "Não foi possível abrir o exemplo original." : ERASE_FAILED,
+    );
+  }
+
+  async function openOther() {
+    if (!queue) return;
+    const stored = await readStoredHouse();
+    const read = stored.kind === "found" ? readHouse(stored.text) : null;
+    if (stored.kind !== "found" || !read?.ok) {
+      announce(OTHER_TAB_FAILED);
+      return;
+    }
+    store.getState().openHouse(read.house);
+    queue.restart({ status: "saved", revision: stored.revision });
+    announce("Projeto da outra aba aberto.");
+  }
+
+  const askToErase = () => {
+    guarded(
+      "erase",
+      () => false,
+      () => {
+        setConfirming(true);
+      },
+    );
+  };
+
   async function onChoose(choice: Choice) {
     const ask = asking;
     if (!ask) return;
@@ -303,9 +397,35 @@ function EditorWorkspace() {
 
   return (
     <>
-      <EditorBar name={null}>
+      <EditorBar
+        name={null}
+        status={
+          session && (
+            <SaveStatusView
+              queue={queue}
+              announce={announce}
+              onOpenOther={() => {
+                guarded(
+                  "import",
+                  () => false,
+                  () => void openOther(),
+                );
+              }}
+              onDownloadKept={
+                keptText === null
+                  ? null
+                  : () => {
+                      downloadText(houseFileName(new Date()), keptText);
+                    }
+              }
+              onEraseAndStart={askToErase}
+            />
+          )
+        }
+      >
         <ProjectName announce={announce} />
         <HistoryControls onTravel={travel} />
+        {queue && <FileMenu onErase={askToErase} />}
       </EditorBar>
       <div className="mt-6 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <section
@@ -428,6 +548,20 @@ function EditorWorkspace() {
           />
         )}
         <Announcer message={announcement} />
+        {confirming && (
+          <ConfirmDialog
+            title={ERASE_QUESTION}
+            safeValue="cancel"
+            actions={[
+              { value: "cancel", label: "Cancelar" },
+              { value: "erase", label: "Apagar", variant: "destructive" },
+            ]}
+            onChoose={(value) => {
+              setConfirming(false);
+              if (value === "erase") void eraseSaved();
+            }}
+          />
+        )}
       </div>
     </>
   );
