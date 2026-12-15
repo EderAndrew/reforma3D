@@ -1,6 +1,6 @@
 # Evidência: etapa 004.4 — Mudar a posição de uma parede (PR 3b)
 
-**Status**: código, testes e verificações locais concluídos em 2026-12-14, na branch `004-pr3b-move-wall`. **Nada foi commitado nem aberto como PR**: o PR 3 e o registro da CI dependem de autorização (T079).
+**Status**: concluída em 2026-12-14. PR 3b aberto com autorização do responsável: [#26](https://github.com/EderAndrew/reforma3D/pull/26), branch `004-pr3b-move-wall`.
 
 **Ambiente**: MacBook Air, Apple M4, macOS (Darwin 27.2.0), Node.js 26.15.0, pnpm 11.29.1, Chrome com GPU.
 
@@ -43,3 +43,7 @@
 ## Desempenho
 
 Ver [performance.md](performance.md), seção "Etapa 004.4".
+
+## CI
+
+Run [49440467499](https://github.com/EderAndrew/reforma3D/actions/runs/49440467499) no PR #26: `quality`, `e2e` e `security` aprovados.
