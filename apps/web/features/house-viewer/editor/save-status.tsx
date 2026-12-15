@@ -17,6 +17,7 @@ export function SaveStatusView({
   onOpenOther,
   onDownloadKept,
   onEraseAndStart,
+  onExport,
 }: {
   /** `null`: o navegador não deixou usar o armazenamento. */
   queue: SaveQueue | null;
@@ -24,6 +25,8 @@ export function SaveStatusView({
   onOpenOther: () => void;
   onDownloadKept: (() => void) | null;
   onEraseAndStart: () => void;
+  /** "Exportar", a saída oferecida quando a gravação falhou, tem conflito ou está desligada (FR-135, EC-65). */
+  onExport: () => void;
 }) {
   if (queue === null)
     return (
@@ -38,6 +41,7 @@ export function SaveStatusView({
       onOpenOther={onOpenOther}
       onDownloadKept={onDownloadKept}
       onEraseAndStart={onEraseAndStart}
+      onExport={onExport}
     />
   );
 }
@@ -48,12 +52,14 @@ function Situation({
   onOpenOther,
   onDownloadKept,
   onEraseAndStart,
+  onExport,
 }: {
   queue: SaveQueue;
   announce: (message: string) => void;
   onOpenOther: () => void;
   onDownloadKept: (() => void) | null;
   onEraseAndStart: () => void;
+  onExport: () => void;
 }) {
   const status = useSyncExternalStore<SaveStatus>(
     queue.subscribe,
@@ -115,6 +121,13 @@ function Situation({
             Apagar e começar
           </Button>
         </>
+      )}
+      {(status === "failed" ||
+        status === "other-tab" ||
+        status === "disabled") && (
+        <Button type="button" size="sm" variant="outline" onClick={onExport}>
+          Exportar
+        </Button>
       )}
     </div>
   );

@@ -326,6 +326,102 @@ describe("createSaveQueue", () => {
     });
   });
 
+  describe("recomeçar com uma casa ainda não gravada (trocar de casa, FR-142, FR-145)", () => {
+    it("falhou: guarda a casa nova, mantém a revisão e 'Tentar de novo' a grava por cima da anterior (EC-71)", async () => {
+      const { queue, calls, ok } = setup({ status: "saved", revision: 7 });
+      queue.restart({ status: "failed", house: houseOf("nova") });
+      expect(queue.status()).toBe("failed");
+      expect(queue.revision()).toBe(7);
+      expect(calls).toHaveLength(0);
+      queue.retry();
+      await settle();
+      expect(calls[0]).toMatchObject({ text: "nova", expected: 7 });
+      ok(0, 8);
+      await settle();
+      expect(queue.status()).toBe("saved");
+    });
+
+    it("outra aba: guarda a casa atual, e 'Manter esta' a grava por cima (EC-46)", async () => {
+      const { queue, calls, ok } = setup({ status: "saved", revision: 7 });
+      queue.restart({ status: "other-tab", house: houseOf("atual") });
+      expect(queue.status()).toBe("other-tab");
+      queue.keepThis();
+      await settle();
+      expect(calls[0]).toMatchObject({ text: "atual", expected: "any" });
+      ok(0, 9);
+      await settle();
+      expect(queue.status()).toBe("saved");
+    });
+
+    it("descarta o que esperava e uma gravação antiga em andamento deixa de valer", async () => {
+      const { queue, calls, ok } = setup({ status: "saved", revision: 1 });
+      queue.change(houseOf("velha"));
+      await settle();
+      queue.restart({ status: "failed", house: houseOf("nova") });
+      ok(0, 2);
+      await settle();
+      expect(queue.status()).toBe("failed");
+      expect(queue.revision()).toBe(1);
+      expect(calls).toHaveLength(1);
+    });
+  });
+
+  describe("esperar a fila parar (whenIdle)", () => {
+    it("já parada: resolve de imediato", async () => {
+      const { queue } = setup({ status: "saved", revision: 3 });
+      await expect(queue.whenIdle()).resolves.toBeUndefined();
+    });
+
+    it("com uma gravação em andamento, só resolve depois dela, com a revisão nova", async () => {
+      const { queue, ok } = setup({ status: "saved", revision: 3 });
+      queue.change(houseOf("a"));
+      let idle = false;
+      const waited = queue.whenIdle().then(() => {
+        idle = true;
+      });
+      await settle();
+      expect(idle).toBe(false);
+      expect(queue.status()).toBe("saving");
+      ok(0, 4);
+      await waited;
+      expect(idle).toBe(true);
+      expect(queue.revision()).toBe(4);
+    });
+
+    it("espera também as gravações que se acumularam durante a primeira", async () => {
+      const { queue, calls, ok } = setup({ status: "saved", revision: 1 });
+      queue.change(houseOf("a"));
+      await settle();
+      queue.change(houseOf("b"));
+      const waited = queue.whenIdle();
+      ok(0, 2);
+      await settle();
+      expect(queue.status()).toBe("saving");
+      ok(1, 3);
+      await waited;
+      expect(calls).toHaveLength(2);
+      expect(queue.revision()).toBe(3);
+    });
+
+    it("termina também quando a gravação falha ou dá conflito", async () => {
+      const failing = setup({ status: "saved", revision: 1 });
+      failing.queue.change(houseOf("a"));
+      const failed = failing.queue.whenIdle();
+      await settle();
+      failing.calls[0]?.answer({ ok: false, reason: "failed" });
+      await failed;
+      expect(failing.queue.status()).toBe("failed");
+
+      const conflicting = setup({ status: "saved", revision: 1 });
+      conflicting.queue.change(houseOf("a"));
+      const conflicted = conflicting.queue.whenIdle();
+      await settle();
+      conflicting.calls[0]?.answer({ ok: false, reason: "conflict" });
+      await conflicted;
+      expect(conflicting.queue.status()).toBe("other-tab");
+    });
+  });
+
   it("diz a última revisão gravada", async () => {
     const { queue, ok } = setup({ status: "saved", revision: 4 });
     expect(queue.revision()).toBe(4);

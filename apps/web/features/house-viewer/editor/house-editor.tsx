@@ -46,6 +46,7 @@ import { elementListOf } from "./element-list-items";
 import { elementNamesOf, type ElementNames } from "./element-names";
 import { propertiesOf } from "./element-properties";
 import { FileMenu } from "./file-menu";
+import { ReplaceHouseFlow, type ReplaceRequest } from "./replace-house-dialog";
 import { HistoryControls } from "./history-controls";
 import { PendingDialog } from "./pending-dialog";
 import { PROJECT_NAME_KEY, ProjectName } from "./project-name";
@@ -59,12 +60,19 @@ import {
 } from "./pending-value";
 import { SaveStatusView } from "./save-status";
 import { SelectionPanel } from "./selection-panel";
+import { downloadHouse } from "./storage/house-download";
 import { houseFileName } from "./storage/house-file-name";
-import { readStoredHouse, removeStoredHouse } from "./storage/house-storage";
+import {
+  houseStorage,
+  readStoredHouse,
+  removeStoredHouse,
+} from "./storage/house-storage";
 import type { SavingSession } from "./storage/save-session";
 import {
   ERASE_FAILED,
   ERASE_QUESTION,
+  EXPORT_TOO_LARGE,
+  EXPORTED,
   OTHER_TAB_FAILED,
 } from "./storage/save-texts";
 import { nextStepLabel, travelHistory, type Direction } from "./travel-history";
@@ -277,6 +285,7 @@ function EditorWorkspace({ session }: { session: SavingSession | undefined }) {
   const queue = session?.queue ?? null;
   const [keptText, setKeptText] = useState(session?.keptText ?? null);
   const [confirming, setConfirming] = useState(false);
+  const [replacing, setReplacing] = useState<ReplaceRequest | null>(null);
   useEffect(() => {
     if (!queue) return;
     return store.subscribe((state, previous) => {
@@ -336,6 +345,28 @@ function EditorWorkspace({ session }: { session: SavingSession | undefined }) {
       () => false,
       () => {
         setConfirming(true);
+      },
+    );
+  };
+
+  // Exportar, abrir um arquivo e voltar ao exemplo perderiam o valor digitado e ainda não aplicado: perguntam antes
+  // (FR-059). O arquivo traz só o último estado confirmado (EC-64), e sai mesmo com a gravação falha (EC-65).
+  const askToExport = () => {
+    guarded(
+      "export",
+      () => false,
+      () => {
+        const result = downloadHouse(store.getState().house, new Date());
+        announce(result.ok ? EXPORTED : EXPORT_TOO_LARGE);
+      },
+    );
+  };
+  const askToReplace = (action: "import" | "restore", next: ReplaceRequest) => {
+    guarded(
+      action,
+      () => false,
+      () => {
+        setReplacing(next);
       },
     );
   };
@@ -419,13 +450,25 @@ function EditorWorkspace({ session }: { session: SavingSession | undefined }) {
                     }
               }
               onEraseAndStart={askToErase}
+              onExport={askToExport}
             />
           )
         }
       >
         <ProjectName announce={announce} />
         <HistoryControls onTravel={travel} />
-        {queue && <FileMenu onErase={askToErase} />}
+        {queue && (
+          <FileMenu
+            onExport={askToExport}
+            onOpenFile={(file) => {
+              askToReplace("import", { kind: "file", file });
+            }}
+            onRestore={() => {
+              askToReplace("restore", { kind: "example" });
+            }}
+            onErase={askToErase}
+          />
+        )}
       </EditorBar>
       <div className="mt-6 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <section
@@ -548,6 +591,22 @@ function EditorWorkspace({ session }: { session: SavingSession | undefined }) {
           />
         )}
         <Announcer message={announcement} />
+        {queue && session && replacing && (
+          <ReplaceHouseFlow
+            request={replacing}
+            store={store}
+            queue={queue}
+            storage={houseStorage}
+            example={session.example}
+            announce={announce}
+            onReplaced={() => {
+              setKeptText(null);
+            }}
+            onClose={() => {
+              setReplacing(null);
+            }}
+          />
+        )}
         {confirming && (
           <ConfirmDialog
             title={ERASE_QUESTION}

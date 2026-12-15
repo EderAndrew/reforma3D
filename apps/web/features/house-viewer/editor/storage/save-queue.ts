@@ -27,10 +27,16 @@ export interface HouseStorage {
   write: (text: string, expected: ExpectedRevision) => Promise<StorageWrite>;
 }
 
-export interface RestartState {
-  readonly status: "unchanged" | "saved";
-  readonly revision: number | null;
-}
+/**
+ * Recomeçar com uma casa em dia (`unchanged`, `saved`, com a revisão do que foi aberto) ou com uma que ainda precisa ser
+ * gravada: `failed` e `other-tab` guardam a casa e mantêm a última revisão conhecida, para "Tentar de novo" e "Manter esta".
+ */
+export type RestartState =
+  | {
+      readonly status: "unchanged" | "saved";
+      readonly revision: number | null;
+    }
+  | { readonly status: "failed" | "other-tab"; readonly house: House };
 
 export interface SaveQueue {
   status: () => SaveStatus;
@@ -46,6 +52,8 @@ export interface SaveQueue {
   disable: () => void;
   /** Abrir outra casa ou apagar: descarta o que esperava, e uma gravação em andamento deixa de valer. */
   restart: (state: RestartState) => void;
+  /** Resolve quando nenhuma gravação está em andamento nem à espera (FR-142: a troca confere a revisão já conhecida). */
+  whenIdle: () => Promise<void>;
   subscribe: (listener: () => void) => () => void;
 }
 
@@ -125,6 +133,13 @@ export function createSaveQueue({
     });
   }
 
+  const subscribe = (listener: () => void) => {
+    listeners.add(listener);
+    return () => {
+      listeners.delete(listener);
+    };
+  };
+
   return {
     status: () => status,
     revision: () => revision,
@@ -154,16 +169,29 @@ export function createSaveQueue({
     },
     restart(next) {
       generation += 1;
-      latest = null;
       isWriting = false;
+      if ("house" in next) {
+        // A casa que ainda não foi gravada fica à espera da escolha, com a última revisão conhecida.
+        latest = next.house;
+        setStatus(next.status);
+        return;
+      }
+      latest = null;
       revision = next.revision;
       setStatus(next.status);
     },
-    subscribe(listener) {
-      listeners.add(listener);
-      return () => {
-        listeners.delete(listener);
-      };
+    whenIdle() {
+      const busy = () =>
+        isWriting || status === "saving" || status === "unsaved";
+      if (!busy()) return Promise.resolve();
+      return new Promise<void>((resolve) => {
+        const stop = subscribe(() => {
+          if (busy()) return;
+          stop();
+          resolve();
+        });
+      });
     },
+    subscribe,
   };
 }
