@@ -314,8 +314,8 @@ description: "Task list for SPEC-004 — Interactive Residential Editor"
 
 **Independent Test**: aplicar, recusar, desfazer e gravar só pela interface pública, sem navegador.
 
-- [ ] T095 [P] [US11] Escrever `packages/editor/tests/public-contract.test.ts`: lista exata de símbolos de `specs/004-interactive-residential-editor/contracts/editor-api.md`, mesma sequência com o mesmo resultado, e projeto editado lido de novo e equivalente (NFR-002, US-011)
-- [ ] T096 [P] [US11] Escrever `packages/editor/README.md`, com responsabilidades, entradas, alterações, intenção, histórico, formato, limites, custo e um exemplo executado em `packages/editor/tests/readme-example.test.ts`. Completar `packages/editor/bench/edits.bench.ts` (FR-156, US-011)
+- [x] T095 [P] [US11] Escrever `packages/editor/tests/public-contract.test.ts`: lista exata de símbolos de `specs/004-interactive-residential-editor/contracts/editor-api.md`, mesma sequência com o mesmo resultado, e projeto editado lido de novo e equivalente (NFR-002, US-011)
+- [x] T096 [P] [US11] Escrever `packages/editor/README.md`, com responsabilidades, entradas, alterações, intenção, histórico, formato, limites, custo e um exemplo executado em `packages/editor/tests/readme-example.test.ts`. Completar `packages/editor/bench/edits.bench.ts` (FR-156, US-011)
 
 **Checkpoint**: base de edição documentada e protegida por teste.
 
