@@ -37,6 +37,14 @@ export function FileMenu({
   const close = () => {
     if (menu.current) menu.current.open = false;
   };
+  /**
+   * Fechar o menu esconde o botão que tinha o foco, e o foco cairia no começo da página: a janela aberta por uma ação
+   * não teria para onde devolvê-lo. O foco passa antes para "Arquivo", como no `Esc` (WCAG 2.4.3).
+   */
+  const closeKeepingFocus = () => {
+    menu.current?.querySelector("summary")?.focus();
+    close();
+  };
   return (
     <>
       <details
@@ -45,8 +53,7 @@ export function FileMenu({
         onKeyDown={(event) => {
           if (event.key !== "Escape" || !menu.current?.open) return;
           event.stopPropagation();
-          close();
-          menu.current.querySelector("summary")?.focus();
+          closeKeepingFocus();
         }}
         onBlur={(event) => {
           if (!event.currentTarget.contains(event.relatedTarget)) close();
@@ -74,7 +81,7 @@ export function FileMenu({
                 variant="ghost"
                 className="w-full justify-start"
                 onClick={() => {
-                  close();
+                  closeKeepingFocus();
                   onExport();
                 }}
               >
@@ -92,7 +99,7 @@ export function FileMenu({
                 onClick={() => {
                   // O seletor só abre dentro do gesto da pessoa: o clique vem antes de qualquer outra coisa.
                   picker.current?.click();
-                  close();
+                  closeKeepingFocus();
                 }}
               >
                 Abrir projeto salvo em arquivo
@@ -107,7 +114,7 @@ export function FileMenu({
                 variant="ghost"
                 className="w-full justify-start"
                 onClick={() => {
-                  close();
+                  closeKeepingFocus();
                   onRestore();
                 }}
               >
@@ -120,7 +127,7 @@ export function FileMenu({
                 variant="ghost"
                 className="w-full justify-start"
                 onClick={() => {
-                  close();
+                  closeKeepingFocus();
                   onErase();
                 }}
               >

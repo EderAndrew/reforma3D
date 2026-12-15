@@ -301,8 +301,8 @@ description: "Task list for SPEC-004 — Interactive Residential Editor"
 
 **Independent Test**: de selecionar a refazer, só com o teclado e com o WebGL desligado (V16).
 
-- [ ] T093 [US10] Escrever `apps/web/e2e/editor-a11y.spec.ts`: fluxo completo só com o teclado, foco visível, anúncio único, foco devolvido pelos diálogos, movimento reduzido, axe e vocabulário da tela em cada estado, inclusive diálogos, recusas, gravação e troca de projeto, e tudo de novo sem WebGL, com a edição ainda conferindo a cena (US-010, SC-013, SC-030, FR-085, EC-51)
-- [ ] T094 [US10] Escrever `apps/web/e2e/editor-narrow.spec.ts` com 360 px e toque emulado: ver, selecionar pela lista, pintar, mudar uma medida, ler o erro e desfazer, sem rolagem lateral e com o campo visível. Corrigir o que falhar em `apps/web/features/house-viewer/editor/house-editor.tsx` (NFR-004, SC-025)
+- [x] T093 [US10] Escrever `apps/web/e2e/editor-a11y.spec.ts`: fluxo completo só com o teclado, foco visível, anúncio único, foco devolvido pelos diálogos, movimento reduzido, axe e vocabulário da tela em cada estado, inclusive diálogos, recusas, gravação e troca de projeto, e tudo de novo sem WebGL, com a edição ainda conferindo a cena (US-010, SC-013, SC-030, FR-085, EC-51)
+- [x] T094 [US10] Escrever `apps/web/e2e/editor-narrow.spec.ts` com 360 px e toque emulado: ver, selecionar pela lista, pintar, mudar uma medida, ler o erro e desfazer, sem rolagem lateral e com o campo visível. Corrigir o que falhar em `apps/web/features/house-viewer/editor/house-editor.tsx` (NFR-004, SC-025)
 
 **Checkpoint**: o editor funciona sem mouse, sem cena e em 360 px.
 
