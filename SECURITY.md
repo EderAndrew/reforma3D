@@ -19,8 +19,9 @@ conceito sem dados de terceiros.
 - Assets estáticos servidos pela própria origem (JavaScript, CSS, fonte Inter, ícone).
 - A cadeia de suprimentos: dependências npm, ferramentas de build e ações da CI.
 
-Não há API, Route Handler, Server Action, banco de dados, autenticação, upload nem persistência. A
-aplicação não coleta dados pessoais, não usa cookies nem analytics e não faz requisições a terceiros
+Não há API, Route Handler, Server Action, banco de dados no servidor, autenticação nem upload. A única
+persistência é local: o editor de `/visualizacao` guarda a casa no IndexedDB do próprio navegador (ver
+"Gravação local", abaixo). A aplicação não coleta dados pessoais, não usa cookies nem analytics e não faz requisições a terceiros
 (SEC-050). Não há deploy nesta etapa.
 
 ## Fronteiras de confiança
@@ -33,6 +34,7 @@ aplicação não coleta dados pessoais, não usa cookies nem analytics e não fa
 | Projeto → `@repo/renderer`      | Projeto a desenhar                          | `openProject` recebe `unknown` e sempre valida pelo Geometry Core. Só `ready` é desenhado |
 | Chamador → primitivas do pacote | Pontos, segmentos e polígonos               | Números finitos, limites de coordenada e de vértices conferidos antes dos cálculos        |
 | Registro npm → máquina de build | Código de dependências                      | Lockfile com integridade, versões exatas, auditoria e conferência de licenças             |
+| IndexedDB → editor              | O texto da casa gravada, de qualquer aba    | Não confiável: `readHouse` confere tamanho, JSON, versão, envelope, projeto e cores       |
 | Pull request → CI               | Código de terceiros, inclusive de forks     | Evento `pull_request`, token somente leitura e nenhum segredo no workflow                 |
 | Ambiente → build                | Variáveis de ambiente (nenhuma em uso hoje) | Declaração obrigatória no `turbo.json`. Prefixo público documentado                       |
 
@@ -132,6 +134,29 @@ A [revisão consolidada](specs/003-procedural-3d-rendering/validation/stage-9.md
 - **`buildHouseScene` confia no tipo**: deve receber só o que `openProject` aprovou. Com dados forjados, ela falha ou gera só números finitos, mas a casa pode estar errada.
 - **`Proxy` em memória**: o mesmo risco do Geometry Core.
 - **Captura de tela**: quem vê a tela vê a planta, e uma captura só da cena perde os avisos sobre as medidas.
+
+## Gravação local
+
+O editor (`/visualizacao`, SPEC-004, ADR-0010 e ADR-0011) grava a casa no IndexedDB do navegador (banco `reforma3d`,
+depósito `houses`, chave `current`, registro `{ revision, text }`). Nada sai da máquina: não há rede, cookie nem
+`localStorage` nessa gravação.
+
+- **Leitura não confiável** (SEC-002, SEC-013): todo texto passa por `readHouse` em `@repo/editor/house-file`. Até
+  2.097.152 caracteres, JSON bem formado, `format` e `formatVersion` conhecidos, envelope exato (campo a mais é
+  recusa), projeto por `validateProject`, até 5.000 cores e referências existentes. A primeira falha para tudo, e
+  nada é corrigido nem aproveitado em parte. `tests/hostile-house.test.ts` cobre `__proto__`, aninhamento extremo,
+  campos a mais, versão desconhecida, cor inválida, referência inexistente e itens demais.
+- **Dado com problema nunca é apagado sozinho** (EC-48): a página oferece baixar o texto guardado, apagar e começar, ou
+  continuar com a gravação desligada, e nenhuma alteração religa a gravação (EC-73).
+- **Duas abas** (EC-46, EC-47): cada gravação confere, na mesma transação, a revisão que a aba conhece. Se outra aba
+  gravou, nada é sobrescrito sem a pessoa escolher "Manter esta".
+- **Sucesso só ao terminar**: a gravação só é dada como salva quando a transação chega a `complete`. Falha de cota ou
+  de cópia do dado vira a situação "Não foi possível salvar", nunca erro solto.
+- **Texto como texto**: nomes de projeto e de ambientes são mostrados como texto, nunca como marcação.
+- **Privacidade (LGPD)**: a planta fica só neste navegador, sem cifra e sem senha. A interface diz onde ficam os
+  dados e oferece "Apagar dados salvos", com confirmação. O arquivo exportado (etapa 004.6) terá o mesmo texto.
+- **Navegação privada e limpeza do navegador** podem apagar ou impedir a gravação. Sem IndexedDB, a página abre o
+  exemplo com um aviso fixo de que nada será guardado.
 
 ## Integração contínua
 
