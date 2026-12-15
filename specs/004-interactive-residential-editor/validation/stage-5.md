@@ -35,6 +35,17 @@
 | V13 | e2e: reabrir idêntica e com histórico vazio; registro danificado e de outra versão com as três escolhas e nada apagado; gravação desligada intacta depois de várias alterações (EC-73); IndexedDB ausente; IndexedDB que falha e "Tentar de novo"; duas abas com "Abrir a outra" e "Manter esta"; apagar e apagar logo depois de alterar |
 | V17 | `pnpm run audit`: nenhuma vulnerabilidade. `licenses:check`: aprovado. `test:e2e`: **226 aprovados** (15 em `editor-storage.spec.ts`), sem erro de console, `pageerror`, requisição a outra origem nem violação de CSP                                                                                                                   |
 
+### Firefox, Safari e navegação privada (automatizado)
+
+`e2e/editor-storage.spec.ts` inteiro (15 testes) rodou com o Playwright 1.66 em três projetos de uma configuração temporária, fora do repositório, que herda a `playwright.config.ts` e troca só os navegadores: `firefox` (Firefox, build 1586), `firefox-private` (o mesmo, com `browser.privatebrowsing.autostart`, ou seja, tudo em navegação privada) e `webkit` (WebKit 27.2, o motor do Safari). Depois da correção abaixo: **45 de 45 aprovados**.
+
+- **Firefox em navegação privada**: o IndexedDB funciona, só que na memória. A casa grava, reabre na recarga e passa nas mesmas verificações de V13.
+- **Chrome e Safari em navegação privada**: o Playwright abre cada teste num contexto sem dado gravado em disco (perfil "off-the-record" no Chromium, armazenamento efêmero no WebKit), que é o mecanismo da janela anônima e da janela privada. Os 226 testes de Chromium e os 15 de WebKit já rodam assim. Não é a janela privada aberta por uma pessoa: essa foi conferida à mão (abaixo).
+
+### Janela privada, à mão (2026-12-15)
+
+Build de produção (`pnpm build && pnpm start`, com a correção do Safari), em `http://localhost:3000/visualizacao`, numa janela privada do Chrome, do Firefox e do Safari instalados no macOS. Em cada um: abrir a casa de exemplo, alterar e ver a gravação concluir, recarregar e ver a casa alterada com o histórico vazio, abrir "Apagar dados salvos" e cancelar, e fechar a janela e abrir outra privada, que volta ao exemplo original sem erro. **Tudo certo nos três**, segundo a pessoa que conferiu.
+
 Medidas de abertura e gravação: [performance.md § Etapa 004.5](./performance.md#etapa-0045-t087-r-11-nfr-005).
 
 ## Verificação de design
@@ -52,12 +63,12 @@ Medidas de abertura e gravação: [performance.md § Etapa 004.5](./performance.
 
 - **Menu "Arquivo" em tela estreita** fazia a página rolar para o lado (587 px de conteúdo numa janela de 500 px): o painel flutuava à esquerda do botão e passava da borda. Agora, em tela estreita, ele entra no fluxo abaixo do botão, e em tela larga flutua alinhado à direita do botão. Teste novo: "em tela estreita, o menu aberto não faz a página rolar para o lado".
 - **Tela de dado com problema e estado "Abrindo a casa…"** não tinham o título "Casa de exemplo", que o contrato pede sempre visível, e começavam por um `h2`. Agora têm o mesmo título da barra. O teste de acessibilidade confere o `h1`.
+- **"Apagar dados salvos" não funcionava no Safari** (achado no WebKit, 2 testes reprovados e 2 por tempo esgotado). No Safari, clicar num botão não lhe dá o foco: o foco saía do `summary` do menu com `relatedTarget` nulo, o `onBlur` fechava o menu e o clique se perdia, sem abrir a confirmação. Agora apertar dentro do painel não move o foco (`preventDefault` no `mousedown`), e o teclado segue igual. Depois disso: 45 de 45 nos três projetos e 226 de 226 em Chromium.
 
 ## Não executado
 
-| Item de T087                                                                        | Situação                                                                                                                                                                         |
-| ----------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Gravação e navegação privada em **Firefox e Safari**, e navegação privada no Chrome | **Não executada.** Só Chromium (Playwright e Chrome do DevTools MCP). O comportamento do IndexedDB em navegação privada varia (ADR-0011, Riscos) e precisa de conferência manual |
-| Pull request e CI                                                                   | **Não feito**, sem autorização                                                                                                                                                   |
+| Item de T087      | Situação                       |
+| ----------------- | ------------------------------ |
+| Pull request e CI | **Não feito**, sem autorização |
 
 `SECURITY.md` foi atualizado com a nova fronteira (seção "Gravação local" e a linha "IndexedDB → editor").
