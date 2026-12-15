@@ -36,7 +36,14 @@ export function FileMenu({ onErase }: { onErase: () => void }) {
         Arquivo
         <ChevronDown aria-hidden="true" className="size-4" />
       </summary>
-      <div className="mt-2 w-full max-w-80 rounded-xl sm:absolute sm:top-full sm:right-0 sm:z-10 sm:w-80 border border-border bg-card p-4 text-card-foreground shadow-card">
+      {/* No Safari, clicar num botão não lhe dá o foco: o foco sairia do menu para lugar nenhum, o `onBlur` acima o
+          fecharia e o clique se perderia. Apertar dentro do painel não move o foco; o teclado segue igual. */}
+      <div
+        onMouseDown={(event) => {
+          event.preventDefault();
+        }}
+        className="mt-2 w-full max-w-80 rounded-xl sm:absolute sm:top-full sm:right-0 sm:z-10 sm:w-80 border border-border bg-card p-4 text-card-foreground shadow-card"
+      >
         <p className="text-sm text-pretty text-muted-foreground">
           {FILE_MENU_NOTE}
         </p>
