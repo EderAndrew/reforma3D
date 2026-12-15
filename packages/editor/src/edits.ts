@@ -1,5 +1,6 @@
 import type { Analysis } from "@repo/geometry/analysis";
 import type { Issue } from "@repo/geometry/issues";
+import { type MoveRefusal, moveWall } from "@repo/geometry/move-wall";
 import { changedOpeningLinks } from "@repo/geometry/opening-links";
 import { offsetForGap } from "@repo/geometry/opening-position";
 import {
@@ -19,6 +20,7 @@ import type {
   Measurement,
   MeasurementRef,
   Project,
+  WallSide,
 } from "@repo/geometry/project";
 import {
   type Color,
@@ -97,6 +99,18 @@ export interface DimensionValueEdit {
   readonly valueMm: number;
 }
 
+/**
+ * Desloca a parede em paralelo, `distanceMm` para o lado `side` (do início para o fim da parede). A conta é do Geometry
+ * Core (G1, R-01 a R-09). Só o que ele declara em `changed` muda, e as aberturas continuam ligando os mesmos
+ * ambientes (FR-061, FR-067, FR-073).
+ */
+export interface MoveWallEdit {
+  readonly type: "move-wall";
+  readonly wallId: string;
+  readonly side: WallSide;
+  readonly distanceMm: number;
+}
+
 /** A cota, citada como as medidas de entrada: o que se confirma é o valor dela. */
 export interface DimensionRef {
   readonly entity: "dimension";
@@ -126,6 +140,7 @@ export type Edit =
   | AllWallsHeightEdit
   | OpeningSizeEdit
   | OpeningGapEdit
+  | MoveWallEdit
   | RoomNameEdit
   | ProjectNameEdit
   | DimensionValueEdit
@@ -169,11 +184,15 @@ export interface Rejection {
     | "too-many-colors"
     /** A abertura passaria a ligar outros ambientes: `by` é ela (FR-067, EC-55). */
     | "link-changed"
+    /** O Geometry Core recusou o deslocamento: `moveReason` diz por quê e `by`, o que impede (G1). */
+    | "move-refused"
     /** Um valor da lista de confirmação mudou, ou o item já estava confirmado (D-13). */
     | "stale-list";
   /** O elemento do pedido, ou o que impede. */
   readonly by: EntityRef | Pick<DimensionRef, "entity" | "id"> | null;
   readonly limits: ValueLimits | null;
+  /** O motivo de `moveWall`, quando `reason` é `move-refused`. */
+  readonly moveReason?: MoveRefusal["reason"];
   /** Diagnóstico do Geometry Core, completo. */
   readonly issues: readonly Issue[];
 }
@@ -201,7 +220,7 @@ type DraftResult = Draft | "unchanged" | Rejection;
 const reject = (
   reason: Rejection["reason"],
   by: Rejection["by"] = null,
-  details: Partial<Pick<Rejection, "limits" | "issues">> = {},
+  details: Partial<Pick<Rejection, "limits" | "issues" | "moveReason">> = {},
 ): Rejection => ({ reason, by, limits: null, issues: [], ...details });
 
 /** Não tem efeito: quem chama decide se a casa devolvida passa a valer. */
@@ -293,6 +312,8 @@ function draftOf(house: House, edit: Edit): DraftResult {
       return draftOpeningSize(project, edit);
     case "opening-gap":
       return draftOpeningGap(house, edit);
+    case "move-wall":
+      return draftMoveWall(project, edit);
     case "room-name":
       return draftRoomName(project, edit);
     case "project-name":
@@ -423,6 +444,22 @@ function draftOpeningGap(
         item === opening ? { ...item, offset: typed(offsetMm) } : item,
       ),
     },
+  };
+}
+
+/** O candidato é do Geometry Core. Aqui só se declara o que ele diz ter mudado, e a intenção confere o resto. */
+function draftMoveWall(
+  project: Project,
+  { wallId, side, distanceMm }: MoveWallEdit,
+): DraftResult {
+  const moved = moveWall(project, { wallId, side, distanceMm });
+  if (!moved.ok)
+    return reject("move-refused", moved.by, { moveReason: moved.reason });
+  return {
+    kind: "geometry",
+    keepsLinks: true,
+    declared: moved.changed,
+    project: moved.project,
   };
 }
 
