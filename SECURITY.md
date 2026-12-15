@@ -26,17 +26,18 @@ persistência é local: o editor de `/visualizacao` guarda a casa no IndexedDB d
 
 ## Fronteiras de confiança
 
-| Fronteira                       | O que a atravessa                           | Tratamento                                                                                |
-| ------------------------------- | ------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| Navegador → servidor Next.js    | URL e cabeçalhos da requisição              | Nenhum valor é usado em lógica. `proxy.ts` sobrescreve `x-nonce` e a CSP                  |
-| Controles da página → store     | Cor, visibilidade e interação               | Tratados como `unknown` e validados com Zod antes de alterar o estado                     |
-| Chamador → `@repo/geometry`     | Projetos e rascunhos, em JSON ou objeto     | `unknown` até passar por barreiras de tamanho, schema estrito e regras                    |
-| Projeto → `@repo/renderer`      | Projeto a desenhar                          | `openProject` recebe `unknown` e sempre valida pelo Geometry Core. Só `ready` é desenhado |
-| Chamador → primitivas do pacote | Pontos, segmentos e polígonos               | Números finitos, limites de coordenada e de vértices conferidos antes dos cálculos        |
-| Registro npm → máquina de build | Código de dependências                      | Lockfile com integridade, versões exatas, auditoria e conferência de licenças             |
-| IndexedDB → editor              | O texto da casa gravada, de qualquer aba    | Não confiável: `readHouse` confere tamanho, JSON, versão, envelope, projeto e cores       |
-| Pull request → CI               | Código de terceiros, inclusive de forks     | Evento `pull_request`, token somente leitura e nenhum segredo no workflow                 |
-| Ambiente → build                | Variáveis de ambiente (nenhuma em uso hoje) | Declaração obrigatória no `turbo.json`. Prefixo público documentado                       |
+| Fronteira                       | O que a atravessa                           | Tratamento                                                                                              |
+| ------------------------------- | ------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| Navegador → servidor Next.js    | URL e cabeçalhos da requisição              | Nenhum valor é usado em lógica. `proxy.ts` sobrescreve `x-nonce` e a CSP                                |
+| Controles da página → store     | Cor, visibilidade e interação               | Tratados como `unknown` e validados com Zod antes de alterar o estado                                   |
+| Chamador → `@repo/geometry`     | Projetos e rascunhos, em JSON ou objeto     | `unknown` até passar por barreiras de tamanho, schema estrito e regras                                  |
+| Projeto → `@repo/renderer`      | Projeto a desenhar                          | `openProject` recebe `unknown` e sempre valida pelo Geometry Core. Só `ready` é desenhado               |
+| Chamador → primitivas do pacote | Pontos, segmentos e polígonos               | Números finitos, limites de coordenada e de vértices conferidos antes dos cálculos                      |
+| Registro npm → máquina de build | Código de dependências                      | Lockfile com integridade, versões exatas, auditoria e conferência de licenças                           |
+| IndexedDB → editor              | O texto da casa gravada, de qualquer aba    | Não confiável: `readHouse` confere tamanho, JSON, versão, envelope, projeto e cores                     |
+| Arquivo escolhido → editor      | O arquivo que a pessoa abre e o nome dele   | Não confiável: tamanho antes de ler, `readHouse` e a cena gerada antes de perguntar. Nome só como texto |
+| Pull request → CI               | Código de terceiros, inclusive de forks     | Evento `pull_request`, token somente leitura e nenhum segredo no workflow                               |
+| Ambiente → build                | Variáveis de ambiente (nenhuma em uso hoje) | Declaração obrigatória no `turbo.json`. Prefixo público documentado                                     |
 
 ## Controles implementados
 
@@ -154,9 +155,25 @@ depósito `houses`, chave `current`, registro `{ revision, text }`). Nada sai da
   de cópia do dado vira a situação "Não foi possível salvar", nunca erro solto.
 - **Texto como texto**: nomes de projeto e de ambientes são mostrados como texto, nunca como marcação.
 - **Privacidade (LGPD)**: a planta fica só neste navegador, sem cifra e sem senha. A interface diz onde ficam os
-  dados e oferece "Apagar dados salvos", com confirmação. O arquivo exportado (etapa 004.6) terá o mesmo texto.
+  dados e oferece "Apagar dados salvos", com confirmação.
 - **Navegação privada e limpeza do navegador** podem apagar ou impedir a gravação. Sem IndexedDB, a página abre o
   exemplo com um aviso fixo de que nada será guardado.
+
+### Exportar e abrir arquivo (etapa 004.6)
+
+- **Exportar** (FR-140, SEC-008, SEC-014): o arquivo é montado no navegador com o mesmo texto da gravação local e baixado
+  por um endereço `blob:` liberado logo depois. O nome leva só data, hora e minuto locais
+  (`casa-reforma3d-AAAA-MM-DD-HHmm.json`), nunca o nome nem outro dado do projeto. O menu avisa que o arquivo contém a
+  planta e não tem senha.
+- **Abrir projeto salvo em arquivo** (FR-141, SEC-013): o arquivo é lido só no navegador, nunca enviado. O tamanho é
+  conferido antes da leitura (até 4.194.304 bytes), e o conteúdo passa por `readHouse` e pela geração da cena antes de
+  qualquer pergunta. O tipo do arquivo não é conferido nem confiado: a recusa vem do conteúdo. O nome do arquivo aparece
+  só como texto, e não prova o que há dentro (EC-84).
+- **Nada se perde sem escolha** (FR-142, FR-145, SC-027): importar e voltar ao exemplo gravam a casa nova antes de
+  trocá-la. Recusa, cancelamento e falha deixam casa, histórico e gravação como estavam. Se outra aba gravou antes, a
+  troca para. Só a falha de gravação oferece seguir sem salvar, com uma segunda confirmação, e o registro anterior fica
+  intacto até a próxima gravação dar certo.
+- **Sem exceção nova na CSP**: o download usa `blob:` num link, sem `eval`, sem script inline e sem rede.
 
 ## Integração contínua
 
@@ -175,14 +192,14 @@ CI em PRs de forks continua sendo uma configuração do repositório, fora deste
 
 ## Controles não aplicáveis nesta etapa
 
-| Controle                   | Motivo                                                       |
-| -------------------------- | ------------------------------------------------------------ |
-| CORS                       | Não há API. Nenhuma resposta libera leitura por outra origem |
-| CSRF                       | Nenhuma rota altera estado no servidor                       |
-| Segurança de cookies       | A aplicação não cria cookies                                 |
-| Autenticação e autorização | Não há contas, sessões nem recursos privados                 |
-| Validação de uploads       | Não há envio de arquivos                                     |
-| Rate limiting e API        | Não há endpoints de aplicação nem deploy                     |
+| Controle                   | Motivo                                                                                             |
+| -------------------------- | -------------------------------------------------------------------------------------------------- |
+| CORS                       | Não há API. Nenhuma resposta libera leitura por outra origem                                       |
+| CSRF                       | Nenhuma rota altera estado no servidor                                                             |
+| Segurança de cookies       | A aplicação não cria cookies                                                                       |
+| Autenticação e autorização | Não há contas, sessões nem recursos privados                                                       |
+| Validação de uploads       | Nenhum arquivo é enviado: o arquivo aberto é lido só no navegador (ver "Exportar e abrir arquivo") |
+| Rate limiting e API        | Não há endpoints de aplicação nem deploy                                                           |
 
 ## Riscos conhecidos
 
