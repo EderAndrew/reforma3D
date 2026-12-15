@@ -13,6 +13,8 @@ import type { ElementProperties } from "./element-properties";
 import { ColorPicker } from "./color-picker";
 import { colorSectionsOf } from "./color-sections";
 import { useEditorStore } from "./editor-store-provider";
+import { ConfirmPosition } from "./confirm-position";
+import { MoveWallField } from "./move-wall-field";
 import { PropertyPanel } from "./property-panel";
 
 const NOTE = "mt-3 rounded-md bg-muted px-3 py-2 text-sm";
@@ -90,6 +92,20 @@ export function SelectionPanel({
         <PropertyPanel
           properties={properties}
           where={names.of(selection)}
+          announce={announce}
+        />
+      )}
+      {selection.kind === "wall" && (
+        <MoveWallField
+          key={`move:${selection.wallId}`}
+          wallId={selection.wallId}
+          announce={announce}
+        />
+      )}
+      {selection.kind === "wall" && (
+        <ConfirmPosition
+          key={`review:${selection.wallId}`}
+          wallId={selection.wallId}
           announce={announce}
         />
       )}

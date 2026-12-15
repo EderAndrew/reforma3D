@@ -230,11 +230,18 @@ export function issueLines(
  * frase das aberturas que não cabem.
  */
 export function editRejectionText(
-  { reason, limits, issues, by }: Rejection,
+  { reason, limits, issues, by, moveReason }: Rejection,
   context: RejectionContext,
   heightMm: number | null = null,
 ): string {
   switch (reason) {
+    case "move-refused":
+      return moveReason
+        ? moveRefusalText(
+            { reason: moveReason, by: by?.entity === "dimension" ? null : by },
+            context,
+          )
+        : GENERIC_TEXT;
     case "invalid-value":
       return NOT_A_NUMBER;
     case "out-of-range":

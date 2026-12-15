@@ -4,7 +4,7 @@
  * linhas: nada do modelo muda. Em metros, na cena, pela única transformação do projeto (FR-020).
  */
 import { toScene, type SceneOrigin } from "@repo/renderer/coordinates";
-import type { Project } from "@repo/geometry/project";
+import type { Project, WallSide } from "@repo/geometry/project";
 
 export type GuideField = "width" | "height";
 
@@ -102,4 +102,54 @@ export function editGuideOf(
     };
     return [tip, back(1), tip, back(-1)];
   }
+}
+
+/**
+ * A parede onde está hoje (uma linha, na altura do meio dela) e a seta do lado para onde irá (SPEC-004, FR-088, P-28).
+ * "Direita" é a do início para o fim da parede, a mesma de `moveWall`. A seta sai do meio da parede e não depende da
+ * distância pedida: a distância está no texto.
+ */
+export function wallMoveGuideOf(
+  { walls }: Pick<Project, "walls">,
+  wallId: string,
+  side: WallSide,
+  origin: SceneOrigin,
+): EditGuide | null {
+  const wall = walls.find(({ id }) => id === wallId);
+  if (!wall) return null;
+  const [start, end] = [wall.start.value, wall.end.value];
+  const length = Math.hypot(end.x - start.x, end.y - start.y);
+  if (length === 0) return null;
+  const along = {
+    x: (end.x - start.x) / length,
+    y: (end.y - start.y) / length,
+  };
+  // A direita de (x, y) é (y, −x), e a esquerda, o oposto.
+  const sign = side === "right" ? 1 : -1;
+  const across = { x: along.y * sign, y: -along.x * sign };
+  const z = wall.baseElevation.value + wall.height.value / 2;
+  const at = (distance: number, sideways: number): Point =>
+    toScene(
+      {
+        x: start.x + along.x * distance + across.x * sideways,
+        y: start.y + along.y * distance + across.y * sideways,
+        z,
+      },
+      origin,
+    );
+  const middle = length / 2;
+  const tip = at(middle, ARROW_MM);
+  const wing = (sign: 1 | -1): Point =>
+    at(middle + WING_MM * WING_ACROSS * sign, ARROW_MM - WING_MM * WING_ALONG);
+  return {
+    fixed: Float32Array.from([...at(0, 0), ...at(length, 0)]),
+    arrow: Float32Array.from([
+      ...at(middle, 0),
+      ...tip,
+      ...tip,
+      ...wing(1),
+      ...tip,
+      ...wing(-1),
+    ]),
+  };
 }

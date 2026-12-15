@@ -6,7 +6,7 @@ import { useMemo } from "react";
 
 import type { EditGuideTarget } from "../editor/editor-store";
 
-import { editGuideOf } from "./edit-guide-geometry";
+import { editGuideOf, wallMoveGuideOf } from "./edit-guide-geometry";
 import { useShownHouse } from "./house-context";
 
 /**
@@ -41,7 +41,14 @@ export function EditGuideLayer({
   const parts = useMemo(() => {
     const found =
       guide &&
-      editGuideOf(house.project, guide.openingId, guide.field, scene.origin);
+      ("wallId" in guide
+        ? wallMoveGuideOf(house.project, guide.wallId, guide.side, scene.origin)
+        : editGuideOf(
+            house.project,
+            guide.openingId,
+            guide.field,
+            scene.origin,
+          ));
     return found && [pointsOf(found.fixed), pointsOf(found.arrow)];
   }, [house.project, scene.origin, guide]);
   if (!parts) return null;

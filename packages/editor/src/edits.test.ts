@@ -10,10 +10,123 @@ import {
 } from "@repo/geometry/limits";
 import { openingGapOf } from "@repo/geometry/opening-position";
 import { validateProject } from "@repo/geometry/validation";
-import { describe, expect, it } from "vitest";
+import {
+  adjacentRooms,
+  diagonalRoom,
+  lShapedRoom,
+  rectangularRoom,
+} from "@repo/geometry/fixtures/rooms";
+import { partitionedRoom } from "@repo/geometry/fixtures/integrated";
+import type { MeasurementRef, Project } from "@repo/geometry/project";
+import { describe, expect, it, vi } from "vitest";
 import { type ConfirmItem, type Edit, proposeEdit } from "./edits.ts";
 import { record, startHistory, undo } from "./history.ts";
 import { type House, openHouse } from "./house.ts";
+
+const unchecked = vi.hoisted(() => ({ on: false }));
+// Com `unchecked.on`, o Geometry Core não aplica a regra de obstáculos (R-07): o candidato é o deslocamento puro.
+vi.mock("@repo/geometry/move-wall", async (importOriginal) => {
+  const original =
+    await importOriginal<typeof import("@repo/geometry/move-wall")>();
+  return {
+    ...original,
+    moveWall: (
+      project: Project,
+      request: Parameters<typeof original.moveWall>[1],
+    ) => {
+      if (!unchecked.on) return original.moveWall(project, request);
+      const probe = original.moveWall(project, { ...request, distanceMm: 10 });
+      if (!probe.ok) return probe;
+      return plainShift(project, request, probe.project);
+    },
+  };
+});
+
+interface Ends {
+  start: Measured;
+  end: Measured;
+}
+interface Measured {
+  value: { x: number; y: number };
+  source: string;
+  status: string;
+}
+
+/** O deslocamento sem regra nenhuma: a parede e o que encosta nela andam, e o resto fica. */
+function plainShift(
+  project: Project,
+  { wallId, distanceMm }: { wallId: string; distanceMm: number },
+  probe: Project,
+) {
+  const wall = project.walls.find(({ id }) => id === wallId);
+  const probed = probe.walls.find(({ id }) => id === wallId);
+  if (!wall || !probed) throw new Error("parede");
+  const axis = wall.start.value.x === wall.end.value.x ? "x" : "y";
+  const sign = Math.sign(probed.start.value[axis] - wall.start.value[axis]);
+  const shift = sign * distanceMm;
+  const along = axis === "x" ? "y" : "x";
+  const low = Math.min(wall.start.value[along], wall.end.value[along]);
+  const high = Math.max(wall.start.value[along], wall.end.value[along]);
+  const old = wall.start.value[axis];
+  const changed: MeasurementRef[] = [];
+  const slide = (
+    entity: "wall" | "virtualBoundary",
+    id: string,
+    item: Ends,
+    mine: boolean,
+  ): Ends => {
+    const result = { ...item };
+    for (const field of ["start", "end"] as const) {
+      const { value } = item[field];
+      const sits =
+        mine ||
+        (Math.abs(value[axis] - old) <= 1 &&
+          value[along] >= low - 1 &&
+          value[along] <= high + 1);
+      if (!sits) continue;
+      changed.push({ entity, id, field });
+      result[field] = {
+        value: { ...value, [axis]: value[axis] + shift },
+        source: "user",
+        status: "unconfirmed",
+      };
+    }
+    return result;
+  };
+  const walls = project.walls.map((item) => {
+    const isOther = item.id !== wallId;
+    const sliding = slide("wall", item.id, item, !isOther);
+    return isOther && sliding.start === item.start && sliding.end === item.end
+      ? item
+      : { ...item, ...sliding };
+  });
+  const virtualBoundaries = project.virtualBoundaries.map((item) => ({
+    ...item,
+    ...slide("virtualBoundary", item.id, item, false),
+  }));
+  const openings = project.openings.map((item) => {
+    const host = project.walls.find(({ id }) => id === item.wallId);
+    const moved = walls.find(({ id }) => id === item.wallId);
+    if (!host || !moved || host === moved || host.id === wallId) return item;
+    const dir = Math.sign(host.end.value[axis] - host.start.value[axis]);
+    const startMoved = moved.start.value[axis] !== host.start.value[axis];
+    if (!startMoved || dir === 0) return item;
+    changed.push({ entity: "opening", id: item.id, field: "offset" });
+    return {
+      ...item,
+      offset: {
+        value: item.offset.value - dir * shift,
+        source: "derived" as const,
+        status: "unconfirmed" as const,
+      },
+    };
+  });
+  return {
+    ok: true as const,
+    project: { ...project, walls, virtualBoundaries, openings },
+    changed,
+  };
+}
 
 /** Valores feitos à mão em specs/004-interactive-residential-editor/contracts/fixtures.md, E5 e E6. */
 
@@ -1139,5 +1252,252 @@ describe("wall-color e floor-color (E10)", () => {
     edited(paint(stretchesOf("bedroom"), "#c3d9e8"));
     edited(floor("living", "#c3d9e8"));
     expect(JSON.stringify(house)).toBe(snapshot);
+  });
+});
+
+const moving = (
+  wallId: string,
+  side: "left" | "right",
+  distanceMm: number,
+): Edit => ({
+  type: "move-wall",
+  wallId,
+  side,
+  distanceMm,
+});
+
+describe("move-wall: E1, 0,10 de middle para o quarto (FR-061, FR-073)", () => {
+  const result = edited(moving("middle", "right", 100));
+  const areas = ({ analysis }: House) =>
+    Object.fromEntries(
+      analysis.rooms.map((room) => [
+        room.id,
+        room.available ? Math.round(room.usableAreaMm2 / 1e4) / 100 : null,
+      ]),
+    );
+
+  it("as cinco áreas", () => {
+    expect(areas(result.house)).toEqual({
+      living: 22.68,
+      kitchen: 13.8,
+      bedroom: 13.65,
+      bathroom: 5,
+      laundry: 4.5,
+    });
+  });
+
+  it("perdem a confirmação só as medidas de E1", () => {
+    expect(result.effects.unconfirmed).toEqual(
+      expect.arrayContaining([
+        { entity: "wall", id: "middle", field: "start" },
+        { entity: "wall", id: "middle", field: "end" },
+        { entity: "wall", id: "bedroom-north", field: "start" },
+        { entity: "virtualBoundary", id: "living-kitchen", field: "end" },
+        { entity: "opening", id: "bath-door", field: "offset" },
+      ]),
+    );
+    expect(result.effects.unconfirmed).toHaveLength(5);
+    expect(result.effects.kind).toBe("geometry");
+    expect(result.effects.repositionedOpeningIds).toEqual(["bath-door"]);
+  });
+
+  it("a porta do banheiro anda com o início da parede e as outras aberturas ficam", () => {
+    const openingOf = (item: House, id: string) =>
+      item.project.openings.find((opening) => opening.id === id);
+    expect(openingOf(result.house, "bath-door")?.offset).toEqual({
+      value: 2450,
+      source: "derived",
+      status: "unconfirmed",
+    });
+    for (const id of ["bedroom-door", "laundry-passage"])
+      expect(openingOf(result.house, id)).toEqual(openingOf(house, id));
+  });
+
+  it("a cota diverge e o valor dela não muda (US-003)", () => {
+    expect(result.effects.divergentDimensionIds).toEqual(["bedroom-width"]);
+    expect(result.house.project.dimensions).toEqual(house.project.dimensions);
+  });
+
+  it("espessura, altura e elevação ficam, e as ligações também", () => {
+    for (const wall of house.project.walls) {
+      const after = wallOf(result.house, wall.id);
+      expect(after?.thickness).toEqual(wall.thickness);
+      expect(after?.height).toEqual(wall.height);
+    }
+    expect(result.effects.relinkedOpeningIds).toEqual([]);
+  });
+
+  it("um só passo no histórico, e desfazer devolve tudo", () => {
+    const history = record(startHistory(house), result.house, "Mover parede");
+    expect(history.past).toHaveLength(1);
+    expect(undo(history)?.present.project).toEqual(house.project);
+  });
+
+  it("a casa recebida não muda", () => {
+    expect(wallOf(house, "middle")?.start.status).toBe("confirmed");
+  });
+
+  it("a mesma distância duas vezes dá o mesmo candidato", () => {
+    expect(edited(moving("middle", "right", 100)).house.project).toEqual(
+      result.house.project,
+    );
+  });
+});
+
+describe("move-wall: E2 e E3", () => {
+  it("E2: south 0,20 para fora", () => {
+    const result = edited(moving("south", "right", 200));
+    const room = (id: string) =>
+      result.house.analysis.rooms.find((item) => item.id === id);
+    expect(room("living")).toMatchObject({
+      usableAreaMm2: expect.closeTo(23_460_000, 0) as unknown,
+    });
+    expect(room("bedroom")).toMatchObject({
+      usableAreaMm2: expect.closeTo(14_800_000, 0) as unknown,
+    });
+    const offset = (id: string) =>
+      result.house.project.openings.find((item) => item.id === id)?.offset;
+    expect(offset("bedroom-door")).toMatchObject({
+      value: 775,
+      source: "derived",
+    });
+    expect(offset("laundry-passage")).toMatchObject({ value: 4275 });
+    expect(offset("bedroom-window")).toMatchObject({ value: 1275 });
+    expect(offset("bath-window")).toMatchObject({ value: 4775 });
+    expect(offset("kitchen-window")).toMatchObject({
+      value: 475,
+      status: "confirmed",
+    });
+    expect(offset("front-door")).toMatchObject({
+      value: 375,
+      status: "confirmed",
+    });
+    expect(offset("living-window")).toMatchObject({
+      value: 3075,
+      status: "confirmed",
+    });
+    expect(result.effects.divergentDimensionIds).toEqual([]);
+  });
+
+  it("E3: bath-west desliza sobre as vizinhas, e só as duas pontas mudam", () => {
+    const result = edited(moving("bath-west", "right", 100));
+    const area = (id: string) =>
+      result.house.analysis.rooms.find((item) => item.id === id);
+    expect(area("bathroom")).toMatchObject({
+      usableAreaMm2: expect.closeTo(4_750_000, 0) as unknown,
+    });
+    expect(area("laundry")).toMatchObject({
+      usableAreaMm2: expect.closeTo(5_000_000, 0) as unknown,
+    });
+    expect(result.effects.unconfirmed).toHaveLength(2);
+    expect(result.effects.unconfirmed).toEqual(
+      expect.arrayContaining([
+        { entity: "wall", id: "bath-west", field: "start" },
+        { entity: "wall", id: "bath-west", field: "end" },
+      ]),
+    );
+  });
+});
+
+describe("move-wall: E4, válidos que contrariam a intenção (SC-019)", () => {
+  const cases = [
+    ["bath-west", "right", 1500, "bath-door"],
+    ["bath-west", "left", 1600, "service-door"],
+    ["middle", "right", 1600, "service-door"],
+    ["bedroom-north", "right", 3200, "bedroom-window"],
+  ] as const;
+
+  it.each(cases)(
+    "%s, %s, %d: recusado e cita %s",
+    (wallId, side, distance, opening) => {
+      expect(rejected(moving(wallId, side, distance))).toMatchObject({
+        reason: "move-refused",
+        moveReason: "blocked",
+        by: { entity: "opening", id: opening },
+      });
+    },
+  );
+
+  it.each(cases)(
+    "%s, %s, %d, sem a regra do Geometry Core: as ligações ainda recusam",
+    (wallId, side, distance) => {
+      unchecked.on = true;
+      try {
+        const rejection = rejected(moving(wallId, side, distance));
+        expect(rejection.reason).toBe("link-changed");
+        expect(rejection.by?.entity).toBe("opening");
+      } finally {
+        unchecked.on = false;
+      }
+    },
+  );
+
+  it("no limite: 0,50 é aceito e 0,501, recusado", () => {
+    expect(edited(moving("middle", "right", 500)).house).toBeDefined();
+    expect(rejected(moving("middle", "right", 501))).toMatchObject({
+      moveReason: "blocked",
+    });
+  });
+});
+
+describe("move-wall: E5, E7 e pedidos inválidos", () => {
+  const open = (project: Project): House => {
+    const result = openHouse(project);
+    if (!result.ok) throw new Error(result.reason);
+    return result.house;
+  };
+
+  it.each([
+    [open(partitionedRoom.project), "partition", "free-end"],
+    [open(diagonalRoom.project), "diagonal", "not-orthogonal"],
+    [open(diagonalRoom.project), "east", "not-perpendicular"],
+  ] as const)("%#: %s é recusada com %s", (from, wallId, reason) => {
+    for (const side of ["left", "right"] as const)
+      expect(rejected(moving(wallId, side, 100), from)).toMatchObject({
+        reason: "move-refused",
+        moveReason: reason,
+      });
+  });
+
+  it.each([
+    [rectangularRoom.project, "east", 21_000_000],
+    [lShapedRoom.project, "inner-east", 16_400_000],
+    [diagonalRoom.project, "south", 25_000_000],
+  ] as const)("E7 %#: a área total", (project, wallId, total) => {
+    const result = edited(moving(wallId, "right", 200), open(project));
+    const sum = result.house.analysis.rooms.reduce(
+      (acc, room) => acc + (room.available ? room.usableAreaMm2 : 0),
+      0,
+    );
+    expect(sum).toBeCloseTo(total, 0);
+  });
+
+  it("E7: duas salas vizinhas", () => {
+    const result = edited(
+      moving("shared", "right", 200),
+      open(adjacentRooms.project),
+    );
+    const areas = result.house.analysis.rooms
+      .map((room) => (room.available ? room.usableAreaMm2 : 0))
+      .sort((a, b) => a - b);
+    expect(areas[0]).toBeCloseTo(9_200_000, 0);
+    expect(areas[1]).toBeCloseTo(12_800_000, 0);
+  });
+
+  it.each([0, -50, Number.NaN, Number.POSITIVE_INFINITY])(
+    "distância %s: recusada, sem mudar nada",
+    (distanceMm) => {
+      expect(rejected(moving("middle", "right", distanceMm))).toMatchObject({
+        reason: "move-refused",
+        moveReason: "invalid-distance",
+      });
+    },
+  );
+
+  it("parede que não existe", () => {
+    expect(rejected(moving("nowhere", "left", 100))).toMatchObject({
+      reason: "move-refused",
+      moveReason: "wall-not-found",
+    });
   });
 });

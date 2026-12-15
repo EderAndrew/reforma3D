@@ -118,3 +118,35 @@ O código da página e dos outros caminhos, somado e comprimido, foi de 579,5 pa
 - **Nenhuma diferença clara entre as versões**: no total, a 004.3 ficou 4 ms abaixo, mas na série mais calma duas rodadas da `main` ficaram dentro de 510 ms, e nenhuma da 004.3. Um custo de poucos milissegundos não pode ser descartado, porque a variação entre rodadas da mesma versão passa de 50 ms.
 - Havia outros programas abertos, e a carga era maior que o ideal, sobretudo na série 2. Os números servem para comparar as versões, e menos como valor absoluto: a 004.2 tinha medido 502,6 ms para o mesmo código da `main`.
 - O limite de 510 ms está dentro do ruído: o mesmo código passa ou reprova conforme a rodada.
+
+## Etapa 004.4 (T079, R-13, R-19, NFR-005)
+
+**Status**: medido em 2026-12-14 na Fixture F, no mesmo computador. **Medição parcial**: as plantas no limite e em grade não têm parede que se mova (toda parede continua na seguinte), então o custo de uma prévia aceita em casa pesada **não foi medido**. A recusa delas é rápida.
+
+### Cálculo da prévia (`proposeEdit` mais `clearancesOf` antes e depois), em Node
+
+| Casa                     | Medida                     | Mediana | p95     | Pior    |
+| ------------------------ | -------------------------- | ------- | ------- | ------- |
+| Fixture F (`south`, 300) | `proposeEdit`              | 0,70 ms | 1,20 ms | 9,94 ms |
+| Fixture F                | `clearancesOf`, duas vezes | 0,01 ms | 0,04 ms | 0,33 ms |
+| Limite, 200 paredes (40) | recusa de `moveWall`       | 0,10 ms | 0,11 ms | 0,18 ms |
+| Grade, 65 paredes (10)   | recusa de `moveWall`       | 0,05 ms | 0,06 ms | 0,07 ms |
+
+O modo lento (100 ms) fica longe na Fixture F. Em casa pesada, aplicar uma altura levou 126 ms no limite (004.2): é validação e análise, as mesmas que `move-wall` faz depois de `moveWall`, e por isso é o melhor palpite, mas **é inferência**.
+
+### Na tela (Chrome com GPU, build de produção), do gesto ao quadro seguinte
+
+Cada medida inclui até dois quadros de espera (cerca de 33 ms a 60 Hz): são tetos, não o custo do código.
+
+| Medida                                               | Mediana             | p95      | Pior     |
+| ---------------------------------------------------- | ------------------- | -------- | -------- |
+| Primeira prévia da visita, na saída do campo         | 225,1 ms (1 medida) | —        | —        |
+| Saída do campo, prévia de outra combinação (40)      | 49,3 ms             | 50,3 ms  | 81,3 ms  |
+| Aplicar com a prévia da mesma combinação pronta (15) | 63,7 ms             | 100,2 ms | 100,2 ms |
+| Aplicar sem prévia pronta (15)                       | 19,1 ms             | 156,1 ms | 156,1 ms |
+
+### Leitura
+
+- A **primeira prévia** (225 ms) inclui carregar código e aquecer a conta, e passa da meta de 100 ms da R-13. É registro, como a R-13 prevê para a primeira.
+- "Aplicar com a prévia pronta" **não ficou mais rápido** que sem ela (a medida é ruidosa e o pior de "sem prévia" é a primeira repetição). O aproveitamento do resultado está provado por contagem de cálculos (`move-preview.test.ts`, `apply-edit.test.ts`), não por tempo. Uma medição melhor pede a página de `measurement-page`, que não foi usada aqui.
+- A saída do campo leva uns 50 ms em tela, quase todo redesenho do painel, e não a conta (menos de 2 ms).

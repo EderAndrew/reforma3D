@@ -1,7 +1,9 @@
 import { referenceHouse } from "@repo/geometry/fixtures/reference-house";
 import { describe, expect, it } from "vitest";
 
-import { editGuideOf } from "./edit-guide-geometry";
+import { moveWall } from "@repo/geometry/move-wall";
+
+import { editGuideOf, wallMoveGuideOf } from "./edit-guide-geometry";
 
 /**
  * A ponta que fica parada e o sentido em que a abertura cresce (SPEC-004, FR-063, P-07). Contas à mão na Fixture F:
@@ -89,5 +91,64 @@ describe("editGuideOf: o que não tem guia", () => {
     const fixed = pointsOf(guide?.fixed ?? new Float32Array());
     expect(fixed[0]?.[1]).toBeCloseTo(0.9, 6);
     expect(fixed[1]?.[1]).toBeCloseTo(2.1, 6);
+  });
+});
+
+const sign = (value: number) => Math.sign(Math.round(value)) || 0;
+
+describe("wallMoveGuideOf: seta do deslocamento", () => {
+  /** `middle` vai de (5950, −75) a (5950, 6175), no sentido de +y: a direita é +x, para o quarto (E1). */
+  const right = wallMoveGuideOf(P, "middle", "right", ORIGIN);
+  const left = wallMoveGuideOf(P, "middle", "left", ORIGIN);
+
+  it("a linha é o eixo da parede, na altura do meio dela", () => {
+    // x = 0,95. z = (3050 − y) ÷ 1000: 3,125 e −3,125. Altura: 2,70 ÷ 2 = 1,35.
+    expect(close(pointsOf(right?.fixed ?? new Float32Array()))).toEqual([
+      [0.95, 1.35, 3.125],
+      [0.95, 1.35, -3.125],
+    ]);
+  });
+
+  it("a seta sai do meio da parede e anda 0,60 m para a direita, +x", () => {
+    const points = close(pointsOf(right?.arrow ?? new Float32Array()));
+    expect(points[0]).toEqual([0.95, 1.35, 0]);
+    expect(points[1]).toEqual([1.55, 1.35, 0]);
+    expect(points[2]).toEqual([1.55, 1.35, 0]);
+    expect(points[4]).toEqual([1.55, 1.35, 0]);
+  });
+
+  it("para a esquerda, vai para −x", () => {
+    const points = close(pointsOf(left?.arrow ?? new Float32Array()));
+    expect(points[1]).toEqual([0.35, 1.35, 0]);
+  });
+
+  it("as asas ficam para trás da ponta, dos dois lados da haste", () => {
+    const points = close(pointsOf(right?.arrow ?? new Float32Array()));
+    expect(points[3]?.[0]).toBeLessThan(1.55);
+    expect(points[5]?.[0]).toBeLessThan(1.55);
+    expect(points[3]?.[2]).toBeCloseTo(-(points[5]?.[2] ?? 0), 4);
+  });
+
+  it("o lado é o de moveWall, em qualquer parede da casa", () => {
+    for (const wall of P.walls) {
+      for (const side of ["left", "right"] as const) {
+        const moved = moveWall(P, { wallId: wall.id, side, distanceMm: 1 });
+        const guide = wallMoveGuideOf(P, wall.id, side, ORIGIN);
+        if (!moved.ok) continue;
+        const after = moved.project.walls.find(({ id }) => id === wall.id);
+        // Para onde a parede foi, em mm, e para onde a seta aponta, em m: o mesmo sinal, no x e no z da cena.
+        const dx = (after?.start.value.x ?? 0) - wall.start.value.x;
+        const dy = (after?.start.value.y ?? 0) - wall.start.value.y;
+        const arrow = pointsOf(guide?.arrow ?? new Float32Array());
+        const dax = (arrow[1]?.[0] ?? 0) - (arrow[0]?.[0] ?? 0);
+        const daz = (arrow[1]?.[2] ?? 0) - (arrow[0]?.[2] ?? 0);
+        expect(sign(dax * 1000)).toBe(sign(dx));
+        expect(sign(daz * 1000)).toBe(sign(dy) === 0 ? 0 : -sign(dy));
+      }
+    }
+  });
+
+  it("parede inexistente: sem guia", () => {
+    expect(wallMoveGuideOf(P, "nowhere", "left", ORIGIN)).toBeNull();
   });
 });
