@@ -171,3 +171,18 @@ Build de produção (`pnpm start`), Chrome do Chrome DevTools MCP no mesmo MacBo
 ### Leitura
 
 A leitura do IndexedDB não atrasa a cena: o código 3D começa a carregar junto com ela, e a casa gravada abriu antes do exemplo (cache quente na segunda abertura). A gravação não bloqueia a página: nenhuma tarefa longa, e o tempo inclui aplicar a alteração, gerar o texto e a transação até `complete`. Não medido: casa grande perto dos limites, navegador lento, Firefox e Safari.
+
+## Etapa 004.7: `@repo/editor` sem navegador (T096, NFR-005, D-10)
+
+**Status**: medido em 2026-12-15 com `bench/edits.bench.ts` (Vitest bench, 1,5 s por operação depois de 0,3 s de aquecimento), num Apple M4 com Node 26.15.0. Não há meta própria para essas funções: as metas são as da tela (R-13), já medidas no navegador nas etapas anteriores. Esta é a linha de base para o ponto de parada de 25% no `bench`.
+
+| Operação (mediana / p99, ms)        | Fixture F   | Projeto no limite | Grade de 1.000 junções |
+| ----------------------------------- | ----------- | ----------------- | ---------------------- |
+| `proposeEdit`, altura de uma parede | 0,51 / 0,68 | 41,67 / 52,35     | 387,87 / 412,75        |
+| `undo` + `redo`                     | 0,27 / 0,43 | 37,26 / 50,63     | 479,37 / 737,18        |
+| `writeHouse`                        | 0,05 / 0,11 | 0,95 / 1,07       | 0,22 / 0,33            |
+| `readHouse`                         | 0,42 / 0,88 | 36,72 / 41,39     | 448,96 / 976,88        |
+
+- O projeto no limite do bench é uma variante compacta do da SPEC-003: 199 paredes com um vão cada e 50 ambientes inteiros, sem limites virtuais. O `@repo/editor` não pode importar os testes do `@repo/renderer`.
+- Texto gravado: 7.062 caracteres na Fixture F, 137.958 no limite e 23.137 na grade.
+- Na grade, desfazer e refazer custam o mesmo que aplicar, porque a análise é refeita. Fica registrado, sem mudança: guardar a análise aumentaria a memória do histórico (ADR-0009).
