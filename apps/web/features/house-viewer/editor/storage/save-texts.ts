@@ -37,3 +37,52 @@ export const ERASE_FAILED =
 
 export const OTHER_TAB_FAILED =
   "Não foi possível abrir o projeto da outra aba. Nada foi trocado.";
+
+/** Trocar de casa: abrir um arquivo e voltar ao exemplo original (contracts/ui-editor.md § Trocar de casa). */
+export const EXPORT_NOTE =
+  "O arquivo contém a planta deste projeto e não tem senha.";
+
+export const OPEN_FILE_NOTE =
+  "Abre projetos exportados por este editor. Não lê plantas, imagens nem PDF.";
+
+export const REPLACE_TITLE = "Substituir o projeto?";
+export const REPLACE_CURRENT = (name: string) => `Projeto atual: ${name}.`;
+export const REPLACE_FROM_FILE = (name: string) =>
+  `Projeto do arquivo: ${name}`;
+export const REPLACE_NOTE =
+  "O projeto atual será substituído, e o histórico, limpo.";
+
+/** Com a gravação desligada: o dado guardado com problema também é substituído (EC-73). */
+export const REPLACE_DISABLED_NOTE =
+  "Os dados guardados com problema serão substituídos.";
+
+export const RESTORE_TITLE = "Voltar ao exemplo original?";
+export const RESTORE_NOTE = (name: string) =>
+  `Suas mudanças em ${name} serão substituídas, e o histórico, limpo.`;
+
+export const REPLACE_WRITE_FAILED =
+  "Não foi possível salvar o outro projeto. Nada foi trocado.";
+
+export const CONTINUE_TITLE = "Continuar sem salvar?";
+export const CONTINUE_NOTE =
+  "O histórico será perdido, e o projeto aberto se perde ao fechar a página. O anterior continua salvo até a próxima gravação dar certo.";
+
+/** O nome do arquivo é só texto: vem da pessoa, e nunca prova o conteúdo (EC-84). */
+export const REFUSAL_TITLES = {
+  "not-a-house": "Este arquivo não é um projeto salvo pelo Reforma3D.",
+  "unsupported-version": "Este arquivo é de uma versão que ainda não abrimos.",
+  "too-large": "Este arquivo é grande demais.",
+  problems: "Este arquivo tem problemas.",
+} as const;
+
+export const NOTHING_CHANGED = "Nada foi alterado.";
+
+export const OTHER_TAB_REPLACE =
+  "Este projeto mudou em outra aba. Nada foi trocado.";
+export const EXPORT_TOO_LARGE =
+  "Este projeto é grande demais para virar um arquivo.";
+export const EXPORTED = "Arquivo exportado.";
+export const OPENED_FROM_FILE = "Projeto do arquivo aberto.";
+export const OPENED_EXAMPLE = "Exemplo original aberto.";
+export const OPENED_UNSAVED =
+  "Projeto aberto sem salvar. O projeto anterior continua salvo.";

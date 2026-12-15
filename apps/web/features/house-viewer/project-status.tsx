@@ -84,12 +84,14 @@ export function StatusMessage({
  * Só as mensagens do Geometry Core, que são textos fixos: código, campo e identificador são detalhes internos (SEC-008).
  * A mesma mensagem em doze paredes ocupa uma linha, com a quantidade. `truncated` diz que nem todos os problemas vieram.
  */
-function Problems({
+export function Problems({
   issues,
   truncated,
+  className = "mt-6 max-w-prose text-left",
 }: {
   issues: readonly Issue[];
   truncated: boolean;
+  className?: string;
 }) {
   const counts = new Map<string, number>();
   for (const { message } of issues)
@@ -100,7 +102,7 @@ function Problems({
   const remaining = remainingText(hidden, truncated);
 
   return (
-    <div className="mt-6 max-w-prose text-left">
+    <div className={className}>
       <ul className="flex list-disc flex-col gap-2 pl-5 marker:text-muted-foreground">
         {shown.map(([message, count]) => (
           <li key={message}>

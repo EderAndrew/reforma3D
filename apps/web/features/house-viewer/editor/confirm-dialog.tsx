@@ -8,6 +8,8 @@ export interface ConfirmAction {
   readonly value: string;
   readonly label: string;
   readonly variant?: "default" | "outline" | "destructive";
+  /** Faz a ação e deixa o diálogo aberto, como "Exportar antes": a pessoa ainda escolhe entre trocar e cancelar. */
+  readonly stays?: boolean;
 }
 
 /**
@@ -21,6 +23,7 @@ export function ConfirmDialog({
   actions,
   safeValue,
   onChoose,
+  onStay,
 }: {
   title: string;
   children?: ReactNode;
@@ -28,6 +31,8 @@ export function ConfirmDialog({
   /** O valor do botão que recebe o foco. */
   safeValue: string;
   onChoose: (value: string | null) => void;
+  /** Chamado por uma ação `stays`. O diálogo não fecha. */
+  onStay?: (value: string) => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const safe = useRef<HTMLButtonElement>(null);
@@ -58,13 +63,20 @@ export function ConfirmDialog({
         </div>
       )}
       <form method="dialog" className="mt-5 flex flex-wrap justify-end gap-2">
-        {actions.map(({ value, label, variant = "outline" }) => (
+        {actions.map(({ value, label, variant = "outline", stays }) => (
           <Button
             key={value}
-            type="submit"
+            type={stays ? "button" : "submit"}
             value={value}
             variant={variant}
             ref={value === safeValue ? safe : undefined}
+            onClick={
+              stays
+                ? () => {
+                    onStay?.(value);
+                  }
+                : undefined
+            }
           >
             {label}
           </Button>
