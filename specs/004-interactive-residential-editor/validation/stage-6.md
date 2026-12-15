@@ -1,8 +1,7 @@
 # Evidência: etapa 004.6 — Exportar, importar e restaurar (PR 4, parte 2)
 
-**Status**: T088 a T091 feitas e verificadas. T092: verificação de design, V1, V14 e V17 feitas, motores conferidos
-pelo Playwright e baixar e importar conferidos à mão no Chrome, no Firefox e no Safari. **Falta** o PR (depende de
-autorização).
+**Status**: **concluída**. T088 a T092 feitas e verificadas: verificação de design, V1, V14 e V17, motores conferidos
+pelo Playwright, baixar e importar conferidos à mão no Chrome, no Firefox e no Safari, e a CI do PR #28 aprovada.
 
 **Ambiente**: MacBook Air, Apple M4, macOS (Darwin 27.2.0), Node.js 26.15.0, pnpm 11.29.1. Testes de interface em
 Chromium headless (Playwright, SwiftShader), e Firefox e WebKit do Playwright 1.66.
@@ -98,11 +97,11 @@ Em 390 px, os três botões das confirmações não cabem numa linha, e "Cancela
 direita. É o mesmo `flex-wrap` das confirmações da etapa 004.5. Legível e com o foco certo, mas pode ganhar botões
 empilhados em tela estreita numa etapa de acabamento.
 
-## Não executado
+## Pull request e CI
 
-| Item de T092      | Situação                       |
-| ----------------- | ------------------------------ |
-| Pull request e CI | **Não feito**, sem autorização |
+[PR #28](https://github.com/EderAndrew/reforma3D/pull/28), da branch `004-pr4b-file-exchange` para `main`. CI no
+commit `2a244a3` ([execução 49575021823](https://github.com/EderAndrew/reforma3D/actions/runs/49575021823)):
+`quality` aprovado em 2m43s, `e2e` em 10m17s e `security` em 32s.
 
 `SECURITY.md` foi atualizado com a nova fronteira (linha "Arquivo escolhido → editor" e seção "Exportar e abrir
 arquivo").
