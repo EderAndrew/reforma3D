@@ -5,6 +5,7 @@
  */
 import { type History, startHistory, record } from "@repo/editor/history";
 import type { House } from "@repo/editor/house";
+import type { WallSide } from "@repo/geometry/project";
 import { sceneOriginOf, type SceneOrigin } from "@repo/renderer/coordinates";
 import type { HouseScene } from "@repo/renderer/house-scene";
 import { describeProject } from "@repo/renderer/open-project";
@@ -43,10 +44,13 @@ export type Selection =
   | { readonly kind: "opening"; readonly openingId: string };
 
 /** A abertura e a medida que a pessoa está mudando, para a cena mostrar a ponta fixa e o sentido (FR-063). */
-export interface EditGuideTarget {
-  readonly openingId: string;
-  readonly field: "width" | "height";
-}
+export type EditGuideTarget =
+  | {
+      readonly openingId: string;
+      readonly field: "width" | "height";
+    }
+  /** A parede que vai ser movida e o lado: a seta do deslocamento (FR-088, P-28). */
+  | { readonly wallId: string; readonly side: WallSide };
 
 /** O que uma alteração confirmada troca de uma vez: casa, descrição, cena e passo do histórico (FR-080, FR-085). */
 export interface Commit {
@@ -196,8 +200,7 @@ export function createEditorStore(house: House) {
     },
     setGuide: (guide) => {
       set((state) =>
-        state.guide?.openingId === guide?.openingId &&
-        state.guide?.field === guide?.field
+        JSON.stringify(state.guide) === JSON.stringify(guide)
           ? state
           : { guide },
       );

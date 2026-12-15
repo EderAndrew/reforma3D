@@ -6,6 +6,7 @@
 import {
   type Edit,
   type EditEffects,
+  type EditResult,
   type Rejection,
   proposeEdit,
 } from "@repo/editor/edits";
@@ -15,6 +16,7 @@ import type {
   HouseSceneResult,
 } from "@repo/renderer/house-scene";
 
+import type { House } from "@repo/editor/house";
 import type { EditorStoreApi } from "./editor-store";
 
 export type ApplyResult =
@@ -45,9 +47,12 @@ export async function applyEdit(
   edit: Edit,
   label: string,
   loadBuilder: () => Promise<SceneBuilder> = loadSceneBuilder,
+  /** O resultado que a prévia já calculou para esta mesma alteração (EC-80). Só vale para a casa atual. */
+  proposal: { readonly from: House; readonly result: EditResult } | null = null,
 ): Promise<ApplyResult> {
   const { house: current, origin } = store.getState();
-  const proposed = proposeEdit(current, edit);
+  const proposed =
+    proposal?.from === current ? proposal.result : proposeEdit(current, edit);
   if (!proposed.ok) return proposed;
   if (proposed.unchanged) return proposed;
 

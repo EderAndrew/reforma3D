@@ -1,3 +1,4 @@
+import { proposeEdit } from "@repo/editor/edits";
 import { openHouse, type House } from "@repo/editor/house";
 import { rectangularRoom } from "@repo/geometry/fixtures/rooms";
 import { buildHouseScene } from "@repo/renderer/house-scene";
@@ -111,5 +112,33 @@ describe("applyEdit", () => {
     const before = store.getState();
     expect(await pending).toEqual({ ok: false, outdated: true });
     expect(store.getState()).toBe(before);
+  });
+
+  it("usa o resultado da prévia da mesma casa, sem calcular de novo (EC-80)", async () => {
+    const store = createEditorStore(house);
+    const edit = heightEdit(2600);
+    const result = proposeEdit(house, edit);
+    const done = await applyEdit(store, edit, "Altura", builder, {
+      from: house,
+      result,
+    });
+    expect(done).toMatchObject({ ok: true, unchanged: false });
+    expect(store.getState().house).toBe(
+      result.ok && !result.unchanged ? result.house : null,
+    );
+  });
+
+  it("o resultado da prévia de outra casa é ignorado", async () => {
+    const store = createEditorStore(house);
+    const other = proposeEdit(house, heightEdit(2500));
+    const done = await applyEdit(store, heightEdit(2600), "Altura", builder, {
+      from: { ...house },
+      result: other,
+    });
+    expect(done).toMatchObject({ ok: true, unchanged: false });
+    const applied = store
+      .getState()
+      .house.project.walls.find(({ id }) => id === wall.id);
+    expect(applied?.height.value).toBe(2600);
   });
 });
