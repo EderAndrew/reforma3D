@@ -104,12 +104,6 @@ export function moveRefusalText(
 const capitalize = (text: string): string =>
   `${text.charAt(0).toUpperCase()}${text.slice(1)}`;
 
-/** A recusa de `moveWall`, completa. */
-export const moveRefusalMessage = (
-  refusal: Pick<MoveRefusal, "reason" | "by">,
-  context: RejectionContext,
-): string => withNothingChanged(moveRefusalText(refusal, context));
-
 const number = (value: unknown): number | null =>
   typeof value === "number" ? value : null;
 const list = (value: unknown): readonly string[] =>

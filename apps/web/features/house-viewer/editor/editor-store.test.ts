@@ -150,3 +150,19 @@ describe("createEditorStore", () => {
     expect(store.getState().view).toBe(before);
   });
 });
+
+describe("selecionar (FR-026)", () => {
+  it("não altera a casa, a descrição nem o histórico, e voltar a nenhuma seleção também não", () => {
+    const store = createEditorStore(F);
+    const before = store.getState();
+    store.getState().select({ kind: "wall", wallId: "south" });
+    const selected = store.getState();
+    expect(selected.selection).toEqual({ kind: "wall", wallId: "south" });
+    expect(selected.house).toBe(before.house);
+    expect(selected.description).toBe(before.description);
+    expect(selected.history).toBe(before.history);
+    store.getState().select(null);
+    expect(store.getState().selection).toBeNull();
+    expect(store.getState().history).toBe(before.history);
+  });
+});
