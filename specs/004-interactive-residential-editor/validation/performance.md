@@ -258,7 +258,7 @@ Nenhuma operação passou de 25% sobre a linha de base de 2026-12-15 (o ponto de
 - **Prévia aceita em casa pesada** (limite e grade): as duas plantas não têm parede que se mova (toda parede continua na seguinte), como na 004.4. O custo de uma prévia aceita em casa pesada segue **inferido** do custo de aplicar (126 a 132 ms no limite), e não medido. **Medido depois, na T110** (abaixo), com uma variante do limite.
 - **Casa grande perto dos limites** na gravação e na leitura do IndexedDB (004.5): só a Fixture F foi medida na tela. No `bench`, `readHouse` na grade leva 387 ms sem navegador.
 - **Firefox, Safari e Edge**: nenhuma medição de desempenho (ver `browsers.md`). **Aparelho fraco ou conexão lenta**: nenhum.
-- **A `main` medida junto** com a versão final, para o critério trocado da 004.3.
+- **A `main` medida junto** com a versão final, para o critério trocado da 004.3. **Medida depois, na T112** (abaixo).
 - **Carga da máquina**, que não foi registrada, e uma série repetida: uma única rodada por medida.
 
 ## Etapa 004.7: prévia aceita em casa pesada (T110, R-13, R-19, V19)
@@ -296,3 +296,30 @@ As plantas no limite e em grade não têm parede que se mova (004.4). A mediçã
 - **Aplicar com a prévia pronta é mais rápido** no limite: 66 ms contra 117 ms pela mediana, nas duas rodadas. É a primeira medida de tempo que mostra o aproveitamento do resultado: na Fixture F (004.4 e T097) a diferença ficou dentro do ruído.
 - Aplicar sem prévia (117 ms) fica perto do aplicar uma altura no limite (126 a 132 ms, 004.2 e T097), como a 004.4 tinha inferido.
 - **Não medido**: a grade, aparelho fraco, e Firefox, Safari e Edge.
+
+## Etapa 004.7: abertura comparada com a `main` (T112, R-13, NFR-005)
+
+**Status**: medido em 2026-12-17. **O critério da 004.3 foi atendido**: a versão final abriu **2,0 ms abaixo** da `main` pela mediana, onde o limite é 15 ms acima. A meta original de 510 ms também foi atingida pelas duas versões, em todas as 112 aberturas.
+
+### Método
+
+O da 004.3, com [measurement-page/run-open.mjs](measurement-page/run-open.mjs): só a abertura de `/visualizacao`, da navegação ao fim do primeiro quadro desenhado (`readPixels` espera a GPU). A `main` (`2b81293`, antes do PR #31) foi montada num `git worktree` no mesmo disco, com as mesmas dependências (`pnpm install --frozen-lockfile`), e servida em :3001. A versão final (o código do PR #31) foi servida em :3000, sem a página `medicao`. Ambas por `pnpm build` e `pnpm start`. Duas séries de 8 rodadas intercaladas, a segunda com a ordem invertida, cada rodada com sete navegadores novos: 56 aberturas por versão. MacBook Air M4, Chrome 159 com GPU, tela de 1440 × 900 a 2 pixels por ponto, Node.js 26.15.0. Os números de cada abertura estão em [measurement-page/t112-results.jsonl](measurement-page/t112-results.jsonl).
+
+### Resultados, com o código baixado
+
+| Série                            | `main`, mediana de cada rodada | Final, mediana de cada rodada |
+| -------------------------------- | ------------------------------ | ----------------------------- |
+| 1, carga da máquina de 3,1 a 5,2 | 490,6, 485,1, 490,7 e 487,6    | 481,7, 481,1, 489,0 e 481,9   |
+| 2, carga da máquina de 4,3 a 6,9 | 483,3, 487,4, 480,3 e 480,8    | 482,5, 491,3, 488,9 e 486,3   |
+
+| Todas as 56 aberturas | `main`   | Final    |
+| --------------------- | -------- | -------- |
+| Com o código baixado  | 486,0 ms | 484,0 ms |
+| Pior                  | 506,4 ms | 504,9 ms |
+| Sem cache             | 536,9 ms | 534,0 ms |
+| Acima de 510 ms       | 0 de 56  | 0 de 56  |
+
+### Leitura
+
+- **Nenhuma diferença clara entre as versões**: a final ficou 2 ms abaixo no total, mas a 1ª série favorece a final e a 2ª, a `main`. É o esperado, porque o código da tela mudou pouco desde a `main` (os textos do aviso de valor pendente e de "não calculado").
+- A variação entre rodadas da mesma versão foi de até 11 ms, bem menor que os 50 ms da 004.3. Como lá, havia outros programas abertos, e a carga não foi controlada, só registrada.
