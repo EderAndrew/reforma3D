@@ -121,6 +121,8 @@ Rodado em 2026-12-17, no commit `2b81293` da `main` mais o trabalho não commita
 
 Rodado em 2026-12-17. **Resultado: tarefas acrescentadas**, sete (T107 a T113, Fase 17), nenhuma crítica: três altas (SC-014 e SC-031, teclado no Firefox e no Safari, contextos WebGL no Safari), duas médias (prévia em casa pesada, `isSameScene`) e duas baixas (`main` medida junto, Edge). Nenhuma contradiz a constituição, e nenhuma exige código novo: são conferências e decisões. **Os achados não foram concluídos**, porque dependem de uma pessoa de fora, de uma conferência à mão e do responsável. Por isso a T105 segue aberta.
 
+**Concluída em 2026-12-17.** Os sete achados foram resolvidos: quatro feitos (T109 a T112), um fechado como "não verificado" (T113, o Edge) e dois deixados para **verificação posterior** pelo responsável (T107, a pessoa de fora; T108, o teclado no Firefox e no Safari). Os que ficaram para depois não estão feitos: o SC-014 e o SC-031 seguem não medidos, e o SC-013 segue provado só no Chromium. Nenhuma task da SPEC-004 continua aberta.
+
 ## T106: PR 5 e aprovação formal
 
 **Feita.** O PR 5 foi integrado em cinco partes, todas com `quality`, `e2e` e `security` aprovados na CI antes do merge:
@@ -139,7 +141,7 @@ Rodado em 2026-12-17. **Resultado: tarefas acrescentadas**, sete (T107 a T113, F
 2. **T108**: o teclado conferido à mão no Firefox e no Safari reais. O SC-013 está provado só no Chromium.
 3. **T113**: o Edge, **não verificado**.
 
-Por elas, a T105 (concluir os achados da convergência) continua aberta. **Depois da aprovação**, a T113 foi fechada como "não verificado", por decisão do responsável em 2026-12-17: ficam abertas a T107 e a T108.
+Por elas, a T105 (concluir os achados da convergência) continua aberta. **Depois da aprovação**, a T113 foi fechada como "não verificado", por decisão do responsável em 2026-12-17: ficam abertas a T107 e a T108. No mesmo dia, o responsável deixou as duas para **verificação posterior**: elas saem da SPEC-004 sem estar feitas, e o SC-013, o SC-014 e o SC-031 continuam como registrados acima.
 
 Antes da aprovação, já resolvidos: os contextos WebGL no WebKit (T109), a prévia em casa pesada (T110), a decisão sobre `isSameScene` (T111) e a abertura medida junto com a `main` (T112). O teste mudado de `rejection-texts` (T102) segue registrado acima.
 
@@ -147,8 +149,8 @@ Antes da aprovação, já resolvidos: os contextos WebGL no WebKit (T109), a pr�
 
 | Tarefa | Situação                                                                                                                                                                                   |
 | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| T107   | **Pendente**: a sessão com uma pessoa de fora (SC-014, SC-031, V21)                                                                                                                        |
-| T108   | **Pendente**: o teclado conferido à mão no Firefox e no Safari reais                                                                                                                       |
+| T107   | **Verificação posterior**: a sessão com uma pessoa de fora (SC-014, SC-031, V21), adiada por decisão do responsável em 2026-12-17. O SC-014 e o SC-031 seguem **não medidos**              |
+| T108   | **Verificação posterior**: o teclado conferido à mão no Firefox e no Safari reais, adiado por decisão do responsável em 2026-12-17. O SC-013 segue provado só no Chromium                  |
 | T109   | **Feita**: o código libera cada contexto WebGL, e o aviso é da contagem do WebKit ([browsers.md](browsers.md))                                                                             |
 | T110   | **Feita**: a prévia aceita no limite leva uns 57 ms, dentro da meta ([performance.md](performance.md))                                                                                     |
 | T111   | **Feita**: em 2026-12-17, o responsável **aceitou `isSameScene` como está** (um nível de cor em até 64 valores, nas comparações de igualdade de imagem). A troca da solução não será feita |
