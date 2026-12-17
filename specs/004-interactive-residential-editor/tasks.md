@@ -333,7 +333,7 @@ description: "Task list for SPEC-004 — Interactive Residential Editor"
 - [x] T102 Conferir "Fora do Escopo", símbolos sem uso, textos da interface pelo vocabulário da tela (SC-030), valores à mão sem mudança e testes anteriores sem enfraquecimento, e registrar em `specs/004-interactive-residential-editor/validation/stage-7.md` (FR-150, FR-154, NFR-007, NFR-008, SC-017)
 - [x] T103 Pedir ao responsável uma pessoa de fora para o SC-014. A sessão do PR 2 não o substitui. Sem ela, registrar como pendente em `specs/004-interactive-residential-editor/validation/stage-7.md`. **Pendente registrado em 2026-12-17: o SC-014 e a V21 seguem não medidos**
 - [x] T104 Executar o roteiro V1 a V21 de `specs/004-interactive-residential-editor/quickstart.md` por inteiro e conferir os critérios de cada etapa e a CI dos PRs anteriores, com registro em `specs/004-interactive-residential-editor/validation/stage-7.md` (FR-160)
-- [ ] T105 Executar `/speckit-converge`, concluir os achados e registrar em `specs/004-interactive-residential-editor/validation/stage-7.md`
+- [x] T105 Executar `/speckit-converge`, concluir os achados e registrar em `specs/004-interactive-residential-editor/validation/stage-7.md`
 - [x] T106 Com autorização, abrir o PR 5 e registrar a CI em `specs/004-interactive-residential-editor/validation/stage-7.md`. Depois do merge, apresentar as pendências e pedir a aprovação formal, sem a qual a SPEC-005 não começa (FR-162)
 
 ---
@@ -380,8 +380,8 @@ Phase 16: segurança  |  documentação
 
 ## Phase 17: Convergence
 
-- [ ] T107 Fazer a sessão de 15 minutos com uma pessoa de fora e registrar o SC-014 e os quatro critérios do SC-031 em `validation/stage-7.md` per SC-014, SC-031, V21 (missing)
-- [ ] T108 Conferir à mão, no Firefox 162 e no Safari 27.2 reais, o teclado dos fluxos de `editor-a11y.spec.ts` e de `editor-selection.spec.ts`, e registrar em `validation/browsers.md` per SC-013 (partial)
+- [x] T107 Fazer a sessão de 15 minutos com uma pessoa de fora e registrar o SC-014 e os quatro critérios do SC-031 em `validation/stage-7.md` per SC-014, SC-031, V21 (missing). **Verificação posterior**: adiada por decisão do responsável em 2026-12-17; o SC-014 e o SC-031 seguem não medidos
+- [x] T108 Conferir à mão, no Firefox 162 e no Safari 27.2 reais, o teclado dos fluxos de `editor-a11y.spec.ts` e de `editor-selection.spec.ts`, e registrar em `validation/browsers.md` per SC-013 (partial). **Verificação posterior**: adiada por decisão do responsável em 2026-12-17; o SC-013 segue provado só no Chromium
 - [x] T109 Investigar o aviso "too many active WebGL contexts" do `visualization-lifecycle.spec.ts` no WebKit, e provar ou corrigir a liberação de cada contexto ao trocar de casa, registrando em `validation/browsers.md` per SC-016, EC-41 (partial)
 - [x] T110 Medir, ou registrar por que não dá para medir, o custo de uma prévia aceita em casa pesada, em `validation/performance.md` per R-13, V19 (partial)
 - [x] T111 Levar ao responsável o enfraquecimento de `isSameScene` (um nível de cor em até 64 valores) para aceitar ou trocar a solução, e registrar a decisão em `validation/stage-7.md` per FR-154, SC-017 (partial)

@@ -90,7 +90,7 @@ Investigado em 2026-12-17 no WebKit do Playwright 1.66.0, contra o build de prod
 ## Resumo do que não foi verificado
 
 - **Edge**, e qualquer versão que não seja a indicada, e qualquer sistema além do macOS.
-- **O teclado (Tab, setas e atalhos) no Firefox e no Safari**: os testes que o conferem não passam nesses motores, e o roteiro do método 1 não usa o teclado real. A causa provável é uma configuração do macOS, mas isso não foi conferido, e a acessibilidade pelo teclado (SC-013) está provada só no Chromium.
+- **O teclado (Tab, setas e atalhos) no Firefox e no Safari**, deixado para verificação posterior (T108, decisão do responsável em 2026-12-17): os testes que o conferem não passam nesses motores, e o roteiro do método 1 não usa o teclado real. A causa provável é uma configuração do macOS, mas isso não foi conferido, e a acessibilidade pelo teclado (SC-013) está provada só no Chromium.
 - **A liberação dos contextos WebGL no Safari real**: a T109 provou a liberação no WebKit do Playwright, sem GPU real, e não no Safari 27.2 instalado.
 - **Toque, trackpad e mouse reais** em qualquer navegador além do Chrome, e leitor de tela em todos.
 - **A caixa de salvar do download** e o seletor de arquivo reais.
