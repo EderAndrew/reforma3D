@@ -1,0 +1,22 @@
+{
+  "check": "firefox-162",
+  "part": "2",
+  "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:162.0) Gecko/20100101 Firefox/162.0",
+  "results": [
+    {
+      "name": "a página abre com o campo do nome e a cena",
+      "ok": true,
+      "detail": "WebGL 2: sim; Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:162.0) Gecko/20100101 Firefox/162.0"
+    },
+    {
+      "name": "depois de recarregar, a casa gravada volta com o nome",
+      "ok": true,
+      "detail": "Importada firefox-162"
+    }
+  ],
+  "problems": {
+    "consoleErrors": [],
+    "pageErrors": [],
+    "csp": []
+  }
+}

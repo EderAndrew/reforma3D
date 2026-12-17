@@ -1,0 +1,22 @@
+{
+  "check": "chrome-159",
+  "part": "2",
+  "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+  "results": [
+    {
+      "name": "a página abre com o campo do nome e a cena",
+      "ok": true,
+      "detail": "WebGL 2: sim; Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36"
+    },
+    {
+      "name": "depois de recarregar, a casa gravada volta com o nome",
+      "ok": true,
+      "detail": "Importada chrome-159"
+    }
+  ],
+  "problems": {
+    "consoleErrors": [],
+    "pageErrors": [],
+    "csp": []
+  }
+}
