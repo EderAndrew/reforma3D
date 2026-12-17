@@ -334,7 +334,7 @@ description: "Task list for SPEC-004 — Interactive Residential Editor"
 - [x] T103 Pedir ao responsável uma pessoa de fora para o SC-014. A sessão do PR 2 não o substitui. Sem ela, registrar como pendente em `specs/004-interactive-residential-editor/validation/stage-7.md`. **Pendente registrado em 2026-12-17: o SC-014 e a V21 seguem não medidos**
 - [x] T104 Executar o roteiro V1 a V21 de `specs/004-interactive-residential-editor/quickstart.md` por inteiro e conferir os critérios de cada etapa e a CI dos PRs anteriores, com registro em `specs/004-interactive-residential-editor/validation/stage-7.md` (FR-160)
 - [ ] T105 Executar `/speckit-converge`, concluir os achados e registrar em `specs/004-interactive-residential-editor/validation/stage-7.md`
-- [ ] T106 Com autorização, abrir o PR 5 e registrar a CI em `specs/004-interactive-residential-editor/validation/stage-7.md`. Depois do merge, apresentar as pendências e pedir a aprovação formal, sem a qual a SPEC-005 não começa (FR-162)
+- [x] T106 Com autorização, abrir o PR 5 e registrar a CI em `specs/004-interactive-residential-editor/validation/stage-7.md`. Depois do merge, apresentar as pendências e pedir a aprovação formal, sem a qual a SPEC-005 não começa (FR-162)
 
 ---
 

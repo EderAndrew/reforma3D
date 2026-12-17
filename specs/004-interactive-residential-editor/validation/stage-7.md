@@ -123,16 +123,25 @@ Rodado em 2026-12-17. **Resultado: tarefas acrescentadas**, sete (T107 a T113, F
 
 ## T106: PR 5 e aprovação formal
 
-**Não feita.** Abrir o PR 5 pede autorização do responsável, e o FR-162 pede a aprovação formal depois do merge: sem ela, a SPEC-005 não começa. Nesta sessão, nada foi commitado nem enviado.
+**Feita.** O PR 5 foi integrado em cinco partes, todas com `quality`, `e2e` e `security` aprovados na CI antes do merge:
 
-Pendências a apresentar ao responsável, depois do merge:
+| PR  | Branch                  | Conteúdo                                                           |
+| --- | ----------------------- | ------------------------------------------------------------------ |
+| #29 | `004-pr5-convergence`   | Teclado, sem WebGL e 360 px (T093, T094)                           |
+| #30 | `004-pr5-contract-docs` | Contrato público, exemplo do README e bench do editor (T095, T096) |
+| #31 | `004-pr5-polish`        | Etapa 004.7: medições, navegadores, revisão e convergência         |
+| #32 | `004-pr5-t112`          | Abertura medida junto com a `main` (T112)                          |
+| #33 | `004-pr5-t111`          | Decisão sobre `isSameScene` (T111)                                 |
 
-1. **T103 e V21**: uma pessoa de fora para o SC-014 e o SC-031 (**não medidos**).
-2. **Edge** não verificado.
-3. **Teclado no Firefox e no Safari** não verificado (SC-013 provado só no Chromium).
-4. **Contextos WebGL no Safari** (SC-016) com falha em um teste.
-5. **Prévia aceita em casa pesada** não medida (R-13), e a abertura sem a `main` medida junto.
-6. O teste mudado de `rejection-texts` (T102). O enfraquecimento de `isSameScene` foi aceito pelo responsável (T111, abaixo).
+**Aprovação formal do responsável em 2026-12-17 (FR-162)**, dada depois do merge e com as pendências apresentadas. A SPEC-005 pode começar. O responsável aprovou sabendo que ficam abertas:
+
+1. **T107**: a sessão com uma pessoa de fora. O SC-014 e o SC-031 seguem **não medidos** (V21).
+2. **T108**: o teclado conferido à mão no Firefox e no Safari reais. O SC-013 está provado só no Chromium.
+3. **T113**: o Edge, **não verificado**.
+
+Por elas, a T105 (concluir os achados da convergência) continua aberta.
+
+Antes da aprovação, já resolvidos: os contextos WebGL no WebKit (T109), a prévia em casa pesada (T110), a decisão sobre `isSameScene` (T111) e a abertura medida junto com a `main` (T112). O teste mudado de `rejection-texts` (T102) segue registrado acima.
 
 ## Fase 17: convergência (T107 a T113)
 
