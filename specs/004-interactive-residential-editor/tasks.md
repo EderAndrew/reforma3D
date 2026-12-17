@@ -386,4 +386,4 @@ Phase 16: segurança  |  documentação
 - [x] T110 Medir, ou registrar por que não dá para medir, o custo de uma prévia aceita em casa pesada, em `validation/performance.md` per R-13, V19 (partial)
 - [x] T111 Levar ao responsável o enfraquecimento de `isSameScene` (um nível de cor em até 64 valores) para aceitar ou trocar a solução, e registrar a decisão em `validation/stage-7.md` per FR-154, SC-017 (partial)
 - [x] T112 Medir a `main` e a versão final juntas na abertura de `/visualizacao`, pelo método da 004.3, em `validation/performance.md` per R-13 (partial)
-- [ ] T113 Verificar o Edge em uma máquina com ele instalado, ou manter o registro "não verificado" em `validation/browsers.md` per V18 (partial)
+- [x] T113 Verificar o Edge em uma máquina com ele instalado, ou manter o registro "não verificado" em `validation/browsers.md` per V18 (partial). **Não verificado**: registro mantido por decisão do responsável em 2026-12-17

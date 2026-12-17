@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Reforma3D (by NativCode) is a web app for home-renovation planning by non-experts: turn floor plans into interactive 3D, try finishes/furniture, check dimensions, estimate material costs (never labor). Project docs and the constitution are written in Brazilian Portuguese.
 
-**Current state:** SPEC-001 to SPEC-003 are complete. SPEC-004 (the interactive residential editor) is complete: PRs 0 to 5 are merged, and the owner formally approved it on 2026-12-17, so SPEC-005 may start. Three checks stay open in its `tasks.md` (T107 outside-person session, T108 keyboard in real Firefox and Safari, T113 Edge). Each feature's state is in its `specs/NNN-*/tasks.md` and `validation/`, and each package's API is in its README. A draft only becomes a project through `validateProject`. `/visualizacao` is the editor. `/verificacao`, with the test houses, is temporary. Don't assume the target architecture below already exists.
+**Current state:** SPEC-001 to SPEC-003 are complete. SPEC-004 (the interactive residential editor) is complete: PRs 0 to 5 are merged, and the owner formally approved it on 2026-12-17, so SPEC-005 may start. Two checks stay open in its `tasks.md` (T107 outside-person session, T108 keyboard in real Firefox and Safari), and Edge is recorded as not verified (T113). Each feature's state is in its `specs/NNN-*/tasks.md` and `validation/`, and each package's API is in its README. A draft only becomes a project through `validateProject`. `/visualizacao` is the editor. `/verificacao`, with the test houses, is temporary. Don't assume the target architecture below already exists.
 
 Read before changing code: the README of the package you touch, `docs/architecture.md` (boundaries, import direction, code conventions), `docs/design-system.md` (tokens and states), `docs/adr/` (decisions) and `SECURITY.md` (controls and CSP exceptions).
 
@@ -31,6 +31,7 @@ pnpm --filter web exec playwright test <file> -g "<name>" # one E2E test
 
 - `lint` runs ESLint with type information and `--max-warnings 0`, so any warning fails. `any`, unjustified `eslint-disable` and undeclared env vars are errors.
 - `check-types` in `apps/web` runs `next typegen && tsc --noEmit`.
+- After the Playwright tests for a task, once nothing else in that task needs them, delete what they left behind: `~/Library/Caches/ms-playwright` (the downloaded browsers) and `apps/web/test-results` and `apps/web/playwright-report`. The next E2E run needs the browsers again: `pnpm --filter web exec playwright install chromium` (add `firefox` or `webkit` only when a task tests them).
 - CI (`.github/workflows/ci.yml`) runs `quality`, `e2e` and `security`. All three are required to merge into `main`. Pin actions by commit SHA.
 - Don't upgrade TypeScript to 7 (`typescript-eslint` limit) or React to 19.4+ (React Three Fiber 9 limit). See ADR-0001 and ADR-0002.
 - Turborepo's and Next.js's behavior may differ from your training data. Read the `docs/` inside the installed `turbo` package and `next/dist/docs/` before changing their configuration (see `AGENTS.md` and `apps/web/AGENTS.md`). Keep their managed blocks committed.

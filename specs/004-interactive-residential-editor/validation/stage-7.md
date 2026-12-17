@@ -139,7 +139,7 @@ Rodado em 2026-12-17. **Resultado: tarefas acrescentadas**, sete (T107 a T113, F
 2. **T108**: o teclado conferido à mão no Firefox e no Safari reais. O SC-013 está provado só no Chromium.
 3. **T113**: o Edge, **não verificado**.
 
-Por elas, a T105 (concluir os achados da convergência) continua aberta.
+Por elas, a T105 (concluir os achados da convergência) continua aberta. **Depois da aprovação**, a T113 foi fechada como "não verificado", por decisão do responsável em 2026-12-17: ficam abertas a T107 e a T108.
 
 Antes da aprovação, já resolvidos: os contextos WebGL no WebKit (T109), a prévia em casa pesada (T110), a decisão sobre `isSameScene` (T111) e a abertura medida junto com a `main` (T112). O teste mudado de `rejection-texts` (T102) segue registrado acima.
 
@@ -153,4 +153,4 @@ Antes da aprovação, já resolvidos: os contextos WebGL no WebKit (T109), a pr�
 | T110   | **Feita**: a prévia aceita no limite leva uns 57 ms, dentro da meta ([performance.md](performance.md))                                                                                     |
 | T111   | **Feita**: em 2026-12-17, o responsável **aceitou `isSameScene` como está** (um nível de cor em até 64 valores, nas comparações de igualdade de imagem). A troca da solução não será feita |
 | T112   | **Feita**: a versão final abriu 2,0 ms abaixo da `main`, medida junto, dentro do critério de +15 ms ([performance.md](performance.md))                                                     |
-| T113   | **Pendente**: o Edge, que não está instalado nesta máquina                                                                                                                                 |
+| T113   | **Feita, como não verificado**: o Edge não está instalado nesta máquina, e em 2026-12-17 o responsável decidiu manter o registro "não verificado" em [browsers.md](browsers.md)            |
