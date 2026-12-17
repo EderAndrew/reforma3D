@@ -63,7 +63,7 @@ A base é `a98ae18`, o último commit antes da SPEC-004. **21 arquivos de teste 
 | Vocabulário de SC-030 e FR-154 ("confirmada" virou "revisada", "Casa de exemplo") | `visualization-notices.spec.ts`, `visualization-failures.spec.ts`, `visualization.spec.ts` (título), `measurement-notices.test.ts`, `renderer/src/fixtures.ts`                                     | Os mesmos casos com os textos novos, registrados em `stage-1.md` e `stage-2.md`. **Uma frase mudou de sentido**: "O desenho não foi alterado." virou o fim da frase do contrato, "Pode ser uma mudança em teste ou uma medida a corrigir." (FR-103) | Não, é a substituição prevista pelo FR-154 |
 | Comparação de imagem                                                              | `visualization-camera`, `-hiding`, `-modes`, `-touch`, `visualization.spec.ts`                                                                                                                     | **`equals` (byte a byte) virou `isSameScene`**: um nível de cor em até 64 valores. Registrado em `stage-1.md` (PR 1b e 1c)                                                                                                                          | **Sim, um pouco: ver abaixo**              |
 
-**O enfraquecimento que fica**: as comparações de **igualdade** de imagem dos testes da SPEC-003 aceitam até 64 valores de canal diferentes em um nível de cor, porque o texto HTML dos nomes dos ambientes, desenhado sobre o canvas, muda o arredondamento do navegador (na CI, 14 e 16 valores, todos no texto). As comparações de **diferença** seguem byte a byte, e um arraste de 10 px muda de 71.692 a 156.735 valores, então um movimento não passa por igual. O limite é do nível, e não da quantidade. Mesmo assim, um erro de um nível em até 64 pixels já não reprova. **O responsável pode preferir outra solução** (por exemplo, esconder os nomes na captura), que não foi tentada.
+**O enfraquecimento que fica**: as comparações de **igualdade** de imagem dos testes da SPEC-003 aceitam até 64 valores de canal diferentes em um nível de cor, porque o texto HTML dos nomes dos ambientes, desenhado sobre o canvas, muda o arredondamento do navegador (na CI, 14 e 16 valores, todos no texto). As comparações de **diferença** seguem byte a byte, e um arraste de 10 px muda de 71.692 a 156.735 valores, então um movimento não passa por igual. O limite é do nível, e não da quantidade. Mesmo assim, um erro de um nível em até 64 pixels já não reprova. **Decisão do responsável em 2026-12-17 (T111): aceito como está.** Outra solução, como esconder os nomes na captura, não será tentada.
 
 Não há outro teste anterior removido nem com asserção afrouxada: em cada arquivo, as linhas de `expect` tiradas e as acrescentadas são em número igual (camera 11/11, hiding 10/10, modes 4/4, failures 2/2, touch 1/1, visualization 2/2) ou maior (notices e `measurement-notices.test.ts` ganharam casos).
 
@@ -132,4 +132,16 @@ Pendências a apresentar ao responsável, depois do merge:
 3. **Teclado no Firefox e no Safari** não verificado (SC-013 provado só no Chromium).
 4. **Contextos WebGL no Safari** (SC-016) com falha em um teste.
 5. **Prévia aceita em casa pesada** não medida (R-13), e a abertura sem a `main` medida junto.
-6. **O enfraquecimento de `isSameScene`** e o teste mudado de `rejection-texts` (T102).
+6. O teste mudado de `rejection-texts` (T102). O enfraquecimento de `isSameScene` foi aceito pelo responsável (T111, abaixo).
+
+## Fase 17: convergência (T107 a T113)
+
+| Tarefa | Situação                                                                                                                                                                                   |
+| ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| T107   | **Pendente**: a sessão com uma pessoa de fora (SC-014, SC-031, V21)                                                                                                                        |
+| T108   | **Pendente**: o teclado conferido à mão no Firefox e no Safari reais                                                                                                                       |
+| T109   | **Feita**: o código libera cada contexto WebGL, e o aviso é da contagem do WebKit ([browsers.md](browsers.md))                                                                             |
+| T110   | **Feita**: a prévia aceita no limite leva uns 57 ms, dentro da meta ([performance.md](performance.md))                                                                                     |
+| T111   | **Feita**: em 2026-12-17, o responsável **aceitou `isSameScene` como está** (um nível de cor em até 64 valores, nas comparações de igualdade de imagem). A troca da solução não será feita |
+| T112   | **Feita**: a versão final abriu 2,0 ms abaixo da `main`, medida junto, dentro do critério de +15 ms ([performance.md](performance.md))                                                     |
+| T113   | **Pendente**: o Edge, que não está instalado nesta máquina                                                                                                                                 |
