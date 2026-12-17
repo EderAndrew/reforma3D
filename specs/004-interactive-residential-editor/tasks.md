@@ -384,6 +384,6 @@ Phase 16: segurança  |  documentação
 - [ ] T108 Conferir à mão, no Firefox 162 e no Safari 27.2 reais, o teclado dos fluxos de `editor-a11y.spec.ts` e de `editor-selection.spec.ts`, e registrar em `validation/browsers.md` per SC-013 (partial)
 - [x] T109 Investigar o aviso "too many active WebGL contexts" do `visualization-lifecycle.spec.ts` no WebKit, e provar ou corrigir a liberação de cada contexto ao trocar de casa, registrando em `validation/browsers.md` per SC-016, EC-41 (partial)
 - [x] T110 Medir, ou registrar por que não dá para medir, o custo de uma prévia aceita em casa pesada, em `validation/performance.md` per R-13, V19 (partial)
-- [ ] T111 Levar ao responsável o enfraquecimento de `isSameScene` (um nível de cor em até 64 valores) para aceitar ou trocar a solução, e registrar a decisão em `validation/stage-7.md` per FR-154, SC-017 (partial)
+- [x] T111 Levar ao responsável o enfraquecimento de `isSameScene` (um nível de cor em até 64 valores) para aceitar ou trocar a solução, e registrar a decisão em `validation/stage-7.md` per FR-154, SC-017 (partial)
 - [x] T112 Medir a `main` e a versão final juntas na abertura de `/visualizacao`, pelo método da 004.3, em `validation/performance.md` per R-13 (partial)
 - [ ] T113 Verificar o Edge em uma máquina com ele instalado, ou manter o registro "não verificado" em `validation/browsers.md` per V18 (partial)
