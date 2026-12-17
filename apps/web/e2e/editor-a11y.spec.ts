@@ -241,7 +241,7 @@ for (const withScene of [true, false]) {
       await page.keyboard.press("Enter");
       await expect(dialog(page)).toBeVisible();
       await expect(
-        dialog(page).getByRole("heading", { name: /valor digitado/ }),
+        dialog(page).getByRole("heading", { name: "Aplicar a mudança?" }),
       ).toBeVisible();
       // "Continuar editando" recebe o foco, e é o `Esc`.
       await expect(

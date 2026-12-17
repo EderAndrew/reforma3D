@@ -13,7 +13,6 @@ import {
   editRejectionText,
   issueLines,
   issueText,
-  moveRefusalMessage,
   moveRefusalText,
   NOTHING_CHANGED,
   type RejectionContext,
@@ -118,7 +117,7 @@ describe("moveWall", () => {
     ).toMatch(/^A divisão entre .+ e .+ encontra esta parede em um ângulo/);
   });
 
-  it("todo motivo tem texto sem identificador, e a mensagem termina com 'Nada foi alterado.'", () => {
+  it("todo motivo da recusa de mover tem texto, sem identificador", () => {
     const reasons: MoveRefusal["reason"][] = [
       "wall-not-found",
       "not-orthogonal",
@@ -132,8 +131,8 @@ describe("moveWall", () => {
     ];
     for (const reason of reasons) {
       const by = { entity: "wall", id: wall } as const;
-      const message = moveRefusalMessage({ reason, by }, context);
-      expect(message.endsWith(NOTHING_CHANGED), reason).toBe(true);
+      const message = moveRefusalText({ reason, by }, context);
+      expect(message, reason).not.toBe("");
       expect(leaks(message), reason).toEqual([]);
     }
   });

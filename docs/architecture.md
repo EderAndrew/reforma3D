@@ -136,7 +136,7 @@ unknown ──► openProject ──► ready ──► dados de cena ──► 
   A área triangulada é conferida com a do polígono, e uma falha nunca devolve uma casa parcial. O limite virtual não gera malha.
 - **Emendas**: onde duas superfícies se encontram, os vértices coincidem. Sem isso, a GPU abre pontos claros entre elas. Um teste confere todas as fixtures.
 - **Estado atual**: `buildHouseScene`, em `/house-scene`, gera a casa inteira, `frameOverview` e `frameTop`, em `/framing`, calculam as câmeras que a mostram por completo, e `viewpointOf`, em `/viewpoint`, o ponto da visão interna de cada ambiente. O modo escolhido fica em `house-viewer.tsx`, e a câmera, só na cena: os botões chamam a câmera do modo por uma referência, com os comandos de `scene/camera-commands.ts`.
-  `/visualizacao` é o editor (SPEC-004, em andamento): a casa de referência com a aparência definitiva, a seleção de elementos pela cena e por uma lista, os nomes dos ambientes e as áreas em texto. São três modos, com a câmera movida por ponteiro e por botões. Na visão 3D,
+  `/visualizacao` é o editor (SPEC-004): a casa de referência com a aparência definitiva, a seleção de elementos pela cena e por uma lista, os nomes dos ambientes e as áreas em texto, e a edição, descrita em [Editor](#editor). São três modos, com a câmera movida por ponteiro e por botões. Na visão 3D,
   `hiddenWalls`, em `/wall-hiding`, decide que paredes externas ficam ocultas, e a cena só muda a visibilidade dos objetos, a cada quadro, sem passar pela interface. As [medições](../specs/003-procedural-3d-rendering/validation/performance.md) têm método e limites.
 - **Medidas**: `measurement-notices.ts` traduz a situação e as cotas em avisos, sem recalcular nada, e `measurement-panel.tsx` os mostra fora da cena. A pasta `verification/` é temporária e entrega casas de teste a `HouseViewer`. Nada fora dela, além da página, a usa.
 - **Falhas**: `project-status.tsx` diz por que uma casa não aparece, só com as mensagens do Geometry Core e sem baixar o código 3D. Falhas do próprio 3D ficam em `components/scene/`, na região da cena.
@@ -145,11 +145,13 @@ unknown ──► openProject ──► ready ──► dados de cena ──► 
 
 ## Editor
 
-`packages/editor` guarda as regras da edição por funções puras, sem navegador (SPEC-004, em andamento). Quem guarda o estado e desenha a tela é `apps/web/features/house-viewer/editor`.
+`packages/editor` guarda as regras da edição por funções puras, sem navegador (SPEC-004). Quem guarda o estado e desenha a tela é `apps/web/features/house-viewer/editor`. O uso de cada função e o limite de cada entrada estão em [`packages/editor/README.md`](../packages/editor/README.md), e um teste (`tests/public-contract.test.ts`) fixa os símbolos exportados.
 
 - **Dependências**: `apps/web → editor → geometry` e `apps/web → renderer → geometry`. O editor e o renderer não se conhecem, e o Geometry Core não conhece nenhum dos dois. O lint do editor recusa `react`, `three` e `@repo/renderer`.
-- **Casa**: `openHouse`, em `/house`, valida o projeto e devolve a casa já analisada. `proposeEdit`, em `/edits`, devolve uma casa nova ou uma recusa, sem mudar a anterior. `/history` desfaz e refaz.
+- **Casa**: `openHouse`, em `/house`, valida o projeto e devolve a casa já analisada. `proposeEdit`, em `/edits`, devolve uma casa nova ou uma recusa, sem mudar a anterior. `/history` desfaz e refaz, `/appearance` guarda as cores, e `/house-file` escreve e lê o arquivo da casa, o mesmo texto da gravação.
 - **Estado da aplicação**: `editor-store.ts` troca casa, cena e histórico de uma vez. A câmera e o que está sob o ponteiro ficam na cena, fora da store.
+- **Gravação e arquivo**: `editor/storage/` grava no IndexedDB, uma gravação por vez e conferindo a revisão na mesma transação (`save-queue.ts`), e baixa o arquivo (`house-download.ts`). `replace-house.ts` só troca a casa depois de gravar a nova. Nada passa por rede, cookie ou `localStorage` ([SECURITY.md](../SECURITY.md)).
+- **Deslocar parede**: `move-preview.ts` calcula a prévia pelo `moveWall` do Geometry Core, aproveita o resultado ao aplicar e não bloqueia a digitação.
 - **Painel**: `element-properties.ts` traduz o projeto e a análise em textos, sem calcular medidas, e `review-texts.ts` é a única fonte do vocabulário: o dado `confirmed` aparece como "revisada".
 
 ## Fluxo de imports

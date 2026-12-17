@@ -243,11 +243,11 @@ test("valor digitado e não aplicado: aplicar, descartar ou continuar editando, 
   await item(page, SOUTH).click();
   const dialog = page.getByRole("dialog");
   await expect(
-    dialog.getByRole("heading", {
-      name: "Há um valor digitado que ainda não foi aplicado",
-    }),
+    dialog.getByRole("heading", { name: "Aplicar a mudança?" }),
   ).toBeVisible();
-  await expect(dialog).toContainText("2,80 m");
+  await expect(dialog).toContainText(
+    /Você digitou 2,80 m em Altura, .+, e ainda não aplicou\./,
+  );
   const keep = dialog.getByRole("button", { name: "Continuar editando" });
   // O foco começa na escolha que não perde nada.
   await expect(keep).toBeFocused();

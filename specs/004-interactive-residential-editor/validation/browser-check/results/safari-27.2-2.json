@@ -1,0 +1,22 @@
+{
+  "check": "safari-27.2",
+  "part": "2",
+  "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+  "results": [
+    {
+      "name": "a página abre com o campo do nome e a cena",
+      "ok": true,
+      "detail": "WebGL 2: sim; Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15"
+    },
+    {
+      "name": "depois de recarregar, a casa gravada volta com o nome",
+      "ok": true,
+      "detail": "Importada safari-27.2"
+    }
+  ],
+  "problems": {
+    "consoleErrors": [],
+    "pageErrors": [],
+    "csp": []
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "check": "firefox-162",
+  "part": "1",
+  "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:162.0) Gecko/20100101 Firefox/162.0",
+  "results": [
+    {
+      "name": "a página abre com o campo do nome e a cena",
+      "ok": true,
+      "detail": "WebGL 2: sim; Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:162.0) Gecko/20100101 Firefox/162.0"
+    },
+    {
+      "name": "os três modos mudam o modo atual",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "selecionar uma parede pela lista abre o painel dela",
+      "ok": true,
+      "detail": "Parede externa (Sala de estar, Quarto)"
+    },
+    {
+      "name": "altura 2,80: aplicar com Enter, anunciar e habilitar Desfazer",
+      "ok": true,
+      "detail": " | Modo atual: Visão 3D | Ocultação ligada | Mudança aplicada. Esta medida ainda não foi revisada."
+    },
+    {
+      "name": "desfazer e refazer",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "pintar um lado da parede é um passo",
+      "ok": true,
+      "detail": "Azul claro, #c3d9e8"
+    },
+    {
+      "name": "renomear o projeto grava neste navegador",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "exportar monta o arquivo e um link blob:, sem violar a CSP",
+      "ok": true,
+      "detail": "blob: casa-reforma3d-2026-12-17-1618.json; 7125 caracteres; nome Casa firefox-162"
+    },
+    {
+      "name": "importar o mesmo arquivo pede confirmação e troca a casa",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "arquivo hostil (JSON inválido) é recusado e a casa fica",
+      "ok": true,
+      "detail": "Este arquivo não é um projeto salvo pelo Reforma3D.Nada foi alterado.Fechar"
+    }
+  ],
+  "problems": {
+    "consoleErrors": [],
+    "pageErrors": [],
+    "csp": []
+  }
+}

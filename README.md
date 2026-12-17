@@ -6,9 +6,13 @@ conferir medidas e estimar o custo dos materiais. O custo de mão de obra fica d
 
 ## O que já existe
 
-- **Visualização 3D de uma casa** em `/visualizacao` ([SPEC-003](specs/003-procedural-3d-rendering/spec.md)): visão 3D, vista
-  superior e visão interna de cada ambiente, com as áreas e a situação das medidas em texto. Só abre casas fictícias do
-  repositório. Não há edição, importação nem gravação.
+- **Editor residencial** em `/visualizacao` ([SPEC-004](specs/004-interactive-residential-editor/spec.md)): a casa de
+  exemplo em visão 3D, vista superior e visão interna, com seleção pela cena e por uma lista. Edita altura, espessura,
+  vãos, nomes e cotas, move paredes com prévia, pinta paredes e pisos, e desfaz e refaz até 100 passos. A casa fica no
+  IndexedDB do navegador, e dá para exportar e abrir um arquivo `.json`. Nada sai da máquina. Não há contas, nem envio
+  de planta, nem custo: o resultado é uma casa revisada, e não um projeto de obra.
+- **Visualização 3D de uma casa** ([SPEC-003](specs/003-procedural-3d-rendering/spec.md)): a cena que o editor usa, com
+  as áreas e a situação das medidas em texto. Só abre casas fictícias do repositório.
 - **Geometry Core** ([SPEC-002](specs/002-geometry-core/spec.md)): mede e valida a planta. É a única fonte das medidas.
 - **Fundação** ([SPEC-001](specs/001-project-foundation/spec.md)): a aplicação Next.js, o pipeline de qualidade e os controles de
   segurança. A página inicial ainda é uma **página de diagnóstico**, temporária, que comprova que a stack está integrada.
@@ -155,7 +159,7 @@ declaradas.
 
 ```text
 apps/
-  web/                 aplicação Next.js (visualização da casa e diagnóstico)
+  web/                 aplicação Next.js (editor da casa em /visualizacao e diagnóstico)
     app/               rotas do App Router, estilos globais, fonte Inter
     components/        shadcn/ui, logo, carga da cena 3D e telas de erro
     features/          funcionalidades: `house-viewer` e o diagnóstico temporário
@@ -163,6 +167,7 @@ apps/
     e2e/               testes Playwright
 packages/
   config/              @repo/config: tsconfigs e configs do ESLint compartilhados
+  editor/              @repo/editor: alterações, histórico, aparência e formato do arquivo da casa
   geometry/            @repo/geometry: medidas e validação da planta
   renderer/            @repo/renderer: do projeto validado aos dados da cena 3D
 scripts/               verificações da raiz (licenças)
@@ -175,7 +180,7 @@ specs/                 especificações, planos, tarefas e evidências (Spec Kit
 .specify/              constituição e templates do Spec Kit
 ```
 
-O uso de cada pacote está no README dele: [geometria](packages/geometry/README.md) e [renderer](packages/renderer/README.md). Um pacote
+O uso de cada pacote está no README dele: [geometria](packages/geometry/README.md), [renderer](packages/renderer/README.md) e [editor](packages/editor/README.md). Um pacote
 novo só é criado quando uma spec traz a primeira necessidade concreta.
 
 ## Documentação
@@ -203,15 +208,17 @@ novo só é criado quando uma spec traz a primeira necessidade concreta.
 
 A cena 3D exige **WebGL 2**. O alvo são navegadores de desktop:
 
-| Navegador | Versões            | `/visualizacao`, com GPU, em 2026-12-13                     |
-| --------- | ------------------ | ----------------------------------------------------------- |
-| Chrome    | 2 últimas estáveis | Verificado na 157. Chromium também na CI                    |
-| Firefox   | 2 últimas estáveis | Verificado na 162                                           |
-| Safari    | 17 ou mais recente | Verificado na 27.2                                          |
-| Edge      | 2 últimas estáveis | **Não verificado**: sem acesso. Usa o mesmo motor do Chrome |
+| Navegador | Versões            | Cena 3D, com GPU, em 2026-12-13 | Editor (`/visualizacao`), em 2026-12-17                                                                    |
+| --------- | ------------------ | ------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| Chrome    | 2 últimas estáveis | Verificado na 157               | Verificado na 159, e Chromium também na CI (262 testes E2E)                                                |
+| Firefox   | 2 últimas estáveis | Verificado na 162               | Fluxo verificado na 162.0.1. **O teclado não foi verificado**: 21 testes E2E reprovam, por motivos citados |
+| Safari    | 17 ou mais recente | Verificado na 27.2              | Fluxo verificado na 27.2. **O teclado e a liberação dos contextos WebGL não foram verificados**            |
+| Edge      | 2 últimas estáveis | **Não verificado**: sem acesso  | **Não verificado**: sem acesso. Usa o mesmo motor do Chrome, e isso não é evidência                        |
 
-Só a versão indicada foi conferida, em macOS. O que foi feito em cada um está na
-[evidência](specs/003-procedural-3d-rendering/validation/browsers.md).
+Só a versão indicada foi conferida, em macOS. O "fluxo" é abrir, selecionar, editar, desfazer, pintar, gravar, exportar,
+importar e recarregar, em um navegador comum, com gestos simulados. O que foi feito em cada um, e o que não foi, está na
+[evidência do editor](specs/004-interactive-residential-editor/validation/browsers.md) e na
+[da cena](specs/003-procedural-3d-rendering/validation/browsers.md).
 
 Sem WebGL 2, uma mensagem substitui a cena e os controles continuam funcionando. Em telas pequenas a página
 é legível e utilizável, mas não é otimizada. Outros navegadores podem funcionar, sem garantia.
