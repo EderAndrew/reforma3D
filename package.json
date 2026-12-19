@@ -20,7 +20,7 @@
     "@repo/config": "workspace:*",
     "eslint": "10.17.0",
     "prettier": "3.10.2",
-    "turbo": "2.11.14",
+    "turbo": "2.11.16",
     "typescript": "6.0.3"
   },
   "packageManager": "pnpm@11.29.1",
