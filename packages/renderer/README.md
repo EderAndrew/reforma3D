@@ -15,7 +15,7 @@ React, navegador ou GPU ([SPEC-003](../../specs/003-procedural-3d-rendering/spec
 | `@repo/renderer`                 | Classifica o projeto, gera triângulos, calcula enquadramentos e decide que paredes se ocultam | Medidas, cores, mensagens, desenho, gravação    |
 | `apps/web/features/house-viewer` | Desenha, escolhe cores e luz, move a câmera, traduz situações em texto                        | Medidas, regras geométricas e forma das paredes |
 
-- A dependência tem um só sentido: `apps/web → renderer → geometry`. O lint só aceita aqui `@repo/geometry/*`, `three` e módulos próprios, e
+- A dependência tem um só sentido: `apps/web → renderer → geometry`. O lint só aceita aqui `@repo/geometry/*`, `@repo/furniture/*`, `three` e módulos próprios, e
   `tests/boundaries.test.ts` prova que as barreiras funcionam ([ADR-0007](../../docs/adr/0007-renderer-separado-do-desenho.md)).
 - `three` só triangula polígonos. Nenhum objeto dele sai do pacote.
 - **Falta uma medida ou uma relação entre paredes? Ela é pedida ao Geometry Core**, e não calculada aqui
@@ -74,16 +74,17 @@ Para desenhar no Three.js, cada malha vira uma `BufferGeometry` com `positions` 
 
 ### Interface pública
 
-| Subcaminho      | Símbolos                                                                                                                                                     | Para quê                                            |
-| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------- |
-| `/open-project` | `openProject(input)`, `describeProject(project, analysis)`. Tipo `OpenedProject`                                                                             | Única entrada de dados não confiáveis               |
-| `/house-scene`  | `buildHouseScene(project, analysis, origin?)`. Tipos `HouseScene`, `HouseSceneResult`                                                                        | A casa inteira, ou o motivo da falha                |
-| `/coordinates`  | `sceneOriginOf(bounds)`, `toScene(point, origin)`, `toProject(point, origin)`. Tipos `SceneOrigin`, `ProjectPoint`, `ScenePoint`                             | Passar do projeto para a cena e voltar              |
-| `/framing`      | `frameOverview(bounds, viewport)`, `frameTop(bounds, viewport)`. Tipos `Viewport`, `OverviewFraming`, `TopFraming`                                           | Câmera inicial, limites e planos de alcance         |
-| `/viewpoint`    | `viewpointOf(room, origin)`, `keepsViewpoint(position, room, origin)`. Tipo `Viewpoint`                                                                      | De onde ver um ambiente por dentro, ou `too-narrow` |
-| `/wall-hiding`  | `hiddenWalls(walls, camera, previous)`                                                                                                                       | Paredes externas entre a câmera e a casa            |
-| `/limits`       | `MAX_SCENE_TRIANGLES`, `EYE_HEIGHT_MM`, `MIN_VIEWPOINT_CLEARANCE_MM`, `HIDE_WALL_SINE`, `SHOW_WALL_SINE`, `FRAME_WIDTH_MM`, `FRAME_DEPTH_MM`, `MIN_FRAME_MM` | Limites e medidas de apresentação                   |
-| `/fixtures`     | `crossingWalls`, `lowHostTallBranch`, `tallHostLowBranch`, `raisedWall`, `unconfirmedRoom`, `stackedOpenings`. Tipos `GraphicFixture`, `HeightsExpected`     | Plantas de teste, com valores feitos à mão          |
+| Subcaminho        | Símbolos                                                                                                                                                     | Para quê                                                     |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------ |
+| `/open-project`   | `openProject(input)`, `describeProject(project, analysis)`. Tipo `OpenedProject`                                                                             | Única entrada de dados não confiáveis                        |
+| `/house-scene`    | `buildHouseScene(project, analysis, origin?)`. Tipos `HouseScene`, `HouseSceneResult`                                                                        | A casa inteira, ou o motivo da falha                         |
+| `/coordinates`    | `sceneOriginOf(bounds)`, `toScene(point, origin)`, `toProject(point, origin)`. Tipos `SceneOrigin`, `ProjectPoint`, `ScenePoint`                             | Passar do projeto para a cena e voltar                       |
+| `/framing`        | `frameOverview(bounds, viewport)`, `frameTop(bounds, viewport)`. Tipos `Viewport`, `OverviewFraming`, `TopFraming`                                           | Câmera inicial, limites e planos de alcance                  |
+| `/furniture-mesh` | `buildFurnitureMesh(object)`, `placementOf(object, origin)`. Tipos `FurnitureMesh`, `FurniturePart`, `FurniturePlacement`                                    | A malha local de um objeto de mobília e o lugar dele na cena |
+| `/viewpoint`      | `viewpointOf(room, origin)`, `keepsViewpoint(position, room, origin)`. Tipo `Viewpoint`                                                                      | De onde ver um ambiente por dentro, ou `too-narrow`          |
+| `/wall-hiding`    | `hiddenWalls(walls, camera, previous)`                                                                                                                       | Paredes externas entre a câmera e a casa                     |
+| `/limits`         | `MAX_SCENE_TRIANGLES`, `EYE_HEIGHT_MM`, `MIN_VIEWPOINT_CLEARANCE_MM`, `HIDE_WALL_SINE`, `SHOW_WALL_SINE`, `FRAME_WIDTH_MM`, `FRAME_DEPTH_MM`, `MIN_FRAME_MM` | Limites e medidas de apresentação                            |
+| `/fixtures`       | `crossingWalls`, `lowHostTallBranch`, `tallHostLowBranch`, `raisedWall`, `unconfirmedRoom`, `stackedOpenings`. Tipos `GraphicFixture`, `HeightsExpected`     | Plantas de teste, com valores feitos à mão                   |
 
 `tests/public-contract.test.ts` falha se um símbolo entrar ou sair. O tipo de uma malha é `HouseScene["floors"]`, e o de uma parede,
 `HouseScene["walls"][number]`.
@@ -290,3 +291,13 @@ Os valores esperados são feitos à mão, em [`fixtures.md`](../../specs/003-pro
 - `describeProject(project, analysis)` classifica um projeto que o Geometry Core já validou, sem validar de novo. `openProject` passa a usá-la. Confia em quem chama.
 - `buildHouseScene(project, analysis, origin?)`: com `origin`, a cena não se desloca quando a casa muda de tamanho, e uma parede que não mudou mantém os mesmos vértices. Sem o argumento, nada muda.
 - `keepsViewpoint(position, room, origin)` diz se a câmera interna ainda está dentro do ambiente, com 300 mm de folga até cada borda. Posição não finita é recusada.
+
+## Acréscimos da SPEC-005: mobília
+
+Contrato: [`renderer-furniture.md`](../../specs/005-parametric-furniture-decoration/contracts/renderer-furniture.md).
+
+- `buildFurnitureMesh(object)` lê a forma de `@repo/furniture/shapes` e devolve triângulos sem índice, em metros, no espaço **local** do objeto e nos eixos da cena: `(x, y, z)` em mm vira `(x/1000, z/1000, −y/1000)`, a mesma troca de `toScene`. A frente (`y = −P/2`) fica para `+Z`. Um trecho por primitiva, com `role: "object"` e `origin: { objectId, paint }`, para o app colorir por vértice e o clique achar o objeto.
+- Caixa: 12 triângulos, as seis faces com a normal para fora (inclusive a de baixo do tapete). Cilindro elíptico: prisma de 16 lados, 60 triângulos, tocando as quatro faces da caixa em que está inscrito.
+- A contagem é feita antes de alocar. Acima de `MAX_OBJECT_TRIANGLES`, `too-complex`. `tests/furniture-triangles.test.ts` prova, em todos os casos de `dimensionCases`, que isso não acontece com o catálogo e que 200 vezes o pior caso cabe em `MAX_ALL_OBJECT_TRIANGLES`.
+- `placementOf(object, origin)`: `position` é `toScene` do centro da base com a elevação, e `rotationY` é o giro em radianos, sem troca de sinal (o anti-horário da vista superior é o giro positivo em torno do `Y` da cena). Mover e girar mudam só isso; a malha depende só do tipo e das medidas.
+- O renderer não importa `@repo/editor`, e o editor não importa o renderer.

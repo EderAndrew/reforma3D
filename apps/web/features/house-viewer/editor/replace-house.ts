@@ -83,6 +83,7 @@ export async function prepareReplacement(
           return refuse("problems", read.issues, read.truncated);
         case "damaged":
         case "invalid-appearance":
+        case "invalid-objects":
           return refuse("problems");
       }
     }

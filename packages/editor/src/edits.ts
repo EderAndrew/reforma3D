@@ -31,8 +31,17 @@ import {
   type WallStretch,
 } from "./appearance.ts";
 import { assembleHouse } from "./assemble.ts";
-import { type House, openHouse } from "./house.ts";
+import type { House } from "./house.ts";
+import { openParts } from "./open.ts";
 import { type DeclaredChange, undeclaredChanges } from "./intent.ts";
+import {
+  isObjectEdit,
+  type ObjectChange,
+  type ObjectEdit,
+  proposeObjectEdit,
+  type RoomRef,
+} from "./object-edits.ts";
+import type { ObjectRef } from "./objects.ts";
 
 /**
  * Alterações da casa (SPEC-004, ADR-0009). Cada uma gera um candidato inteiro, que passa pela validação do Geometry Core
@@ -146,11 +155,14 @@ export type Edit =
   | DimensionValueEdit
   | ConfirmEdit
   | WallColorEdit
-  | FloorColorEdit;
+  | FloorColorEdit
+  | ObjectEdit;
+
+export type { ObjectChange, ObjectEdit, RoomRef };
 
 export interface EditEffects {
-  /** `geometry` pede outra cena. */
-  readonly kind: "geometry" | "data" | "appearance";
+  /** `geometry` pede outra cena, e `objects` não muda a casa, só os objetos (SC-013). */
+  readonly kind: "geometry" | "data" | "appearance" | "objects";
   /** Ambientes com outra área útil, em ordem. */
   readonly resizedRoomIds: readonly string[];
   /** Aberturas com a posição recalculada, em ordem. */
@@ -161,6 +173,11 @@ export interface EditEffects {
   readonly relinkedOpeningIds: readonly string[];
   /** Cotas que combinavam com o desenho e deixaram de combinar, em ordem. */
   readonly divergentDimensionIds: readonly string[];
+  /** O objeto de uma operação de objeto: no novo, em inserir e duplicar. `null` nas outras. */
+  readonly object: {
+    readonly id: string;
+    readonly change: ObjectChange;
+  } | null;
 }
 
 export interface ValueLimits {
@@ -187,9 +204,20 @@ export interface Rejection {
     /** O Geometry Core recusou o deslocamento: `moveReason` diz por quê e `by`, o que impede (G1). */
     | "move-refused"
     /** Um valor da lista de confirmação mudou, ou o item já estava confirmado (D-13). */
-    | "stale-list";
+    | "stale-list"
+    /** Algum canto do objeto sairia de ±100.000 mm. */
+    | "outside-envelope"
+    /** Inserir ou duplicar com o máximo de objetos. */
+    | "too-many-objects"
+    /** O ambiente não tem medidas disponíveis para receber um objeto. */
+    | "no-insertion-point";
   /** O elemento do pedido, ou o que impede. */
-  readonly by: EntityRef | Pick<DimensionRef, "entity" | "id"> | null;
+  readonly by:
+    | EntityRef
+    | Pick<DimensionRef, "entity" | "id">
+    | ObjectRef
+    | RoomRef
+    | null;
   readonly limits: ValueLimits | null;
   /** O motivo de `moveWall`, quando `reason` é `move-refused`. */
   readonly moveReason?: MoveRefusal["reason"];
@@ -225,6 +253,8 @@ const reject = (
 
 /** Não tem efeito: quem chama decide se a casa devolvida passa a valer. */
 export function proposeEdit(house: House, edit: Edit): EditResult {
+  // Objeto não passa pelo Geometry Core: o desvio vem antes de `draftOf`, como o das cores (R-05).
+  if (isObjectEdit(edit)) return proposeObjectEdit(house, edit);
   // Cor não passa pelo Geometry Core: o projeto e a análise continuam os mesmos objetos (FR-096).
   if (edit.type === "wall-color" || edit.type === "floor-color")
     return proposeColor(house, edit);
@@ -232,7 +262,7 @@ export function proposeEdit(house: House, edit: Edit): EditResult {
   if (draft === "unchanged") return { ok: true, unchanged: true };
   if ("reason" in draft) return { ok: false, rejection: draft };
 
-  const opened = openHouse(draft.project, house.appearance);
+  const opened = openParts(draft.project, house.appearance);
   if (!opened.ok)
     return {
       ok: false,
@@ -243,26 +273,29 @@ export function proposeEdit(house: House, edit: Edit): EditResult {
       ),
     };
   if (
-    undeclaredChanges(house.project, opened.house.project, draft.declared)
-      .length > 0
+    undeclaredChanges(house.project, opened.project, draft.declared).length > 0
   )
     return { ok: false, rejection: reject("unintended-change") };
   if (draft.keepsLinks) {
-    const [relinked] = changedOpeningLinks(
-      house.analysis,
-      opened.house.analysis,
-    );
+    const [relinked] = changedOpeningLinks(house.analysis, opened.analysis);
     if (relinked !== undefined)
       return {
         ok: false,
         rejection: reject("link-changed", { entity: "opening", id: relinked }),
       };
   }
+  // Os objetos não passam pelo Geometry Core: seguem como a mesma referência (FR-131, P-16).
+  const next = assembleHouse(
+    opened.project,
+    opened.analysis,
+    opened.appearance,
+    house.objects,
+  );
   return {
     ok: true,
     unchanged: false,
-    house: opened.house,
-    effects: effectsOf(house, opened.house, draft),
+    house: next,
+    effects: effectsOf(house, next, draft),
   };
 }
 
@@ -289,7 +322,12 @@ function proposeColor(
   return {
     ok: true,
     unchanged: false,
-    house: assembleHouse(house.project, house.analysis, checked.appearance),
+    house: assembleHouse(
+      house.project,
+      house.analysis,
+      checked.appearance,
+      house.objects,
+    ),
     effects: {
       kind: "appearance",
       resizedRoomIds: [],
@@ -297,11 +335,12 @@ function proposeColor(
       unconfirmed: [],
       relinkedOpeningIds: [],
       divergentDimensionIds: [],
+      object: null,
     },
   };
 }
 
-function draftOf(house: House, edit: Edit): DraftResult {
+function draftOf(house: House, edit: Exclude<Edit, ObjectEdit>): DraftResult {
   const { project } = house;
   switch (edit.type) {
     case "wall-size":
@@ -703,6 +742,7 @@ function effectsOf(
     divergentDimensionIds: [...divergentIn(after.analysis)]
       .filter((id) => !divergent.has(id))
       .sort(),
+    object: null,
   };
 }
 

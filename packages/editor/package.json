@@ -16,7 +16,8 @@
     "./house": "./src/house.ts",
     "./house-file": "./src/house-file.ts",
     "./length-input": "./src/length-input.ts",
-    "./limits": "./src/limits.ts"
+    "./limits": "./src/limits.ts",
+    "./objects": "./src/objects.ts"
   },
   "dependencies": {
     "@repo/furniture": "workspace:*",

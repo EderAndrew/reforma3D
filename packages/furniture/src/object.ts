@@ -19,6 +19,10 @@ import {
  * a estrutura, aqui `furnitureObjectSchema`, e o significado, em `checkObject`.
  */
 
+// A CSP do app proíbe gerar código, e este esquema é usado no navegador. O Geometry Core e o editor já fazem isto, mas a
+// ordem dos imports não pode importar (R-18).
+z.config({ jitless: true });
+
 const ORIGIN = z.enum(["catalog", "user"]);
 
 export type SizeOrigin = z.infer<typeof ORIGIN>;

@@ -66,7 +66,7 @@ describe("prepareReplacement: validar e gerar a cena, sem mudar nada", () => {
     ["JSON de outra coisa", '{"hello":"world"}', "not-a-house"],
     [
       "versão que não abrimos",
-      fileText.replace('"formatVersion":1', '"formatVersion":2'),
+      fileText.replace('"formatVersion":2', '"formatVersion":3'),
       "unsupported-version",
     ],
     ["passa do limite de caracteres", "x".repeat(2_097_153), "too-large"],

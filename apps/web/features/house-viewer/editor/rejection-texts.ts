@@ -232,7 +232,15 @@ export function editRejectionText(
     case "move-refused":
       return moveReason
         ? moveRefusalText(
-            { reason: moveReason, by: by?.entity === "dimension" ? null : by },
+            {
+              reason: moveReason,
+              by:
+                by?.entity === "wall" ||
+                by?.entity === "opening" ||
+                by?.entity === "virtualBoundary"
+                  ? by
+                  : null,
+            },
             context,
           )
         : GENERIC_TEXT;
@@ -262,6 +270,12 @@ export function editRejectionText(
       const lines = issueLines(issues, by, context, heightMm);
       return lines.length > 0 ? lines.join(" ") : GENERIC_TEXT;
     }
+    // Só operações de objeto recusam por estes motivos, e a tela ainda não as oferece (SPEC-005, etapa 005.1). Os
+    // textos próprios chegam com a tela de objetos.
+    case "outside-envelope":
+    case "too-many-objects":
+    case "no-insertion-point":
+      return GENERIC_TEXT;
   }
 }
 

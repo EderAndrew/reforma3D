@@ -6,7 +6,14 @@ import type {
   WallColor,
   WallStretch,
 } from "@repo/editor/appearance";
-import { type Edit, type EditResult, proposeEdit } from "@repo/editor/edits";
+import {
+  type Edit,
+  type EditResult,
+  type ObjectChange,
+  type ObjectEdit,
+  proposeEdit,
+  type Rejection,
+} from "@repo/editor/edits";
 import {
   type History,
   type HistoryStep,
@@ -21,6 +28,7 @@ import {
   openHouse,
 } from "@repo/editor/house";
 import { readHouse, writeHouse } from "@repo/editor/house-file";
+import type { ObjectGroup, ObjectRef } from "@repo/editor/objects";
 import { describe, expect, it } from "vitest";
 
 /**
@@ -30,7 +38,14 @@ import { describe, expect, it } from "vitest";
 
 /** Todos os símbolos que existem em execução, por subcaminho. */
 const SUBPATHS: Readonly<Record<string, readonly string[]>> = {
-  house: ["openHouse"],
+  house: ["openHouse", "EMPTY_OBJECTS"],
+  objects: [
+    "referenceRoomOf",
+    "insertionPointOf",
+    "objectsByRoom",
+    "nextObjectId",
+    "nextObjectName",
+  ],
   appearance: [
     "EMPTY_APPEARANCE",
     "parseColor",
@@ -87,6 +102,9 @@ describe("subcaminhos", () => {
     "@repo/editor",
     "@repo/editor/assemble",
     "@repo/editor/intent",
+    "@repo/editor/object-edits",
+    "@repo/editor/open",
+    "@repo/editor/order",
     "@repo/editor/src/edits.ts",
     "@repo/editor/package.json",
   ])("%s não pode ser importado", async (specifier) => {
@@ -100,8 +118,9 @@ describe("subcaminhos", () => {
       ...[Appearance, WallColor, FloorColor, Color, WallStretch],
       ...[Edit, EditResult],
       ...[History, HistoryStep],
+      ...[ObjectEdit, ObjectChange, ObjectRef, ObjectGroup, Rejection],
     ];
-    expect<Contract["length"]>(11).toBe(11);
+    expect<Contract["length"]>(16).toBe(16);
   });
 });
 

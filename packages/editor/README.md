@@ -1,12 +1,12 @@
 # @repo/editor
 
-Alterações, desfazer e refazer, e o formato gravado da casa que se edita. **Funções puras**, em milímetros, sem React, `three`, navegador, Node, relógio ou acaso. Só importa `@repo/geometry/*`, `zod` e módulos próprios, e isso é conferido por teste (`tests/boundaries.test.ts`) e por lint. Contrato: [`specs/004-interactive-residential-editor/contracts/editor-api.md`](../../specs/004-interactive-residential-editor/contracts/editor-api.md).
+Alterações, desfazer e refazer, e o formato gravado da casa que se edita, com os objetos de mobília (SPEC-005). **Funções puras**, em milímetros, sem React, `three`, navegador, Node, relógio ou acaso. Só importa `@repo/geometry/*`, `@repo/furniture/*`, `zod` e módulos próprios, e isso é conferido por teste (`tests/boundaries.test.ts`) e por lint. Contratos: [`specs/004-interactive-residential-editor/contracts/editor-api.md`](../../specs/004-interactive-residential-editor/contracts/editor-api.md) e, para os objetos, [`specs/005-parametric-furniture-decoration/contracts/editor-api.md`](../../specs/005-parametric-furniture-decoration/contracts/editor-api.md).
 
 ## Responsabilidades e fronteiras
 
 | O pacote faz                                                                                           | O pacote não faz                                             |
 | ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------ |
-| Junta projeto, análise e aparência em uma **casa** válida em conjunto                                  | Desenhar, gerar a cena ou escolher câmera (`@repo/renderer`) |
+| Junta projeto, análise, aparência e objetos em uma **casa** válida em conjunto                         | Desenhar, gerar a cena ou escolher câmera (`@repo/renderer`) |
 | Propõe uma alteração e a confere duas vezes: o Geometry Core e a **intenção**                          | Calcular geometria: a conta é do `@repo/geometry`            |
 | Guarda o histórico de desfazer e refazer, com limite de passos e de tamanho                            | Guardar seleção, câmera, foco ou texto digitado              |
 | Lê e grava o [formato da casa](../../specs/004-interactive-residential-editor/contracts/house-file.md) | Ler arquivo, usar IndexedDB ou `localStorage` (`apps/web`)   |
@@ -20,11 +20,12 @@ Só os subcaminhos abaixo existem. Qualquer outro caminho do pacote não pode se
 
 | Subcaminho      | Símbolos                                                                                                                                                                                |
 | --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `/house`        | `openHouse`, `House`, `OpenHouseResult`                                                                                                                                                 |
+| `/house`        | `openHouse`, `EMPTY_OBJECTS`, `House`, `OpenHouseResult`, `ObjectsProblem`                                                                                                              |
 | `/appearance`   | `EMPTY_APPEARANCE`, `parseColor`, `isColor`, `checkAppearance`, `paintWalls`, `paintFloor`, `reverseWallIn`, e os tipos `Appearance`, `WallColor`, `FloorColor`, `Color`, `WallStretch` |
-| `/edits`        | `proposeEdit`, `measureOf`, `Edit`, `EditResult`                                                                                                                                        |
+| `/edits`        | `proposeEdit`, `measureOf`, `Edit`, `EditResult`, `ObjectEdit`, `ObjectChange`, `Rejection`                                                                                             |
 | `/history`      | `startHistory`, `record`, `undo`, `redo`, `charactersIn`, `History`, `HistoryStep`                                                                                                      |
 | `/house-file`   | `readHouse`, `writeHouse`, `isFileTooLarge`, `FILE_FORMAT`, `FILE_FORMAT_VERSION`                                                                                                       |
+| `/objects`      | `referenceRoomOf`, `insertionPointOf`, `objectsByRoom`, `nextObjectId`, `nextObjectName`, `ObjectRef`, `ObjectGroup`                                                                    |
 | `/length-input` | `parseMeters`                                                                                                                                                                           |
 | `/limits`       | `MAX_HISTORY_STEPS`, `MAX_HISTORY_CHARACTERS`, `MAX_HOUSE_CHARACTERS`, `MAX_HOUSE_FILE_BYTES`, `MAX_COLORS`                                                                             |
 
@@ -80,13 +81,33 @@ it("altera, recusa, desfaz e grava a sala de 4,00 × 5,00 m, sem navegador", () 
   if (!reread.ok) throw new Error(reread.reason);
   expect(reread.house.project).toEqual(history.present.project);
   expect(reread.house.appearance).toEqual(history.present.appearance);
+
+  // 6. Um objeto de mobília é dado da casa, e não passa pelo Geometry Core: o projeto e a análise seguem os mesmos.
+  const inserted = proposeEdit(history.present, {
+    type: "object-insert",
+    objectType: "sofa",
+    roomId: "room",
+  });
+  if (!inserted.ok || inserted.unchanged) throw new Error("não foi posto");
+  expect(inserted.effects).toMatchObject({
+    kind: "objects",
+    object: { id: "objeto-1", change: "inserted" },
+  });
+  expect(inserted.house.project).toBe(history.present.project);
+  expect(inserted.house.analysis).toBe(history.present.analysis);
+  expect(inserted.house.objects.map(({ name }) => name)).toEqual(["Sofá"]);
+  const furnished = writeHouse(inserted.house);
+  if (!furnished.ok) throw new Error(furnished.reason);
+  const furnishedAgain = readHouse(furnished.text);
+  if (!furnishedAgain.ok) throw new Error(furnishedAgain.reason);
+  expect(furnishedAgain.house.objects).toEqual(inserted.house.objects);
 });
 ```
 
 ## Entradas aceitas
 
-- `openHouse(project, appearance?)`: qualquer valor. Valida o projeto com `validateProject`, analisa e confere a aparência contra ele. Devolve `{ ok: true, house }` ou o motivo (`invalid-project` com as `issues` completas, ou `invalid-appearance`). Guarda uma cópia e não altera o que recebe.
-- `readHouse(text)`: texto de qualquer origem. A primeira falha para tudo, sem corrigir nem aproveitar em parte: `too-large`, `not-a-house`, `unsupported-version`, `damaged`, `invalid-project` ou `invalid-appearance`. Nenhuma entrada lança.
+- `openHouse(project, appearance?, objects?)`: qualquer valor. Valida o projeto com `validateProject`, analisa, confere a aparência contra ele e, por último, os objetos (até 200, cada um por estrutura e significado, identidades únicas, em ordem de identidade). Devolve `{ ok: true, house }` ou o motivo (`invalid-project` com as `issues` completas, `invalid-appearance` ou `invalid-objects` com o índice e sem o nome). Guarda uma cópia e não altera o que recebe.
+- `readHouse(text)`: texto de qualquer origem. A primeira falha para tudo, sem corrigir nem aproveitar em parte: `too-large`, `not-a-house`, `unsupported-version`, `damaged`, `invalid-project`, `invalid-appearance` ou `invalid-objects`. Nenhuma entrada lança.
 - `parseMeters(text)`: espaços nas pontas, dígitos e **um** separador decimal, vírgula ou ponto, com até três casas. Recusa sinal, expoente, milhar, texto e vazio. O valor é montado pelos dígitos, sem conta binária: `"2,75"` dá `2750`.
 - `isFileTooLarge(bytes)`: o passo 0 de um arquivo, antes de ler o conteúdo.
 
@@ -96,27 +117,28 @@ O tipo `House` tem uma marca que não pode ser montada fora do pacote. Ela evita
 
 `proposeEdit(house, edit)` **não tem efeito**: devolve uma casa nova, ou a recusa, e a recebida continua igual. Por isso a prévia de um deslocamento é a mesma chamada, sem registrar o resultado.
 
-| `type`                      | Muda                                                               |
-| --------------------------- | ------------------------------------------------------------------ |
-| `wall-size`                 | A altura ou a espessura de uma parede                              |
-| `all-walls-height`          | A altura das paredes que diferem, em um só passo                   |
-| `opening-size`              | Largura, altura ou elevação de uma abertura                        |
-| `opening-gap`               | A distância da abertura até o canto, medida na face                |
-| `move-wall`                 | Desloca a parede em paralelo, pela conta do Geometry Core          |
-| `room-name`, `project-name` | O nome, de 1 a 100 caracteres, com ao menos um que não seja espaço |
-| `dimension-value`           | O valor de uma cota, com origem `user` e não confirmada            |
-| `confirm`                   | Só o `status`. Recusa tudo se um valor mostrado diferir da lista   |
-| `wall-color`, `floor-color` | Só a aparência. `null` restaura o padrão                           |
+| `type`                      | Muda                                                                                                                  |
+| --------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `wall-size`                 | A altura ou a espessura de uma parede                                                                                 |
+| `all-walls-height`          | A altura das paredes que diferem, em um só passo                                                                      |
+| `opening-size`              | Largura, altura ou elevação de uma abertura                                                                           |
+| `opening-gap`               | A distância da abertura até o canto, medida na face                                                                   |
+| `move-wall`                 | Desloca a parede em paralelo, pela conta do Geometry Core                                                             |
+| `room-name`, `project-name` | O nome, de 1 a 100 caracteres, com ao menos um que não seja espaço                                                    |
+| `dimension-value`           | O valor de uma cota, com origem `user` e não confirmada                                                               |
+| `confirm`                   | Só o `status`. Recusa tudo se um valor mostrado diferir da lista                                                      |
+| `wall-color`, `floor-color` | Só a aparência. `null` restaura o padrão                                                                              |
+| `object-*` (11 operações)   | Só os objetos: inserir, remover, mover, levar ao ambiente, girar, medir, restaurar, elevar, pintar, nomear e duplicar |
 
 O resultado é uma de três formas:
 
 - `{ ok: true, unchanged: true }`: o valor já era esse. Nada entra no histórico.
-- `{ ok: true, unchanged: false, house, effects }`: `effects.kind` diz se pede outra cena (`geometry`), só mudou dado (`data`) ou aparência (`appearance`). Traz também os ambientes com outra área, as aberturas recalculadas, o que perdeu a confirmação e as cotas que passaram a divergir.
+- `{ ok: true, unchanged: false, house, effects }`: `effects.kind` diz se pede outra cena (`geometry`), só mudou dado (`data`), aparência (`appearance`) ou objetos (`objects`, com `effects.object`). Traz também os ambientes com outra área, as aberturas recalculadas, o que perdeu a confirmação e as cotas que passaram a divergir.
 - `{ ok: false, rejection }`: `reason`, o elemento em conflito (`by`), os `limits` quando houver e as `issues` do Geometry Core.
 
 ## Intenção
 
-Depois da validação e da análise, o pacote compara o projeto antes e depois, entidade por entidade, com o que a operação declara que muda. Uma diferença a mais é `unintended-change`, e a casa recebida fica como estava. Cor não passa pelo Geometry Core: o projeto e a análise continuam os mesmos objetos.
+Depois da validação e da análise, o pacote compara o projeto antes e depois, entidade por entidade, com o que a operação declara que muda. Uma diferença a mais é `unintended-change`, e a casa recebida fica como estava. Cor e objetos não passam pelo Geometry Core: o projeto e a análise continuam os mesmos objetos. Uma operação de objeto confere, depois de montar a casa, que o projeto, a análise e a aparência são as mesmas referências, que os outros objetos também, e que no objeto citado só mudaram os campos que ela declara (`checkObjectIntent`). As 11 operações da casa passam `objects` adiante como a mesma referência.
 
 ## Histórico
 
@@ -129,7 +151,7 @@ Depois da validação e da análise, o pacote compara o projeto antes e depois, 
 
 ## Formato
 
-`writeHouse(house)` e `readHouse(text)` usam o **mesmo texto** para o navegador e para o arquivo exportado (versão `FILE_FORMAT_VERSION`, formato `FILE_FORMAT`). As chaves saem em ordem fixa e as listas já ordenadas: a mesma casa dá o mesmo texto, qualquer que tenha sido a ordem em que os objetos foram montados. Ler o que foi gravado devolve uma casa equivalente, e gravá-la de novo dá o mesmo texto. Campos que o contrato não lista são recusados.
+`writeHouse(house)` e `readHouse(text)` usam o **mesmo texto** para o navegador e para o arquivo exportado (versão `FILE_FORMAT_VERSION`, 2, formato `FILE_FORMAT`). A versão 2 traz `objects`, e a leitura aceita também a versão 1, lida como casa sem objetos (ADR-0012, [`house-file-v2.md`](../../specs/005-parametric-furniture-decoration/contracts/house-file-v2.md)). As chaves saem em ordem fixa e as listas já ordenadas: a mesma casa dá o mesmo texto, qualquer que tenha sido a ordem em que os objetos foram montados. Ler o que foi gravado devolve uma casa equivalente, e gravá-la de novo dá o mesmo texto. Campos que o contrato não lista são recusados.
 
 ## Limites
 
@@ -168,6 +190,7 @@ Tudo o que vem de fora é não confiável e passa por `openHouse`, `readHouse` o
 - `tests/readme-example.test.ts` e `tests/readme.test.ts`: o exemplo acima.
 - `tests/boundaries.test.ts`: o que o pacote pode importar.
 - `tests/history.properties.test.ts` e `tests/hostile-house.test.ts`: propriedades do histórico e casas hostis.
+- `tests/house-with-objects.properties.test.ts`, `tests/spatial-foundation.test.ts` e `tests/id-isolation.test.ts`: a casa com objetos, a base espacial das fixtures e as identidades repetidas entre entidades.
 - `src/*.test.ts`: cada módulo, com os valores à mão, sem copiar o que o código devolve.
 
 `pnpm --filter @repo/editor test` roda tudo. `pnpm --filter @repo/editor bench -- --reporter=verbose` roda `bench/edits.bench.ts` e mostra as medianas.

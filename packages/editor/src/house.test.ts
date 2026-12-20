@@ -1,6 +1,8 @@
 import { analyzeProject } from "@repo/geometry/analysis";
 import { unfinishedHouse } from "@repo/geometry/fixtures/draft";
 import { invalidCases } from "@repo/geometry/fixtures/invalid";
+import { atLimit, furnishedHouse, overLimit } from "@repo/furniture/fixtures";
+import { MAX_OBJECTS } from "@repo/furniture/limits";
 import { referenceHouse } from "@repo/geometry/fixtures/reference-house";
 import {
   MAX_OPENINGS,
@@ -9,7 +11,7 @@ import {
 } from "@repo/geometry/limits";
 import { describe, expect, it } from "vitest";
 import { EMPTY_APPEARANCE } from "./appearance.ts";
-import { openHouse } from "./house.ts";
+import { EMPTY_OBJECTS, openHouse } from "./house.ts";
 
 const { project } = referenceHouse;
 
@@ -112,5 +114,161 @@ describe("openHouse", () => {
     expect(JSON.stringify(input)).toBe(snapshot);
     input.name = "Outro nome";
     expect(opened.ok && opened.house.project.name).toBe(project.name);
+  });
+});
+
+const furnished = furnishedHouse.objects.map(({ object }) => object);
+
+describe("openHouse com objetos (FR-150, FR-154, SEC-004, SEC-007)", () => {
+  it("usa EMPTY_OBJECTS como padrão, e a casa sem objetos é a de antes", () => {
+    const opened = openHouse(project);
+    if (!opened.ok) throw new Error(opened.reason);
+    expect(opened.house.objects).toBe(EMPTY_OBJECTS);
+    expect(EMPTY_OBJECTS).toEqual([]);
+    expect(Object.isFrozen(EMPTY_OBJECTS)).toBe(true);
+    expect(openHouse(project, EMPTY_APPEARANCE, []).ok).toBe(true);
+    const empty = openHouse(project, EMPTY_APPEARANCE, []);
+    expect(empty.ok && empty.house.objects).toBe(EMPTY_OBJECTS);
+  });
+
+  it("aceita a casa mobiliada e guarda os objetos conferidos", () => {
+    const opened = openHouse(project, EMPTY_APPEARANCE, furnished);
+    if (!opened.ok) throw new Error(opened.reason);
+    expect(opened.house.objects).toEqual(furnished);
+  });
+
+  it("aceita 200 objetos e recusa 201, sem olhar o conteúdo (SEC-004)", () => {
+    const limit = atLimit.objects.map(({ object }) => object);
+    expect(limit).toHaveLength(MAX_OBJECTS);
+    expect(openHouse(project, EMPTY_APPEARANCE, limit).ok).toBe(true);
+    expect(
+      openHouse(
+        project,
+        EMPTY_APPEARANCE,
+        overLimit.objects.map(({ object }) => object),
+      ),
+    ).toEqual({
+      ok: false,
+      reason: "invalid-objects",
+      problem: { kind: "too-many" },
+    });
+  });
+
+  it("normaliza a ordem pela identidade, qualquer que seja a de entrada", () => {
+    const [first, second, third] = furnished;
+    if (!first || !second || !third) throw new Error("fixture");
+    const shuffled = [
+      { ...third, id: "objeto-10" },
+      { ...first, id: "objeto-2" },
+      { ...second, id: "objeto-1" },
+      { ...first, id: "zebra" },
+    ];
+    const opened = openHouse(project, EMPTY_APPEARANCE, shuffled);
+    if (!opened.ok) throw new Error(opened.reason);
+    expect(opened.house.objects.map(({ id }) => id)).toEqual([
+      "objeto-1",
+      "objeto-2",
+      "objeto-10",
+      "zebra",
+    ]);
+  });
+
+  it("recusa o primeiro objeto errado com o índice e sem o nome", () => {
+    const [first, second] = furnished;
+    if (!first || !second) throw new Error("fixture");
+    const broken = { ...second, widthMm: 1, name: "Segredo da família" };
+    const result = openHouse(project, EMPTY_APPEARANCE, [first, broken]);
+    expect(result).toMatchObject({
+      ok: false,
+      reason: "invalid-objects",
+      problem: { kind: "object", index: 1, issue: { code: "out-of-range" } },
+    });
+    expect(JSON.stringify(result)).not.toContain("Segredo");
+  });
+
+  it("recusa estrutura errada como `structure`, e campo a mais", () => {
+    const [first] = furnished;
+    if (!first) throw new Error("fixture");
+    for (const bad of [
+      { ...first, extra: 1 },
+      { ...first, widthMm: 1.5 },
+      { ...first, position: { xMm: Number("Infinity"), yMm: 0 } },
+      null,
+      "objeto",
+    ])
+      expect(openHouse(project, EMPTY_APPEARANCE, [bad])).toEqual({
+        ok: false,
+        reason: "invalid-objects",
+        problem: { kind: "object", index: 0, issue: "structure" },
+      });
+  });
+
+  it("recusa identidades repetidas, com o índice do segundo, só depois de conferir cada um", () => {
+    const [first, second] = furnished;
+    if (!first || !second) throw new Error("fixture");
+    expect(
+      openHouse(project, EMPTY_APPEARANCE, [first, second, { ...second }]),
+    ).toEqual({
+      ok: false,
+      reason: "invalid-objects",
+      problem: { kind: "duplicate-id", index: 2 },
+    });
+    expect(
+      openHouse(project, EMPTY_APPEARANCE, [
+        first,
+        { ...first },
+        { ...second, widthMm: 1 },
+      ]),
+    ).toMatchObject({ problem: { kind: "object", index: 2 } });
+  });
+
+  it("recusa o que não é lista, sem exceção", () => {
+    for (const input of [null, 1, "x", {}, () => []])
+      expect(openHouse(project, EMPTY_APPEARANCE, input)).toMatchObject({
+        reason: "invalid-objects",
+      });
+  });
+
+  it("confere os objetos depois da aparência", () => {
+    const appearance = {
+      walls: [],
+      floors: [{ roomId: "attic", color: "#ffffff" }],
+    };
+    expect(openHouse(project, appearance, [null])).toMatchObject({
+      reason: "invalid-appearance",
+    });
+  });
+
+  it("não altera a entrada, e a casa guarda cópias normalizadas (-0 vira 0)", () => {
+    const [first] = furnished;
+    if (!first) throw new Error("fixture");
+    const input = [
+      { ...first, position: { xMm: -0, yMm: first.position.yMm } },
+    ];
+    const snapshot = JSON.stringify(input);
+    const opened = openHouse(project, EMPTY_APPEARANCE, input);
+    if (!opened.ok) throw new Error(opened.reason);
+    expect(JSON.stringify(input)).toBe(snapshot);
+    const [stored] = opened.house.objects;
+    expect(stored).not.toBe(input[0]);
+    expect(Object.is(stored?.position.xMm, 0)).toBe(true);
+  });
+
+  it("ordena identidades de formato diferente pelo texto, depois do número", () => {
+    const [first] = furnished;
+    if (!first) throw new Error("fixture");
+    const ids = ["b", "objeto-3", "a", "objeto-20"];
+    const opened = openHouse(
+      project,
+      EMPTY_APPEARANCE,
+      ids.map((id) => ({ ...first, id })),
+    );
+    if (!opened.ok) throw new Error(opened.reason);
+    expect(opened.house.objects.map(({ id }) => id)).toEqual([
+      "objeto-3",
+      "objeto-20",
+      "a",
+      "b",
+    ]);
   });
 });

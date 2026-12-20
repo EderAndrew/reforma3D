@@ -10,25 +10,26 @@ Este documento descreve o que existe. As decisões e seus motivos estão nas [AD
 pnpm workspaces com Turborepo: uma aplicação, um pacote de geometria, um de edição, um de dados de cena e um de configuração
 ([ADR-0001](adr/0001-organizacao-do-monorepo.md)).
 
-| Caminho                                 | Responsabilidade                                                                 |
-| --------------------------------------- | -------------------------------------------------------------------------------- |
-| `apps/web/`                             | Aplicação Next.js (App Router)                                                   |
-| `apps/web/app/`                         | Rotas, layout raiz, páginas de erro, estilos globais, fonte e ícone              |
-| `apps/web/components/ui/`               | Componentes do shadcn/ui, copiados pela CLI. Não conhecem as features            |
-| `apps/web/components/brand/`            | Logo                                                                             |
-| `apps/web/components/scene/`            | Carga da cena 3D, alternativa em texto e perda de contexto, comuns às páginas    |
-| `apps/web/components/errors/`           | Conteúdo comum das páginas de erro                                               |
-| `apps/web/features/<nome>/`             | Código de uma funcionalidade: estado, schemas, componentes e testes unitários    |
-| `apps/web/lib/`                         | Utilitários sem regra de negócio (`cn`, detecção de WebGL 2)                     |
-| `apps/web/e2e/`                         | Testes Playwright e a fixture que reprova erros de console, CSP e origem externa |
-| `apps/web/proxy.ts`                     | CSP com nonce por requisição                                                     |
-| `packages/config/` (`@repo/config`)     | `tsconfig` e regras de ESLint compartilhadas entre a raiz e os workspaces        |
-| `packages/geometry/` (`@repo/geometry`) | Domínio geométrico, sem framework. Veja [Geometry Core](#geometry-core)          |
-| `packages/renderer/` (`@repo/renderer`) | Projeto validado → dados de cena, sem React. Veja [Renderer](#renderer)          |
-| `packages/editor/` (`@repo/editor`)     | Alterações, histórico e aparência da casa, sem framework. Veja [Editor](#editor) |
-| `scripts/`                              | Verificações da raiz (licenças)                                                  |
-| `docs/`                                 | Arquitetura, design system, referências de design e ADRs                         |
-| `specs/`                                | Specs, planos, tarefas e evidências (Spec Kit)                                   |
+| Caminho                                   | Responsabilidade                                                                          |
+| ----------------------------------------- | ----------------------------------------------------------------------------------------- |
+| `apps/web/`                               | Aplicação Next.js (App Router)                                                            |
+| `apps/web/app/`                           | Rotas, layout raiz, páginas de erro, estilos globais, fonte e ícone                       |
+| `apps/web/components/ui/`                 | Componentes do shadcn/ui, copiados pela CLI. Não conhecem as features                     |
+| `apps/web/components/brand/`              | Logo                                                                                      |
+| `apps/web/components/scene/`              | Carga da cena 3D, alternativa em texto e perda de contexto, comuns às páginas             |
+| `apps/web/components/errors/`             | Conteúdo comum das páginas de erro                                                        |
+| `apps/web/features/<nome>/`               | Código de uma funcionalidade: estado, schemas, componentes e testes unitários             |
+| `apps/web/lib/`                           | Utilitários sem regra de negócio (`cn`, detecção de WebGL 2)                              |
+| `apps/web/e2e/`                           | Testes Playwright e a fixture que reprova erros de console, CSP e origem externa          |
+| `apps/web/proxy.ts`                       | CSP com nonce por requisição                                                              |
+| `packages/config/` (`@repo/config`)       | `tsconfig` e regras de ESLint compartilhadas entre a raiz e os workspaces                 |
+| `packages/geometry/` (`@repo/geometry`)   | Domínio geométrico, sem framework. Veja [Geometry Core](#geometry-core)                   |
+| `packages/renderer/` (`@repo/renderer`)   | Projeto validado → dados de cena, sem React. Veja [Renderer](#renderer)                   |
+| `packages/editor/` (`@repo/editor`)       | Alterações, histórico e aparência da casa, sem framework. Veja [Editor](#editor)          |
+| `packages/furniture/` (`@repo/furniture`) | Catálogo, objeto, orientação e formas da mobília, sem framework. Veja [Mobília](#mobília) |
+| `scripts/`                                | Verificações da raiz (licenças)                                                           |
+| `docs/`                                   | Arquitetura, design system, referências de design e ADRs                                  |
+| `specs/`                                  | Specs, planos, tarefas e evidências (Spec Kit)                                            |
 
 Um pacote novo só é criado quando uma spec traz a primeira necessidade concreta. A direção prevista na
 [constituição](../.specify/memory/constitution.md) (`domain`, `geometry`, `renderer`, `schemas`, `ui` e
@@ -147,12 +148,22 @@ unknown ──► openProject ──► ready ──► dados de cena ──► 
 
 `packages/editor` guarda as regras da edição por funções puras, sem navegador (SPEC-004). Quem guarda o estado e desenha a tela é `apps/web/features/house-viewer/editor`. O uso de cada função e o limite de cada entrada estão em [`packages/editor/README.md`](../packages/editor/README.md), e um teste (`tests/public-contract.test.ts`) fixa os símbolos exportados.
 
-- **Dependências**: `apps/web → editor → geometry` e `apps/web → renderer → geometry`. O editor e o renderer não se conhecem, e o Geometry Core não conhece nenhum dos dois. O lint do editor recusa `react`, `three` e `@repo/renderer`.
+- **Dependências**: `apps/web → editor → geometry` e `apps/web → renderer → geometry`, e os dois também importam `@repo/furniture`. O editor e o renderer não se conhecem, e o Geometry Core não conhece nenhum dos três. O lint do editor recusa `react`, `three` e `@repo/renderer`.
+- **Objetos (SPEC-005)**: a casa guarda `objects`, que não passam pelo Geometry Core. Uma operação de objeto mantém projeto, análise e aparência como as mesmas referências, e as da SPEC-004 mantêm `objects`. O arquivo da casa está na versão 2 e lê a 1 ([ADR-0012](adr/0012-arquivo-da-casa-versao-2-com-objetos.md)).
 - **Casa**: `openHouse`, em `/house`, valida o projeto e devolve a casa já analisada. `proposeEdit`, em `/edits`, devolve uma casa nova ou uma recusa, sem mudar a anterior. `/history` desfaz e refaz, `/appearance` guarda as cores, e `/house-file` escreve e lê o arquivo da casa, o mesmo texto da gravação.
 - **Estado da aplicação**: `editor-store.ts` troca casa, cena e histórico de uma vez. A câmera e o que está sob o ponteiro ficam na cena, fora da store.
 - **Gravação e arquivo**: `editor/storage/` grava no IndexedDB, uma gravação por vez e conferindo a revisão na mesma transação (`save-queue.ts`), e baixa o arquivo (`house-download.ts`). `replace-house.ts` só troca a casa depois de gravar a nova. Nada passa por rede, cookie ou `localStorage` ([SECURITY.md](../SECURITY.md)).
 - **Deslocar parede**: `move-preview.ts` calcula a prévia pelo `moveWall` do Geometry Core, aproveita o resultado ao aplicar e não bloqueia a digitação.
 - **Painel**: `element-properties.ts` traduz o projeto e a análise em textos, sem calcular medidas, e `review-texts.ts` é a única fonte do vocabulário: o dado `confirmed` aparece como "revisada".
+
+## Mobília
+
+`packages/furniture` (SPEC-005) guarda o catálogo dos 20 tipos, o objeto e a conferência dele, a orientação (`frameOf`, mover, medir, copiar) e a forma de cada tipo em primitivas, por funções puras. Só importa `@repo/geometry/limits`, `zod` e ele mesmo. O editor usa o catálogo e a conferência; o renderer transforma as formas em triângulos (`@repo/renderer/furniture-mesh`). Nenhum dos dois é importado por ele. O uso está em [`packages/furniture/README.md`](../packages/furniture/README.md).
+
+```text
+apps/web → editor   → furniture → geometry/limits
+apps/web → renderer → furniture
+```
 
 ## Fluxo de imports
 
@@ -169,7 +180,7 @@ Para evitar ciclos:
 - Não há arquivos `index.ts` que reexportam módulos. Importe do arquivo que define o símbolo.
 - `packages/*` nunca importa de `apps/*`.
 
-Em `packages/geometry`, `packages/editor` e `packages/renderer`, o lint verifica tudo isso, inclusive ciclos. Em `apps/web`, continua sendo uma convenção
+Em `packages/geometry`, `packages/furniture`, `packages/editor` e `packages/renderer`, o lint verifica tudo isso, inclusive ciclos. Em `apps/web`, continua sendo uma convenção
 conferida na revisão.
 
 ## Convenções de código
