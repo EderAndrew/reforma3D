@@ -32,18 +32,18 @@ antes de qualquer mudança de código do PR 0.
 
 ## T006 a T022 — Resultado
 
-| Tarefa    | Arquivo                                          | Resultado                                         |
-| --------- | ------------------------------------------------ | ------------------------------------------------- |
-| T006/T012 | `catalog.ts`, `catalog.test.ts`                  | 20 tipos conferidos valor a valor                 |
-| T007/T013 | `object.ts`, `object.test.ts`                    | O3 inteira, ordem das recusas, nomes, rotação     |
-| T008/T014 | `frame.ts`, `frame.test.ts`                      | O1 inteira, tolerância 0 nos ângulos retos        |
-| T009/T015 | `parts.ts`, `shapes.ts`, `shapes/*.ts`           | O5 (partes, adaptações por limiar, tons)          |
-| T010      | `dimension-cases.ts`, `tests/fidelity.test.ts`   | 712 casos, fidelidade exata sem exceção           |
-| T011      | `limits.ts`                                      | Constantes de data-model.md § Limites             |
-| T016-T019 | `shapes/*.ts`                                    | Formas dos 20 tipos                               |
-| T020      | `fixtures.ts`                                    | Objetos e ambientes esperados das fixtures        |
-| T021      | `README.md`, `tests/readme-example.test.ts`      | Exemplo executado, texto igual ao do README       |
-| T022      | `tests/public-contract.test.ts`                  | Lista exata de símbolos por subcaminho            |
+| Tarefa    | Arquivo                                        | Resultado                                     |
+| --------- | ---------------------------------------------- | --------------------------------------------- |
+| T006/T012 | `catalog.ts`, `catalog.test.ts`                | 20 tipos conferidos valor a valor             |
+| T007/T013 | `object.ts`, `object.test.ts`                  | O3 inteira, ordem das recusas, nomes, rotação |
+| T008/T014 | `frame.ts`, `frame.test.ts`                    | O1 inteira, tolerância 0 nos ângulos retos    |
+| T009/T015 | `parts.ts`, `shapes.ts`, `shapes/*.ts`         | O5 (partes, adaptações por limiar, tons)      |
+| T010      | `dimension-cases.ts`, `tests/fidelity.test.ts` | 712 casos, fidelidade exata sem exceção       |
+| T011      | `limits.ts`                                    | Constantes de data-model.md § Limites         |
+| T016-T019 | `shapes/*.ts`                                  | Formas dos 20 tipos                           |
+| T020      | `fixtures.ts`                                  | Objetos e ambientes esperados das fixtures    |
+| T021      | `README.md`, `tests/readme-example.test.ts`    | Exemplo executado, texto igual ao do README   |
+| T022      | `tests/public-contract.test.ts`                | Lista exata de símbolos por subcaminho        |
 
 Os testes foram escritos antes do código e falharam por falta de módulo antes de passarem. Total do pacote: 876 testes.
 `pnpm lint`, `check-types` e `test` verdes em `@repo/furniture`, `@repo/editor`, `@repo/renderer`, `@repo/geometry` e
