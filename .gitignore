@@ -32,3 +32,6 @@ yarn-error.log*
 # Misc
 .DS_Store
 *.pem
+
+# Relatório JSON gerado pelo proxy de saída do Vitest
+.vitest/
