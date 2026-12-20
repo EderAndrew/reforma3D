@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import type { BrowserContext, Page } from "@playwright/test";
+import type { BrowserContext, Locator, Page } from "@playwright/test";
 
 import { forbiddenWordsIn } from "../features/house-viewer/review-texts";
 
@@ -212,6 +212,74 @@ test("registro de outra versão também não é aberto nem apagado", async ({
   expect((await record(page))?.revision).toBe(2);
 });
 
+/** Baixa pelo botão e devolve o texto do arquivo. */
+async function downloadedText(page: Page, button: Locator) {
+  const download = page.waitForEvent("download");
+  await button.click();
+  const path = await (await download).path();
+  const { readFile } = await import("node:fs/promises");
+  return readFile(path, "utf8");
+}
+
+test("revisão ilegível com uma casa válida também não abre como casa, e o texto pode ser baixado (H08, M04)", async ({
+  page,
+}) => {
+  await open(page);
+  await rename(page, "Casa boa");
+  await expect(status(page)).toHaveText(SAVED);
+  const text = (await record(page))?.text ?? "";
+  await seed(page, { revision: "1", text });
+  await page.reload();
+  await expect(page.getByText(DAMAGED)).toBeVisible({ timeout: 15_000 });
+  await expect(NAME(page)).toHaveCount(0);
+  expect(
+    await downloadedText(
+      page,
+      page.getByRole("button", { name: "Baixar os dados guardados" }),
+    ),
+  ).toBe(text);
+});
+
+test("registro danificado no meio da edição desliga a gravação sem acusar outra aba (H08, M03, M04)", async ({
+  page,
+}) => {
+  await open(page);
+  await rename(page, "Antes");
+  await expect(status(page)).toHaveText(SAVED);
+  await seed(page, { revision: "x", text: "dado guardado" });
+
+  await rename(page, "Depois");
+  await expect(status(page)).toHaveText(DISABLED);
+  await expect(page.getByText(OTHER_TAB)).toHaveCount(0);
+  expect(await record(page)).toEqual({
+    revision: "x",
+    text: "dado guardado",
+  });
+
+  // O dado pode ser baixado na barra e na confirmação de apagar, antes de qualquer substituição.
+  expect(
+    await downloadedText(
+      page,
+      page.getByRole("button", { name: "Baixar os dados guardados" }),
+    ),
+  ).toBe("dado guardado");
+  await page.getByText("Arquivo", { exact: true }).click();
+  await page.getByRole("button", { name: "Apagar dados salvos" }).click();
+  const dialog = page.getByRole("dialog");
+  expect(
+    await downloadedText(
+      page,
+      dialog.getByRole("button", { name: "Baixar os dados guardados" }),
+    ),
+  ).toBe("dado guardado");
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole("button", { name: "Cancelar" }).click();
+  expect(await record(page)).toEqual({
+    revision: "x",
+    text: "dado guardado",
+  });
+});
+
 test("sem IndexedDB: abre o exemplo com aviso fixo, e edita sem guardar", async ({
   page,
 }) => {
@@ -333,6 +401,7 @@ test.describe("apagar dados salvos (US-009 cenário 5, FR-136, FR-137)", () => {
     await expect(
       page.getByRole("button", { name: /^Desfazer/ }),
     ).toHaveAttribute("aria-disabled", "false");
+    const before = (await record(page))?.revision ?? 0;
 
     await page.getByText("Arquivo", { exact: true }).click();
     await page.getByRole("button", { name: "Apagar dados salvos" }).click();
@@ -354,7 +423,8 @@ test.describe("apagar dados salvos (US-009 cenário 5, FR-136, FR-137)", () => {
 
     await rename(page, "De novo");
     await expect(status(page)).toHaveText(SAVED);
-    expect((await record(page))?.revision).toBe(1);
+    // A revisão não recomeça depois de apagar, ou uma aba antiga gravaria por cima (P01, ADR-0011).
+    expect((await record(page))?.revision).toBeGreaterThan(before);
   });
 
   test("apagar logo depois de alterar não deixa a gravação renascer (US-009 cenário 9)", async ({

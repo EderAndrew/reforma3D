@@ -6,19 +6,26 @@ import type {
 
 /**
  * A casa no navegador (SPEC-004, contracts/house-file.md § No navegador, ADR-0011), pela API nativa do IndexedDB: banco
- * `reforma3d`, versão 1, depósito `houses`, chave `current`, registro `{ revision, text }`. Cada operação abre e fecha a
- * sua conexão. Uma gravação só é de sucesso quando a transação termina (`complete`), nunca antes (FR-138). Tudo o que
+ * `reforma3d`, versão 1, depósito `houses`, chave `current`, registro `{ revision, text }`. A chave `revision-counter`
+ * guarda a maior revisão já usada e não é apagada com a casa, para que uma revisão nunca se repita (P01). Cada operação
+ * abre e fecha a sua conexão. Uma gravação só é de sucesso quando a transação termina (`complete`), nunca antes (FR-138). Tudo o que
  * se lê é não confiável: quem chama passa o texto por `readHouse`.
  */
 
 const DATABASE = "reforma3d";
 const STORE = "houses";
 const KEY = "current";
+const COUNTER_KEY = "revision-counter";
 
 export type StoredRead =
   /** Nunca houve gravação (ou foi apagada). */
   | { readonly kind: "none" }
   | { readonly kind: "found"; readonly revision: number; readonly text: string }
+  /**
+   * Há um registro, mas a revisão ou o texto não se leem (H08). `text` é o que dá para baixar: o texto guardado ou, se
+   * nem ele se lê, o registro inteiro como JSON. Nunca é apresentado como a casa da pessoa (FR-132, FR-133).
+   */
+  | { readonly kind: "damaged"; readonly text: string }
   /** O armazenamento não existe ou não respondeu. Nada será guardado. */
   | { readonly kind: "unavailable" };
 
@@ -88,19 +95,44 @@ const requestOf = <Value>(request: IDBRequest<Value>): Promise<Value> =>
     };
   });
 
-/** O que o registro guarda, sem confiar no formato: um registro estranho vira texto vazio, que a leitura da casa recusa. */
-function recordOf(value: unknown): { revision: number | null; text: string } {
+/** O que o registro guarda, sem confiar no formato: o que não se lê vira `null`. */
+function recordOf(value: unknown): {
+  revision: number | null;
+  text: string | null;
+} {
   if (typeof value !== "object" || value === null)
-    return { revision: null, text: "" };
+    return { revision: null, text: null };
   const { revision, text } = value as Record<string, unknown>;
   return {
     revision:
       typeof revision === "number" && Number.isSafeInteger(revision)
         ? revision
         : null,
-    text: typeof text === "string" ? text : "",
+    text: typeof text === "string" ? text : null,
   };
 }
+
+/** Um registro que existe, mas não se lê por inteiro: nem conflito com outra aba, nem casa a abrir (H08, M03). */
+const isDamaged = (record: {
+  revision: number | null;
+  text: string | null;
+}): boolean => record.revision === null || record.text === null;
+
+/** O que baixar de um registro danificado, para a pessoa não perder o dado (M04). Nunca lança. */
+function keptTextOf(value: unknown, text: string | null): string {
+  if (text !== null) return text;
+  try {
+    return JSON.stringify(value);
+  } catch {
+    return "";
+  }
+}
+
+/** O contador, sem confiar no formato: um valor estranho é ignorado, e vale a revisão do registro. */
+const counterOf = (value: unknown): number | null =>
+  typeof value === "number" && Number.isSafeInteger(value) && value > 0
+    ? value
+    : null;
 
 /** A casa gravada, sem interpretá-la. Não lança: qualquer falha é `unavailable`. */
 export async function readStoredHouse(): Promise<StoredRead> {
@@ -111,8 +143,15 @@ export async function readStoredHouse(): Promise<StoredRead> {
         (value) => {
           if (value === undefined) finish({ kind: "none" });
           else {
-            const { revision, text } = recordOf(value);
-            finish({ kind: "found", revision: revision ?? 0, text });
+            const record = recordOf(value);
+            if (record.revision === null || record.text === null)
+              finish({ kind: "damaged", text: keptTextOf(value, record.text) });
+            else
+              finish({
+                kind: "found",
+                revision: record.revision,
+                text: record.text,
+              });
           }
         },
         () => {
@@ -140,18 +179,26 @@ export async function removeStoredHouse(): Promise<boolean> {
 
 /**
  * Grava conferindo, na mesma transação, que a revisão ainda é a conhecida: se outra aba gravou, nada é sobrescrito
- * (R-11, ADR-0011). `"any"` é a escolha explícita de gravar por cima.
+ * (R-11, ADR-0011). Um registro danificado responde `damaged`, e não `conflict`. `"any"` é a escolha explícita de
+ * gravar por cima, inclusive de um registro danificado.
  */
 export const houseStorage: HouseStorage = {
   async write(text: string, expected: ExpectedRevision): Promise<StorageWrite> {
     if (!isAvailable()) return { ok: false, reason: "failed" };
     try {
       return await inTransaction<StorageWrite>("readwrite", (store, finish) => {
-        requestOf(store.get(KEY)).then(
-          (value) => {
+        Promise.all([
+          requestOf(store.get(KEY)),
+          requestOf(store.get(COUNTER_KEY)),
+        ]).then(
+          ([value, counter]) => {
             const current = value === undefined ? null : recordOf(value);
             const knownRevision = current === null ? null : current.revision;
-            // Um registro sem revisão legível nunca é igual a uma revisão conhecida.
+            // Um registro danificado não é de outra aba: só é substituído por escolha explícita (FR-133, H08).
+            if (expected !== "any" && current !== null && isDamaged(current)) {
+              finish({ ok: false, reason: "damaged" });
+              return;
+            }
             const matches =
               expected === "any" ||
               (current === null
@@ -161,9 +208,12 @@ export const houseStorage: HouseStorage = {
               finish({ ok: false, reason: "conflict" });
               return;
             }
-            const revision = (knownRevision ?? 0) + 1;
+            // A maior revisão já usada, mesmo de uma casa apagada: uma aba antiga nunca reencontra a sua (P01).
+            const revision =
+              Math.max(knownRevision ?? 0, counterOf(counter) ?? 0) + 1;
             try {
               store.put({ revision, text }, KEY);
+              store.put(revision, COUNTER_KEY);
               finish({ ok: true, revision });
             } catch {
               // `put` pode lançar na hora (cota, dado que não se copia): a transação aborta e a gravação falha.

@@ -77,6 +77,13 @@ export const REFUSAL_TITLES = {
 
 export const NOTHING_CHANGED = "Nada foi alterado.";
 
+/** A troca encontrou o dado guardado com problema (H08, M03): não é outra aba. */
+export const DAMAGED_REPLACE =
+  "Os dados guardados neste navegador têm problema. Nada foi trocado.";
+
+/** Baixar o dado guardado com problema antes de apagá-lo ou substituí-lo (M04). */
+export const DOWNLOAD_KEPT = "Baixar os dados guardados";
+
 export const OTHER_TAB_REPLACE =
   "Este projeto mudou em outra aba. Nada foi trocado.";
 export const EXPORT_TOO_LARGE =

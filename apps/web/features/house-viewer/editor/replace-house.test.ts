@@ -342,6 +342,23 @@ describe("replaceHouse: gravar e só então trocar (FR-142)", () => {
     expect(calls[1]).toMatchObject({ text: textOf(current), expected: "any" });
   });
 
+  it("o dado guardado está danificado: nada é trocado, e a gravação se desliga sem acusar outra aba (FR-133, H08)", async () => {
+    const { storage, calls, queue, store } = setup();
+    const before = store.getState();
+    const done = replaceHouse(incoming, { store, queue, storage });
+    await tick();
+    calls[0]?.answer({ ok: false, reason: "damaged" });
+    expect(await done).toEqual({ ok: false, reason: "damaged" });
+    expect(store.getState()).toBe(before);
+    expect(queue.status()).toBe("disabled");
+    // Repetir a troca, agora com o aviso de que o dado com problema será substituído, grava por cima (EC-73).
+    const again = replaceHouse(incoming, { store, queue, storage });
+    await tick();
+    expect(calls[1]).toMatchObject({ expected: "any" });
+    calls[1]?.answer({ ok: true, revision: 9 });
+    expect(await again).toEqual({ ok: true });
+  });
+
   it("já em conflito com outra aba, a troca também para, sem oferecer seguir sem salvar", async () => {
     const { storage, calls, queue, store } = setup();
     queue.restart({ status: "other-tab", house: current });

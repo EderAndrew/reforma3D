@@ -60,7 +60,7 @@ Uma versão desconhecida é recusada com texto próprio, e o dado é preservado.
 
 ## No navegador
 
-Banco `reforma3d`, versão 1, depósito `houses`, chave `current`, registro `{ revision: number, text: string }`. `revision` cresce 1 por gravação e serve só para reconhecer outra aba.
+Banco `reforma3d`, versão 1, depósito `houses`, chave `current`, registro `{ revision: number, text: string }`. `revision` cresce a cada gravação e serve só para reconhecer outra aba. A chave `revision-counter` guarda a maior revisão já usada e não é apagada com a casa, para que uma revisão nunca se repita (ADR-0011, P01).
 
 ## Arquivo
 

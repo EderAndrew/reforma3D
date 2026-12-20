@@ -26,6 +26,8 @@ import {
   OPENED_FROM_FILE,
   OPENED_UNSAVED,
   OTHER_TAB_REPLACE,
+  DAMAGED_REPLACE,
+  DOWNLOAD_KEPT,
   REFUSAL_TITLES,
   REPLACE_CURRENT,
   REPLACE_DISABLED_NOTE,
@@ -71,6 +73,7 @@ export function ReplaceHouseFlow({
   storage,
   example,
   announce,
+  onDownloadKept,
   onReplaced,
   onClose,
 }: {
@@ -81,6 +84,8 @@ export function ReplaceHouseFlow({
   /** O exemplo original, como a página o recebeu. */
   example: unknown;
   announce: (message: string) => void;
+  /** Baixa o dado guardado com problema, que a troca substituiria (M04). `null` quando não há. */
+  onDownloadKept: (() => void) | null;
   /** A casa foi trocada e gravada: o dado guardado que não abriu já não existe. */
   onReplaced: () => void;
   onClose: () => void;
@@ -120,6 +125,10 @@ export function ReplaceHouseFlow({
       announce(candidate.fileName === null ? OPENED_EXAMPLE : OPENED_FROM_FILE);
       onReplaced();
       onClose();
+    } else if (result.reason === "damaged") {
+      // A barra já mostra a gravação desligada e "Baixar os dados guardados". Nada foi trocado.
+      announce(DAMAGED_REPLACE);
+      onClose();
     } else if (result.reason === "other-tab") {
       // A fila já mostra o aviso e as ações de "Outra aba". Nada foi trocado.
       announce(OTHER_TAB_REPLACE);
@@ -155,17 +164,25 @@ export function ReplaceHouseFlow({
   if (phase.step === "confirm") {
     const { house, fileName } = phase.candidate;
     const currentName = store.getState().house.project.name;
+    const replacesKept =
+      queue.status() === "disabled" && onDownloadKept !== null;
     return (
       <ConfirmDialog
         key="confirm"
         title={fileName === null ? RESTORE_TITLE : REPLACE_TITLE}
         safeValue="cancel"
         actions={[
+          ...(replacesKept
+            ? [{ value: "download-kept", label: DOWNLOAD_KEPT, stays: true }]
+            : []),
           { value: "export", label: "Exportar antes", stays: true },
           { value: "replace", label: "Substituir", variant: "destructive" },
           { value: "cancel", label: "Cancelar" },
         ]}
-        onStay={exportCurrent}
+        onStay={(value) => {
+          if (value === "download-kept") onDownloadKept?.();
+          else exportCurrent();
+        }}
         onChoose={(value) => {
           if (value === "replace") void replace(phase.candidate);
           else onClose();
