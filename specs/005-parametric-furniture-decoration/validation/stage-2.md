@@ -14,3 +14,35 @@
 Casa F com os 20 objetos, aberta por arquivo versão 2. Os objetos aparecem com a forma real e as sombras; clicar no sofá o seleciona com o destaque e a seta; o tapete no piso não tremula na visão 3D. Console sem erro (só o aviso `THREE.Clock` do Three.js).
 
 **T100 continua aberta**: faltam o tapete elevado, a vista de baixo, as vistas superior e interna e a conferência de que mudar a elevação não cria material, que dependem da tela de elevação (US-004).
+
+## Phase 5 — US1: consultar o catálogo e colocar um objeto (T048 a T053)
+
+Feito: `furniture/catalog-search.ts`, `furniture-preview.tsx`, `insertion-room.ts`, `room-choice.tsx`, `catalog-panel.tsx`, `insert-object.ts`, a ligação em `house-editor.tsx` e `e2e/furniture-insert.spec.ts` (7 testes). T054 continua aberta.
+
+### Verificações
+
+- Unitários do web: 46+ arquivos, todos passando (busca, prévia, ambiente da inserção, `insertObject`, textos de recusa). `turbo lint check-types test` 17/17, `format:check` limpo.
+- E2E: suíte completa 271 testes. Dois (`editor-narrow`, `editor-openings`) falharam, ver abaixo; depois do ajuste, 40/40 em `--repeat-each 4`, e `furniture-insert` 7/7.
+- Chrome DevTools (build de produção): catálogo conferido em 1280 px; console só com o aviso conhecido do `THREE.Clock`; Lighthouse (snapshot, desktop) 100 em Acessibilidade, Boas práticas, SEO e Navegação por agentes.
+- `modern-web-guidance` (guia `accessibility`): SVG com `role="img"` e `aria-label`, rótulo ligado ao campo de busca, `tabindex="-1"` no título que recebe foco. O guia prefere `aria-disabled` a `disabled` quando o foco importa; mantive `disabled` porque o contrato manda desativar e o motivo é texto visível.
+- `gemini-frontend-design`: é uma ferramenta de trabalho, então sem hero, sem enfeites, uma família de fonte, tokens do design system. Sem mudança.
+
+### Desvios
+
+1. **Lista e painel do objeto** (US-001, teste independente): ainda não existem, chegam com a US-002 (T056, T057). O E2E confere a cena (imagem), o título do painel do elemento (foco) e os anúncios. Os nomes distintos de EC-06 estão em `insert-object.test.ts`.
+2. **Recusa na tela (A-09)**: o botão fica desativado no limite, então a recusa não é alcançável pela tela. O clique num botão desativado nem chega ao handler. O caminho (casa, seleção e histórico intactos, texto do domínio) está em `insert-object.test.ts` contra a store real; o foco no botão e o `aria-describedby` da recusa não têm teste de navegador.
+3. **Busca sem resultado (EC-01)**: "Nenhum objeto encontrado" e as categorias continuam com o catálogo inteiro abaixo.
+4. **Catálogo carregado por `import()` no clique**, sem `lazy`/`Suspense`: o React segura a troca do aviso por ~300 ms, e a primeira abertura levava 317 ms. Agora leva ~34 ms.
+5. **Corrida nos testes antigos**: o novo `import()` mudou o agrupamento de chunks e o gerador da cena passou a ser buscado na primeira edição geométrica (≈10 ms a mais). `editor-narrow` e `editor-openings` apertavam Enter no campo seguinte antes de a edição anterior terminar, e o campo ignora Enter enquanto ocupado. Os dois passaram a esperar o fim da edição (aviso "Mudança aplicada." / botão "Aplicar" some). O app não mudou.
+
+### T054 — medição (aberta)
+
+Não há base da T001 para comparar, então o limite de 15 ms não foi verificado. Números absolutos, build de produção, Chromium, 7 rodadas:
+
+| Medida                                      | Mediana                                                                  |
+| ------------------------------------------- | ------------------------------------------------------------------------ |
+| Navegação até o botão "Adicionar objeto"    | 70 a 80 ms                                                               |
+| JS carregado na abertura de `/visualizacao` | 1.897.037 B (1.896.979 B na versão com `lazy`; sem base anterior à fase) |
+| Chunk do catálogo, só ao abrir              | 11,9 kB                                                                  |
+| Primeira abertura do catálogo               | ~34 ms                                                                   |
+| Segunda abertura                            | ~4 ms                                                                    |

@@ -230,6 +230,24 @@ describe("proposeEdit, pela tela", () => {
       editRejectionText({ ...base, reason: "invalid-project" }, context),
     ).toBe("Esta mudança não cabe na casa.");
   });
+
+  it("recusas de objeto: o texto vem do código, sem identificador (A-09)", () => {
+    const base = { by: null, limits: null, issues: [] } as const;
+    expect(
+      editRejectionText({ ...base, reason: "too-many-objects" }, context),
+    ).toBe(
+      "A casa já tem 200 objetos, o máximo desta versão. Remova um para inserir outro.",
+    );
+    expect(
+      editRejectionText({ ...base, reason: "no-insertion-point" }, context),
+    ).toBe("Este ambiente não tem um ponto livre para receber o objeto.");
+    expect(
+      editRejectionText({ ...base, reason: "outside-envelope" }, context),
+    ).toBe("O objeto ficaria longe demais da casa.");
+    expect(
+      editRejectionMessage({ ...base, reason: "too-many-objects" }, context),
+    ).toMatch(/ Nada foi alterado\.$/);
+  });
 });
 
 describe("erros do Geometry Core (R-14)", () => {

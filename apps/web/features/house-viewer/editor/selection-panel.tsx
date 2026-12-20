@@ -67,7 +67,11 @@ export function SelectionPanel({
       <h2 id={`${id}-title`} className="text-base font-semibold">
         Elemento selecionado
       </h2>
-      <h3 className="mt-3 text-lg font-semibold text-balance">
+      <h3
+        tabIndex={-1}
+        data-selection-title=""
+        className="mt-3 text-lg font-semibold text-balance outline-offset-4"
+      >
         {names.of(selection)}
       </h3>
       {properties && (
