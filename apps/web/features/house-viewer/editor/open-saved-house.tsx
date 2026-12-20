@@ -18,14 +18,17 @@ import {
 } from "./storage/house-storage";
 import { createSaveQueue } from "./storage/save-queue";
 import type { SavingSession } from "./storage/save-session";
-import { DAMAGED_TITLE, ERASE_FAILED } from "./storage/save-texts";
+import {
+  DAMAGED_TITLE,
+  DOWNLOAD_KEPT,
+  ERASE_FAILED,
+} from "./storage/save-texts";
 
 type Opening =
   | { readonly phase: "loading" }
   | {
       readonly phase: "damaged";
       readonly text: string;
-      readonly revision: number;
     }
   | {
       readonly phase: "open";
@@ -81,6 +84,8 @@ export function OpenSavedHouse({ example }: { example: unknown }) {
             keptText: null,
           },
         });
+      else if (stored.kind === "damaged")
+        setOpening({ phase: "damaged", text: stored.text });
       else {
         const read = readHouse(stored.text);
         setOpening(
@@ -94,11 +99,7 @@ export function OpenSavedHouse({ example }: { example: unknown }) {
                   keptText: null,
                 },
               }
-            : {
-                phase: "damaged",
-                text: stored.text,
-                revision: stored.revision,
-              },
+            : { phase: "damaged", text: stored.text },
         );
       }
     });
@@ -208,7 +209,7 @@ function DamagedStorage({
             downloadText(houseFileName(new Date()), text);
           }}
         >
-          Baixar os dados guardados
+          {DOWNLOAD_KEPT}
         </Button>
         <Button
           type="button"

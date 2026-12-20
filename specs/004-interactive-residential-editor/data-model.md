@@ -115,7 +115,7 @@ sem mudanças ─► não salva ─► salvando ─► salva ─► não salva �
 desligada ─► apagar e começar, ou trocar de casa com confirmação ─► sem mudanças ou salva
 ```
 
-`sem mudanças` é o exemplo original, ainda não gravada. `desligada` só ocorre depois de abrir a página com um dado danificado e escolher continuar sem salvar: nenhuma alteração a tira desse estado (EC-73). Com `outra aba`, nada é gravado até a pessoa escolher. "Manter esta" grava por cima, por escolha explícita.
+`sem mudanças` é o exemplo original, ainda não gravada. `desligada` ocorre depois de abrir a página com um dado danificado e escolher continuar sem salvar, ou quando uma gravação ou troca encontra o registro guardado danificado (revisão ou texto ilegíveis): isso nunca é tratado como `outra aba` (H08). Nenhuma alteração a tira desse estado (EC-73). Com `outra aba`, nada é gravado até a pessoa escolher. "Manter esta" grava por cima, por escolha explícita.
 
 ## Abertura da página
 

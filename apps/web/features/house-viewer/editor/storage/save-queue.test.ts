@@ -204,6 +204,24 @@ describe("createSaveQueue", () => {
     });
   });
 
+  describe("dado guardado danificado (FR-133, EC-73, H08)", () => {
+    it("desliga a gravação em vez de acusar outra aba, e nenhuma alteração a religa", async () => {
+      const { queue, calls } = setup({ status: "saved", revision: 3 });
+      queue.change(houseOf("a"));
+      await settle();
+      queue.change(houseOf("b"));
+      calls[0]?.answer({ ok: false, reason: "damaged" });
+      await settle();
+      expect(queue.status()).toBe("disabled");
+      queue.change(houseOf("c"));
+      queue.retry();
+      queue.keepThis();
+      await settle();
+      expect(queue.status()).toBe("disabled");
+      expect(calls).toHaveLength(1);
+    });
+  });
+
   describe("outra aba (EC-46, EC-47)", () => {
     async function conflicted() {
       const context = setup({ status: "saved", revision: 3 });

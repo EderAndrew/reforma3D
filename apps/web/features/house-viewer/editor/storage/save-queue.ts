@@ -3,7 +3,7 @@ import type { House } from "@repo/editor/house";
 /**
  * A fila de gravação (SPEC-004, data-model.md `SaveStatus`, FR-130 a FR-135, FR-138). Não conhece o IndexedDB nem a
  * tela: grava pelo `HouseStorage` que recebe, uma gravação por vez, e só o estado mais novo espera. Um conflito para
- * tudo, e a gravação desligada não é religada por nenhuma alteração (EC-73).
+ * tudo. Um registro danificado desliga a gravação, que não é religada por nenhuma alteração (EC-73).
  */
 
 export type SaveStatus =
@@ -20,7 +20,8 @@ export type ExpectedRevision = number | null | "any";
 
 export type StorageWrite =
   | { readonly ok: true; readonly revision: number }
-  | { readonly ok: false; readonly reason: "conflict" | "failed" };
+  /** `damaged`: o registro guardado não se lê. Não é outra aba, e a gravação se desliga (FR-133, H08). */
+  | { readonly ok: false; readonly reason: "conflict" | "failed" | "damaged" };
 
 export interface HouseStorage {
   /** Só resolve com sucesso quando a gravação terminou de fato (FR-138). Pode rejeitar: a fila trata como falha. */
@@ -111,6 +112,12 @@ export function createSaveQueue({
       revision = result.revision;
       if (waiting() === null) setStatus("saved");
       else await write(revision);
+      return;
+    }
+    if (result.reason === "damaged") {
+      // O dado guardado com problema fica intacto, e nada mais é gravado até a pessoa escolher (EC-73).
+      latest = null;
+      setStatus("disabled");
       return;
     }
     if (result.reason === "conflict") {

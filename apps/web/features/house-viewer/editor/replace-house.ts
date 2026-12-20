@@ -145,7 +145,9 @@ export type ReplaceResult =
   /** Só a gravação falhou: nada foi trocado. É o único caso em que a segunda confirmação é oferecida (FR-145). */
   | { readonly ok: false; readonly reason: "write-failed" }
   /** Outra aba gravou antes: nada foi trocado, a fila mostra o aviso dela, e seguir sem salvar não é oferecido. */
-  | { readonly ok: false; readonly reason: "other-tab" };
+  | { readonly ok: false; readonly reason: "other-tab" }
+  /** O dado guardado não se lê: nada foi trocado, e a gravação ficou desligada até a pessoa escolher (FR-133, H08). */
+  | { readonly ok: false; readonly reason: "damaged" };
 
 export interface ReplaceDeps {
   readonly store: EditorStoreApi;
@@ -178,6 +180,10 @@ export async function replaceHouse(
     store.getState().openHouse(house);
     queue.restart({ status: "saved", revision: result.revision });
     return { ok: true };
+  }
+  if (result.reason === "damaged") {
+    queue.disable();
+    return { ok: false, reason: "damaged" };
   }
   if (result.reason === "conflict") {
     // A casa atual continua sendo a que "Manter esta" grava por cima.

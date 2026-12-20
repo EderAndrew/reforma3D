@@ -5,7 +5,12 @@ import { useEffect, useSyncExternalStore } from "react";
 import { Button } from "@/components/ui/button";
 
 import type { SaveQueue, SaveStatus } from "./storage/save-queue";
-import { ANNOUNCED, SAVE_TEXTS, UNAVAILABLE_TEXT } from "./storage/save-texts";
+import {
+  ANNOUNCED,
+  DOWNLOAD_KEPT,
+  SAVE_TEXTS,
+  UNAVAILABLE_TEXT,
+} from "./storage/save-texts";
 
 /**
  * A situação da gravação na barra, em texto (SPEC-004, contracts/ui-editor.md § Gravação, FR-132 a FR-136). Só falha,
@@ -109,7 +114,7 @@ function Situation({
               variant="outline"
               onClick={onDownloadKept}
             >
-              Baixar os dados guardados
+              {DOWNLOAD_KEPT}
             </Button>
           )}
           <Button

@@ -161,7 +161,7 @@ Toda recusa termina com "Nada foi alterado."
 | Outra aba    | "Este projeto mudou em outra aba"                            | "Abrir a outra", "Manter esta", "Exportar"                  |
 | Desligada    | "Mudanças não serão salvas: os dados guardados têm problema" | "Baixar os dados guardados", "Apagar e começar", "Exportar" |
 
-Só falha, conflito e gravação desligada são anunciados. Com a gravação desligada, a confirmação de importar ou restaurar acrescenta: "Os dados guardados com problema serão substituídos." O menu "Arquivo" diz: "Este projeto fica salvo só neste navegador. Se os dados dele forem limpos, ele se perde. Exporte para um arquivo para guardar uma cópia." Em "Abrir projeto salvo em arquivo": "Abre projetos exportados por este editor. Não lê plantas, imagens nem PDF."
+Só falha, conflito e gravação desligada são anunciados. Com a gravação desligada, a confirmação de importar ou restaurar acrescenta: "Os dados guardados com problema serão substituídos." Nela e na confirmação de apagar, quando o dado guardado com problema é conhecido, "Baixar os dados guardados" vem antes das outras ações e não fecha a janela (M04). Uma troca que encontra o registro guardado danificado não troca nada, desliga a gravação e anuncia: "Os dados guardados neste navegador têm problema. Nada foi trocado." (H08, M03) O menu "Arquivo" diz: "Este projeto fica salvo só neste navegador. Se os dados dele forem limpos, ele se perde. Exporte para um arquivo para guardar uma cópia." Em "Abrir projeto salvo em arquivo": "Abre projetos exportados por este editor. Não lê plantas, imagens nem PDF."
 
 ## Trocar de casa
 

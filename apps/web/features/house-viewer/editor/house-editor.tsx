@@ -69,6 +69,7 @@ import {
 } from "./storage/house-storage";
 import type { SavingSession } from "./storage/save-session";
 import {
+  DOWNLOAD_KEPT,
   ERASE_FAILED,
   ERASE_QUESTION,
   EXPORT_TOO_LARGE,
@@ -297,6 +298,31 @@ function EditorWorkspace({ session }: { session: SavingSession | undefined }) {
     });
   }, [store, queue]);
 
+  // A gravação desligou no meio da edição, por um registro danificado (H08): o dado guardado fica disponível para
+  // baixar antes de apagá-lo ou substituí-lo (M04).
+  useEffect(() => {
+    if (!queue) return;
+    let isCurrent = true;
+    const stop = queue.subscribe(() => {
+      if (queue.status() !== "disabled") return;
+      void readStoredHouse().then((stored) => {
+        if (isCurrent && stored.kind === "damaged")
+          setKeptText((kept) => kept ?? stored.text);
+      });
+    });
+    return () => {
+      isCurrent = false;
+      stop();
+    };
+  }, [queue]);
+
+  const downloadKept =
+    keptText === null
+      ? null
+      : () => {
+          downloadText(houseFileName(new Date()), keptText);
+        };
+
   async function eraseSaved() {
     if (!queue || !session) return;
     const before = queue.status();
@@ -442,13 +468,7 @@ function EditorWorkspace({ session }: { session: SavingSession | undefined }) {
                   () => void openOther(),
                 );
               }}
-              onDownloadKept={
-                keptText === null
-                  ? null
-                  : () => {
-                      downloadText(houseFileName(new Date()), keptText);
-                    }
-              }
+              onDownloadKept={downloadKept}
               onEraseAndStart={askToErase}
               onExport={askToExport}
             />
@@ -599,6 +619,7 @@ function EditorWorkspace({ session }: { session: SavingSession | undefined }) {
             storage={houseStorage}
             example={session.example}
             announce={announce}
+            onDownloadKept={downloadKept}
             onReplaced={() => {
               setKeptText(null);
             }}
@@ -612,9 +633,21 @@ function EditorWorkspace({ session }: { session: SavingSession | undefined }) {
             title={ERASE_QUESTION}
             safeValue="cancel"
             actions={[
+              ...(downloadKept && queue?.status() === "disabled"
+                ? [
+                    {
+                      value: "download-kept",
+                      label: DOWNLOAD_KEPT,
+                      stays: true,
+                    },
+                  ]
+                : []),
               { value: "cancel", label: "Cancelar" },
               { value: "erase", label: "Apagar", variant: "destructive" },
             ]}
+            onStay={() => {
+              downloadKept?.();
+            }}
             onChoose={(value) => {
               setConfirming(false);
               if (value === "erase") void eraseSaved();
