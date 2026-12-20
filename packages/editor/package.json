@@ -19,6 +19,7 @@
     "./limits": "./src/limits.ts"
   },
   "dependencies": {
+    "@repo/furniture": "workspace:*",
     "@repo/geometry": "workspace:*",
     "zod": "4.6.7"
   },

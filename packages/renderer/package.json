@@ -20,6 +20,7 @@
     "./wall-hiding": "./src/wall-hiding.ts"
   },
   "dependencies": {
+    "@repo/furniture": "workspace:*",
     "@repo/geometry": "workspace:*",
     "three": "0.187.0"
   },
