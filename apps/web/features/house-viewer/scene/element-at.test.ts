@@ -3,6 +3,8 @@ import { referenceHouse } from "@repo/geometry/fixtures/reference-house";
 import { buildHouseScene, type HouseScene } from "@repo/renderer/house-scene";
 import { describe, expect, it } from "vitest";
 
+import { sameSelection } from "../editor/selection";
+
 import { elementAt, type HitPart } from "./element-at";
 
 /** Cada papel da tabela da R-07 leva a um só tipo de seleção (FR-022, EC-02 a EC-04). */
@@ -111,6 +113,8 @@ describe("na Fixture F", () => {
         expect(openingIds).toContain(selected.openingId);
       else if (selected.kind === "room")
         expect(roomIds).toContain(selected.roomId);
+      else if (selected.kind === "object")
+        throw new Error("a casa não tem trecho de objeto");
       else expect(wallIds).toContain(selected.wallId);
     }
   });
@@ -118,6 +122,20 @@ describe("na Fixture F", () => {
   it("os quatro tipos de seleção aparecem", () => {
     expect(new Set(parts.map((hit) => elementAt(hit).kind))).toEqual(
       new Set(["wall", "face", "room", "opening"]),
+    );
+  });
+
+  it("um trecho de objeto leva ao objeto, mesmo com uma parede de mesma identidade (FR-063, A-03)", () => {
+    const paint = { role: "main" };
+    const hit = part("object", { objectId: "middle", paint });
+    expect(elementAt(hit)).toEqual({ kind: "object", objectId: "middle" });
+    // A parede de mesma identidade continua sendo uma parede: cada malha devolve o seu tipo.
+    expect(elementAt(part("top", WALL))).toEqual({
+      kind: "wall",
+      wallId: "middle",
+    });
+    expect(sameSelection(elementAt(hit), elementAt(part("top", WALL)))).toBe(
+      false,
     );
   });
 });

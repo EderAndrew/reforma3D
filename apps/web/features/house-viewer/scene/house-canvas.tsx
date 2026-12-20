@@ -2,6 +2,7 @@
 
 import { Canvas } from "@react-three/fiber";
 import { EMPTY_APPEARANCE } from "@repo/editor/appearance";
+import type { FurnitureObject } from "@repo/furniture/object";
 import { buildHouseScene, type HouseScene } from "@repo/renderer/house-scene";
 import {
   Fragment,
@@ -28,6 +29,7 @@ import {
   type ReadyHouse,
 } from "./house-context";
 import { ElementPointerLayer } from "./element-highlight";
+import { FurnitureLayer } from "./furniture-layer";
 import { HouseModel } from "./house-model";
 import { InteriorCamera } from "./interior-camera";
 import { labelPointsOf } from "./label-point";
@@ -103,6 +105,7 @@ function DrawnHouse({
     useShownHouse();
   const appearance = edited?.appearance ?? EMPTY_APPEARANCE;
   const preview = edited?.preview ?? null;
+  const objects = edited?.objects ?? NO_OBJECTS;
   const { floorColors, wallPaint } = useMemo(
     () => paintOf(defaultFloors, appearance, preview),
     [defaultFloors, appearance, preview],
@@ -132,7 +135,7 @@ function DrawnHouse({
     <>
       <Canvas frameloop="demand" dpr={[1, 2]} flat shadows="percentage">
         <color attach="background" args={[BACKGROUND]} />
-        <SceneLights scene={scene} shadows={view.shadows} />
+        <SceneLights scene={scene} objects={objects} shadows={view.shadows} />
         {/* Outra cena, outro modelo. As duas chaves têm prefixo: repetidas entre irmãos, a casa anterior ficaria na cena. */}
         <Fragment key={`model-${key}`}>
           <HouseModel
@@ -148,9 +151,16 @@ function DrawnHouse({
           />
           <RoomLabelTracker labels={labels} layer={labelLayer} />
         </Fragment>
+        {/* Fora do modelo: uma alteração de objeto troca só esta camada, e nunca a casa (SC-013). */}
+        <FurnitureLayer
+          objects={objects}
+          origin={scene.origin}
+          materials={materials}
+        />
         {picking && (
           <ElementPointerLayer
             scene={scene}
+            objects={objects}
             selection={picking.selection}
             hiddenRef={hiddenRef}
             onSelect={picking.onSelect}
@@ -191,6 +201,8 @@ function DrawnHouse({
     </>
   );
 }
+
+const NO_OBJECTS: readonly FurnitureObject[] = [];
 
 type Drawing = NonNullable<ReturnType<typeof drawingOf>>;
 

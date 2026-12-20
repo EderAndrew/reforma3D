@@ -240,6 +240,9 @@ export function elementNamesOf(
           return room(selection.roomId);
         case "opening":
           return opening(selection.openingId);
+        // O nome do objeto é dado dele, e não do projeto: quem o mostra o lê da casa (SPEC-005, T056).
+        case "object":
+          return "Objeto";
       }
     },
   };

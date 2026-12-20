@@ -15,6 +15,8 @@ import { type WallPaint, floorColorsWith, wallPaintOf } from "./palette";
  */
 
 type Part = HouseScene["floors"]["parts"][number];
+/** O que a escrita de cor precisa de um trecho: onde ele começa e quantos vértices tem. Vale para os de um objeto também. */
+type Span = Pick<Part, "start" | "count">;
 
 /** A cor que a pessoa ainda está escolhendo, no arraste do seletor. Não é projeto e não entra no histórico (EC-41). */
 export type PaintPreview =
@@ -71,7 +73,7 @@ export const colorsOfParts = (
  */
 export function writeChangedColors(
   target: Float32Array,
-  parts: readonly Part[],
+  parts: readonly Span[],
   previous: readonly string[] | null,
   next: readonly string[],
 ): boolean {
@@ -90,7 +92,7 @@ export function writeChangedColors(
 /** O mesmo, sobre o atributo de cor da malha, que passa a pedir o envio à GPU quando algo mudou. */
 export function updateColorAttribute(
   attribute: BufferAttribute,
-  parts: readonly Part[],
+  parts: readonly Span[],
   previous: readonly string[] | null,
   next: readonly string[],
 ): boolean {

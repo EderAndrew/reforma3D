@@ -171,6 +171,9 @@ export function propertiesOf(
       return roomProperties(selection.roomId, project, analysis, names);
     case "opening":
       return openingProperties(selection.openingId, project, analysis, names);
+    // O painel do objeto é outro: lê a casa, e não só o projeto (SPEC-005, T057).
+    case "object":
+      return null;
   }
 }
 

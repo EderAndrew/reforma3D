@@ -1,10 +1,13 @@
 import { proposeEdit } from "@repo/editor/edits";
+import { redo, undo } from "@repo/editor/history";
 import { openHouse, type House } from "@repo/editor/house";
+import { furnishedHouse } from "@repo/furniture/fixtures";
 import { referenceHouse } from "@repo/geometry/fixtures/reference-house";
 import { rectangularRoom } from "@repo/geometry/fixtures/rooms";
 import { describe, expect, it } from "vitest";
 
 import { createEditorStore } from "./editor-store";
+import { existsIn, sameSelection } from "./selection";
 
 /** A store só guarda e troca estado (SPEC-004, FR-120, FR-121). As regras são de `@repo/editor`. */
 
@@ -164,5 +167,129 @@ describe("selecionar (FR-026)", () => {
     store.getState().select(null);
     expect(store.getState().selection).toBeNull();
     expect(store.getState().history).toBe(before.history);
+  });
+});
+
+/** Objetos são dado da casa: a seleção, o histórico e a cena os tratam sem refazer a geometria (SPEC-005, SC-013). */
+describe("objetos", () => {
+  const objects = furnishedHouse.objects.map(({ object }) => object);
+  const opened = openHouse(referenceHouse.project, undefined, objects);
+  if (!opened.ok) throw new Error(opened.reason);
+  const FURNISHED = opened.house;
+  const first = objects[0];
+  if (!first) throw new Error("a Casa F mobiliada não tem objetos");
+  const target = { kind: "object", objectId: first.id } as const;
+
+  it("a seleção de objeto compara pela identidade e nunca com outro tipo de elemento", () => {
+    expect(sameSelection(target, { kind: "object", objectId: first.id })).toBe(
+      true,
+    );
+    expect(sameSelection(target, { kind: "object", objectId: "outro" })).toBe(
+      false,
+    );
+    // A mesma identidade em outra entidade não é o mesmo elemento (A-03, R-03).
+    expect(sameSelection(target, { kind: "wall", wallId: first.id })).toBe(
+      false,
+    );
+    expect(sameSelection(target, null)).toBe(false);
+  });
+
+  it("existsIn confere o objeto na casa, e nunca por uma parede, ambiente ou abertura de mesma identidade", () => {
+    expect(existsIn(target, FURNISHED)).toBe(true);
+    expect(existsIn({ kind: "object", objectId: "ausente" }, FURNISHED)).toBe(
+      false,
+    );
+    // Sem objetos, nenhum objeto existe.
+    expect(existsIn(target, F)).toBe(false);
+    expect(existsIn({ kind: "room", roomId: "living" }, FURNISHED)).toBe(true);
+  });
+
+  it("confirmar uma alteração de objeto não troca a cena nem a versão dela, nem a descrição ou as câmeras (SC-013)", () => {
+    const store = createEditorStore(FURNISHED);
+    const before = store.getState();
+    const renamed = proposeEdit(FURNISHED, {
+      type: "object-name",
+      objectId: first.id,
+      name: "Novo nome",
+    });
+    if (!renamed.ok || renamed.unchanged) throw new Error("sem alteração");
+    store
+      .getState()
+      .commit({ house: renamed.house, label: "Renomear", scene: null });
+    const state = store.getState();
+    expect(state.house.objects).not.toBe(before.house.objects);
+    expect(state.scene).toBe(before.scene);
+    expect(state.sceneVersion).toBe(before.sceneVersion);
+    expect(state.description).toBe(before.description);
+    expect(state.viewpoints).toBe(before.viewpoints);
+    expect(state.history.past).toHaveLength(1);
+  });
+
+  it("a seleção do objeto sobrevive a uma alteração dele", () => {
+    const store = createEditorStore(FURNISHED);
+    store.getState().select(target);
+    const moved = proposeEdit(FURNISHED, {
+      type: "object-name",
+      objectId: first.id,
+      name: "Outro",
+    });
+    if (!moved.ok || moved.unchanged) throw new Error("sem alteração");
+    store
+      .getState()
+      .commit({ house: moved.house, label: "Renomear", scene: null });
+    expect(store.getState().selection).toEqual(target);
+  });
+
+  it("desfazer a inserção limpa a seleção do objeto, e refazer não a devolve (FR-061)", () => {
+    const store = createEditorStore(F);
+    const inserted = proposeEdit(F, {
+      type: "object-insert",
+      objectType: "refrigerator",
+      roomId: "kitchen",
+    });
+    if (!inserted.ok || inserted.unchanged) throw new Error("sem alteração");
+    store
+      .getState()
+      .commit({ house: inserted.house, label: "Inserir", scene: null });
+    const [created] = store.getState().house.objects;
+    if (!created) throw new Error("sem objeto");
+    store.getState().select({ kind: "object", objectId: created.id });
+
+    const back = undo(store.getState().history);
+    if (!back) throw new Error("sem passo para desfazer");
+    store.getState().travel({ history: back, scene: null });
+    expect(store.getState().selection).toBeNull();
+    expect(store.getState().house.objects).toEqual([]);
+
+    const forward = redo(store.getState().history);
+    if (!forward) throw new Error("sem passo para refazer");
+    store.getState().travel({ history: forward, scene: null });
+    expect(store.getState().selection).toBeNull();
+    expect(store.getState().house.objects).toHaveLength(1);
+  });
+
+  it("desfazer mantém a seleção quando o objeto continua existindo", () => {
+    const store = createEditorStore(FURNISHED);
+    const renamed = proposeEdit(FURNISHED, {
+      type: "object-name",
+      objectId: first.id,
+      name: "Outro",
+    });
+    if (!renamed.ok || renamed.unchanged) throw new Error("sem alteração");
+    store
+      .getState()
+      .commit({ house: renamed.house, label: "Renomear", scene: null });
+    store.getState().select(target);
+    const back = undo(store.getState().history);
+    if (!back) throw new Error("sem passo para desfazer");
+    store.getState().travel({ history: back, scene: null });
+    expect(store.getState().selection).toEqual(target);
+  });
+
+  it("abrir outra casa limpa a seleção do objeto", () => {
+    const store = createEditorStore(FURNISHED);
+    store.getState().select(target);
+    store.getState().openHouse(F);
+    expect(store.getState().selection).toBeNull();
   });
 });

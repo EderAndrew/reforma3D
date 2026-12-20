@@ -35,6 +35,9 @@ importers:
       '@repo/editor':
         specifier: workspace:*
         version: link:../../packages/editor
+      '@repo/furniture':
+        specifier: workspace:*
+        version: link:../../packages/furniture
       '@repo/geometry':
         specifier: workspace:*
         version: link:../../packages/geometry
