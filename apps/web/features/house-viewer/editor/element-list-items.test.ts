@@ -1,9 +1,15 @@
+import { openHouse } from "@repo/editor/house";
+import { furnishedHouse, outsideRooms } from "@repo/furniture/fixtures";
 import { analyzeProject } from "@repo/geometry/analysis";
 import { referenceHouse } from "@repo/geometry/fixtures/reference-house";
 import type { Project } from "@repo/geometry/project";
 import { describe, expect, it } from "vitest";
 
-import { elementListOf, isInRoom } from "./element-list-items";
+import {
+  elementListOf,
+  isInRoom,
+  objectSectionsOf,
+} from "./element-list-items";
 import { elementNamesOf } from "./element-names";
 import { sameSelection } from "./selection";
 
@@ -99,5 +105,63 @@ describe("isInRoom (EC-07)", () => {
         roomId: "living",
       }),
     ).toBe(false);
+  });
+});
+
+describe("objectSectionsOf", () => {
+  const houseOf = (objects: typeof furnishedHouse.objects) => {
+    const opened = openHouse(
+      JSON.parse(JSON.stringify(F)),
+      undefined,
+      objects.map(({ object }) => object),
+    );
+    if (!opened.ok) throw new Error(opened.reason);
+    return opened.house;
+  };
+  const sectionsOf = (house: ReturnType<typeof houseOf>) =>
+    objectSectionsOf(
+      house,
+      elementNamesOf(house.project, house.analysis, house.objects),
+    );
+
+  it("agrupa por ambiente, na ordem do nome, sob o grupo Objetos (P-26)", () => {
+    const sections = sectionsOf(houseOf(furnishedHouse.objects));
+    expect(sections.map(({ title, items }) => [title, items.length])).toEqual([
+      ["Banheiro", 2],
+      ["Cozinha", 5],
+      ["Lavanderia", 1],
+      ["Quarto", 4],
+      ["Sala de estar", 8],
+    ]);
+    expect(new Set(sections.map(({ group }) => group))).toEqual(
+      new Set(["Objetos"]),
+    );
+  });
+
+  it("põe 'Fora dos ambientes' por último e inclui todos os objetos (FR-087)", () => {
+    const house = houseOf(outsideRooms.objects);
+    const sections = sectionsOf(house);
+    expect(sections.at(-1)?.title).toBe("Fora dos ambientes");
+    const selected = sections
+      .flatMap(({ items }) => items)
+      .flatMap(({ selection }) =>
+        selection.kind === "object" ? [selection.objectId] : [],
+      );
+    expect(selected.toSorted()).toEqual(
+      house.objects.map(({ id }) => id).toSorted(),
+    );
+  });
+
+  it("mostra o nome e, se for outro, o tipo", () => {
+    const house = houseOf(furnishedHouse.objects);
+    const texts = sectionsOf(house).flatMap(({ items }) =>
+      items.map(({ text }) => text),
+    );
+    expect(texts).toContain("Sofá");
+    expect(texts).toContain("Gabinete com pia");
+  });
+
+  it("sem objetos não há seção", () => {
+    expect(sectionsOf(houseOf([]))).toEqual([]);
   });
 });

@@ -46,3 +46,24 @@ Não há base da T001 para comparar, então o limite de 15 ms não foi verificad
 | Chunk do catálogo, só ao abrir              | 11,9 kB                                                                  |
 | Primeira abertura do catálogo               | ~34 ms                                                                   |
 | Segunda abertura                            | ~4 ms                                                                    |
+
+## Phase 6 — US2: selecionar um objeto e ver o que ele é (T055 a T058)
+
+Feito: `element-list-items.ts` (`objectSectionsOf`, grupo "Objetos" por ambiente e "Fora dos ambientes" por último), `element-list.tsx` (título do grupo, subtítulos por ambiente, chave pela identidade do objeto), `element-names.ts` (o nome do objeto vem da casa), `furniture/object-texts.ts` e `furniture/object-panel.tsx` (tipo, ambiente derivado, medidas só de leitura com a origem em texto, aviso do P-19), `e2e/furniture-select.spec.ts` (7 testes).
+
+### Verificações
+
+- Unitários do web e `turbo lint check-types test`: passando; `format:check` limpo.
+- E2E: `furniture-select` 7/7 e 21/21 em `--repeat-each 3`. Suíte completa: 277 passaram e 1 falhou, `editor-history.spec.ts:61` (valor 0,10 em vez de 0,20 depois do Enter). Ela falha também sem as mudanças desta fase (conferido com `git stash`): é a corrida já descrita no desvio 5 da fase 5, Enter apertado enquanto o campo ainda está ocupado. Não foi corrigida aqui.
+- `modern-web-guidance` (guia `accessibility`): botões nativos, hierarquia de títulos (h3 do grupo, h4 por ambiente), `dl` para os fatos, "só leitura" dito em texto para leitores de tela. Só li os trechos do guia sobre listas e títulos; a versão da skill está desatualizada.
+- **Não feitos nesta sessão**: a conferência no Chrome DevTools (console, rede, Lighthouse) e o `gemini-frontend-design`. Ficam abertos para esta fase.
+
+### Desvios
+
+1. O título com o nome do objeto continua em `SelectionPanel` (ele recebe o foco, FR-052); `ObjectPanel` traz o resto. Os campos de edição chegam com as próximas histórias.
+2. Na visão interna, o aviso "este elemento é de outro ambiente" não vale para objetos e não aparece.
+3. Texto do item da lista: o nome e, se for diferente, o tipo ("Sofá 2, Sofá").
+
+### T058 — modos em que objetos distantes ficam visíveis
+
+Medido: com um sofá a 90 m, a imagem inicial e a de "Restaurar câmera" na vista 3D são iguais às da casa sem ele (FR-157, SC-026), e o objeto é achado e selecionado pela lista. Quanto aos modos, a conclusão vem do código, e não de olhar cada modo: na visão 3D não há deslocamento lateral e a distância máxima é o dobro da do enquadramento da casa; na vista superior o alvo da câmera fica preso aos limites da casa; na visão interna o alcance é a diagonal da casa. Portanto um objeto a 90 m não fica visível em nenhum modo, e só a lista e "Levar para o ambiente…" o alcançam (EC-60).

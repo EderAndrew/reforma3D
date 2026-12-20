@@ -5,6 +5,7 @@
  * Os ambientes aparecem na ordem em que estão na planta: percorrendo a parede da esquerda para a direita, ou de baixo
  * para cima, primeiro os de um lado e depois os do outro. A ordem das listas do projeto não muda nenhum texto.
  */
+import type { FurnitureObject } from "@repo/furniture/object";
 import type { Analysis } from "@repo/geometry/analysis";
 import type { Opening, Project, WallSide } from "@repo/geometry/project";
 import type { Point } from "@repo/geometry/shapes";
@@ -56,6 +57,7 @@ interface Side {
 export function elementNamesOf(
   project: Project,
   analysis: Analysis,
+  objects: readonly Pick<FurnitureObject, "id" | "name">[] = [],
 ): ElementNames {
   const rooms = roomNamesOf(project);
   const room = (roomId: string): string => rooms.get(roomId) ?? "Ambiente";
@@ -240,9 +242,12 @@ export function elementNamesOf(
           return room(selection.roomId);
         case "opening":
           return opening(selection.openingId);
-        // O nome do objeto é dado dele, e não do projeto: quem o mostra o lê da casa (SPEC-005, T056).
+        // O nome do objeto é dado dele, e não do projeto: vem da casa, por isso o chamador a passa (SPEC-005, T056).
         case "object":
-          return "Objeto";
+          return (
+            objects.find(({ id }) => id === selection.objectId)?.name ??
+            "Objeto"
+          );
       }
     },
   };

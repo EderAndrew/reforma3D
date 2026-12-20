@@ -15,6 +15,7 @@ import { colorSectionsOf } from "./color-sections";
 import { useEditorStore } from "./editor-store-provider";
 import { ConfirmPosition } from "./confirm-position";
 import { MoveWallField } from "./move-wall-field";
+import { ObjectPanel } from "./furniture/object-panel";
 import { PropertyPanel } from "./property-panel";
 
 const NOTE = "mt-3 rounded-md bg-muted px-3 py-2 text-sm";
@@ -87,6 +88,7 @@ export function SelectionPanel({
         </p>
       )}
       {viewedRoomId !== null &&
+        selection.kind !== "object" &&
         !isInRoom(sections, viewedRoomId, selection) && (
           <p className={NOTE}>
             Este elemento é de outro ambiente e pode não estar à vista.
@@ -97,6 +99,14 @@ export function SelectionPanel({
           properties={properties}
           where={names.of(selection)}
           announce={announce}
+        />
+      )}
+      {selection.kind === "object" && (
+        <ObjectPanel
+          key={selection.objectId}
+          objectId={selection.objectId}
+          house={house}
+          names={names}
         />
       )}
       {selection.kind === "wall" && (
