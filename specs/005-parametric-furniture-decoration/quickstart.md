@@ -25,15 +25,17 @@ pnpm --filter @repo/furniture test
 pnpm exec turbo lint check-types --filter=@repo/furniture
 ```
 
-| Cenário                                               | Esperado                                                                       |
-| ----------------------------------------------------- | ------------------------------------------------------------------------------ |
-| Catálogo contra a tabela aprovada                     | 20 tipos, valores iguais aos do [furniture-api.md](contracts/furniture-api.md) |
-| O1: cantos, frente, base e topo do sofá em seis giros | Iguais à tabela, exatos nos múltiplos de 90°                                   |
-| O3: faixas, elevação mais altura, envelope do objeto  | Aceita e recusa como na tabela                                                 |
-| O5: adaptações de forma                               | Iguais à tabela                                                                |
-| Fidelidade: 20 tipos × 27 combinações × 4 giros       | Extensões exatas, nenhuma parte fora, nenhuma parte nula                       |
-| Barreiras: importar `react`, `three`, `@repo/editor`  | O lint recusa                                                                  |
-| Exemplo do README                                     | Executado pelo teste                                                           |
+| Cenário                                                      | Esperado                                                                       |
+| ------------------------------------------------------------ | ------------------------------------------------------------------------------ |
+| Catálogo contra a tabela aprovada                            | 20 tipos, valores iguais aos do [furniture-api.md](contracts/furniture-api.md) |
+| O1: cantos, frente, base e topo do sofá em seis giros        | Iguais à tabela, exatos nos múltiplos de 90°                                   |
+| O3: faixas, elevação mais altura, envelope do objeto         | Aceita e recusa como na tabela                                                 |
+| O5: adaptações de forma                                      | Iguais à tabela                                                                |
+| Fidelidade: 20 tipos × 27 combinações × 4 giros              | Extensões exatas, nenhuma parte fora, nenhuma parte nula                       |
+| Pontos de corte de `dimensionCases` (−1 mm, no ponto, +1 mm) | Extensões exatas e medidas guardadas sem mudança (T010)                        |
+| Tapete                                                       | Seis faces, inclusive a de baixo (Q13)                                         |
+| Barreiras: importar `react`, `three`, `@repo/editor`         | O lint recusa                                                                  |
+| Exemplo do README                                            | Executado pelo teste                                                           |
 
 ## 005.1 — Extensões de contrato (PR 0)
 
@@ -43,19 +45,23 @@ pnpm --filter @repo/renderer test
 pnpm --filter @repo/editor bench
 ```
 
-| Cenário                                     | Esperado                                                                  |
-| ------------------------------------------- | ------------------------------------------------------------------------- |
-| Testes das SPECs 002 a 004                  | Passam sem mudar valor esperado                                           |
-| O1 a O4 por `proposeEdit`                   | Iguais às tabelas; recusas com o `reason` previsto                        |
-| Operação de objeto                          | `project`, `analysis` e `appearance` são as mesmas referências (SC-013)   |
-| Operações da SPEC-004 na casa mobiliada     | `objects` é a mesma referência, resultado igual ao da casa vazia (SC-009) |
-| Sequências de 100 operações misturadas      | Desfazer tudo e refazer tudo devolvem as casas inicial e final (SC-007)   |
-| Arquivos da versão 1 dos testes da SPEC-004 | Abrem sem objetos, iguais (SC-027)                                        |
-| `furnishedHouse` gravada e lida             | Texto igual byte a byte; duas ordens de montagem dão o mesmo texto        |
-| Arquivos hostis                             | Cada um recusado com o motivo previsto (SC-011)                           |
-| Malha posta na cena, convertida de volta    | Cantos iguais aos do O1 com até 1 mm                                      |
-| `bench`                                     | SPEC-004 sem piora acima de 25%; operações de objeto no R-16              |
-| Abertura de `/visualizacao` na `main`       | Medida pelo método da T112, como base do SC-012                           |
+| Cenário                                          | Esperado                                                                                                                                                                                    |
+| ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Testes das SPECs 002 a 004                       | Passam sem mudar valor esperado                                                                                                                                                             |
+| O1 a O4 por `proposeEdit`                        | Iguais às tabelas; recusas com o `reason` previsto                                                                                                                                          |
+| Operação de objeto                               | `project`, `analysis` e `appearance` são as mesmas referências (SC-013)                                                                                                                     |
+| Operações da SPEC-004 na casa mobiliada          | `objects` é a mesma referência, resultado igual ao da casa vazia (SC-009)                                                                                                                   |
+| Sequências de 100 operações misturadas           | Desfazer tudo e refazer tudo devolvem as casas inicial e final (SC-007)                                                                                                                     |
+| Arquivos da versão 1 dos testes da SPEC-004      | Abrem sem objetos, iguais (SC-027)                                                                                                                                                          |
+| `furnishedHouse` gravada e lida                  | Texto igual byte a byte; duas ordens de montagem dão o mesmo texto                                                                                                                          |
+| Arquivos hostis                                  | Cada um recusado com o motivo previsto (SC-011)                                                                                                                                             |
+| Malha posta na cena, convertida de volta         | Cantos iguais aos do O1 com até 1 mm                                                                                                                                                        |
+| Triângulos em todos os casos de `dimensionCases` | Até 1.000 por objeto; 200 × o pior caso ≤ 100.000, ou seja, pior caso ≤ 500 (T098)                                                                                                          |
+| Parede e objeto com a mesma identidade           | Arquivo aceito; operações, desfazer, refazer, gravar e ler sem confundir os dois (T099)                                                                                                     |
+| Objetos das fixtures (SC-021)                    | `frameOf` e `referenceRoomOf` iguais aos do [fixtures.md](contracts/fixtures.md) (T088)                                                                                                     |
+| `apps/web`                                       | Sem mudança no PR 0                                                                                                                                                                         |
+| `bench`                                          | SPEC-004 sem piora acima de 25%; operações de objeto no R-16; `writeHouse` de `atLimit` p95 até 16 ms; `readHouse` de `atLimit` até 20 ms a mais que a F sem objetos, pela mediana (SC-016) |
+| Abertura de `/visualizacao` na `main`            | Medida pelo método da T112, como base do SC-012                                                                                                                                             |
 
 ## 005.2 — Inserir e selecionar
 
@@ -70,10 +76,12 @@ pnpm --filter web exec playwright test e2e/furniture-insert.spec.ts
 5. Recarregar: o sofá continua.
 6. **Migração (SC-028)**: gravar uma casa da versão 1 no IndexedDB, abrir, selecionar, mover a câmera, tentar uma operação recusada: o registro fica igual byte a byte. Inserir um objeto: o registro passa a ter `formatVersion: 2`.
 7. Conferir os 20 tipos na cena com GPU real, nas três vistas, e o tapete sem tremular (V-08). Registrar capturas.
-8. Rede e console: nada de objetos, nomes ou posições sai do navegador nem aparece no console (SEC-010).
-9. 100 inserções e remoções: contagem de geometrias volta ao início (SC-017).
-10. Objeto em (90.000, 0) pela fixture `outsideRooms`: câmeras iniciais e "ver a casa inteira" iguais às sem ele (SC-026).
-11. Três verificações de design no catálogo, na lista e no destaque.
+8. **Tapete** (T100): no piso e elevado, nas vistas superior, 3D e interna: sem buraco visto de baixo, a face de cima sem tremular sobre o piso (`polygonOffset`), e mudar a elevação ou mover sem refazer a geometria nem criar material.
+9. **Inserção recusada** (A-09): o catálogo fica aberto, o foco fica no botão do tipo, o motivo aparece e é anunciado, e casa, seleção, histórico e gravação não mudam.
+10. Rede e console: nada de objetos, nomes ou posições sai do navegador nem aparece no console (SEC-010).
+11. 100 inserções e remoções: contagem de geometrias volta ao início (SC-017); os materiais compartilhados continuam os mesmos, no máximo dois, sem descarte.
+12. Objeto em (90.000, 0) pela fixture `outsideRooms`: câmeras iniciais e "ver a casa inteira" iguais às sem ele (SC-026).
+13. Três verificações de design no catálogo, na lista e no destaque.
 
 ## 005.3 — Editar pelo painel
 
@@ -93,7 +101,12 @@ pnpm --filter web exec playwright test e2e/furniture-insert.spec.ts
 3. Soltar no mesmo lugar: nada no histórico (EC-23).
 4. Arrastar até além de 100 m: para no envelope.
 5. Com `atLimit` (200 objetos), percentil 95 do quadro durante o arraste até 33 ms (SC-015).
-6. **V-01**: abrir, inserir, arrastar, gravar, ler e desfazer com 200 objetos; registrar tempos e memória em `validation/performance.md`.
+6. **V-01**: abrir, inserir, arrastar, gravar, ler e desfazer com 200 objetos, nas condições equivalentes do R-16; registrar em `validation/performance.md`:
+   - gravação no navegador sem tarefa acima de 50 ms (SC-016);
+   - uma malha por objeto e no máximo dois materiais compartilhados, nenhum por objeto;
+   - chamadas de desenho do passe principal (casa + até 1 por objeto), do destaque e das sombras, cada uma à parte;
+   - memória separando recursos gráficos retidos, variação da coleta de lixo e retenção legítima do histórico.
+7. **Se a V-01 falhar**, os cinco passos do R-16: registrar os resultados de forma reproduzível, identificar as causas, avaliar otimizações proporcionais e medir de novo, propor outro limite com justificativa e pedir nova aprovação do responsável. `MAX_OBJECTS` não muda sem ela, e o PR 2 não é mesclado antes.
 
 ## 005.5 — Cor, nome, cópia e arquivos
 

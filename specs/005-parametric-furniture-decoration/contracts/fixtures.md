@@ -147,6 +147,14 @@ Base 0, topo 850 em todos. Ambiente de referência: `room`.
 
 Para todos: extensões exatas nas 27 combinações e nos quatro giros, como no [furniture-api.md](furniture-api.md) § Formas.
 
+### `dimensionCases` — combinações extremas e pontos de corte (R-07)
+
+Tabela de dados em `@repo/furniture/fixtures`, usada pela T010 (extensões e medidas) e pela T098 (triângulos). Ela só lista medidas de entrada; os valores esperados são regras, e não números a acompanhar a saída do código:
+
+- **Casos**: para cada um dos 20 tipos, as 27 combinações de mínimo, padrão e máximo de largura, profundidade e altura (as oito extremas incluídas) e, para cada ponto de corte deste O5 e das simplificações do [furniture-api.md](furniture-api.md) § Formas, o valor 1 mm antes, no ponto e 1 mm depois, com as outras medidas no padrão. Um caso fora da faixa do tipo não entra.
+- **Esperado em todos**: `extentsOf(shapeOf(o))` exatamente igual ao volume local; medidas guardadas do objeto sem mudança; toda primitiva com as três medidas positivas; até `MAX_OBJECT_TRIANGLES` (1.000) triângulos; e `MAX_OBJECTS` × o maior número encontrado ≤ `MAX_ALL_OBJECT_TRIANGLES` (100.000), isto é, pior caso ≤ 500.
+- O pior caso real de cada tipo é registrado na evidência da 005.1, sem virar valor esperado.
+
 ## Casas mobiliadas
 
 | Nome                    | Base | Conteúdo                                                                                                     | Estrutura válida | Conflito SPEC-006 |

@@ -79,10 +79,10 @@ Seno e cosseno exatos em 0°, 90°, 180° e 270° (R-02). O ambiente de referên
 
 Lista de primitivas no espaço local do objeto, em mm, com origem no centro da base, `x` para a direita, `y` para trás (a frente está em `y = −P/2`) e `z` para cima.
 
-| Primitiva          | Campos                                                                                         |
-| ------------------ | ---------------------------------------------------------------------------------------------- |
-| `box`              | `min: [x, y, z]`, `max: [x, y, z]`, `paint`, `openBottom?` (sem a face de baixo, só no tapete) |
-| `ellipticCylinder` | `min`, `max` da caixa onde está inscrito, `paint`                                              |
+| Primitiva          | Campos                                                                                                             |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------ |
+| `box`              | `min: [x, y, z]`, `max: [x, y, z]`, `paint`. Todas as seis faces são geradas, inclusive a de baixo do tapete (Q13) |
+| `ellipticCylinder` | `min`, `max` da caixa onde está inscrito, `paint`                                                                  |
 
 `paint` é `{ role: "main" }` ou `{ role: "fixed", tone }`, com `tone` da paleta fixa ([furniture-api.md](contracts/furniture-api.md) § Tons). Invariante: a união das caixas das primitivas é exatamente `[−L/2, L/2] × [−P/2, P/2] × [0, A]`.
 

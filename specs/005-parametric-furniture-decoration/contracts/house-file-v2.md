@@ -82,6 +82,12 @@ Sem migração reversa, sem exportar na versão 1 e sem cópia permanente da 1.
 
 Um objeto ocupa cerca de 300 caracteres, e 200 somam cerca de 60 mil. A meta é o texto inteiro, com o projeto de teste no limite e os 200 objetos, ficar abaixo de 1.048.576, metade de `MAX_HOUSE_CHARACTERS` (SC-016). O tamanho do projeto no limite e o total são medidos na V-01, e não estimados aqui.
 
+Metas de tempo (R-16, SC-016), que somam-se às da SPEC-004:
+
+- `writeHouse` da Casa F com 200 objetos (`atLimit`): p95 até 16 ms.
+- `readHouse` de `atLimit`: até 20 ms a mais que a mesma casa sem objetos, pela mediana.
+- Gravação completa no navegador com `atLimit`: nenhuma tarefa acima de 50 ms.
+
 ## Testes obrigatórios
 
 - Os arquivos da versão 1 que os testes da SPEC-004 já montam (`house-file.test.ts`, `hostile-house.test.ts`, `editor-files.spec.ts`, `editor-storage.spec.ts`) continuam lidos, agora sem objetos, com o mesmo projeto e a mesma aparência. Os testes da versão 1 ficam como estão, e os da 2 são acrescentados.

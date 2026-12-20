@@ -23,6 +23,7 @@ O aviso do P-19 aparece, sem bloquear nada, no topo do catálogo e no fim do pai
 - **Ambiente da inserção** (P-05): uma linha acima da lista diz "Os objetos entram em: Sala de estar", com o ambiente escolhido pela ordem selecionado → do objeto selecionado → da visão interna. Sem nenhum deles, a linha vira a escolha: "Escolha o ambiente onde o objeto vai entrar", com um grupo de opções dos ambientes com medidas, e os botões "Inserir" ficam desativados com a explicação até a escolha. A linha tem "Trocar ambiente" para escolher outro mesmo quando há um proposto.
 - Casa sem nenhum ambiente com medidas: o catálogo explica "Esta casa ainda não tem ambientes com medidas para receber objetos" e não oferece inserir.
 - Inserir: cada clique é uma inserção (EC-09). Depois, o catálogo fecha, o objeto fica selecionado, o foco vai para o título do painel do objeto e o anúncio diz "Sofá inserido na Sala de estar" (FR-052).
+- **Inserção recusada** (A-09, Q15): o catálogo continua aberto, o foco fica no botão "Inserir [tipo]", o motivo aparece junto a ele (ligado por `aria-describedby`) e é anunciado na região de anúncios. O texto vem do código de recusa do domínio (`too-many-objects`, `outside-envelope` e os demais do editor), sem a tela repetir a regra. Casa, seleção, histórico e gravação não mudam: nenhuma entrada no histórico e nenhuma gravação automática.
 - No limite de objetos, os botões "Inserir" ficam desativados com "A casa já tem 200 objetos, o máximo desta versão. Remova um para inserir outro." (FR-154).
 - Esc ou "Fechar catálogo" fecham e devolvem o foco ao botão "Adicionar objeto".
 - O código do catálogo e das prévias só carrega ao abrir o catálogo pela primeira vez (R-15).
@@ -44,7 +45,7 @@ Em ordem:
 | Ações                  | "Duplicar", "Remover"                                                                                                                                                                                              |
 | Aviso                  | O texto do P-19                                                                                                                                                                                                    |
 
-- Recusas aparecem junto ao campo, no padrão da SPEC-004, citando a faixa em metros ("A largura do sofá vai de 0,80 a 4,00 m"). Limites técnicos: "Essa posição levaria o objeto para fora da área que esta versão aceita". Nada diz que o objeto cabe (FR-153).
+- Recusas aparecem junto ao campo, no padrão da SPEC-004, citando o valor entendido e a faixa em metros ("Você digitou 4,01 m. A largura do sofá vai de 0,80 a 4,00 m"). Limites técnicos: "Essa posição levaria o objeto para fora da área que esta versão aceita". Nada diz que o objeto cabe (FR-153).
 - Medida pendente ao trocar de seleção: a regra da SPEC-004 (EC-18).
 
 ## Teclado

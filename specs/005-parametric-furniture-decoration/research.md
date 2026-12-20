@@ -74,7 +74,9 @@ Barreiras novas: `packages/config/eslint/furniture.js` (só `@repo/geometry/limi
 
 - Identidade no formato `objeto-N`, com `N` inteiro de 1 a 999.999, o **menor livre** na casa. Determinística, sem relógio nem acaso, e limitada pelo limite de objetos.
 - Espaço próprio, como já acontece no Geometry Core, onde cada coleção tem o seu (uma parede e um ambiente podem ter o mesmo identificador, `findDuplicateIds` confere por coleção). Nenhum dado do projeto cita um objeto, e a seleção distingue o tipo. O EC-45 prevê os dois caminhos e fica resolvido assim: um objeto pode ter o mesmo texto que uma parede.
-- **Leitura do SEC-007** ("identidade [...] que colida com outra entidade DEVE recusar o arquivo"): no espaço próprio, "outra entidade" é outro objeto. Identidade repetida entre objetos recusa o arquivo. Essa leitura vai para aprovação no plano (A-03).
+- **Leitura do SEC-007** ("identidade [...] que colida com outra entidade DEVE recusar o arquivo"): no espaço próprio, "outra entidade" é outro objeto. Identidade repetida entre objetos recusa o arquivo. Leitura aprovada pelo responsável em 2026-12-19 (A-03): não há código `id-collision` para coincidência entre coleções diferentes.
+- **Referências sem ambiguidade** (A-03): seleção, histórico, caches da cena, partes da malha (`origin`) e operações levam sempre o tipo junto com a identidade (`{ kind: "object", objectId }`, `EntityRef` do Geometry Core). Nenhum mapa mistura identidades de coleções diferentes numa só chave de texto.
+- **Coincidência possível em arquivo válido**: a identidade de objeto aceita `^[A-Za-z0-9_-]{1,64}$`, e a da geometria aceita qualquer texto de 1 a `MAX_ID_LENGTH`. Uma parede `objeto-1` e um objeto `objeto-1` passam nas duas validações sem afrouxar nenhuma. Os testes da T099 e da T045 montam esse caso nos próprios dados de teste.
 - Na leitura, a identidade só é aceita se casar com `^[A-Za-z0-9_-]{1,64}$` (SEC-007). Repetida recusa o arquivo.
 - Reaproveitar um número depois de remover é seguro: o histórico guarda estados inteiros (ADR-0009), e a seleção é limpa se o objeto deixar de existir.
 - **Nome**: de 1 a 100 caracteres (`MAX_NAME_LENGTH`), com ao menos um que não seja espaço, como o de ambiente. São recusados caracteres de controle (U+0000 a U+001F, U+007F a U+009F) e de direção de texto (U+202A a U+202E, U+2066 a U+2069), que podem fazer um nome parecer outro. O texto é guardado como digitado.
@@ -86,16 +88,16 @@ Barreiras novas: `packages/config/eslint/furniture.js` (só `@repo/geometry/limi
 
 **Decisão**: limites em `@repo/furniture/limits`, sem repetir os do Geometry Core (importados de `@repo/geometry/limits`):
 
-| Constante                  | Valor    | Origem                                                              |
-| -------------------------- | -------- | ------------------------------------------------------------------- |
-| `MAX_OBJECTS`              | 200      | P-15, provisório até a V-01                                         |
-| `MIN_OBJECT_SIZE_MM`       | 5        | FR-155                                                              |
-| `MAX_OBJECT_SIZE_MM`       | 10.000   | `MAX_WALL_HEIGHT_MM`                                                |
-| `MAX_OBJECT_ELEVATION_MM`  | 10.000   | `MAX_BASE_ELEVATION_MM`                                             |
-| `MAX_OBJECT_TOP_MM`        | 10.000   | FR-155                                                              |
-| Envelope                   | ±100.000 | `MAX_COORDINATE_MM`, importado                                      |
-| `MAX_OBJECT_TRIANGLES`     | 1.000    | Por objeto. O maior tipo previsto tem cerca de 360 (R-07)           |
-| `MAX_ALL_OBJECT_TRIANGLES` | 100.000  | Soma dos objetos, separada da casa (C-06). Cobre 200 × 360 = 72.000 |
+| Constante                  | Valor    | Origem                                                                                   |
+| -------------------------- | -------- | ---------------------------------------------------------------------------------------- |
+| `MAX_OBJECTS`              | 200      | P-15, provisório até a V-01                                                              |
+| `MIN_OBJECT_SIZE_MM`       | 5        | FR-155                                                                                   |
+| `MAX_OBJECT_SIZE_MM`       | 10.000   | `MAX_WALL_HEIGHT_MM`                                                                     |
+| `MAX_OBJECT_ELEVATION_MM`  | 10.000   | `MAX_BASE_ELEVATION_MM`                                                                  |
+| `MAX_OBJECT_TOP_MM`        | 10.000   | FR-155                                                                                   |
+| Envelope                   | ±100.000 | `MAX_COORDINATE_MM`, importado                                                           |
+| `MAX_OBJECT_TRIANGLES`     | 1.000    | Por objeto. O maior tipo previsto tem cerca de 360 (R-07)                                |
+| `MAX_ALL_OBJECT_TRIANGLES` | 100.000  | Só o mobiliário, separado da casa (C-06), cujos limites não mudam. Exige pior caso ≤ 500 |
 
 - **Envelope**: os quatro cantos da projeção, já girada, de cada objeto, entre −100.000 e +100.000 mm em X e em Y. É conferido em uma só função, `checkObject`, chamada por toda operação e por toda leitura (FR-156, SEC-014). A origem é a do projeto, que não muda com edições da casa: só a cena se recentra (`sceneOriginOf`).
 - **Faixas do tipo** vêm do catálogo e são conferidas antes das globais, para a mensagem citar a faixa do tipo.
@@ -150,7 +152,10 @@ Regras:
 - **Adaptações determinísticas** (FR-038): número de portas `max(1, round(L / 500))`, gavetas `max(1, floor(A / 200))`, cinco bocas a partir de 700 mm, braços e cabeceira só acima dos limiares aprovados. Todas dependem só das medidas.
 - **Simplificação** (FR-034): quando uma parte interna não cabe com o mínimo próprio (por exemplo, pés de 30 mm num rack de 200 mm), ela sai, na ordem declarada no tipo, e a forma volta a ser conferida. A caixa externa sempre fica. Como toda forma termina, no limite, em uma única caixa do tamanho do objeto, **nenhuma combinação dentro das faixas é recusada por falta de forma**. A recusa prevista no FR-034 não acontece com o catálogo aprovado, e o teste das 27 combinações prova isso.
 - **Sem chanfro nem arredondamento** nesta spec: as paredes da SPEC-003 também não têm, e arredondar mudaria a fidelidade nos cantos.
-- **Triângulos**: caixa 12, prisma de 16 lados 60. Estimativa dos maiores casos: fogão de cinco bocas, cerca de 360; guarda-roupa de 4 m com oito portas e puxadores, cerca de 220; cômoda de seis gavetas, cerca de 170. O teto por objeto (1.000) tem folga, e 200 objetos do pior tipo (cerca de 72.000) cabem no teto total (100.000). Um teste conta o pior caso de cada tipo nas medidas máximas, e a V-01 registra os números reais.
+- **Triângulos**: caixa 12, prisma de 16 lados 60. Estimativa dos maiores casos: fogão de cinco bocas, cerca de 360; guarda-roupa de 4 m com oito portas e puxadores, cerca de 220; cômoda de seis gavetas, cerca de 170. O teto por objeto (1.000) tem folga, e 200 objetos do pior tipo (cerca de 72.000) cabem no teto total (100.000). A V-01 registra os números reais.
+- **Combinações extremas e pontos de corte** (A-08): o teto total é propriedade do catálogo, provada por teste, e não conferida em tempo de execução. Para 200 objetos de qualquer tipo caberem em 100.000, o pior caso precisa ficar em até **500 triângulos** (máximo efetivo, sem constante própria). A prova tem duas partes, sem o domínio depender do renderer:
+  - **T010** (`@repo/furniture`, fase 2): os 20 tipos nas 27 combinações de mínimo, padrão e máximo (que incluem as oito extremas) e em cada ponto de corte das adaptações e simplificações (portas, gavetas, bocas, braços, cabeceira, partes que saem), 1 mm antes, no ponto e 1 mm depois, na precisão canônica de 1 mm. Confere a extensão exata, que as medidas guardadas não mudam e que nenhuma primitiva é degenerada.
+  - **T098** (`@repo/renderer`, fase 3): conta os triângulos de `buildFurnitureMesh` nas mesmas combinações e pontos, lidos da tabela `dimensionCases` de `@repo/furniture/fixtures` (o renderer já depende do pacote, e o pacote não depende do renderer). Confere até 1.000 por objeto e que 200 vezes o pior caso encontrado cabem em 100.000.
 
 **Alternativas**: modelos GLTF (proibido sem aprovação); escala de uma forma única (contra o FR-033); CSG (dependência e custo sem necessidade).
 
@@ -160,11 +165,11 @@ Regras:
 
 - `@repo/renderer/furniture-mesh`: `buildFurnitureMesh(object)` gera `positions`, `normals` e `parts` (trechos por `role`, com `origin: { kind: "object", objectId }`) no espaço **local** do objeto, já em metros e nos eixos do Three.js, sem índice, como as malhas da casa. `placementOf(object, origin)` dá a posição da cena e o giro em torno do eixo vertical. Teto de triângulos conferido antes de alocar.
 - No app, `FurnitureLayer` desenha um `<group>` por objeto, com a posição e o giro de `placementOf`, e uma `<mesh>` filha com a geometria. A geometria é memorizada por tipo, versão e medidas: **mover e girar mudam só o grupo** (FR-089), sem gerar triângulos de novo.
-- **Material**: o mesmo material fosco da casa (`useSceneMaterials`), com cor por vértice. A cor principal muda só o atributo de cor da malha daquele objeto, pelo padrão de `paint.ts` (FR-036). Nenhum material novo por objeto.
-- **Descarte**: a geometria é filha declarada, e o R3F a descarta com o objeto ao remover (padrão da SPEC-003). A sonda de buffers de `visualization-lifecycle.spec.ts` ganha o ciclo de 100 inserções e remoções (NFR-006, SC-017).
-- **Chamadas de desenho**: uma por objeto, mais as da casa. Com 200 objetos, até 200 a mais. Instancing só se a V-01 pedir (Constitution, NFR-007).
+- **Material**: no máximo **dois materiais compartilhados** para todo o mobiliário, criados uma vez com os da cena (`useSceneMaterials`): o fosco opaco da casa e uma variante com `polygonOffset` para objetos rentes ao piso. Os dois usam cor por vértice (`vertexColors`), já usada pela casa: a cor principal e os tons fixos ficam no atributo de cor de cada malha, e trocar a cor principal muda só esse atributo, pelo padrão de `paint.ts` (FR-036). Nenhum material é criado por objeto. Mudar a elevação de um objeto pode trocar qual dos dois materiais ele usa, sem nova instância de material e sem refazer a geometria.
+- **Descarte**: a geometria é filha declarada, e o R3F a descarta com o objeto ao remover (padrão da SPEC-003). Os materiais compartilhados são passados por referência e **nunca** são descartados ao remover um objeto: só quando a cena inteira sai. A sonda de buffers de `visualization-lifecycle.spec.ts` ganha o ciclo de 100 inserções e remoções (NFR-006, SC-017).
+- **Malhas e chamadas de desenho**: uma malha por objeto. No passe principal, até uma chamada a mais por objeto, além das da casa; com 200 objetos, até 200 a mais. O destaque soma duas chamadas (arestas e seta) só com objeto selecionado. O passe de sombras roda só ao confirmar uma alteração, nunca durante o arraste. As medições separam passe principal, destaque e sombras. Instancing só se a V-01 pedir (Constitution, NFR-007).
 - **Sombras**: hoje o mapa de sombras é refeito só quando a casa muda (`StillShadows`). Passa a ser refeito também a cada alteração confirmada de objeto. Durante o arraste, o objeto arrastado deixa de projetar sombra e o mapa não é refeito a cada quadro; ao soltar ou cancelar, volta e o mapa é refeito uma vez.
-- **Tapete** (V-08): a face de baixo do tapete não é gerada (fica sobre o piso e nunca é vista) e o material usa `polygonOffset` só nas malhas de objetos rentes ao piso, para a face de cima não tremular. A elevação gravada continua 0, e a geometria continua dentro do volume. Conferido em GPU real na 005.2.
+- **Tapete** (V-08): a face de baixo **é gerada** sempre (decisão de 2026-12-19, Q13), voltada para baixo, porque a elevação vale para todos os tipos e um tapete elevado visto de baixo mostraria um buraco. Sobre o piso, essa face fica atrás do lado único (`FrontSide`) do material opaco e não briga com o piso; a de cima usa o material com `polygonOffset` dos objetos rentes ao piso, para não tremular. Mover ou elevar o tapete não refaz a geometria. Conferido em GPU real na 005.2, nas vistas superior, 3D e interna, no piso e elevado (T100).
 - **Visibilidade distante** (V-09): o plano distante das câmeras é calculado pela casa (FR-157). Um objeto além dele não aparece, e isso fica registrado como limitação, com a lista e "Levar para o ambiente…" como caminho.
 
 ## R-09 — Seleção, lista e destaque (FR-060 a FR-065)
@@ -208,7 +213,7 @@ Regras:
 - Uma operação de objeto troca só o vetor `objects`, e os objetos que não mudaram continuam as mesmas referências. Projeto e aparência não custam de novo.
 - **Estimativa**: um objeto gravado tem cerca de 300 caracteres. Com 200, o vetor tem cerca de 60 mil. Cem passos de objeto somam cerca de 6 milhões, abaixo do teto de 16.777.216, mesmo sem contar o compartilhamento real dos elementos. O teto de passos e de caracteres não muda (FR-165).
 - `movedTo` continua reaproveitando a análise quando o projeto é o mesmo, e por isso desfazer uma operação de objeto não refaz a análise.
-- A medição real fica na V-01, com memória do processo antes e depois de 100 operações no limite.
+- A medição real fica na V-01, com memória do processo antes e depois de 100 operações no limite. A leitura separa o que é recurso gráfico retido (buffers e geometrias contados pela sonda) do que é variação da coleta de lixo (memória medida depois de forçar a coleta, em várias amostras) e do que é retenção legítima do histórico (estados que o desfazer ainda alcança).
 
 ## R-13 — Formato 2 e migração (D-12, P-17, P-29)
 
@@ -220,7 +225,7 @@ Regras:
 - **Substituição atômica**: a gravação é a transação atual, que confere a revisão. Se falhar, o registro da versão 1 fica como estava (EC-62).
 - **Versão anterior do app** lendo a versão 2: o código atual recusa com `unsupported-version`, e `OpenSavedHouse` mostra a tela de dado com problema, com baixar e apagar, **sem** apagar sozinho (EC-49). Aceito pelo P-29.
 - **Números hostis**: `JSON.parse("1e999")` dá `Infinity`. O schema do Zod 4 recusa números não finitos, e um teste prova isso.
-- **Tamanho**: 200 objetos somam cerca de 60 mil caracteres, pela estimativa de 300 por objeto. O total com o projeto no limite é medido na V-01 contra a metade de `MAX_HOUSE_CHARACTERS` (SC-016).
+- **Tamanho**: 200 objetos somam cerca de 60 mil caracteres, pela estimativa de 300 por objeto. O total com o projeto no limite é medido na V-01 contra a metade de `MAX_HOUSE_CHARACTERS` (SC-016). Metas de gravar e ler no R-16.
 
 ## R-14 — Paleta e partes fixas (D-13, V-02)
 
@@ -243,18 +248,32 @@ Regras:
 
 **Decisão**: metas de trabalho, a conferir; nenhuma é promessa fora da máquina de referência (Apple M4).
 
-| Medida                                                         | Meta                 | Onde                                               |
-| -------------------------------------------------------------- | -------------------- | -------------------------------------------------- |
-| Abrir `/visualizacao` sem objetos, contra a `main`             | ≤ 15 ms acima        | Método da T112, na 005.1 (base) e na 005.2         |
-| `proposeEdit` de objeto, casa F com 200 objetos                | p99 ≤ 5 ms           | `bench/objects.bench.ts`                           |
-| `buildFurnitureMesh`, maior tipo nas medidas máximas           | p99 ≤ 2 ms           | `bench` do renderer                                |
-| Operação de objeto até o desenho, F com 200 objetos            | ≤ 100 ms (SC-014)    | E2E com `performance.now` e `readPixels`           |
-| Quadro durante o arraste, 200 objetos, p95                     | ≤ 33 ms (SC-015)     | E2E, como a SPEC-003                               |
-| `writeHouse` e `readHouse` com 200 objetos e projeto no limite | registrar            | `bench`                                            |
-| Memória e buffers depois de 100 inserções e remoções           | volta ao início ± 5% | Sonda da SPEC-003 e `performance.memory` no Chrome |
+| Medida                                                               | Meta                                                | Onde                                               |
+| -------------------------------------------------------------------- | --------------------------------------------------- | -------------------------------------------------- |
+| Abrir `/visualizacao` sem objetos, contra a `main`                   | ≤ 15 ms acima                                       | Método da T112, na 005.1 (base) e na 005.2         |
+| `proposeEdit` de objeto, casa F com 200 objetos                      | p99 ≤ 5 ms                                          | `bench/objects.bench.ts`                           |
+| `buildFurnitureMesh`, maior tipo nas medidas máximas                 | p99 ≤ 2 ms                                          | `bench` do renderer                                |
+| Operação de objeto até o desenho, F com 200 objetos                  | ≤ 100 ms (SC-014)                                   | E2E com `performance.now` e `readPixels`           |
+| Quadro durante o arraste, 200 objetos, p95                           | ≤ 33 ms (SC-015)                                    | E2E, como a SPEC-003                               |
+| `writeHouse` da Casa F com 200 objetos (`atLimit`), p95              | ≤ 16 ms (SC-016)                                    | `bench/objects.bench.ts`                           |
+| `readHouse` de `atLimit` menos `readHouse` da F sem objetos, mediana | ≤ 20 ms a mais (SC-016)                             | `bench/objects.bench.ts`                           |
+| Gravação completa no navegador com `atLimit`                         | nenhuma tarefa > 50 ms                              | E2E, como a SPEC-004                               |
+| Malhas de mobiliário                                                 | uma por objeto                                      | Cena na V-01 e na T092                             |
+| Materiais do mobiliário                                              | no máximo 2, compartilhados; zero por objeto        | Cena na V-01 e na T092                             |
+| Chamadas de desenho do passe principal                               | casa + até 1 por objeto; destaque e sombras à parte | `renderer.info` na V-01 e na T092                  |
+| Memória e buffers depois de 100 inserções e remoções                 | volta ao início ± 5%                                | Sonda da SPEC-003 e `performance.memory` no Chrome |
 
 - **Casa de benchmark**: Fixture F com 200 objetos, dez de cada tipo, nas medidas máximas, e o projeto no limite com os mesmos 200. Tipos e complexidades diferentes, como pede o P-15.
-- **Se a V-01 não sustentar 200**: os resultados vão ao responsável, sem mudar `MAX_OBJECTS` antes da decisão.
+- **Base das metas de gravar e ler**: na SPEC-004, a gravação não teve tarefa longa (> 50 ms) em dez gravações, e `readHouse` na grade de 1.000 junções levou 387 ms no `bench`, quase tudo na análise da casa. A meta de leitura mede só o que os objetos acrescentam.
+- **Condições equivalentes**: cada medida compara casas iguais, na mesma máquina, com o mesmo navegador, a mesma janela e a mesma vista, e intercala as rodadas com a `main` quando há comparação. As metas novas somam-se às das SPECs anteriores e não as substituem.
+- **Se a V-01 não sustentar 200** (decisão de 2026-12-19), cinco passos obrigatórios:
+  1. registrar os resultados de forma reproduzível;
+  2. identificar as causas;
+  3. avaliar otimizações proporcionais à causa e, se uma resolver, **repetir o benchmark** antes de propor qualquer redução;
+  4. propor, se ainda preciso, outro limite com justificativa;
+  5. pedir nova aprovação do responsável.
+
+  `MAX_OBJECTS` não muda sem essa aprovação, e o PR 2 não é mesclado enquanto a V-01 não estiver resolvida. Uma falha de desempenho não é resolvida só reduzindo o limite.
 
 ## R-17 — Análise de ameaças (SEC-011)
 
