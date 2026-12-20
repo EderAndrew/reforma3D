@@ -21,6 +21,9 @@ const FOLDERS = {
 /** Só os subcaminhos públicos. A raiz do pacote não exporta nada. */
 const GEOMETRY = String.raw`@repo/geometry/[\w/-]+`;
 
+/** Formas e orientação dos móveis, para a malha dos objetos (SPEC-005, R-08). */
+const FURNITURE = String.raw`@repo/furniture/[\w/-]+`;
+
 /**
  * @param {string[]} allowed expressões dos caminhos permitidos
  * @param {string} message
@@ -58,6 +61,7 @@ const TEST_IMPORTS = [
   "fast-check",
   "three",
   GEOMETRY,
+  FURNITURE,
   String.raw`@repo/renderer/[\w/-]+`,
 ];
 
@@ -112,8 +116,8 @@ export const rendererConfig = defineConfig([
   ...Object.entries(FOLDERS).map(([files, own]) => ({
     files: [files],
     rules: onlyImports(
-      [...own, GEOMETRY, "three"],
-      "O renderer só importa módulos próprios, `@repo/geometry/*` e `three` (ADR-0007).",
+      [...own, GEOMETRY, FURNITURE, "three"],
+      "O renderer só importa módulos próprios, `@repo/geometry/*`, `@repo/furniture/*` e `three` (ADR-0007).",
     ),
   })),
   {

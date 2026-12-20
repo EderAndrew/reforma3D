@@ -17,6 +17,9 @@ const OWN = String.raw`\./${FILE}`;
 /** Só os subcaminhos públicos. A raiz do pacote não exporta nada. */
 const GEOMETRY = String.raw`@repo/geometry/[\w/-]+`;
 
+/** Catálogo, objeto, orientação e formas dos móveis (SPEC-005, R-01). */
+const FURNITURE = String.raw`@repo/furniture/[\w/-]+`;
+
 /**
  * @param {string[]} allowed expressões dos caminhos permitidos
  * @param {string} message
@@ -53,6 +56,7 @@ const TEST_IMPORTS = [
   "vitest",
   "fast-check",
   GEOMETRY,
+  FURNITURE,
   String.raw`@repo/editor/[\w/-]+`,
 ];
 
@@ -107,8 +111,8 @@ export const editorConfig = defineConfig([
   {
     files: ["src/*.ts"],
     rules: onlyImports(
-      [OWN, GEOMETRY, "zod"],
-      "O pacote de edição só importa módulos próprios, `@repo/geometry/*` e `zod` (ADR-0009).",
+      [OWN, GEOMETRY, FURNITURE, "zod"],
+      "O pacote de edição só importa módulos próprios, `@repo/geometry/*`, `@repo/furniture/*` e `zod` (ADR-0009, SPEC-005).",
     ),
   },
   {
