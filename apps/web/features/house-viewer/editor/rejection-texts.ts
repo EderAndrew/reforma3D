@@ -8,6 +8,7 @@ import type { Issue, IssueCode } from "@repo/geometry/issues";
 import type { MoveRefusal } from "@repo/geometry/move-wall";
 import type { EntityRef, Project } from "@repo/geometry/project";
 import type { Rejection } from "@repo/editor/edits";
+import { MAX_OBJECTS } from "@repo/furniture/limits";
 
 import { formatLength } from "../format";
 
@@ -30,6 +31,11 @@ export const IMPOSSIBLE_ROOM_TEXT =
 export const SCENE_TEXT = "Esta mudança passa do que a visualização aceita.";
 const TOO_MANY_COLORS_TEXT =
   "A casa já tem cores demais. Restaure algumas para a cor padrão.";
+/** O limite de objetos, dito no botão desativado e na recusa (FR-154). */
+export const TOO_MANY_OBJECTS_TEXT = `A casa já tem ${String(MAX_OBJECTS)} objetos, o máximo desta versão. Remova um para inserir outro.`;
+const NO_INSERTION_POINT_TEXT =
+  "Este ambiente não tem um ponto livre para receber o objeto.";
+const OUTSIDE_ENVELOPE_TEXT = "O objeto ficaria longe demais da casa.";
 const NOT_FOUND_TEXT = "Este item não está mais na casa.";
 const GENERIC_TEXT = "Esta mudança não cabe na casa.";
 
@@ -270,12 +276,13 @@ export function editRejectionText(
       const lines = issueLines(issues, by, context, heightMm);
       return lines.length > 0 ? lines.join(" ") : GENERIC_TEXT;
     }
-    // Só operações de objeto recusam por estes motivos, e a tela ainda não as oferece (SPEC-005, etapa 005.1). Os
-    // textos próprios chegam com a tela de objetos.
-    case "outside-envelope":
+    // Só operações de objeto recusam por estes motivos (SPEC-005, A-09). A tela não repete a regra: dá o texto.
     case "too-many-objects":
+      return TOO_MANY_OBJECTS_TEXT;
     case "no-insertion-point":
-      return GENERIC_TEXT;
+      return NO_INSERTION_POINT_TEXT;
+    case "outside-envelope":
+      return OUTSIDE_ENVELOPE_TEXT;
   }
 }
 

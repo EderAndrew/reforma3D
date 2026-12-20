@@ -2,6 +2,7 @@
 
 import { openHouse, type House } from "@repo/editor/house";
 import { readHouse } from "@repo/editor/house-file";
+import type { FurnitureTypeId } from "@repo/furniture/catalog";
 import {
   useCallback,
   useEffect,
@@ -10,10 +11,13 @@ import {
   useMemo,
   useRef,
   useState,
+  type ComponentProps,
+  type ComponentType,
   type ReactNode,
 } from "react";
 
 import { SceneSlot } from "@/components/scene/scene-slot";
+import { Button } from "@/components/ui/button";
 
 import { CameraControls } from "../camera-controls";
 import { DisplayControls } from "../display-controls";
@@ -46,6 +50,8 @@ import { elementListOf } from "./element-list-items";
 import { elementNamesOf, type ElementNames } from "./element-names";
 import { propertiesOf } from "./element-properties";
 import { FileMenu } from "./file-menu";
+import type { CatalogPanel, InsertReport } from "./furniture/catalog-panel";
+import { insertObject } from "./furniture/insert-object";
 import { ReplaceHouseFlow, type ReplaceRequest } from "./replace-house-dialog";
 import { HistoryControls } from "./history-controls";
 import { PendingDialog } from "./pending-dialog";
@@ -148,6 +154,11 @@ function EditorBar({
   );
 }
 
+/** O catálogo e as prévias só carregam na primeira vez que a pessoa o abre (SPEC-005, R-15). */
+type CatalogComponent = ComponentType<ComponentProps<typeof CatalogPanel>>;
+const loadCatalogPanel = async (): Promise<CatalogComponent> =>
+  (await import("./furniture/catalog-panel")).CatalogPanel;
+
 /** As cotas vêm depois dos campos do elemento, na ordem da tela. */
 const DIMENSION_RANK = 1000;
 
@@ -213,6 +224,14 @@ function EditorWorkspace({ session }: { session: SavingSession | undefined }) {
   const [announcement, setAnnouncement] = useState("");
   const [isHidden, setIsHidden] = useState(false);
   const camera = useRef<CommandCamera>(null);
+  const [isCatalogOpen, setIsCatalogOpen] = useState(false);
+  // O código do catálogo chega na primeira abertura: o botão avisa que está abrindo e o catálogo aparece quando ele chega.
+  const [Catalog, setCatalog] = useState<CatalogComponent | null>(null);
+  const [isOpening, setIsOpening] = useState(false);
+  const addButton = useRef<HTMLButtonElement>(null);
+  // Depois de inserir, o foco vai para o título do painel do objeto (FR-052). O contador pede; o efeito foca já com o
+  // painel na tela.
+  const [titleRequests, setTitleRequests] = useState(0);
 
   // Uma só entrada para escolher, da cena, da lista e do teclado. Identidade estável: a cena a guarda durante o gesto.
   const namesRef = useRef(names);
@@ -257,6 +276,44 @@ function EditorWorkspace({ session }: { session: SavingSession | undefined }) {
     },
     [store, guarded, announce],
   );
+  // Inserir um objeto (SPEC-005, FR-050 a FR-054, A-09): o resultado volta ao catálogo, que só fecha se a inserção valeu.
+  const insert = useCallback(
+    (
+      type: FurnitureTypeId,
+      roomId: string,
+      report: (result: InsertReport) => void,
+    ) => {
+      guarded(
+        "select",
+        (key) => key === PROJECT_NAME_KEY,
+        () => {
+          void insertObject(store, type, roomId, namesRef.current).then(
+            (result) => {
+              if (!result.ok) {
+                report(result);
+                announce(result.message);
+                return;
+              }
+              setTitleRequests((count) => count + 1);
+              setIsCatalogOpen(false);
+              report({ ok: true });
+              announce(result.announcement);
+            },
+          );
+        },
+      );
+    },
+    [store, guarded, announce],
+  );
+  const closeCatalog = useCallback(() => {
+    setIsCatalogOpen(false);
+    addButton.current?.focus();
+  }, []);
+  useEffect(() => {
+    if (titleRequests > 0)
+      document.querySelector<HTMLElement>("[data-selection-title]")?.focus();
+  }, [titleRequests]);
+
   // Desfazer e refazer perdem o que está digitado: antes, a pessoa escolhe o que fazer com o valor (EC-44).
   const travel = useCallback(
     (direction: Direction) => {
@@ -597,6 +654,50 @@ function EditorWorkspace({ session }: { session: SavingSession | undefined }) {
               </section>
             </>
           )}
+          <section aria-label="Objetos" className="flex flex-col gap-4">
+            <Button
+              ref={addButton}
+              type="button"
+              variant="outline"
+              aria-expanded={isCatalogOpen}
+              aria-busy={isOpening}
+              aria-controls={isCatalogOpen ? `${id}-catalog` : undefined}
+              onClick={() => {
+                if (isCatalogOpen) setIsCatalogOpen(false);
+                else if (Catalog) setIsCatalogOpen(true);
+                else {
+                  setIsOpening(true);
+                  void loadCatalogPanel().then(
+                    (loaded) => {
+                      setCatalog(() => loaded);
+                      setIsCatalogOpen(true);
+                      setIsOpening(false);
+                    },
+                    () => {
+                      setIsOpening(false);
+                      announce(
+                        "Não foi possível abrir o catálogo. Tente de novo.",
+                      );
+                    },
+                  );
+                }
+              }}
+            >
+              Adicionar objeto
+            </Button>
+            {isCatalogOpen && Catalog && (
+              <div id={`${id}-catalog`}>
+                <Catalog
+                  house={house}
+                  names={names}
+                  selection={selection}
+                  viewedRoomId={view.mode === "interior" ? view.roomId : null}
+                  onInsert={insert}
+                  onClose={closeCatalog}
+                />
+              </div>
+            )}
+          </section>
           <ElementList
             sections={sections}
             selection={selection}

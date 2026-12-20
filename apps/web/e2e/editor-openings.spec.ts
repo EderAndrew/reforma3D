@@ -90,6 +90,8 @@ test("a distância do chão é só da janela, e a janela não passa da parede (E
   const elevation = field(page, "Distância do chão");
   await apply(elevation, "1,00");
   await expect(elevation).toHaveValue("1,00");
+  // O botão some quando a alteração termina: o próximo valor só vale depois disso, e o gerador da cena pode chegar na hora.
+  await expect(page.getByRole("button", { name: "Aplicar" })).toHaveCount(0);
   await expect(panel(page).getByRole("alert")).toHaveCount(0);
 
   // 1,60 + 1,20 de altura chega a 2,80, acima das paredes de 2,70.

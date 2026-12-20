@@ -112,6 +112,10 @@ test("ver, selecionar pela lista, pintar, mudar uma medida, ler o erro e desfaze
   await height.fill("3,00");
   await height.press("Enter");
   await expect(height).toHaveValue("3,00");
+  // O aviso vem quando a alteração termina: o próximo valor só vale depois disso, e o gerador da cena pode chegar na hora.
+  await expect(
+    page.getByRole("status").filter({ hasText: "Mudança aplicada." }),
+  ).toHaveCount(1);
   await expectNoSidewaysScroll(page);
 
   // Ler o erro: está ligado ao campo, à vista, e o foco continua nele.
