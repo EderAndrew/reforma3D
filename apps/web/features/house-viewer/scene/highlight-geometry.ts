@@ -107,6 +107,9 @@ export function highlightOf(
           ? { fill, edges: outlineOf(fill), wallId: null, footprint: null }
           : null;
     }
+    // O objeto tem o destaque dele, feito do volume e não dos triângulos da casa (SPEC-005, FR-064).
+    case "object":
+      return null;
   }
 }
 

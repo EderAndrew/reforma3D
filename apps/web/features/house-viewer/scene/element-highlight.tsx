@@ -2,6 +2,7 @@
 
 import { Line } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
+import type { FurnitureObject } from "@repo/furniture/object";
 import type { HouseScene } from "@repo/renderer/house-scene";
 import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { BufferAttribute, BufferGeometry, type Group } from "three";
@@ -13,6 +14,7 @@ import { sameSelection } from "../editor/selection";
 import { ElementPicker } from "./element-picker";
 import { EditGuideLayer } from "./edit-guide";
 import { highlightOf } from "./highlight-geometry";
+import { ObjectHighlight } from "./object-highlight";
 
 /**
  * Contorno duplo: escuro por fora e claro por dentro. As duas cores têm 15,1:1 entre si, e por isso uma delas aparece
@@ -155,6 +157,7 @@ export function ElementHighlight({
  */
 export function ElementPointerLayer({
   scene,
+  objects,
   selection,
   hiddenRef,
   onSelect,
@@ -162,6 +165,8 @@ export function ElementPointerLayer({
   guide,
 }: {
   scene: HouseScene;
+  /** Para achar o objeto selecionado ou sob o ponteiro, que tem o destaque dele. */
+  objects: readonly FurnitureObject[];
   selection: Selection | null;
   hiddenRef: RefObject<ReadonlySet<string> | null>;
   /** Com identidade estável: trocá-la no meio de um gesto o perderia. */
@@ -171,27 +176,35 @@ export function ElementPointerLayer({
 }) {
   const [hovered, setHovered] = useState<Selection | null>(null);
   const showsHover = hovered !== null && !sameSelection(hovered, selection);
-  return (
-    <>
-      <ElementPicker onSelect={onSelect} onHover={setHovered} />
-      {selection && (
+  const highlight = (shown: Selection, style: "selected" | "hover") => {
+    if (shown.kind !== "object")
+      return style === "selected" ? (
         <ElementHighlight
           scene={scene}
-          selection={selection}
-          style="selected"
+          selection={shown}
+          style={style}
           hiddenRef={hiddenRef}
           onHiddenChange={onHiddenChange}
         />
-      )}
-      <EditGuideLayer scene={scene} guide={guide} />
-      {showsHover && (
+      ) : (
         <ElementHighlight
           scene={scene}
-          selection={hovered}
-          style="hover"
+          selection={shown}
+          style={style}
           hiddenRef={hiddenRef}
         />
-      )}
+      );
+    const object = objects.find(({ id }) => id === shown.objectId);
+    return object ? (
+      <ObjectHighlight object={object} origin={scene.origin} style={style} />
+    ) : null;
+  };
+  return (
+    <>
+      <ElementPicker onSelect={onSelect} onHover={setHovered} />
+      {selection && highlight(selection, "selected")}
+      <EditGuideLayer scene={scene} guide={guide} />
+      {showsHover && highlight(hovered, "hover")}
     </>
   );
 }

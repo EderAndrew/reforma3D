@@ -1,4 +1,4 @@
-import type { Project } from "@repo/geometry/project";
+import type { House } from "@repo/editor/house";
 
 import type { Selection } from "./editor-store";
 
@@ -23,11 +23,14 @@ export const sameSelection = (
       return b.kind === "room" && a.roomId === b.roomId;
     case "opening":
       return b.kind === "opening" && a.openingId === b.openingId;
+    case "object":
+      return b.kind === "object" && a.objectId === b.objectId;
   }
 };
 
-/** O elemento escolhido continua existindo no projeto (FR-028). */
-export function existsIn(selection: Selection, project: Project): boolean {
+/** O elemento escolhido continua existindo na casa (FR-028, FR-061). */
+export function existsIn(selection: Selection, house: House): boolean {
+  const { project, objects } = house;
   switch (selection.kind) {
     case "wall":
       return project.walls.some(({ id }) => id === selection.wallId);
@@ -37,5 +40,7 @@ export function existsIn(selection: Selection, project: Project): boolean {
       return project.rooms.some(({ id }) => id === selection.roomId);
     case "opening":
       return project.openings.some(({ id }) => id === selection.openingId);
+    case "object":
+      return objects.some(({ id }) => id === selection.objectId);
   }
 }

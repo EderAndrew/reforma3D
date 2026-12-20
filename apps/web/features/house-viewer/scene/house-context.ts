@@ -1,4 +1,5 @@
 import type { Appearance } from "@repo/editor/appearance";
+import type { FurnitureObject } from "@repo/furniture/object";
 import type { HouseScene } from "@repo/renderer/house-scene";
 import type { OpenedProject } from "@repo/renderer/open-project";
 import { createContext, useContext, type RefObject } from "react";
@@ -25,6 +26,8 @@ export interface EditedScene {
   readonly appearance: Appearance;
   /** A cor no meio do arraste, só na cena (EC-41). */
   readonly preview: PaintPreview | null;
+  /** Os objetos de mobília. Uma alteração deles troca só a camada dos objetos, e nunca a casa (SPEC-005, SC-013). */
+  readonly objects: readonly FurnitureObject[];
 }
 
 /** Só com edição: a seleção e o que fazer com o clique na cena (SPEC-004, FR-020, FR-023). */

@@ -16,6 +16,7 @@
     "@react-three/drei": "10.7.9",
     "@react-three/fiber": "9.8.2",
     "@repo/editor": "workspace:*",
+    "@repo/furniture": "workspace:*",
     "@repo/geometry": "workspace:*",
     "@repo/renderer": "workspace:*",
     "class-variance-authority": "0.7.1",

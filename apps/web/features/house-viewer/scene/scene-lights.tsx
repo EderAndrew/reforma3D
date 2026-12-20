@@ -1,6 +1,7 @@
 "use client";
 
 import { useThree } from "@react-three/fiber";
+import type { FurnitureObject } from "@repo/furniture/object";
 import type { HouseScene } from "@repo/renderer/house-scene";
 import { useLayoutEffect } from "react";
 
@@ -29,9 +30,12 @@ const SHADOW_MAP_SIZE = 2048;
 
 export function SceneLights({
   scene,
+  objects,
   shadows,
 }: {
   scene: HouseScene;
+  /** Os objetos projetam sombra: o mapa é refeito a cada alteração confirmada deles (SPEC-005, R-08). */
+  objects: readonly FurnitureObject[];
   /** A pessoa pode desligá-las. A luz continua a mesma (FR-091). */
   shadows: boolean;
 }) {
@@ -60,20 +64,23 @@ export function SceneLights({
           args={[-radius, radius, radius, -radius, radius * 0.9, radius * 3.1]}
         />
       </directionalLight>
-      <StillShadows scene={scene} shadows={shadows} />
+      <StillShadows scene={scene} objects={objects} shadows={shadows} />
     </>
   );
 }
 
 /**
- * O mapa de sombras só é refeito quando a casa muda ou as sombras são religadas, porque nada se move (R-07, NFR-005). A
+ * O mapa de sombras só é refeito quando a casa ou um objeto muda, ou as sombras são religadas, porque nada se move durante
+ * o desenho (R-07, NFR-005; SPEC-005, R-08). A
  * ocultação de paredes também o pede. Uma perda de contexto apaga o mapa, e por isso a volta dele também o refaz.
  */
 function StillShadows({
   scene,
+  objects,
   shadows,
 }: {
   scene: HouseScene;
+  objects: readonly FurnitureObject[];
   shadows: boolean;
 }) {
   const get = useThree((state) => state.get);
@@ -91,7 +98,8 @@ function StillShadows({
     return () => {
       gl.domElement.removeEventListener("webglcontextrestored", redraw);
     };
-  }, [get, scene, shadows]);
+    // `objects` é outra referência a cada alteração confirmada de objeto, e a mesma enquanto nada nele muda.
+  }, [get, scene, objects, shadows]);
 
   return null;
 }

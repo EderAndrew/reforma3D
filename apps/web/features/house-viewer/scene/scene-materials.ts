@@ -9,6 +9,11 @@ export interface SceneMaterials {
   /** Fosco, para tudo o que é opaco. A cor vem de cada vértice (FR-081). */
   readonly opaque: MeshLambertMaterial;
   readonly glass: MeshBasicMaterial;
+  /**
+   * O fosco dos objetos rentes ao piso, com `polygonOffset` para a face de cima não tremular sobre ele (SPEC-005, R-08).
+   * É um dos dois materiais de todo o mobiliário: nenhum é criado por objeto.
+   */
+  readonly flush: MeshLambertMaterial;
 }
 
 function createSceneMaterials(): SceneMaterials {
@@ -17,6 +22,14 @@ function createSceneMaterials(): SceneMaterials {
       vertexColors: true,
       // Os contatos entre paredes não são desenhados: só com as costas no mapa de sombra, a luz vazaria nos cantos.
       shadowSide: DoubleSide,
+    }),
+    flush: new MeshLambertMaterial({
+      vertexColors: true,
+      shadowSide: DoubleSide,
+      polygonOffset: true,
+      // Negativo, para o objeto vir na frente do piso que ele cobre.
+      polygonOffsetFactor: -1,
+      polygonOffsetUnits: -1,
     }),
     glass: new MeshBasicMaterial({
       vertexColors: true,
@@ -41,6 +54,7 @@ export function useSceneMaterials(): SceneMaterials {
     () => () => {
       materials.opaque.dispose();
       materials.glass.dispose();
+      materials.flush.dispose();
     },
     [materials],
   );

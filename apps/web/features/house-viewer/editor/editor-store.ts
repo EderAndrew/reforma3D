@@ -41,7 +41,9 @@ export type Selection =
       readonly roomId: string | null;
     }
   | { readonly kind: "room"; readonly roomId: string }
-  | { readonly kind: "opening"; readonly openingId: string };
+  | { readonly kind: "opening"; readonly openingId: string }
+  /** Um objeto de mobília, da casa e não do projeto (SPEC-005, A-03). A identidade só vale com o tipo da entidade. */
+  | { readonly kind: "object"; readonly objectId: string };
 
 /** A abertura e a medida que a pessoa está mudando, para a cena mostrar a ponta fixa e o sentido (FR-063). */
 export type EditGuideTarget =
@@ -180,7 +182,7 @@ export function createEditorStore(house: House) {
           view: keepView(state.view, viewpoints),
           // A seleção fica, se o elemento ainda existe (FR-028, EC-43).
           selection:
-            state.selection && existsIn(state.selection, next.project)
+            state.selection && existsIn(state.selection, next)
               ? state.selection
               : null,
         };

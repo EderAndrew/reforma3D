@@ -198,6 +198,7 @@ function EditorWorkspace({ session }: { session: SavingSession | undefined }) {
   const guide = useEditorStore((state) => state.guide);
   const appearance = useEditorStore((state) => state.house.appearance);
   const preview = useEditorStore((state) => state.paintPreview);
+  const objects = useEditorStore((state) => state.house.objects);
 
   const names = useMemo(
     () => elementNamesOf(house.project, house.analysis),
@@ -439,8 +440,8 @@ function EditorWorkspace({ session }: { session: SavingSession | undefined }) {
   }, [choose]);
 
   const edited = useMemo(
-    () => ({ scene, openedKey, sceneKey, appearance, preview }),
-    [scene, openedKey, sceneKey, appearance, preview],
+    () => ({ scene, openedKey, sceneKey, appearance, preview, objects }),
+    [scene, openedKey, sceneKey, appearance, preview, objects],
   );
   const picking = useMemo(
     () => ({
