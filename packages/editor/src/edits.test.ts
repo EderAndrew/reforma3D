@@ -192,6 +192,7 @@ describe("wall-size: altura (E6)", () => {
       relinkedOpeningIds: [],
       unconfirmed: [{ entity: "wall", id: "middle", field: "height" }],
       divergentDimensionIds: [],
+      object: null,
     });
   });
 
@@ -220,6 +221,7 @@ describe("wall-size: espessura (E6, EC-21)", () => {
     expect(result.effects).toMatchObject({
       resizedRoomIds: ["bedroom", "kitchen", "laundry", "living"],
       divergentDimensionIds: ["bedroom-width"],
+      object: null,
     });
     expect(result.house.project.dimensions).toEqual(house.project.dimensions);
   });
@@ -388,6 +390,7 @@ describe("opening-size (E6)", () => {
       relinkedOpeningIds: [],
       unconfirmed: [{ entity: "opening", id: "bedroom-door", field: "width" }],
       divergentDimensionIds: [],
+      object: null,
     });
   });
 
@@ -545,6 +548,7 @@ describe("dimension-value (E6, EC-35, EC-36, EC-69)", () => {
         { entity: "dimension", id: "bedroom-width", field: "value" },
       ],
       divergentDimensionIds: ["bedroom-width"],
+      object: null,
     });
     expect(result.house.project.walls).toEqual(house.project.walls);
     expect(result.house.project.openings).toEqual(house.project.openings);
@@ -638,6 +642,7 @@ describe("confirm (E6, FR-071, FR-077)", () => {
       relinkedOpeningIds: [],
       unconfirmed: [],
       divergentDimensionIds: [],
+      object: null,
     });
   });
 
@@ -1129,6 +1134,7 @@ describe("wall-color e floor-color (E10)", () => {
       relinkedOpeningIds: [],
       unconfirmed: [],
       divergentDimensionIds: [],
+      object: null,
     });
   });
 

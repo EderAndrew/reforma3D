@@ -178,6 +178,7 @@ test.describe("exportar", () => {
       "formatVersion",
       "project",
       "appearance",
+      "objects",
     ]);
   });
 
@@ -406,7 +407,7 @@ test.describe("arquivo recusado (US-009 cenário 7, FR-141, SEC-013, SC-027)", (
       title: "Este arquivo é de uma versão que ainda não abrimos.",
       upload: (valid) => ({
         name: "futuro.json",
-        text: valid.replace('"formatVersion":1', '"formatVersion":2'),
+        text: valid.replace('"formatVersion":2', '"formatVersion":3'),
       }),
     },
     {

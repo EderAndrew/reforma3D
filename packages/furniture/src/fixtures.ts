@@ -223,7 +223,10 @@ const TYPES: readonly FurnitureTypeId[] = [
   "picture",
 ];
 
-/** Dez de cada tipo nas medidas máximas, em grade longe da casa: 200 objetos. */
+/**
+ * Dez de cada tipo nas medidas máximas, em grade toda a mais de 10 m ao norte da casa (y de 10.000 a 86.000, e o centro
+ * de nenhum objeto cai em ambiente algum): 200 objetos.
+ */
 function crowd(total: number): readonly Spec[] {
   return Array.from({ length: total }, (_, index): Spec => {
     const type = typeOf(TYPES[index % TYPES.length] ?? "sofa");
@@ -231,7 +234,7 @@ function crowd(total: number): readonly Spec[] {
     return {
       type: type.id,
       x: -40_000 + slot * 9000,
-      y: -40_000 + (index % TYPES.length) * 4000,
+      y: 10_000 + (index % TYPES.length) * 4000,
       size: [type.width.maxMm, type.depth.maxMm, type.height.maxMm],
       room: null,
     };

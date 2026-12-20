@@ -125,6 +125,7 @@ test("reabre a casa idêntica, com o histórico vazio (US-009 cenário 1)", asyn
     "formatVersion",
     "project",
     "appearance",
+    "objects",
   ]);
 });
 
@@ -205,7 +206,7 @@ test("registro de outra versão também não é aberto nem apagado", async ({
   await open(page);
   await seed(page, {
     revision: 2,
-    text: JSON.stringify({ format: "reforma3d-house", formatVersion: 2 }),
+    text: JSON.stringify({ format: "reforma3d-house", formatVersion: 3 }),
   });
   await page.reload();
   await expect(page.getByText(DAMAGED)).toBeVisible({ timeout: 15_000 });

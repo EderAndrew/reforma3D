@@ -1,3 +1,4 @@
+import { furnishedHouse } from "@repo/furniture/fixtures";
 import { referenceHouse } from "@repo/geometry/fixtures/reference-house";
 import { validateProject } from "@repo/geometry/validation";
 import fc from "fast-check";
@@ -12,7 +13,7 @@ import {
   undo,
 } from "../src/history.ts";
 import { type House, openHouse } from "../src/house.ts";
-import { MAX_HISTORY_STEPS } from "../src/limits.ts";
+import { MAX_HISTORY_CHARACTERS, MAX_HISTORY_STEPS } from "../src/limits.ts";
 
 /**
  * Desfazer e refazer em sequências geradas, com semente fixa (SPEC-004, FR-153, SC-006, SC-023). Dois grupos
@@ -99,6 +100,7 @@ const sameHouse = (a: House, b: House) => {
   expect(a.project).toEqual(b.project);
   expect(a.appearance).toEqual(b.appearance);
   expect(a.analysis).toEqual(b.analysis);
+  expect(a.objects).toEqual(b.objects);
 };
 
 it("até 100 alterações: todo estado é válido, desfazer tudo devolve o início e refazer tudo, o fim (SC-006)", () => {
@@ -180,5 +182,152 @@ it("acima do teto de caracteres: saem só os mais antigos e o total cabe, com o 
       },
     ),
     OPTIONS,
+  );
+});
+
+/** A Casa F com um objeto de cada tipo: as sequências misturam a casa e os objetos (SPEC-005, SC-007). */
+const furnishedOpened = openHouse(
+  referenceHouse.project,
+  undefined,
+  furnishedHouse.objects.map(({ object }) => object),
+);
+if (!furnishedOpened.ok) throw new Error(furnishedOpened.reason);
+const furnished = furnishedOpened.house;
+const roomIds = furnished.project.rooms.map(({ id }) => id);
+const objectIds = furnished.objects.map(({ id }) => id);
+
+const objectEdit: fc.Arbitrary<Edit> = fc.oneof(
+  fc.record({
+    type: fc.constant("object-insert" as const),
+    objectType: fc.constantFrom(
+      "sofa" as const,
+      "rug" as const,
+      "plant" as const,
+    ),
+    roomId: fc.constantFrom(...roomIds),
+  }),
+  fc.record({
+    type: fc.constant("object-remove" as const),
+    objectId: fc.constantFrom(...objectIds),
+  }),
+  fc.record({
+    type: fc.constant("object-move" as const),
+    objectId: fc.constantFrom(...objectIds),
+    to: fc.record({
+      xMm: fc.integer({ min: -2000, max: 12_000 }),
+      yMm: fc.integer({ min: -2000, max: 8000 }),
+    }),
+  }),
+  fc.record({
+    type: fc.constant("object-move" as const),
+    objectId: fc.constantFrom(...objectIds),
+    step: fc.record({
+      direction: fc.constantFrom(
+        "front" as const,
+        "back" as const,
+        "left" as const,
+        "right" as const,
+      ),
+      distanceMm: fc.constantFrom(100 as const, 10 as const),
+    }),
+  }),
+  fc.record({
+    type: fc.constant("object-rotate" as const),
+    objectId: fc.constantFrom(...objectIds),
+    toDeg: fc.integer({ min: -720, max: 720 }),
+  }),
+  fc.record({
+    type: fc.constant("object-size" as const),
+    objectId: fc.constantFrom(...objectIds),
+    dimension: fc.constantFrom(
+      "width" as const,
+      "depth" as const,
+      "height" as const,
+    ),
+    valueMm: millimeters(10, 300),
+  }),
+  fc.record({
+    type: fc.constant("object-restore-size" as const),
+    objectId: fc.constantFrom(...objectIds),
+  }),
+  fc.record({
+    type: fc.constant("object-color" as const),
+    objectId: fc.constantFrom(...objectIds),
+    color: fc.constantFrom("#112233", "#aabbcc", null),
+  }),
+  fc.record({
+    type: fc.constant("object-name" as const),
+    objectId: fc.constantFrom(...objectIds),
+    name: fc.constantFrom("Meu móvel", "Outro", "Terceiro"),
+  }),
+  fc.record({
+    type: fc.constant("object-duplicate" as const),
+    objectId: fc.constantFrom(...objectIds),
+  }),
+);
+
+const mixed = fc.oneof(edit, objectEdit);
+
+it("sequências de até 100 operações de casa e de objeto: todo estado abre, desfazer tudo e refazer tudo devolvem as pontas e a memória cabe (SC-007)", () => {
+  fc.assert(
+    fc.property(fc.array(mixed, { maxLength: 100 }), (edits) => {
+      let history = startHistory(furnished);
+      const houses = [furnished];
+      edits.forEach((change, index) => {
+        const result = proposeEdit(history.present, change);
+        if (!result.ok || result.unchanged) return;
+        const { house } = result;
+        const reopened = openHouse(
+          house.project,
+          house.appearance,
+          house.objects,
+        );
+        expect(reopened.ok).toBe(true);
+        history = record(history, house, `passo ${String(index)}`);
+        houses.push(house);
+      });
+      expect(charactersIn(history)).toBeLessThanOrEqual(
+        MAX_HISTORY_CHARACTERS + JSON.stringify(history.present).length,
+      );
+
+      let current = history;
+      const back = walked(history, (step) => {
+        const next = undo(step);
+        if (next) {
+          sameHouse(next.present, houseAt(houses, next.past.length));
+          const { project, appearance, objects } = next.present;
+          expect(openHouse(project, appearance, objects).ok).toBe(true);
+        }
+        current = next ?? step;
+        return next;
+      });
+      expect(back.count).toBe(houses.length - 1);
+      sameHouse(current.present, furnished);
+
+      const forward = walked(current, redo);
+      expect(forward.count).toBe(houses.length - 1);
+      sameHouse(forward.history.present, history.present);
+      expect(charactersIn(forward.history)).toBe(charactersIn(history));
+    }),
+    OPTIONS,
+  );
+});
+
+it("o custo dos objetos conta uma vez os que dois estados dividem (R-12)", () => {
+  const first = proposeEdit(furnished, {
+    type: "object-move",
+    objectId: objectIds[0] ?? "",
+    to: { xMm: 1, yMm: 1 },
+  });
+  if (!first.ok || first.unchanged) throw new Error("recusou");
+  const start = startHistory(furnished);
+  const next = record(start, first.house, "mover");
+  const whole = charactersIn(start) * 2;
+  expect(charactersIn(next)).toBeLessThan(whole);
+  expect(next.presentCost.objects).toBe(
+    first.house.objects.reduce(
+      (total, object) => total + JSON.stringify(object).length,
+      0,
+    ),
   );
 });

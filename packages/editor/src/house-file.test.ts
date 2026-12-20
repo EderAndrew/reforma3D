@@ -1,7 +1,8 @@
+import { atLimit, furnishedHouse, overLimit } from "@repo/furniture/fixtures";
 import { referenceHouse } from "@repo/geometry/fixtures/reference-house";
 import { describe, expect, it } from "vitest";
 import type { Appearance } from "./appearance.ts";
-import { openHouse } from "./house.ts";
+import { EMPTY_OBJECTS, openHouse } from "./house.ts";
 import {
   FILE_FORMAT,
   FILE_FORMAT_VERSION,
@@ -29,10 +30,11 @@ const written = (appearance?: Appearance): string => {
   return result.text;
 };
 
+/** Uma gravação da versão 1, como a SPEC-004 grava: os testes dela ficam como estão (house-file-v2.md § Testes). */
 const envelope = (parts: Record<string, unknown>) =>
   JSON.stringify({
     format: FILE_FORMAT,
-    formatVersion: FILE_FORMAT_VERSION,
+    formatVersion: 1,
     project,
     appearance: { walls: [], floors: [] },
     ...parts,
@@ -78,14 +80,16 @@ describe("writeHouse e readHouse: ida e volta (FR-131, FR-139)", () => {
     const parsed: unknown = JSON.parse(written(painted));
     expect(parsed).toMatchObject({
       format: "reforma3d-house",
-      formatVersion: 1,
+      formatVersion: 2,
       appearance: painted,
+      objects: [],
     });
     expect(Object.keys(parsed as object)).toEqual([
       "format",
       "formatVersion",
       "project",
       "appearance",
+      "objects",
     ]);
     expect(written()).not.toContain("analysis");
   });
@@ -137,7 +141,7 @@ describe("readHouse: cada passo da leitura (house-file.md)", () => {
     expect(readHouse(text)).toEqual({ ok: false, reason: "not-a-house" });
   });
 
-  it.each([2, 0, -1, "1", null, 1.5])(
+  it.each([3, 0, -1, "1", null, 1.5])(
     "4. recusa a versão %j e não a interpreta",
     (formatVersion) => {
       expect(readHouse(envelope({ formatVersion }))).toEqual({
@@ -150,7 +154,7 @@ describe("readHouse: cada passo da leitura (house-file.md)", () => {
   it("4. a versão desconhecida vale mesmo que o resto esteja errado", () => {
     expect(
       readHouse(
-        JSON.stringify({ format: FILE_FORMAT, formatVersion: 2, novo: true }),
+        JSON.stringify({ format: FILE_FORMAT, formatVersion: 3, novo: true }),
       ),
     ).toEqual({ ok: false, reason: "unsupported-version" });
   });
@@ -256,5 +260,273 @@ describe("readHouse: cada passo da leitura (house-file.md)", () => {
     expect(read.house.appearance.floors.map(({ roomId }) => roomId)).toEqual(
       rooms.toSorted(),
     );
+  });
+});
+
+describe("versão 2 com objetos (house-file-v2.md; FR-171 a FR-174, SC-010, SC-011, SC-016, SC-027)", () => {
+  const objectsOf = (fixture: typeof furnishedHouse) =>
+    fixture.objects.map(({ object }) => object);
+
+  const furnished = (
+    objects: readonly object[] = objectsOf(furnishedHouse),
+  ) => {
+    const opened = openHouse(project, undefined, objects);
+    if (!opened.ok) throw new Error(opened.reason);
+    return opened.house;
+  };
+
+  const textOf = (objects?: readonly object[]): string => {
+    const result = writeHouse(furnished(objects));
+    if (!result.ok) throw new Error(result.reason);
+    return result.text;
+  };
+
+  /** Um arquivo da versão 2 com partes trocadas. */
+  const v2 = (parts: Record<string, unknown>) =>
+    JSON.stringify({
+      format: FILE_FORMAT,
+      formatVersion: 2,
+      project,
+      appearance: { walls: [], floors: [] },
+      objects: [],
+      ...parts,
+    });
+
+  it("grava a versão 2 com as chaves nesta ordem e `objects` em ordem de identidade", () => {
+    const parsed = JSON.parse(textOf()) as Record<string, unknown>;
+    expect(Object.keys(parsed)).toEqual([
+      "format",
+      "formatVersion",
+      "project",
+      "appearance",
+      "objects",
+    ]);
+    expect(parsed.formatVersion).toBe(2);
+    expect(FILE_FORMAT_VERSION).toBe(2);
+    const ids = (parsed.objects as { id: string }[]).map(({ id }) => id);
+    expect(ids).toEqual(
+      Array.from({ length: 20 }, (_, index) => `objeto-${String(index + 1)}`),
+    );
+    expect(textOf()).not.toMatch(/analysis|mesh|vertex|material/);
+  });
+
+  it("ida e volta da Casa F mobiliada: texto igual byte a byte, casa igual campo a campo", () => {
+    const text = textOf();
+    const read = readHouse(text);
+    if (!read.ok) throw new Error(read.reason);
+    expect(read.house.objects).toEqual(objectsOf(furnishedHouse));
+    expect(writeHouse(read.house)).toEqual({ ok: true, text });
+  });
+
+  it("duas ordens de montagem dão o mesmo texto (FR-174)", () => {
+    const objects = objectsOf(furnishedHouse);
+    expect(textOf([...objects].reverse())).toBe(textOf(objects));
+    const shuffled = objects.map((object, index) => ({
+      ...object,
+      position: { yMm: object.position.yMm, xMm: object.position.xMm },
+      ...(index % 2 === 0 ? {} : { sizeOrigin: { ...object.sizeOrigin } }),
+    }));
+    expect(textOf(shuffled)).toBe(textOf(objects));
+  });
+
+  it("grava `color` só quando a pessoa escolheu, e lê -0 como 0", () => {
+    const [first] = objectsOf(furnishedHouse);
+    if (!first) throw new Error("fixture");
+    const plain = JSON.parse(textOf([first])) as { objects: object[] };
+    expect(plain.objects[0]).not.toHaveProperty("color");
+    const painted = JSON.parse(textOf([{ ...first, color: "#112233" }])) as {
+      objects: { color: string }[];
+    };
+    expect(painted.objects[0]?.color).toBe("#112233");
+    const zero = readHouse(
+      v2({
+        objects: [{ ...first, position: { xMm: -0, yMm: first.position.yMm } }],
+      }).replace('"xMm":0', '"xMm":-0'),
+    );
+    expect(zero.ok && Object.is(zero.house.objects[0]?.position.xMm, 0)).toBe(
+      true,
+    );
+  });
+
+  it("a versão 1 é lida sem objetos, com projeto e aparência iguais aos da SPEC-004 (SC-027)", () => {
+    const v1 = JSON.stringify({
+      format: FILE_FORMAT,
+      formatVersion: 1,
+      project,
+      appearance: painted,
+    });
+    const read = readHouse(v1);
+    if (!read.ok) throw new Error(read.reason);
+    const opened = openHouse(project, painted);
+    if (!opened.ok) throw new Error(opened.reason);
+    expect(read.house).toEqual(opened.house);
+    expect(read.house.objects).toBe(EMPTY_OBJECTS);
+    // Gravada de novo, vira a versão 2 sem objetos.
+    const again = writeHouse(read.house);
+    if (!again.ok) throw new Error(again.reason);
+    expect(JSON.parse(again.text)).toMatchObject({
+      formatVersion: 2,
+      objects: [],
+    });
+  });
+
+  it("200 objetos cabem, e o texto fica abaixo da metade do limite (SC-016)", () => {
+    const text = textOf(objectsOf(atLimit));
+    expect(text.length).toBeLessThan(MAX_HOUSE_CHARACTERS / 2);
+    expect(readHouse(text).ok).toBe(true);
+  });
+
+  const [object] = furnishedHouse.objects.map(({ object: item }) => item);
+  const base = object ?? ({} as never);
+
+  it.each([
+    [
+      "objects ausente na versão 2",
+      () =>
+        JSON.stringify({
+          format: FILE_FORMAT,
+          formatVersion: 2,
+          project,
+          appearance: { walls: [], floors: [] },
+        }),
+      "damaged",
+    ],
+    [
+      "objects presente na versão 1",
+      () => envelope({ objects: [] }),
+      "damaged",
+    ],
+    ["objects que não é lista (objeto)", () => v2({ objects: {} }), "damaged"],
+    ["objects que não é lista (nulo)", () => v2({ objects: null }), "damaged"],
+    ["chave a mais no envelope", () => v2({ extra: 1 }), "damaged"],
+    ["appearance que não é objeto", () => v2({ appearance: [] }), "damaged"],
+    [
+      "versão desconhecida",
+      () => v2({ formatVersion: 3 }),
+      "unsupported-version",
+    ],
+    ["formato errado", () => v2({ format: "outro" }), "not-a-house"],
+    ["projeto inválido", () => v2({ project: {} }), "invalid-project"],
+    [
+      "aparência inválida",
+      () =>
+        v2({
+          appearance: {
+            walls: [],
+            floors: [{ roomId: "attic", color: "#ffffff" }],
+          },
+        }),
+      "invalid-appearance",
+    ],
+  ])("recusa: %s", (_name, text, reason) => {
+    expect(readHouse(text())).toMatchObject({ ok: false, reason });
+  });
+
+  it("passo 8: um motivo por problema, com o índice e sem o nome", () => {
+    const cases: readonly [string, unknown, unknown][] = [
+      [
+        "campo a mais",
+        [{ ...base, extra: 1 }],
+        { kind: "object", index: 0, issue: "structure" },
+      ],
+      [
+        "fração",
+        [{ ...base, widthMm: 1.5 }],
+        { kind: "object", index: 0, issue: "structure" },
+      ],
+      ["não é objeto", [1], { kind: "object", index: 0, issue: "structure" }],
+      [
+        "tipo desconhecido",
+        [{ ...base, type: "unicorn".repeat(20) }],
+        {
+          kind: "object",
+          index: 0,
+          issue: {
+            code: "unknown-type",
+            type: "unicorn".repeat(20).slice(0, 40),
+          },
+        },
+      ],
+      [
+        "versão do tipo",
+        [{ ...base, typeVersion: 99 }],
+        { kind: "object", index: 0, issue: { code: "unknown-type-version" } },
+      ],
+      [
+        "faixa",
+        [base, { ...base, id: "objeto-2", widthMm: 1 }],
+        { kind: "object", index: 1, issue: { code: "out-of-range" } },
+      ],
+      [
+        "topo",
+        [{ ...base, elevationMm: 10_000 }],
+        { kind: "object", index: 0, issue: { code: "top-too-high" } },
+      ],
+      [
+        "envelope",
+        [{ ...base, position: { xMm: 100_001, yMm: 0 } }],
+        { kind: "object", index: 0, issue: { code: "outside-envelope" } },
+      ],
+      [
+        "nome",
+        [{ ...base, name: "x\u202ey" }],
+        {
+          kind: "object",
+          index: 0,
+          issue: { code: "invalid-name", reason: "bidi" },
+        },
+      ],
+      [
+        "cor",
+        [{ ...base, color: "red" }],
+        { kind: "object", index: 0, issue: { code: "invalid-color" } },
+      ],
+      [
+        "identidade repetida",
+        [base, { ...base }],
+        { kind: "duplicate-id", index: 1 },
+      ],
+    ];
+    for (const [name, objects, problem] of cases) {
+      const result = readHouse(v2({ objects }));
+      expect(result, name).toMatchObject({
+        ok: false,
+        reason: "invalid-objects",
+        problem,
+      });
+      expect(JSON.stringify(result), name).not.toContain(base.name);
+    }
+  });
+
+  it("201 objetos são recusados antes de olhar cada um; 1e999 e __proto__ também", () => {
+    expect(readHouse(v2({ objects: objectsOf(overLimit) }))).toMatchObject({
+      reason: "invalid-objects",
+      problem: { kind: "too-many" },
+    });
+    const text = v2({ objects: [base] }).replace(
+      /"widthMm":\d+/,
+      '"widthMm":1e999',
+    );
+    expect(readHouse(text)).toMatchObject({
+      reason: "invalid-objects",
+      problem: { kind: "object", index: 0, issue: "structure" },
+    });
+    const proto = v2({ objects: [{ ...base }] }).replace(
+      '"objects":[{',
+      '"objects":[{"__proto__":{"polluted":true},',
+    );
+    expect(readHouse(proto)).toMatchObject({ reason: "invalid-objects" });
+    expect(({} as Record<string, unknown>).polluted).toBeUndefined();
+  });
+
+  it("um tipo desconhecido é citado só como texto cortado em 40 caracteres (EC-42)", () => {
+    const result = readHouse(
+      v2({ objects: [{ ...base, type: "x".repeat(500) }] }),
+    );
+    expect(result).toMatchObject({ reason: "invalid-objects" });
+    expect(JSON.stringify(result)).not.toContain("x".repeat(41));
+    expect(result).toMatchObject({
+      problem: { issue: { code: "unknown-type", type: "x".repeat(40) } },
+    });
   });
 });

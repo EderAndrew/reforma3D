@@ -47,4 +47,24 @@ it("altera, recusa, desfaz e grava a sala de 4,00 × 5,00 m, sem navegador", () 
   if (!reread.ok) throw new Error(reread.reason);
   expect(reread.house.project).toEqual(history.present.project);
   expect(reread.house.appearance).toEqual(history.present.appearance);
+
+  // 6. Um objeto de mobília é dado da casa, e não passa pelo Geometry Core: o projeto e a análise seguem os mesmos.
+  const inserted = proposeEdit(history.present, {
+    type: "object-insert",
+    objectType: "sofa",
+    roomId: "room",
+  });
+  if (!inserted.ok || inserted.unchanged) throw new Error("não foi posto");
+  expect(inserted.effects).toMatchObject({
+    kind: "objects",
+    object: { id: "objeto-1", change: "inserted" },
+  });
+  expect(inserted.house.project).toBe(history.present.project);
+  expect(inserted.house.analysis).toBe(history.present.analysis);
+  expect(inserted.house.objects.map(({ name }) => name)).toEqual(["Sofá"]);
+  const furnished = writeHouse(inserted.house);
+  if (!furnished.ok) throw new Error(furnished.reason);
+  const furnishedAgain = readHouse(furnished.text);
+  if (!furnishedAgain.ok) throw new Error(furnishedAgain.reason);
+  expect(furnishedAgain.house.objects).toEqual(inserted.house.objects);
 });

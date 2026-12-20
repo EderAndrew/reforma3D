@@ -1,5 +1,6 @@
 import { analyzeProject } from "@repo/geometry/analysis";
 import type { Project } from "@repo/geometry/project";
+import type { FurnitureObject } from "@repo/furniture/object";
 import type { Appearance } from "./appearance.ts";
 import { assembleHouse } from "./assemble.ts";
 import type { House } from "./house.ts";
@@ -14,11 +15,14 @@ import { MAX_HISTORY_CHARACTERS, MAX_HISTORY_STEPS } from "./limits.ts";
 interface Cost {
   readonly project: number;
   readonly appearance: number;
+  /** A soma dos objetos. Um objeto que continua o mesmo em estados vizinhos conta uma vez (R-12). */
+  readonly objects: number;
 }
 
 interface Snapshot {
   readonly project: Project;
   readonly appearance: Appearance;
+  readonly objects: readonly FurnitureObject[];
   readonly cost: Cost;
 }
 
@@ -38,20 +42,33 @@ export interface History {
 
 const sizeOf = (value: object): number => JSON.stringify(value).length;
 
+/** O tamanho de cada objeto é medido uma vez: as listas dividem os mesmos objetos entre estados. */
+const objectSizes = new WeakMap<object, number>();
+const sizeOfObject = (object: FurnitureObject): number => {
+  const known = objectSizes.get(object);
+  if (known !== undefined) return known;
+  const size = sizeOf(object);
+  objectSizes.set(object, size);
+  return size;
+};
+const sizeOfObjects = (objects: readonly FurnitureObject[]): number =>
+  objects.reduce((total, object) => total + sizeOfObject(object), 0);
+
 export const startHistory = (house: House): History => ({
   present: house,
   presentCost: {
     project: sizeOf(house.project),
     appearance: sizeOf(house.appearance),
+    objects: sizeOfObjects(house.objects),
   },
   past: [],
   future: [],
 });
 
 const presentOf = ({
-  present: { project, appearance },
+  present: { project, appearance, objects },
   presentCost,
-}: History): Snapshot => ({ project, appearance, cost: presentCost });
+}: History): Snapshot => ({ project, appearance, objects, cost: presentCost });
 
 /** Registra uma alteração já confirmada. Descarta o que havia para refazer (FR-112) e os passos que não cabem. */
 export function record(
@@ -74,6 +91,10 @@ export function record(
           house.appearance === present.appearance
             ? presentCost.appearance
             : sizeOf(house.appearance),
+        objects:
+          house.objects === present.objects
+            ? presentCost.objects
+            : sizeOfObjects(house.objects),
       },
       past: [...history.past, { ...presentOf(history), label }],
       future: [],
@@ -102,11 +123,25 @@ function trimmed(
 
 /** O que um estado não divide com o seguinte. */
 const ownCostOf = (
-  { project, appearance, cost }: Snapshot,
+  { project, appearance, objects, cost }: Snapshot,
   next: Snapshot | undefined,
 ): number =>
   (project === next?.project ? 0 : cost.project) +
-  (appearance === next?.appearance ? 0 : cost.appearance);
+  (appearance === next?.appearance ? 0 : cost.appearance) +
+  ownObjectsCost(objects, next?.objects);
+
+/** Só os objetos que o estado seguinte não tem como a mesma referência. */
+function ownObjectsCost(
+  objects: readonly FurnitureObject[],
+  next: readonly FurnitureObject[] | undefined,
+): number {
+  if (objects === next) return 0;
+  const shared = new Set(next);
+  return objects.reduce(
+    (total, object) => total + (shared.has(object) ? 0 : sizeOfObject(object)),
+    0,
+  );
+}
 
 /**
  * Tudo o que o histórico guarda, com o estado atual. Conteúdo que é o mesmo objeto em estados vizinhos conta uma vez.
@@ -149,12 +184,13 @@ export function redo(history: History): History | null {
 /** Os estados guardados vieram de casas já conferidas: só a análise é refeita, e só se a geometria for outra. */
 const movedTo = (
   { present }: History,
-  { project, appearance, cost }: Snapshot,
+  { project, appearance, objects, cost }: Snapshot,
 ): Pick<History, "present" | "presentCost"> => ({
   present: assembleHouse(
     project,
     project === present.project ? present.analysis : analyzeProject(project),
     appearance,
+    objects,
   ),
   presentCost: cost,
 });

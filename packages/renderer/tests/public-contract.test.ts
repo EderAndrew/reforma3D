@@ -37,13 +37,19 @@ import {
   type HouseScene,
   type HouseSceneResult,
 } from "@repo/renderer/house-scene";
+import type {
+  FurnitureMesh,
+  FurniturePart,
+  FurniturePlacement,
+} from "@repo/renderer/furniture-mesh";
 import { openProject, type OpenedProject } from "@repo/renderer/open-project";
 import type { Viewpoint } from "@repo/renderer/viewpoint";
 import { describe, expect, it } from "vitest";
 
 /**
  * O que os outros módulos podem usar (US-012, SC-013). Este arquivo só importa os pacotes pelo nome, como um
- * consumidor. Contrato: specs/003-procedural-3d-rendering/contracts/renderer-api.md.
+ * consumidor. Contratos: specs/003-procedural-3d-rendering/contracts/renderer-api.md e, para a mobília,
+ * specs/005-parametric-furniture-decoration/contracts/renderer-furniture.md.
  */
 
 /** Todos os símbolos que existem em execução, por subcaminho. */
@@ -52,6 +58,7 @@ const SUBPATHS: Readonly<Record<string, readonly string[]>> = {
   "house-scene": ["buildHouseScene"],
   coordinates: ["sceneOriginOf", "toScene", "toProject"],
   framing: ["frameOverview", "frameTop"],
+  "furniture-mesh": ["buildFurnitureMesh", "placementOf"],
   "wall-hiding": ["hiddenWalls"],
   viewpoint: ["viewpointOf", "keepsViewpoint"],
   limits: [
@@ -102,6 +109,7 @@ describe("subcaminhos", () => {
     "@repo/renderer",
     "@repo/renderer/mesh/part-mesh",
     "@repo/renderer/mesh/wall-solid",
+    "@repo/renderer/mesh/furniture-shape",
     "@repo/renderer/src/limits.ts",
     "@repo/renderer/package.json",
   ])("%s não pode ser importado", async (specifier) => {
@@ -115,8 +123,9 @@ describe("subcaminhos", () => {
       ...[ProjectPoint, SceneOrigin, ScenePoint],
       ...[Viewport, OverviewFraming, TopFraming, Viewpoint],
       ...[GraphicFixture<unknown>, HeightsExpected],
+      ...[FurnitureMesh, FurniturePart, FurniturePlacement],
     ];
-    expect<Contract["length"]>(12).toBe(12);
+    expect<Contract["length"]>(15).toBe(15);
   });
 });
 
