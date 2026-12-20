@@ -49,16 +49,34 @@ export function ElementList({
         hidden={!isOpen}
         className="mt-4 max-h-96 overflow-y-auto"
       >
-        {sections.map((section) => (
+        {sections.map((section, index) => (
           <div key={section.id} className="mb-4 last:mb-0">
-            <h3 className="mb-1 text-sm font-semibold text-muted-foreground">
-              {section.title}
-            </h3>
+            {section.group !== undefined &&
+              sections[index - 1]?.group !== section.group && (
+                <h3 className="mb-2 border-t border-border pt-3 text-sm font-semibold">
+                  {section.group}
+                </h3>
+              )}
+            {section.group === undefined ? (
+              <h3 className="mb-1 text-sm font-semibold text-muted-foreground">
+                {section.title}
+              </h3>
+            ) : (
+              <h4 className="mb-1 text-sm font-semibold text-muted-foreground">
+                {section.title}
+              </h4>
+            )}
             <ul className="flex flex-col gap-1">
               {section.items.map((item) => {
                 const isSelected = sameSelection(item.selection, selection);
                 return (
-                  <li key={item.text}>
+                  <li
+                    key={
+                      item.selection.kind === "object"
+                        ? `object:${item.selection.objectId}`
+                        : item.text
+                    }
+                  >
                     <button
                       type="button"
                       aria-pressed={isSelected}

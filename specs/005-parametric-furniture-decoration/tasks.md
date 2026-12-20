@@ -162,10 +162,10 @@ description: "Task list for SPEC-005 — Parametric Furniture & Decoration"
 
 **Independent Test**: na `furnishedHouse`, selecionar cada objeto pela lista só com o teclado e os visíveis pela cena, e ler tipo, ambiente e medidas no painel (US-002).
 
-- [ ] T055 [P] [US2] Escrever `apps/web/e2e/furniture-select.spec.ts`: cenários da US-002, objeto coberto e dentro da parede achados pela lista, mover a câmera não seleciona, objeto mais próximo vence no clique, seleção por clique também na visão interna, destaque visível (FR-065, SC-002, SC-023, EC-29, EC-51)
-- [ ] T056 [US2] Estender `apps/web/features/house-viewer/editor/element-list.tsx` (com teste): grupo "Objetos" com `objectsByRoom`, nome, tipo e "Fora dos ambientes" por último (FR-042, FR-087, P-26)
-- [ ] T057 [US2] Implementar `apps/web/features/house-viewer/editor/furniture/object-panel.tsx` e `object-texts.ts` (com teste): título com o nome, "Tipo", "Ambiente" derivado, medidas só de leitura com a origem em texto, aviso do P-19; distinção entre editável, derivado e só leitura (FR-043, FR-044, FR-086, NFR-008)
-- [ ] T058 [US2] Conferir em `apps/web/e2e/furniture-select.spec.ts` que objetos a 90 m não mudam as câmeras iniciais nem "ver a casa inteira", e registrar em `validation/stage-2.md` em quais modos objetos distantes ficam visíveis (FR-157, SC-026, V-09, EC-60)
+- [x] T055 [P] [US2] Escrever `apps/web/e2e/furniture-select.spec.ts`: cenários da US-002, objeto coberto e dentro da parede achados pela lista, mover a câmera não seleciona, objeto mais próximo vence no clique, seleção por clique também na visão interna, destaque visível (FR-065, SC-002, SC-023, EC-29, EC-51)
+- [x] T056 [US2] Estender `apps/web/features/house-viewer/editor/element-list.tsx` (com teste): grupo "Objetos" com `objectsByRoom`, nome, tipo e "Fora dos ambientes" por último (FR-042, FR-087, P-26)
+- [x] T057 [US2] Implementar `apps/web/features/house-viewer/editor/furniture/object-panel.tsx` e `object-texts.ts` (com teste): título com o nome, "Tipo", "Ambiente" derivado, medidas só de leitura com a origem em texto, aviso do P-19; distinção entre editável, derivado e só leitura (FR-043, FR-044, FR-086, NFR-008)
+- [x] T058 [US2] Conferir em `apps/web/e2e/furniture-select.spec.ts` que objetos a 90 m não mudam as câmeras iniciais nem "ver a casa inteira", e registrar em `validation/stage-2.md` em quais modos objetos distantes ficam visíveis (FR-157, SC-026, V-09, EC-60)
 
 **Checkpoint**: US1 e US2 funcionam juntas.
 

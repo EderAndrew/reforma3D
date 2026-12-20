@@ -46,7 +46,7 @@ import {
   useEditorStoreApi,
 } from "./editor-store-provider";
 import { ElementList } from "./element-list";
-import { elementListOf } from "./element-list-items";
+import { elementListOf, objectSectionsOf } from "./element-list-items";
 import { elementNamesOf, type ElementNames } from "./element-names";
 import { propertiesOf } from "./element-properties";
 import { FileMenu } from "./file-menu";
@@ -212,11 +212,14 @@ function EditorWorkspace({ session }: { session: SavingSession | undefined }) {
   const objects = useEditorStore((state) => state.house.objects);
 
   const names = useMemo(
-    () => elementNamesOf(house.project, house.analysis),
+    () => elementNamesOf(house.project, house.analysis, house.objects),
     [house],
   );
   const sections = useMemo(
-    () => elementListOf(house.project, house.analysis, names),
+    () => [
+      ...elementListOf(house.project, house.analysis, names),
+      ...objectSectionsOf(house, names),
+    ],
     [house, names],
   );
 

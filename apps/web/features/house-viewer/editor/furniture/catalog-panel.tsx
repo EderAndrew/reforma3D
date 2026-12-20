@@ -14,6 +14,7 @@ import { TOO_MANY_OBJECTS_TEXT } from "../rejection-texts";
 
 import { searchCatalog } from "./catalog-search";
 import { FurniturePreview } from "./furniture-preview";
+import { FREEDOM_NOTICE } from "./object-texts";
 import {
   insertionRoomOf,
   roomOptionsOf,
@@ -21,9 +22,6 @@ import {
 } from "./insertion-room";
 import { RoomChoice } from "./room-choice";
 
-/** O aviso do P-19: aparece, sem bloquear nada, no topo do catálogo. */
-export const FREEDOM_NOTICE =
-  "Você pode posicionar e personalizar os objetos livremente. O sistema ainda não verifica se eles cabem no ambiente, se existem colisões ou se a circulação está livre.";
 const ORDER_NOTICE = "As medidas são largura × profundidade × altura.";
 const NO_RESULT = "Nenhum objeto encontrado";
 const CHOOSE_FIRST = "Escolha o ambiente para poder inserir.";
