@@ -51,7 +51,9 @@ import { elementNamesOf, type ElementNames } from "./element-names";
 import { propertiesOf } from "./element-properties";
 import { FileMenu } from "./file-menu";
 import type { CatalogPanel, InsertReport } from "./furniture/catalog-panel";
+import { DELETE_CONTEXT, useDeleteKey } from "./furniture/delete-key";
 import { insertObject } from "./furniture/insert-object";
+import { removeObject } from "./furniture/remove-object";
 import { ReplaceHouseFlow, type ReplaceRequest } from "./replace-house-dialog";
 import { HistoryControls } from "./history-controls";
 import { PendingDialog } from "./pending-dialog";
@@ -342,6 +344,44 @@ function EditorWorkspace({ session }: { session: SavingSession | undefined }) {
   );
   useHistoryShortcuts(travel);
 
+  // Remover um objeto (SPEC-005, FR-122): sem confirmação, porque desfazer devolve. Um valor digitado que se perderia
+  // pergunta antes, como em qualquer troca de seleção.
+  const remove = useCallback(
+    (objectId: string) => {
+      guarded(
+        "select",
+        (key) => key === PROJECT_NAME_KEY,
+        () => {
+          void removeObject(store, objectId).then((result) => {
+            announce(result.ok ? result.announcement : result.message);
+            if (!result.ok) return;
+            // O painel saiu da tela e levou o foco: ele volta para um lugar que existe.
+            requestAnimationFrame(() => {
+              if (
+                document.activeElement === null ||
+                document.activeElement === document.body
+              )
+                addButton.current?.focus();
+            });
+          });
+        },
+      );
+    },
+    [store, guarded, announce],
+  );
+  const selectedObjectId =
+    selection?.kind === "object" ? selection.objectId : null;
+  useDeleteKey(
+    {
+      hasSelectedObject: selectedObjectId !== null,
+      isCatalogOpen,
+      isDragging: false,
+    },
+    useCallback(() => {
+      if (selectedObjectId !== null) remove(selectedObjectId);
+    }, [selectedObjectId, remove]),
+  );
+
   // Gravação (FR-130 a FR-138). Toda alteração confirmada, inclusive desfazer e refazer, segue para a fila. Abrir outra
   // casa troca o número de abertura e não é uma alteração: quem a abre recomeça a fila.
   const queue = session?.queue ?? null;
@@ -555,6 +595,7 @@ function EditorWorkspace({ session }: { session: SavingSession | undefined }) {
         <section
           aria-labelledby={`${id}-scene`}
           aria-describedby={hasScene ? `${id}-description` : undefined}
+          {...{ [DELETE_CONTEXT]: "" }}
           className="group/scene flex flex-col overflow-hidden rounded-xl border border-border bg-card shadow-card lg:sticky lg:top-6 lg:min-h-[36rem]"
         >
           <h2 id={`${id}-scene`} className="sr-only">
@@ -599,6 +640,7 @@ function EditorWorkspace({ session }: { session: SavingSession | undefined }) {
               isHidden={isHidden}
               viewedRoomId={view.mode === "interior" ? view.roomId : null}
               onSelect={choose}
+              onRemoveObject={remove}
               announce={announce}
             />
           )}

@@ -15,6 +15,7 @@ import { colorSectionsOf } from "./color-sections";
 import { useEditorStore } from "./editor-store-provider";
 import { ConfirmPosition } from "./confirm-position";
 import { MoveWallField } from "./move-wall-field";
+import { DELETE_CONTEXT } from "./furniture/delete-key";
 import { ObjectPanel } from "./furniture/object-panel";
 import { PropertyPanel } from "./property-panel";
 
@@ -34,6 +35,7 @@ export function SelectionPanel({
   isHidden,
   viewedRoomId,
   onSelect,
+  onRemoveObject,
   announce,
 }: {
   selection: Selection;
@@ -46,6 +48,8 @@ export function SelectionPanel({
   /** O ambiente da visão interna. `null` nos outros modos. */
   viewedRoomId: string | null;
   onSelect: (selection: Selection | null) => void;
+  /** Remove o objeto escolhido (SPEC-005, FR-122). */
+  onRemoveObject: (objectId: string) => void;
   /** Diz o que uma alteração aplicada mudou. */
   announce: (message: string) => void;
 }) {
@@ -64,7 +68,11 @@ export function SelectionPanel({
     );
 
   return (
-    <section aria-labelledby={`${id}-title`} className={PANEL}>
+    <section
+      aria-labelledby={`${id}-title`}
+      className={PANEL}
+      {...{ [DELETE_CONTEXT]: "" }}
+    >
       <h2 id={`${id}-title`} className="text-base font-semibold">
         Elemento selecionado
       </h2>
@@ -107,6 +115,7 @@ export function SelectionPanel({
           objectId={selection.objectId}
           house={house}
           names={names}
+          onRemove={onRemoveObject}
         />
       )}
       {selection.kind === "wall" && (

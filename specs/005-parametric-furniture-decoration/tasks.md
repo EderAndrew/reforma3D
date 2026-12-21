@@ -177,8 +177,8 @@ description: "Task list for SPEC-005 — Parametric Furniture & Decoration"
 
 **Independent Test**: inserir, remover pelo botão e por Delete, desfazer e conferir identidade e propriedades (US-009, parte de remover).
 
-- [ ] T059 [P] [US9] Escrever `apps/web/e2e/furniture-remove.spec.ts`: remover por botão e por Delete com anúncio, desfazer devolve identidade e propriedades, Delete sem efeito em campo, diálogo, catálogo aberto e arraste (FR-122, FR-123, SC-008, EC-54)
-- [ ] T060 [US9] Implementar `apps/web/features/house-viewer/editor/furniture/delete-key.ts` (com teste das condições do P-18) e o botão "Remover" em `object-panel.tsx`
+- [x] T059 [P] [US9] Escrever `apps/web/e2e/furniture-remove.spec.ts`: remover por botão e por Delete com anúncio, desfazer devolve identidade e propriedades, Delete sem efeito em campo, diálogo, catálogo aberto e arraste (FR-122, FR-123, SC-008, EC-54)
+- [x] T060 [US9] Implementar `apps/web/features/house-viewer/editor/furniture/delete-key.ts` (com teste das condições do P-18) e o botão "Remover" em `object-panel.tsx`
 
 ---
 

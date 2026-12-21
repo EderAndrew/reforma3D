@@ -67,3 +67,22 @@ Feito: `element-list-items.ts` (`objectSectionsOf`, grupo "Objetos" por ambiente
 ### T058 — modos em que objetos distantes ficam visíveis
 
 Medido: com um sofá a 90 m, a imagem inicial e a de "Restaurar câmera" na vista 3D são iguais às da casa sem ele (FR-157, SC-026), e o objeto é achado e selecionado pela lista. Quanto aos modos, a conclusão vem do código, e não de olhar cada modo: na visão 3D não há deslocamento lateral e a distância máxima é o dobro da do enquadramento da casa; na vista superior o alvo da câmera fica preso aos limites da casa; na visão interna o alcance é a diagonal da casa. Portanto um objeto a 90 m não fica visível em nenhum modo, e só a lista e "Levar para o ambiente…" o alcançam (EC-60).
+
+## Phase 7 — US9, parte 1: remover (T059, T060)
+
+Feito: `furniture/delete-key.ts` (a regra do P-18 em `shouldRemove`, a classificação do foco e o gancho `useDeleteKey`), `furniture/remove-object.ts`, o botão "Remover" em `object-panel.tsx`, a ligação em `house-editor.tsx` e `e2e/furniture-remove.spec.ts` (3 testes).
+
+### Verificações
+
+- `turbo lint check-types test --filter=web`: passando (50 arquivos, 607 testes). `delete-key.test.ts` cobre as condições do P-18 e `remove-object.test.ts` cobre a remoção contra a store real, incluindo desfazer com a mesma identidade e as mesmas propriedades (FR-123).
+- E2E: `furniture-remove`, `furniture-select` e `furniture-insert` 34/34 com `--repeat-each 2`; `editor-selection`, `editor-a11y` e `editor-history` 23/23.
+- A suíte completa não foi rodada de novo nesta fase: fica para a CI.
+
+### Decisões e limites
+
+1. Delete só vale dentro de elementos marcados com `data-deletes-object` (a cena, a lista e o painel) ou sem foco em nada. Fora deles, como no catálogo, não remove.
+2. **Delete durante diálogo e arraste**: o diálogo é coberto só pelo teste da regra, e o arraste ainda não existe (US-005), então `isDragging` fica `false` na tela por enquanto. EC-54 não tem teste de navegador para esses dois.
+3. Depois de remover, se o foco foi para o corpo da página, ele vai para "Adicionar objeto". O contrato não define esse foco.
+4. Um valor digitado em outro campo que se perderia pergunta antes de remover, como nas outras trocas de seleção.
+5. O rótulo do passo é "remover <nome do objeto>", com o nome que a pessoa deu.
+6. A conferência no Chrome DevTools e o `gemini-frontend-design` não foram feitos nesta fase (um botão e um atributo).

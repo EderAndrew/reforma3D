@@ -4,6 +4,7 @@ import { useId, useState } from "react";
 
 import { cn } from "@/lib/utils";
 
+import { DELETE_CONTEXT } from "./furniture/delete-key";
 import type { Selection } from "./editor-store";
 import type { ListSection } from "./element-list-items";
 import { sameSelection } from "./selection";
@@ -26,6 +27,7 @@ export function ElementList({
   return (
     <section
       aria-labelledby={`${id}-title`}
+      {...{ [DELETE_CONTEXT]: "" }}
       className="rounded-xl border border-border bg-card p-6 shadow-card"
     >
       <div className="flex items-center justify-between gap-3">
