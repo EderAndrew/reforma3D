@@ -12,6 +12,7 @@ import {
   REPLACE_DISABLED_NOTE,
   REPLACE_FROM_FILE,
   REPLACE_NOTE,
+  REPLACE_OBJECTS,
   REPLACE_TITLE,
   REPLACE_WRITE_FAILED,
   RESTORE_NOTE,
@@ -68,6 +69,13 @@ describe("textos da gravação", () => {
     expect(RESTORE_TITLE).toBe("Voltar ao exemplo original?");
     expect(RESTORE_NOTE("Casa A")).toBe(
       "Suas mudanças em Casa A serão substituídas, e o histórico, limpo.",
+    );
+    expect(REPLACE_OBJECTS(0)).toBe("A casa atual não tem objetos.");
+    expect(REPLACE_OBJECTS(1)).toBe(
+      "A casa atual tem 1 objeto, que será trocado junto com ela.",
+    );
+    expect(REPLACE_OBJECTS(20)).toBe(
+      "A casa atual tem 20 objetos, que serão trocados junto com ela.",
     );
     expect(REPLACE_WRITE_FAILED).toBe(
       "Não foi possível salvar o outro projeto. Nada foi trocado.",

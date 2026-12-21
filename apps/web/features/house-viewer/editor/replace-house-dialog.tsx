@@ -33,6 +33,7 @@ import {
   REPLACE_DISABLED_NOTE,
   REPLACE_FROM_FILE,
   REPLACE_NOTE,
+  REPLACE_OBJECTS,
   REPLACE_TITLE,
   REPLACE_WRITE_FAILED,
   RESTORE_NOTE,
@@ -167,6 +168,7 @@ export function ReplaceHouseFlow({
   if (phase.step === "confirm") {
     const { house, fileName } = phase.candidate;
     const currentName = store.getState().house.project.name;
+    const currentObjects = store.getState().house.objects.length;
     const replacesKept =
       queue.status() === "disabled" && onDownloadKept !== null;
     return (
@@ -204,6 +206,7 @@ export function ReplaceHouseFlow({
             <p>{REPLACE_NOTE}</p>
           </>
         )}
+        <p>{REPLACE_OBJECTS(currentObjects)}</p>
         {queue.status() === "disabled" && <p>{REPLACE_DISABLED_NOTE}</p>}
       </ConfirmDialog>
     );

@@ -62,6 +62,14 @@ export const RESTORE_TITLE = "Voltar ao exemplo original?";
 export const RESTORE_NOTE = (name: string) =>
   `Suas mudanças em ${name} serão substituídas, e o histórico, limpo.`;
 
+/** Os objetos vão junto com a casa, e a confirmação diz quantos são (SPEC-005, FR-133). */
+export const REPLACE_OBJECTS = (count: number): string =>
+  count === 0
+    ? "A casa atual não tem objetos."
+    : count === 1
+      ? "A casa atual tem 1 objeto, que será trocado junto com ela."
+      : `A casa atual tem ${String(count)} objetos, que serão trocados junto com ela.`;
+
 export const REPLACE_WRITE_FAILED =
   "Não foi possível salvar o outro projeto. Nada foi trocado.";
 
