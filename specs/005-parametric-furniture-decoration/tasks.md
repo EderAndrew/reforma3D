@@ -258,8 +258,8 @@ description: "Task list for SPEC-005 — Parametric Furniture & Decoration"
 
 **Independent Test**: pintar o sofá, voltar à cor padrão e renomeá-lo, com a forma intacta (US-008).
 
-- [ ] T078 [P] [US8] Escrever `apps/web/e2e/furniture-appearance.spec.ts`: cenários da US-008, código `#rrggbb` inválido, nome com marcação mostrado como texto, nome vazio e de 101 caracteres recusados, cor sem refazer a geometria (FR-036, FR-110 a FR-112, SEC-005, SEC-006, EC-48)
-- [ ] T079 [US8] Implementar `apps/web/features/house-viewer/editor/furniture/color-field.tsx` (paleta de objetos de R-14, código e "Cor padrão do tipo") e o campo de nome em `object-panel.tsx` (data-model.md `FurnitureObject.color`, `FurnitureObject.name`)
+- [x] T078 [P] [US8] Escrever `apps/web/e2e/furniture-appearance.spec.ts`: cenários da US-008, código `#rrggbb` inválido, nome com marcação mostrado como texto, nome vazio e de 101 caracteres recusados, cor sem refazer a geometria (FR-036, FR-110 a FR-112, SEC-005, SEC-006, EC-48)
+- [x] T079 [US8] Implementar `apps/web/features/house-viewer/editor/furniture/color-field.tsx` (paleta de objetos de R-14, código e "Cor padrão do tipo") e o campo de nome em `object-panel.tsx` (data-model.md `FurnitureObject.color`, `FurnitureObject.name`)
 
 ---
 

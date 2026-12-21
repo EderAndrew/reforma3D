@@ -162,6 +162,7 @@ As cores ficam em `packages/furniture` (`catalog.ts` e `parts.ts`), porque são 
 
 - As divisões de porta e gaveta têm ao menos 1,5:1 sobre a cor principal inicial. O menor valor é o do rack, 1,58:1, e `shapes.test.ts` calcula todos.
 - Superfícies 3D não têm mínimo do WCAG. Louça e móveis brancos têm pouco contraste com alguns pisos (de 1,1 a 1,2:1), e a forma vem da luz, da sombra e das partes escuras. A lista e o painel sempre dizem o nome do objeto.
+- **Paleta de cores dos objetos**: 17 amostras com nome em `apps/web/features/house-viewer/editor/furniture/object-palette.ts` (as 12 cores iniciais distintas do catálogo e cinco neutras: branco, cinza claro, grafite, preto e madeira escura; o gelo já é do catálogo), mais o código `#rrggbb` e "Cor padrão do tipo". A amostra em uso tem marca e `aria-pressed`, e a cor atual é dita em texto. Um teste confere que toda cor inicial do catálogo está na paleta.
 - **Destaque do objeto escolhido**: as 12 arestas do volume e a seta da frente no chão, no mesmo contorno duplo `#262626` e `#ffffff` do destaque da casa, sem preenchimento.
 - No catálogo, "Inserir" usa o botão de contorno: são 20 ações iguais, e nenhuma é a principal da tela.
 
