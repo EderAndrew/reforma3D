@@ -231,8 +231,8 @@ description: "Task list for SPEC-005 — Parametric Furniture & Decoration"
 
 **Independent Test**: girar 90° à esquerda, digitar 370 e ver 10°, digitar 45,5 e ver a recusa (US-005).
 
-- [ ] T073 [P] [US5] Escrever `apps/web/e2e/furniture-rotate.spec.ts`: cenários da US-005, EC-15, EC-39 e a frente acompanhando o giro (FR-090 a FR-094, SC-029)
-- [ ] T074 [US5] Implementar `apps/web/features/house-viewer/editor/furniture/rotate-controls.tsx`: "Girar 90° para a esquerda" e "para a direita", campo "Giro em graus" inteiro, valor atual (data-model.md `FurnitureObject.rotationDeg`; FR-091, FR-092)
+- [x] T073 [P] [US5] Escrever `apps/web/e2e/furniture-rotate.spec.ts`: cenários da US-005, EC-15, EC-39 e a frente acompanhando o giro (FR-090 a FR-094, SC-029)
+- [x] T074 [US5] Implementar `apps/web/features/house-viewer/editor/furniture/rotate-controls.tsx`: "Girar 90° para a esquerda" e "para a direita", campo "Giro em graus" inteiro, valor atual (data-model.md `FurnitureObject.rotationDeg`; FR-091, FR-092)
 
 ---
 

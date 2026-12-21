@@ -6,9 +6,11 @@ import { Button } from "@/components/ui/button";
 
 import { isNameTarget, type Choice, type PendingValue } from "./pending-value";
 
-/** O valor como foi digitado, com a unidade quando é uma medida. */
-const shownValue = ({ text, target }: PendingValue) =>
-  isNameTarget(target) ? text : `${text} m`;
+/** O valor como foi digitado, com a unidade quando é uma medida ou um giro. */
+const shownValue = ({ text, target }: PendingValue) => {
+  if (isNameTarget(target)) return text;
+  return target.type === "object-rotation" ? `${text}°` : `${text} m`;
+};
 
 /**
  * O aviso de valor digitado e não aplicado (SPEC-004, FR-059, contracts/ui-editor.md § Valor pendente, data-model.md § Ciclo de uma alteração). Aplicar, descartar

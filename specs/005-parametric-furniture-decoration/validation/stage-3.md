@@ -40,3 +40,24 @@
   - O EC-21 (parar no envelope) só no teste unitário, porque a tela não chega a 100 m de arraste.
   - O P-28 com o objeto girado espera o giro (US-005).
   - `gemini-frontend-design`, `modern-web-guidance` e o Chrome DevTools não foram usados nesta fase. As novas telas usam os botões e o campo de medida já existentes, sem padrão visual novo.
+
+## Phase 11 — US5: girar o objeto (T073, T074)
+
+- **Painel (T074)**:
+  - `furniture/rotate-controls.tsx`: o grupo "Girar", entre as medidas e "Mover", com os dois botões de 90°, o giro atual em texto e o campo "Giro em graus". Substitui o giro só de leitura.
+  - O campo usa o caminho dos campos de medida (`applyField`, alvo `object-rotation`). Enter ou "Aplicar" aplicam, Esc descarta, e um valor não aplicado pergunta antes de se perder (EC-18).
+  - 370 vira 10 e −90 vira 270, e a tela diz "Entendido: 370° vira 10°." (P-07). Fração, texto e vazio são recusados com o motivo. "45,0" é aceito como 45.
+  - Cada giro é um passo do histórico, e o aviso é "Sofá girado para 90°". O mesmo giro escrito de outro jeito não é um passo.
+- **Testes**:
+  - Unitários: `rotate-texts` e `rotate-object`, este com a recusa do EC-39 e o caminho de `applyField`.
+  - `e2e/furniture-rotate.spec.ts` (7 testes, 21/21 com `--repeat-each 3`): cenários 1 a 5 da US-005, EC-15, EC-18 e EC-39. A mesa de 0,80 × 1,50 m anda para os lados calculados à mão em 0°, 90° e 45° (FR-094, SC-029).
+  - No EC-39, a posição a 99,4 m é posta no registro do navegador, porque a tela não leva um objeto até lá.
+- **Verificação do design**:
+  - `gemini-frontend-design`: mesmos botões, campo, tamanhos de texto e divisores dos grupos vizinhos. Nenhuma cor ou fonte nova.
+  - `modern-web-guidance` (guia `forms`): rótulo associado, ajuda sempre visível, `aria-invalid`, `aria-describedby` e `inputmode`.
+  - Chrome DevTools: a seta da frente acompanha o giro de 0° para 90° na vista 3D. Sem rolagem horizontal em 390 px ([captura da recusa](captures/stage-3-rotate-mobile.png)). Lighthouse (instantâneo, celular) com 100 nas quatro categorias. O console só tem o aviso conhecido do `THREE.Clock`, e a única fonte vem da nossa origem.
+- **Não coberto**:
+  - A frente ao duplicar (US-005 cenário 5, SC-029): duplicar ainda não existe na tela.
+  - No SC-029, o E2E usa só a mesa, e não cada tipo simétrico.
+  - A recusa do EC-39 diz "O objeto ficaria longe demais da casa.", sem o número do limite. É o texto comum a mover e girar.
+  - Teclado de celular e leitor de tela reais.
