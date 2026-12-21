@@ -20,7 +20,19 @@ export type MeasureTarget =
     }
   /** A distância da abertura até o canto, medida na face (FR-064). */
   | { readonly type: "opening-gap"; readonly openingId: string }
-  | { readonly type: "dimension-value"; readonly dimensionId: string };
+  | { readonly type: "dimension-value"; readonly dimensionId: string }
+  /** Uma medida de um objeto (SPEC-005, FR-070). Objetos não têm revisão: não há `ConfirmRef`. */
+  | {
+      readonly type: "object-size";
+      readonly objectId: string;
+      readonly field: "width" | "depth" | "height";
+    };
+
+/** As medidas da casa, as que têm revisão e entram na descrição do que mudou. */
+export type HouseMeasureTarget = Exclude<
+  MeasureTarget,
+  { readonly type: "object-size" }
+>;
 
 /** Um nome digitado, e não uma medida (FR-100, FR-109). */
 export type NameTarget =
@@ -42,6 +54,8 @@ export const keyOf = (target: FieldTarget): string => {
       return `opening:${target.openingId}:gap`;
     case "dimension-value":
       return `dimension:${target.dimensionId}`;
+    case "object-size":
+      return `object:${target.objectId}:${target.field}`;
     case "room-name":
       return `room:${target.roomId}:name`;
     case "project-name":
@@ -50,10 +64,18 @@ export const keyOf = (target: FieldTarget): string => {
 };
 
 /** A alteração que o valor digitado pede, em milímetros. */
-export const editOf = (target: MeasureTarget, valueMm: number): Edit =>
-  target.type === "opening-gap"
-    ? { type: "opening-gap", openingId: target.openingId, gapMm: valueMm }
-    : { ...target, valueMm };
+export const editOf = (target: MeasureTarget, valueMm: number): Edit => {
+  if (target.type === "opening-gap")
+    return { type: "opening-gap", openingId: target.openingId, gapMm: valueMm };
+  if (target.type === "object-size")
+    return {
+      type: "object-size",
+      objectId: target.objectId,
+      dimension: target.field,
+      valueMm,
+    };
+  return { ...target, valueMm };
+};
 
 /** A alteração que o nome digitado pede. */
 export const nameEditOf = (target: NameTarget, name: string): Edit =>
@@ -62,7 +84,7 @@ export const nameEditOf = (target: NameTarget, name: string): Edit =>
     : { type: "project-name", name };
 
 /** A medida que o campo muda, para dizer o que perdeu a revisão. */
-export function refOf(target: MeasureTarget): ConfirmRef {
+export function refOf(target: HouseMeasureTarget): ConfirmRef {
   switch (target.type) {
     case "wall-size":
       return { entity: "wall", id: target.wallId, field: target.field };

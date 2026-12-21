@@ -205,8 +205,8 @@ description: "Task list for SPEC-005 — Parametric Furniture & Decoration"
 
 **Independent Test**: sofá com largura 2,4 m, origem "Informada por você", restaurar, e largura 4,01 m recusada com a faixa (US-003).
 
-- [ ] T065 [P] [US3] Escrever `apps/web/e2e/furniture-size.spec.ts`: cenários da US-003, EC-10 a EC-17, EC-56, EC-58 e EC-63, com a origem preservada em desfazer, refazer e recarregar (SC-005, SC-006, SC-024)
-- [ ] T066 [US3] Implementar `apps/web/features/house-viewer/editor/furniture/size-fields.tsx` com o campo de medida da SPEC-004: largura, profundidade, altura com a faixa do tipo, a origem em texto, "Restaurar medidas padrão" e textos de recusa com medida, valor e faixa em metros (FR-025 a FR-029, FR-046, FR-070 a FR-073, EC-18; data-model.md `FurnitureObject.sizeOrigin`)
+- [x] T065 [P] [US3] Escrever `apps/web/e2e/furniture-size.spec.ts`: cenários da US-003, EC-10 a EC-17, EC-56, EC-58 e EC-63, com a origem preservada em desfazer, refazer e recarregar (SC-005, SC-006, SC-024)
+- [x] T066 [US3] Implementar `apps/web/features/house-viewer/editor/furniture/size-fields.tsx` com o campo de medida da SPEC-004: largura, profundidade, altura com a faixa do tipo, a origem em texto, "Restaurar medidas padrão" e textos de recusa com medida, valor e faixa em metros (FR-025 a FR-029, FR-046, FR-070 a FR-073, EC-18; data-model.md `FurnitureObject.sizeOrigin`)
 
 ---
 

@@ -170,12 +170,15 @@ test("cada objeto é escolhido pela lista só com o teclado, e o painel diz o ti
     );
     await expect(panel(page).getByText("Padrão do catálogo")).toHaveCount(3);
   }
-  // As medidas do sofá, em metros, só para ler: sem campo para digitar.
+  // As medidas do sofá, em metros, nos campos de medida (US-003): largura, profundidade e altura.
   await selectFromList(page, "Sofá");
-  await expect(panel(page)).toContainText(/Largura.*2,00\s*m/s);
-  await expect(panel(page)).toContainText(/Profundidade.*0,90\s*m/s);
-  await expect(panel(page)).toContainText(/Altura.*0,85\s*m/s);
-  await expect(panel(page).getByRole("textbox")).toHaveCount(0);
+  const measure = (label: string) =>
+    panel(page).getByRole("textbox", { name: new RegExp(`^${label},`) });
+  await expect(measure("Largura")).toHaveValue("2,00");
+  await expect(measure("Profundidade")).toHaveValue("0,90");
+  await expect(measure("Altura")).toHaveValue("0,85");
+  // Altura do chão e giro seguem só para ler até as histórias seguintes.
+  await expect(panel(page).getByRole("textbox")).toHaveCount(3);
   await expect(panel(page)).toContainText(
     "O sistema ainda não verifica se eles cabem no ambiente",
   );

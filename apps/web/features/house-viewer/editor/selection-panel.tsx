@@ -116,6 +116,7 @@ export function SelectionPanel({
           house={house}
           names={names}
           onRemove={onRemoveObject}
+          announce={announce}
         />
       )}
       {selection.kind === "wall" && (

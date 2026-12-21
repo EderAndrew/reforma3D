@@ -184,8 +184,16 @@ function fieldKeysOf(
     house.analysis,
     names,
   );
+  // Um objeto escolhido mostra as três medidas dele (SPEC-005, FR-070).
+  const objectKeys =
+    selection.kind === "object"
+      ? (["width", "depth", "height"] as const).map((field) =>
+          keyOf({ type: "object-size", objectId: selection.objectId, field }),
+        )
+      : [];
   return new Set([
     PROJECT_NAME_KEY,
+    ...objectKeys,
     ...(properties?.name ? [properties.name.key] : []),
     ...(properties?.properties.flatMap(({ editor }) =>
       editor ? [editor.key] : [],
