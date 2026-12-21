@@ -157,6 +157,72 @@ test("10 trocas de projeto não aumentam os recursos, e a casa volta igual (SC-0
   expect((await imageOf(page)).equals(start)).toBe(true);
 });
 
+/** Cem inserções e remoções de objetos (SPEC-005, SC-017, NFR-006, SEC-010), em `/visualizacao`. */
+const OBJECT_CYCLES = 100;
+
+test("100 inserções e remoções de objetos devolvem os recursos ao início, sem dado de objeto na rede nem no console (SC-017, NFR-006, SEC-010)", async ({
+  page,
+}) => {
+  test.setTimeout(240_000);
+  const requests: string[] = [];
+  const messages: string[] = [];
+  page.on("request", (request) => {
+    requests.push(`${request.url()} ${request.postData() ?? ""}`);
+  });
+  page.on("console", (message) => {
+    messages.push(message.text());
+  });
+
+  await page.goto("/visualizacao");
+  await expect(region(page, "Casa em 3D").locator("canvas")).toBeVisible({
+    timeout: 15_000,
+  });
+  await waitForIdle(page);
+  const start = (await readProbe(page)).resources.inUse;
+  const created = (await readProbe(page)).created;
+  const listenersAtStart = await listeners(page);
+  requests.length = 0;
+  messages.length = 0;
+
+  const add = page.getByRole("button", {
+    name: "Adicionar objeto",
+    exact: true,
+  });
+  const selected = region(page, "Elemento selecionado");
+  const types = ["Sofá", "Cama", "Geladeira", "Tapete"];
+  for (let cycle = 0; cycle < OBJECT_CYCLES; cycle += 1) {
+    const type = types[cycle % types.length] ?? "Sofá";
+    // A inserção pede um ambiente escolhido, e a remoção limpa a escolha.
+    await region(page, "Elementos da casa")
+      .getByRole("button", { name: "Sala de estar", exact: true })
+      .first()
+      .click();
+    await add.click();
+    await region(page, "Catálogo de objetos")
+      .getByRole("button", { name: `Inserir ${type}`, exact: true })
+      .click();
+    await selected.getByRole("button", { name: /^Remover/ }).click();
+    await expect(selected).toHaveCount(0);
+    if (cycle % 25 === 24) {
+      // A geometria de cada objeto removido foi apagada: o que está em uso é o mesmo do início.
+      expect((await resources(page)).inUse).toEqual(start);
+    }
+  }
+
+  expect((await resources(page)).inUse).toEqual(start);
+  expect(await listeners(page)).toBe(listenersAtStart);
+  const end = await readProbe(page);
+  expect(end.alive).toBe(1);
+  expect(end.created).toBe(created);
+  // Prova que o contador funciona: os objetos criaram geometria, e ela foi apagada.
+  expect(end.resources.deleted.Buffer).toBeGreaterThan(start.Buffer);
+  // Nada dos objetos saiu do navegador, foi para o console ou entrou no endereço.
+  const objectData = /sofa|bed|fridge|rug|"objects"|Sofá|Geladeira/i;
+  expect(requests.filter((line) => objectData.test(line))).toEqual([]);
+  expect(messages.filter((line) => objectData.test(line))).toEqual([]);
+  expect(page.url()).not.toMatch(objectData);
+});
+
 /** Duas formas de a cena sair da página e voltar, no mesmo documento. */
 const REMOUNTS = {
   "abrindo uma casa sem cena": {
