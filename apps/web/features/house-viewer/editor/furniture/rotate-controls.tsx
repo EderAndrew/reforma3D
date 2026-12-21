@@ -9,10 +9,10 @@ import { applyField } from "../apply-field";
 import { useEditorStore, useEditorStoreApi } from "../editor-store-provider";
 import { isPendingText, keyOf, type PendingValue } from "../pending-value";
 
+import { rotatedLabel } from "./object-labels";
 import { turnObject } from "./rotate-object";
 import {
   parseRotation,
-  rotationHistoryLabel,
   TURN_TEXTS,
   understoodText,
   type RotateTurn,
@@ -66,7 +66,7 @@ export function RotateControls({
     text: typed,
     label: "Giro",
     where: object.name,
-    historyLabel: rotationHistoryLabel(object.name),
+    historyLabel: rotatedLabel(object.name),
   });
 
   const change = (typed: string) => {

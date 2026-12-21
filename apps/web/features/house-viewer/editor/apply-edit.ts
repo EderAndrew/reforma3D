@@ -42,10 +42,14 @@ type SceneBuilder = typeof buildHouseScene;
 const loadSceneBuilder = async (): Promise<SceneBuilder> =>
   (await import("@repo/renderer/house-scene")).buildHouseScene;
 
+/** O rótulo do passo: um texto, ou o que o resultado diz, como o nome do objeto que acabou de nascer (FR-164). */
+export type StepLabel =
+  string | ((proposed: { house: House; effects: EditEffects }) => string);
+
 export async function applyEdit(
   store: EditorStoreApi,
   edit: Edit,
-  label: string,
+  label: StepLabel,
   loadBuilder: () => Promise<SceneBuilder> = loadSceneBuilder,
   /** O resultado que a prévia já calculou para esta mesma alteração (EC-80). Só vale para a casa atual. */
   proposal: { readonly from: House; readonly result: EditResult } | null = null,
@@ -70,6 +74,13 @@ export async function applyEdit(
   }
 
   if (store.getState().house !== current) return { ok: false, outdated: true };
-  store.getState().commit({ house: proposed.house, label, scene });
+  store.getState().commit({
+    house: proposed.house,
+    label:
+      typeof label === "function"
+        ? label({ house: proposed.house, effects: proposed.effects })
+        : label,
+    scene,
+  });
   return { ok: true, unchanged: false, effects: proposed.effects };
 }

@@ -10,16 +10,19 @@ import type { Property } from "../element-properties";
 import { MeasureField } from "../measure-field";
 import { keyOf } from "../pending-value";
 
+import {
+  elevatedLabel,
+  resizedLabel,
+  restoredAnnouncement,
+  restoredLabel,
+} from "./object-labels";
 import { ORIGIN_TEXT } from "./object-texts";
 import {
   ALREADY_DEFAULT,
   DIMENSIONS,
   elevationHelp,
-  elevationHistoryLabel,
-  restoredAnnouncement,
   rangeHelp,
   SIZE_LABELS,
-  sizeHistoryLabel,
 } from "./size-texts";
 import { formatLength } from "../../format";
 import type { FurnitureObject } from "@repo/furniture/object";
@@ -51,7 +54,7 @@ export function SizeFields({
     const result = await applyEdit(
       store,
       { type: "object-restore-size", objectId: object.id },
-      `medidas padrão de ${object.name}`,
+      restoredLabel(object.name),
     );
     if (!result.ok) setFailed(true);
     else
@@ -83,7 +86,7 @@ export function SizeFields({
             target,
             valueMm: values[dimension],
             help: rangeHelp(object, dimension),
-            historyLabel: sizeHistoryLabel(object, dimension),
+            historyLabel: resizedLabel(object.name, dimension),
             confirm: null,
             reapplies: object.sizeOrigin[dimension] === "catalog",
           },
@@ -144,7 +147,7 @@ export function ElevationField({
       target,
       valueMm: object.elevationMm,
       help: elevationHelp(object),
-      historyLabel: elevationHistoryLabel(object),
+      historyLabel: elevatedLabel(object.name),
       confirm: null,
     },
   };

@@ -1,6 +1,8 @@
 import { applyEdit } from "../apply-edit";
 import type { EditorStoreApi } from "../editor-store";
 
+import { removedAnnouncement, removedLabel } from "./object-labels";
+
 const FAILED = "Não foi possível remover o objeto. Nada foi alterado.";
 const OUTDATED = "A casa mudou enquanto isso. Tente de novo.";
 
@@ -27,7 +29,7 @@ export async function removeObject(
   const result = await applyEdit(
     store,
     { type: "object-remove", objectId },
-    `remover ${object.name}`,
+    removedLabel(object.name),
   );
   if (!result.ok)
     return {
@@ -39,6 +41,6 @@ export async function removeObject(
     store.getState().select(null);
   return {
     ok: true,
-    announcement: `${object.name} removido. Use Desfazer para trazer de volta`,
+    announcement: removedAnnouncement(object.name),
   };
 }

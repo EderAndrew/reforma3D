@@ -6,7 +6,8 @@ import {
 import type { EditorStoreApi } from "../editor-store";
 
 import { runObjectEdit, type Moved } from "./move-object";
-import { rotatedText, turnHistoryLabel, type RotateTurn } from "./rotate-texts";
+import { rotatedAnnouncement, turnedLabel } from "./object-labels";
+import type { RotateTurn } from "./rotate-texts";
 
 /**
  * Gira um objeto 90° para um lado, em torno do ponto de referência, que não se move (SPEC-005, FR-090, FR-091). É um
@@ -21,9 +22,9 @@ export const turnObject = (
     store,
     object.id,
     { type: "object-rotate", objectId: object.id, turn },
-    (name) => turnHistoryLabel(name, turn),
+    (name) => turnedLabel(name, turn),
     (name) =>
-      rotatedText(
+      rotatedAnnouncement(
         name,
         normalizeRotation(object.rotationDeg + (turn === "left" ? 90 : -90)),
       ),

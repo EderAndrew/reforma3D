@@ -20,13 +20,13 @@ import {
   type PendingValue,
 } from "./pending-value";
 import {
-  objectMeasureAnnouncement,
-  objectMeasureRefusalText,
-} from "./furniture/size-texts";
+  resizedAnnouncement,
+  rotatedAnnouncement,
+} from "./furniture/object-labels";
+import { objectMeasureRefusalText } from "./furniture/size-texts";
 import {
   alreadyRotated,
   parseRotation,
-  rotatedText,
   rotationRefusalText,
 } from "./furniture/rotate-texts";
 import {
@@ -96,7 +96,7 @@ export async function applyField(
     announce(
       result.unchanged
         ? alreadyRotated(rotationDeg)
-        : rotatedText(objectName(target.objectId), rotationDeg),
+        : rotatedAnnouncement(objectName(target.objectId), rotationDeg),
     );
     return true;
   }
@@ -113,7 +113,7 @@ export async function applyField(
   if (isObjectTarget(target)) {
     // Objetos não têm revisão nem cotas: só a medida mudou (FR-025).
     announce(
-      objectMeasureAnnouncement(
+      resizedAnnouncement(
         objectName(target.objectId),
         target.type === "object-size" ? target.field : "elevation",
         valueMm,
