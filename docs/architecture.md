@@ -158,7 +158,9 @@ unknown ──► openProject ──► ready ──► dados de cena ──► 
 
 ## Mobília
 
-`packages/furniture` (SPEC-005) guarda o catálogo dos 20 tipos, o objeto e a conferência dele, a orientação (`frameOf`, mover, medir, copiar) e a forma de cada tipo em primitivas, por funções puras. Só importa `@repo/geometry/limits`, `zod` e ele mesmo. O editor usa o catálogo e a conferência; o renderer transforma as formas em triângulos (`@repo/renderer/furniture-mesh`). Nenhum dos dois é importado por ele. O uso está em [`packages/furniture/README.md`](../packages/furniture/README.md).
+`packages/furniture` (SPEC-005) guarda o catálogo dos 20 tipos, o objeto e a conferência dele, a orientação (`frameOf`, mover, medir, copiar) e a forma de cada tipo em primitivas, por funções puras. Só importa `@repo/geometry/limits`, `zod` e ele mesmo. O editor usa o catálogo e a conferência; o renderer transforma as formas em triângulos (`@repo/renderer/furniture-mesh`). Nenhum dos dois é importado por ele. O uso está em [`packages/furniture/README.md`](../packages/furniture/README.md), com a seção "Para a validação espacial" (cantos, base, topo, frente e o que a versão não verifica), e o ambiente do ponto de referência vem de `referenceRoomOf`, em `@repo/editor/objects`. Os valores derivados nunca são gravados (FR-024).
+
+**Estado final (etapa 005.6)**: o editor tem 11 operações `object-*`, e a casa vai e volta byte a byte no arquivo da versão 2. Na tela, `apps/web/features/house-viewer/editor/furniture/` guarda o catálogo, o painel do objeto, os controles de mover, girar e medir, a cor, o nome, a cópia e os textos, e `scene/` desenha a mobília em uma camada com no máximo dois materiais. As regras ficam nos pacotes: a tela só traduz o resultado em texto e foco.
 
 ```text
 apps/web → editor   → furniture → geometry/limits

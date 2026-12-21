@@ -86,3 +86,45 @@ superior. A causa: `HouseCanvas` recalculava o desenho da casa (rótulos e marca
 ficavam presas na GPU. Isso vem da 005.2 e também valia para as cores da SPEC-004. Agora o cálculo depende só das chaves
 da casa aberta e da cena (`house-canvas.tsx`). O teste de 100 ciclos (`visualization-lifecycle.spec.ts`) passou a rodar
 também na vista superior, e pega esse caso.
+
+## Repetição no fim da spec (T092)
+
+Medição de 2026-12-21, na mesma máquina e nas mesmas condições da V-01, com o código de `740596c` (fim da Phase 17). Depois
+dela, a única mudança na aplicação foi o `aria-describedby` das janelas de confirmação.
+
+| Medida (meta)                                               | Na V-01                               | Agora                                                              | Situação |
+| ----------------------------------------------------------- | ------------------------------------- | ------------------------------------------------------------------ | -------- |
+| Abrir `/visualizacao` sem objetos, contra a base (≤ +15 ms) | +3,1 ms (493,1 contra 490,0, T001)    | **+6,7 ms** (494,3 contra 487,6)                                   | Atende   |
+| Operação até o desenho, 200 objetos (≤ 100 ms)              | 31 a 47 ms                            | selecionar 44, mover 46, desfazer 47, remover 31, inserir 31 ms    | Atende   |
+| As outras operações do SC-014, 200 objetos (≤ 100 ms)       | não medido                            | aplicar medida 40, girar 44, pintar 46, refazer 44, duplicar 48 ms | Atende   |
+| Quadro durante o arraste, p95 (≤ 33 ms)                     | 18,3 ms (máximo 39,9)                 | 18,3 ms (p50 16,9; máximo 44,5; 185 quadros)                       | Atende   |
+| Gravação completa, tarefas acima de 50 ms (nenhuma)         | nenhuma                               | nenhuma                                                            | Atende   |
+| Abrir o arquivo com 200 objetos até o desenho               | 65 ms                                 | 78 ms                                                              | sem meta |
+| `proposeEdit` de objeto, p99 (≤ 5 ms)                       | até 0,248 ms (T038)                   | até 0,235 ms, nas 12 operações medidas                             | Atende   |
+| `writeHouse`, 200 objetos (p95 ≤ 16 ms)                     | p99 0,442 ms                          | p99 0,427 ms                                                       | Atende   |
+| `readHouse`, o que 200 objetos acrescentam (≤ 20 ms)        | +0,53 ms de mediana                   | +0,52 ms (0,890 contra 0,372)                                      | Atende   |
+| `buildFurnitureMesh`, medidas máximas, p99 (≤ 2 ms)         | não medido                            | pior tipo: fogão, 0,122 ms                                         | Atende   |
+| Malhas do mobiliário (uma por objeto)                       | 200                                   | 200, pelas chamadas do passe principal                             | Atende   |
+| Materiais do mobiliário (no máximo 2)                       | 2, pelo código; 3 programas de shader | sem mudança no código; 3 programas                                 | Atende   |
+| Chamadas de desenho, passe principal                        | 220 (casa 20 + 200)                   | 220                                                                | Atende   |
+| Destaque do objeto escolhido                                | +4                                    | +4                                                                 | sem meta |
+| Passe do mapa de sombras, no quadro de uma alteração        | 219 (439 no total)                    | 219 (439 no total)                                                 | sem meta |
+| Buffers depois de 3 × 100 inserções e remoções              | 320 antes; 299 depois                 | 320 antes; 299 depois                                              | Atende   |
+| Dados da aplicação depois de 400 ciclos (± 5%)              | +1,3%                                 | +1,2% (5.586 → 5.653 KB)                                           | Atende   |
+| Memória total do JavaScript                                 | +23%                                  | +24% (14.588 → 18.065 KB), código compilado                        | sem meta |
+| Primeira abertura do catálogo                               | mediana 46 ms (T054)                  | mediana 54 ms (49 a 56)                                            | sem meta |
+
+- **Abertura**: o mesmo método da T001, com a base `eb22c1a` montada de novo num `git worktree` no mesmo disco. Foram 28
+  aberturas de cada versão, intercaladas, em duas séries com a ordem invertida, e não 56. Medianas das rodadas: base
+  487,5, 486,3, 502,4 e 485,7; atual 491,3, 491,0, 497,5 e 499,7 ms. Sem cache: 534,2 contra 536,5 ms. A carga da máquina
+  ficou entre 3,8 e 5,3, um pouco acima da carga da T001. A diferença para os +3,1 ms de antes é menor que a variação
+  entre rodadas da mesma versão (até 16,7 ms), e por isso não prova uma piora.
+- **SC-014 completo**: a V-01 media cinco das dez operações do critério. O segundo teste de
+  `apps/web/perf/furniture-performance.spec.ts` mede as que faltavam.
+- **`buildFurnitureMesh`**: a meta do R-16 não tinha `bench`. Agora ele existe
+  (`packages/renderer/bench/furniture-mesh.bench.ts`) e mede os 20 tipos nas medidas máximas.
+- **Os `bench` não mostram os números** quando o Vitest usa o relatório resumido. Rodar com
+  `--reporter=default --silent=false`.
+- **Uma rodada travou**: na primeira execução dos dois testes de `perf/` em sequência, `heap-growth.spec.ts` parou sem
+  usar CPU, e o Chrome dele já não existia. A causa não foi investigada. Rodado sozinho, passou em 28 s.
+- Tudo foi medido só na máquina de referência (Apple M4), no Chrome.

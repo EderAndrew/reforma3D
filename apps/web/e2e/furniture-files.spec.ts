@@ -223,6 +223,10 @@ test("a confirmação diz quantos objetos a casa atual tem, ao importar e ao vol
   await expect(dialog(page)).toContainText(
     `A casa atual tem ${String(count)} objetos, que serão trocados junto com ela.`,
   );
+  // O foco cai em "Cancelar": a janela descreve a troca para quem não a vê (NFR-003).
+  await expect(dialog(page)).toHaveAccessibleDescription(
+    new RegExp(`A casa atual tem ${String(count)} objetos`),
+  );
   await dialog(page).getByRole("button", { name: "Cancelar" }).click();
   await expect(dialog(page)).toHaveCount(0);
 
@@ -256,6 +260,8 @@ test("um arquivo da versão 1 é importado como casa sem objetos e gravado na ve
   await expect(objectButtons(page, /^Sofá/)).toHaveCount(1);
 
   await replaceWith(page, "antigo.json", version1);
+  // "Salvo" já estava na tela antes da troca. A casa só muda depois de gravada: é ela que diz que a gravação acabou.
+  await expect(objectButtons(page, /^Sofá/)).toHaveCount(0);
 
   const stored = await record(page);
   expect(stored?.text).toBe(houseText([]));
@@ -263,7 +269,6 @@ test("um arquivo da versão 1 é importado como casa sem objetos e gravado na ve
     formatVersion: 2,
     objects: [],
   });
-  await expect(objectButtons(page, /^Sofá/)).toHaveCount(0);
   await expect(
     list(page).getByRole("heading", { name: "Objetos" }),
   ).toHaveCount(0);

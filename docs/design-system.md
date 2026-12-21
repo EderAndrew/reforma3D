@@ -133,7 +133,7 @@ A pessoa escolhe a cor de cada lado de parede, do lado de fora e do piso. A esco
 
 ### Objetos de mobília (SPEC-005)
 
-As cores ficam em `packages/furniture` (`catalog.ts` e `parts.ts`), porque são dados do catálogo e servem à cena e às prévias em SVG. A origem é a [R-14 da SPEC-005](../specs/005-parametric-furniture-decoration/research.md). Cada objeto tem **uma cor principal**, que a pessoa poderá trocar, e partes de **tom fixo**, que não mudam.
+As cores ficam em `packages/furniture` (`catalog.ts` e `parts.ts`), porque são dados do catálogo e servem à cena e às prévias em SVG. A origem é a [R-14 da SPEC-005](../specs/005-parametric-furniture-decoration/research.md). Cada objeto tem **uma cor principal**, que a pessoa pode trocar (paleta ou código `#rrggbb`), e partes de **tom fixo**, que não mudam.
 
 | Cor principal inicial | Tipos                                   |
 | --------------------- | --------------------------------------- |
@@ -164,6 +164,8 @@ As cores ficam em `packages/furniture` (`catalog.ts` e `parts.ts`), porque são 
 - Superfícies 3D não têm mínimo do WCAG. Louça e móveis brancos têm pouco contraste com alguns pisos (de 1,1 a 1,2:1), e a forma vem da luz, da sombra e das partes escuras. A lista e o painel sempre dizem o nome do objeto.
 - **Paleta de cores dos objetos**: 17 amostras com nome em `apps/web/features/house-viewer/editor/furniture/object-palette.ts` (as 12 cores iniciais distintas do catálogo e cinco neutras: branco, cinza claro, grafite, preto e madeira escura; o gelo já é do catálogo), mais o código `#rrggbb` e "Cor padrão do tipo". A amostra em uso tem marca e `aria-pressed`, e a cor atual é dita em texto. Um teste confere que toda cor inicial do catálogo está na paleta.
 - **Destaque do objeto escolhido**: as 12 arestas do volume e a seta da frente no chão, no mesmo contorno duplo `#262626` e `#ffffff` do destaque da casa, sem preenchimento.
+- **Rótulo de origem das medidas**: cada medida do objeto diz em texto de onde vem, "Padrão do catálogo" ou "Informada por você" (`ORIGIN_TEXT`, em `object-texts.ts`). A informação não depende de cor nem de ícone.
+- **Aviso permanente (P-19)**: o texto "Você pode posicionar e personalizar os objetos livremente. O sistema ainda não verifica…" fica em texto comum, sobre `bg-muted`, no topo do catálogo e no fim do painel do objeto. Não bloqueia nada e não é um alerta. Nenhum outro texto de objeto afirma que algo cabe ou passa (`no-fit-claims.test.ts`).
 - No catálogo, "Inserir" usa o botão de contorno: são 20 ações iguais, e nenhuma é a principal da tela.
 
 ## Ícones

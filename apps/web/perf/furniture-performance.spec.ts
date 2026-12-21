@@ -83,13 +83,14 @@ async function latencyOf(
     w.__latency = new Promise<number>((resolve) => {
       let t0 = 0;
       const drawsBefore = w.__webglProbe.draws;
-      addEventListener(
-        "click",
-        () => {
-          t0 = performance.now();
-        },
-        { capture: true, once: true },
-      );
+      // O gesto é um clique ou, num campo, a tecla Enter: vale o primeiro.
+      const started = (event: Event) => {
+        if (t0 > 0 || (event instanceof KeyboardEvent && event.key !== "Enter"))
+          return;
+        t0 = performance.now();
+      };
+      addEventListener("click", started, { capture: true });
+      addEventListener("keydown", started, { capture: true });
       const check = () => {
         if (t0 === 0) {
           requestAnimationFrame(check);
@@ -99,6 +100,8 @@ async function latencyOf(
         const drawn = w.__webglProbe.draws > drawsBefore;
         if (shown && drawn)
           requestAnimationFrame(() => {
+            removeEventListener("click", started, { capture: true });
+            removeEventListener("keydown", started, { capture: true });
             resolve(performance.now() - t0);
           });
         else requestAnimationFrame(check);
@@ -423,4 +426,95 @@ test("V-01: 200 objetos na casa, medidos no Chrome com a placa de vídeo real", 
   report.cycles = { beforeCycles, rounds };
 
   console.log(`V-01 ${JSON.stringify(report, null, 2)}`);
+});
+
+test("V-01: aplicar medida, girar, pintar, duplicar e refazer com 200 objetos (SC-014)", async ({
+  page,
+}) => {
+  test.setTimeout(60_000);
+  await page.addInitScript(instrumentWebGL);
+  await page.goto("/visualizacao");
+  await expect(canvas(page)).toBeVisible({ timeout: 15_000 });
+  await waitForIdle(page);
+  await page.getByText("Arquivo", { exact: true }).click();
+  const [chooser] = await Promise.all([
+    page.waitForEvent("filechooser"),
+    page
+      .getByRole("button", { name: "Abrir projeto salvo em arquivo" })
+      .click(),
+  ]);
+  await chooser.setFiles({
+    name: "casa-200.json",
+    mimeType: "application/octet-stream",
+    buffer: Buffer.from(denseText(), "utf8"),
+  });
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: "Substituir" })
+    .click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  const select = async (name: string) => {
+    await list(page).getByRole("button", { name, exact: true }).first().click();
+    await expect(panel(page).getByRole("heading", { level: 3 })).toHaveText(
+      name,
+    );
+    await waitForIdle(page);
+  };
+  await select("Sofá");
+
+  const times: Record<string, number> = {};
+  const width = panel(page).getByRole("textbox", { name: "Largura" });
+  await width.fill("2,20");
+  times.size = await latencyOf(
+    page,
+    () => width.press("Enter"),
+    "Sofá, largura: 2,20",
+  );
+  await waitForIdle(page);
+  times.rotate = await latencyOf(
+    page,
+    () =>
+      panel(page)
+        .getByRole("button", { name: "Girar 90° para a esquerda" })
+        .click(),
+    "Sofá girado para",
+  );
+  await waitForIdle(page);
+  times.paint = await latencyOf(
+    page,
+    () =>
+      panel(page)
+        .getByRole("button", { name: /^Azul petróleo,/ })
+        .click(),
+    "Sofá, cor:",
+  );
+  await waitForIdle(page);
+  await page.getByRole("button", { name: /^Desfazer/ }).click();
+  await waitForIdle(page);
+  times.redo = await latencyOf(
+    page,
+    () => page.getByRole("button", { name: /^Refazer/ }).click(),
+    "Refeito",
+  );
+  // A casa está no limite: abre uma vaga, e a cópia volta a 200 objetos.
+  await select("Geladeira");
+  await panel(page)
+    .getByRole("button", { name: /^Remover/ })
+    .click();
+  await select("Sofá");
+  times.duplicate = await latencyOf(
+    page,
+    () =>
+      panel(page)
+        .getByRole("button", { name: /^Duplicar/ })
+        .click(),
+    "Cópia criada",
+  );
+  console.log(
+    `SC-014 ${JSON.stringify(
+      Object.fromEntries(
+        Object.entries(times).map(([key, value]) => [key, Math.round(value)]),
+      ),
+    )}`,
+  );
 });

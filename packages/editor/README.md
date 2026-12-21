@@ -180,6 +180,25 @@ Medido por `bench/edits.bench.ts` em 2026-12-15, num Apple M4 com Node 26.15.0, 
 
 Quase todo o custo é `validateProject` e `analyzeProject`, do Geometry Core. Desfazer e refazer refazem a análise, que o histórico não guarda. `writeHouse` não valida de novo. Na grade, uma alteração passa dos 100 ms, e a tela calcula a prévia só ao sair do campo (FR-107, EC-79).
 
+## Para a validação espacial
+
+Para a SPEC-006, o que a base de objetos entrega sem cena nem navegador (FR-180):
+
+- Os cantos da projeção no chão, a base, o topo, a frente e a caixa envolvente de cada objeto: `frameOf` em
+  `@repo/furniture/frame`. Veja "Para a validação espacial" no README desse pacote.
+- O ambiente do ponto de referência: `referenceRoomOf(house, ponto)` em `/objects`. Devolve a identidade do primeiro
+  ambiente com medidas, em ordem de identidade, que contém o ponto ou o tem na borda, ou `null` para "Fora dos ambientes".
+  Só lê `house.analysis`: não valida nem analisa a casa (SC-013).
+- A lista de objetos por ambiente: `objectsByRoom(house)`.
+
+Os objetos são dados da casa, em `house.objects`, e a cena nunca é fonte deles (FR-004). Os valores derivados não são
+gravados nem editados (FR-024).
+
+**O que esta versão não verifica** (FR-152): colisão, sobreposição, encaixe, circulação, distância mínima nem se o objeto
+cabe ou passa. `openHouse` aceita objetos sobrepostos e atravessando paredes, e `tests/spatial-foundation.test.ts` confere
+isso nas fixtures de conflito. Quem precisar dessas regras as escreve em cima destes valores, sem criar outra abstração
+(FR-181, NFR-007).
+
 ## Segurança
 
 Tudo o que vem de fora é não confiável e passa por `openHouse`, `readHouse` ou `parseMeters`. Texto acima do limite não é interpretado, `__proto__` e chaves a mais não mudam nenhum objeto fora da casa, cores só aceitam `#rrggbb` minúsculo, e nenhuma entrada hostil lança (`tests/hostile-house.test.ts`). O pacote não usa `eval`, relógio, acaso nem armazenamento.
