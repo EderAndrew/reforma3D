@@ -1,3 +1,5 @@
+import type { ObjectsProblem } from "@repo/editor/house";
+
 import type { SaveStatus } from "./save-queue";
 
 /** Os textos da gravação (SPEC-004, contracts/ui-editor.md § Gravação e § Trocar de casa). Sem código de erro nem nome interno. */
@@ -74,6 +76,40 @@ export const REFUSAL_TITLES = {
   "too-large": "Este arquivo é grande demais.",
   problems: "Este arquivo tem problemas.",
 } as const;
+
+/** O tipo vem de fora: só texto, sem controle nem direção invisível, e no máximo 40 caracteres (EC-42, SEC-006). */
+const quoted = (value: string): string =>
+  Array.from(value.replace(/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/gu, ""))
+    .slice(0, 40)
+    .join("");
+
+/**
+ * Por que a lista de objetos do arquivo não serve, em uma frase (house-file-v2.md § Leitura). O número é a posição no
+ * arquivo, contada a partir de 1. O nome do objeto nunca entra (SEC-006).
+ */
+export function objectsProblemText(problem: ObjectsProblem): string {
+  if (problem.kind === "too-many") return "O arquivo tem objetos demais.";
+  const number = problem.index + 1;
+  const of = `O objeto ${String(number)} do arquivo`;
+  if (problem.kind === "duplicate-id") return `${of} aparece repetido.`;
+  if (problem.issue === "structure") return `${of} não tem o formato esperado.`;
+  switch (problem.issue.code) {
+    case "unknown-type":
+      return `${of} tem um tipo que esta versão não conhece: “${quoted(problem.issue.type)}”.`;
+    case "unknown-type-version":
+      return `${of} é de uma versão de tipo que esta versão não conhece.`;
+    case "out-of-range":
+      return `${of} tem uma medida fora do que o Reforma3D aceita.`;
+    case "top-too-high":
+      return `${of} fica alto demais.`;
+    case "outside-envelope":
+      return `${of} fica fora do limite da casa.`;
+    case "invalid-name":
+      return `${of} tem um nome que não pode ser usado.`;
+    case "invalid-color":
+      return `${of} tem uma cor que não é válida.`;
+  }
+}
 
 export const NOTHING_CHANGED = "Nada foi alterado.";
 

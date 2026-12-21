@@ -280,9 +280,9 @@ description: "Task list for SPEC-005 — Parametric Furniture & Decoration"
 
 **Independent Test**: exportar `furnishedHouse`, importar e conferir byte a byte; importar arquivos hostis e da versão 1 (US-007, parte de arquivos).
 
-- [ ] T082 [P] [US7] Escrever `apps/web/e2e/furniture-files.spec.ts`: ida e volta byte a byte, arquivo da versão 1 importado e gravado na 2 antes de trocar, arquivos hostis recusados com casa, histórico e gravação preservados (SEC-012), "Voltar ao exemplo original" sem objetos, `atLimit` grava, abre, exporta e importa (FR-133, SC-010, SC-011, SC-016, SC-020, EC-40 a EC-50, EC-52, EC-61)
-- [ ] T083 [US7] Ajustar `apps/web/features/house-viewer/editor/replace-house.ts` (com teste) e os textos de recusa para `invalid-objects`, com o número do objeto e o tipo desconhecido como texto cortado em 40 caracteres, sem o nome (EC-42, SEC-006)
-- [ ] T084 [US7] Registrar em `specs/005-parametric-furniture-decoration/validation/stage-5.md` os critérios da 005.5 e as três verificações de design do campo de cor
+- [x] T082 [P] [US7] Escrever `apps/web/e2e/furniture-files.spec.ts`: ida e volta byte a byte, arquivo da versão 1 importado e gravado na 2 antes de trocar, arquivos hostis recusados com casa, histórico e gravação preservados (SEC-012), "Voltar ao exemplo original" sem objetos, `atLimit` grava, abre, exporta e importa (FR-133, SC-010, SC-011, SC-016, SC-020, EC-40 a EC-50, EC-52, EC-61)
+- [x] T083 [US7] Ajustar `apps/web/features/house-viewer/editor/replace-house.ts` (com teste) e os textos de recusa para `invalid-objects`, com o número do objeto e o tipo desconhecido como texto cortado em 40 caracteres, sem o nome (EC-42, SEC-006)
+- [x] T084 [US7] Registrar em `specs/005-parametric-furniture-decoration/validation/stage-5.md` os critérios da 005.5 e as três verificações de design do campo de cor
 
 **Checkpoint (fim do PR 3)**: ida e volta byte a byte; arquivos hostis recusados na tela.
 

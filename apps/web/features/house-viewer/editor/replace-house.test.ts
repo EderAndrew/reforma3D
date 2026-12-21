@@ -1,6 +1,7 @@
 import { startHistory } from "@repo/editor/history";
 import { openHouse, type House } from "@repo/editor/house";
 import { writeHouse } from "@repo/editor/house-file";
+import { furnishedHouse } from "@repo/furniture/fixtures";
 import { lShapedRoom, rectangularRoom } from "@repo/geometry/fixtures/rooms";
 import { buildHouseScene } from "@repo/renderer/house-scene";
 import { describe, expect, it, vi } from "vitest";
@@ -91,6 +92,103 @@ describe("prepareReplacement: validar e gerar a cena, sem mudar nada", () => {
       realBuilder,
     );
     expect(result).toMatchObject({ ok: false, refusal: { kind } });
+  });
+
+  describe("objetos do arquivo recusados (EC-42, SEC-006)", () => {
+    const withObjects = (objects: unknown[]): string => {
+      const file = JSON.parse(fileText) as Record<string, unknown>;
+      file.objects = objects;
+      return JSON.stringify(file);
+    };
+    const good = furnishedHouse.objects.map(({ object }) => object);
+    const refusalOf = async (text: string) => {
+      const result = await prepareReplacement(
+        { kind: "file", fileName: "casa.json", text },
+        realBuilder,
+      );
+      expect(result.ok).toBe(false);
+      if (result.ok) throw new Error("devia recusar");
+      return result.refusal;
+    };
+
+    it("cita o número do objeto e o tipo desconhecido cortado em 40 caracteres, sem o nome", async () => {
+      const [first, second] = good;
+      if (!first || !second) throw new Error("a fixture precisa de objetos");
+      const longType = `${"a".repeat(60)}\u202E<b>x</b>`;
+      const hostile = {
+        ...second,
+        type: longType,
+        name: "Segredo da Maria",
+      };
+      const refusal = await refusalOf(withObjects([first, hostile]));
+      expect(refusal.kind).toBe("problems");
+      expect(refusal.detail).toBe(
+        `O objeto 2 do arquivo tem um tipo que esta versão não conhece: “${"a".repeat(40)}”.`,
+      );
+      expect(refusal.detail).not.toContain("Maria");
+      expect(refusal.detail).not.toContain("\u202E");
+    });
+
+    it("tira controles e direção invisível do tipo citado", async () => {
+      const [first] = good;
+      if (!first) throw new Error("a fixture precisa de objetos");
+      const refusal = await refusalOf(
+        withObjects([{ ...first, type: "mesa\u0007\u202Eabc\n" }]),
+      );
+      expect(refusal.detail).toBe(
+        "O objeto 1 do arquivo tem um tipo que esta versão não conhece: “mesaabc”.",
+      );
+    });
+
+    it.each([
+      [
+        "objeto sem o formato esperado",
+        () => [{ id: 1 }],
+        "O objeto 1 do arquivo não tem o formato esperado.",
+      ],
+      [
+        "identidade repetida",
+        () => {
+          const [first] = good;
+          return [first, first];
+        },
+        "O objeto 2 do arquivo aparece repetido.",
+      ],
+      [
+        "objetos demais",
+        () => Array.from({ length: 201 }, () => ({})),
+        "O arquivo tem objetos demais.",
+      ],
+      [
+        "medida fora do aceito",
+        () => {
+          const [first] = good;
+          return [{ ...first, widthMm: 99_999_999 }];
+        },
+        "O objeto 1 do arquivo tem uma medida fora do que o Reforma3D aceita.",
+      ],
+    ])("%s", async (_name, make, expected) => {
+      const refusal = await refusalOf(withObjects(make()));
+      expect(refusal.detail).toBe(expected);
+    });
+
+    it("nome do objeto nunca aparece, mesmo com nome inválido", async () => {
+      const [first] = good;
+      if (!first) throw new Error("a fixture precisa de objetos");
+      const refusal = await refusalOf(
+        withObjects([{ ...first, name: "x".repeat(500) }]),
+      );
+      expect(refusal.detail).toBe(
+        "O objeto 1 do arquivo tem um nome que não pode ser usado.",
+      );
+    });
+
+    it("um arquivo sem problema de objetos não traz frase", async () => {
+      const refusal = await refusalOf(
+        fileText.replace('"formatVersion":2', '"formatVersion":3'),
+      );
+      expect(refusal.detail).toBeUndefined();
+    });
   });
 
   it("projeto inválido traz os problemas do Geometry Core, para a tela mostrar até 10", async () => {

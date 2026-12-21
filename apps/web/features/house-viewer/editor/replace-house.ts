@@ -12,6 +12,7 @@ import { sceneOriginOf } from "@repo/renderer/coordinates";
 import type { buildHouseScene } from "@repo/renderer/house-scene";
 
 import type { EditorStoreApi } from "./editor-store";
+import { objectsProblemText } from "./storage/save-texts";
 import type {
   HouseStorage,
   SaveQueue,
@@ -45,6 +46,8 @@ export interface Refusal {
   readonly kind: RefusalKind;
   readonly issues: readonly Issue[];
   readonly truncated: boolean;
+  /** Uma frase pronta, só para os objetos do arquivo: o número do objeto, nunca o nome (EC-42, SEC-006). */
+  readonly detail?: string;
 }
 
 export type Candidate =
@@ -60,7 +63,14 @@ const refuse = (
   kind: RefusalKind,
   issues: readonly Issue[] = [],
   truncated = false,
-): Candidate => ({ ok: false, refusal: { kind, issues, truncated } });
+  detail?: string,
+): Candidate => ({
+  ok: false,
+  refusal:
+    detail === undefined
+      ? { kind, issues, truncated }
+      : { kind, issues, truncated, detail },
+});
 
 /**
  * Validar e gerar a cena, sem tocar na casa aberta, no histórico nem na gravação. Nada daqui lança: qualquer falha
@@ -83,16 +93,24 @@ export async function prepareReplacement(
           return refuse("problems", read.issues, read.truncated);
         case "damaged":
         case "invalid-appearance":
-        case "invalid-objects":
           return refuse("problems");
+        case "invalid-objects":
+          return refuse(
+            "problems",
+            [],
+            false,
+            objectsProblemText(read.problem),
+          );
       }
     }
     house = read.house;
   } else {
     const opened = validateHouse(source.example);
     if (!opened.ok) {
-      return opened.reason === "invalid-project"
-        ? refuse("problems", opened.issues, opened.truncated)
+      if (opened.reason === "invalid-project")
+        return refuse("problems", opened.issues, opened.truncated);
+      return opened.reason === "invalid-objects"
+        ? refuse("problems", [], false, objectsProblemText(opened.problem))
         : refuse("problems");
     }
     house = opened.house;
