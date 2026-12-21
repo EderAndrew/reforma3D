@@ -11,6 +11,15 @@ export interface PageProblems {
 const IGNORED_PROTOCOLS = new Set(["data:", "blob:", "about:"]);
 
 /**
+ * No WebKit, toda captura de tela do Playwright insere um `<style>` na página, e a CSP o recusa: uma violação e uma
+ * mensagem no console que não são do aplicativo. `imageOfScene` marca a página enquanto captura, e só as violações
+ * desse intervalo, com o mesmo número de mensagens, ficam de fora. Qualquer outra continua reprovando o teste.
+ */
+export const CAPTURE_FLAG = "__capturingScene";
+const CAPTURE_PREFIX = "captura: ";
+const REFUSED_STYLE = "Refused to apply a stylesheet because";
+
+/**
  * Fixture automática usada por todos os specs E2E (SC-008, SC-012, SC-013).
  * Coleta `console.error`, `pageerror`, requisições a outra origem e violações de CSP.
  */
@@ -31,10 +40,14 @@ export const test = base.extend<{ problems: PageProblems }>({
       });
       await page.addInitScript(() => {
         document.addEventListener("securitypolicyviolation", (event) => {
-          const report = (
-            window as unknown as { __reportCspViolation?: (v: string) => void }
-          ).__reportCspViolation;
-          report?.(`${event.violatedDirective} ${event.blockedURI}`);
+          const page = window as unknown as {
+            __reportCspViolation?: (v: string) => void;
+            __capturingScene?: boolean;
+          };
+          const prefix = page.__capturingScene === true ? "captura: " : "";
+          page.__reportCspViolation?.(
+            `${prefix}${event.violatedDirective} ${event.blockedURI}`,
+          );
         });
       });
 
@@ -53,6 +66,19 @@ export const test = base.extend<{ problems: PageProblems }>({
       });
 
       await use(problems);
+
+      const fromCapture = problems.cspViolations.filter((violation) =>
+        violation.startsWith(CAPTURE_PREFIX),
+      ).length;
+      problems.cspViolations = problems.cspViolations.filter(
+        (violation) => !violation.startsWith(CAPTURE_PREFIX),
+      );
+      let toSkip = fromCapture;
+      problems.consoleErrors = problems.consoleErrors.filter((message) => {
+        if (toSkip === 0 || !message.startsWith(REFUSED_STYLE)) return true;
+        toSkip -= 1;
+        return false;
+      });
 
       expect.soft(problems.consoleErrors, "console.error").toEqual([]);
       expect.soft(problems.pageErrors, "pageerror").toEqual([]);

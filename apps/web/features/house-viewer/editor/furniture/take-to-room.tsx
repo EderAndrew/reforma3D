@@ -63,7 +63,9 @@ export function TakeToRoom({
         variant="outline"
         aria-expanded={isOpen}
         aria-controls={`${id}-rooms`}
-        onClick={() => {
+        onClick={(event) => {
+          // O Safari não dá o foco ao botão clicado: sem ele, o `Esc` iria para o atalho geral e limparia a seleção.
+          event.currentTarget.focus();
           setIsOpen((open) => !open);
         }}
       >

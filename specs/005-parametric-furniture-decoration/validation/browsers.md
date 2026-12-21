@@ -46,6 +46,33 @@ navegadores, e a causa não foi investigada.
 | `pageerror` "Element.releasePointerCapture: Invalid pointer id"                                                                            | Firefox   | 1 (`furniture-drag`, `pointercancel`)        | O teste cria um `pointercancel` sintético com `pointerId: 1`, e o código já só solta a captura se `hasPointerCapture` for verdadeiro. Não investigado mais                                                         |
 | `toBeFocused` falhou depois de "Levar para o ambiente…" e no campo "Giro em graus"                                                         | WebKit    | 2 (`furniture-move`, `furniture-rotate`)     | Não investigada                                                                                                                                                                                                    |
 
+## Investigação das falhas (T105, 2026-12-21)
+
+A tabela acima é a da T087 e fica como registro. Mesmo método, com Firefox e WebKit do Playwright, 3 processos por
+navegador, contra o build de produção com as correções. Depois delas, **os 76 testes de objetos passam nos dois
+navegadores**, menos o de dois dedos, que é pulado neles (75 passaram e 1 pulado em cada navegador). Os testes que
+falharam foram repetidos, cada um, pelo menos duas vezes seguidas.
+
+| Causa                                          | O que era                                                                                                                                                                                                                                                                             | Correção                                                                                                                                                                                                                                          |
+| ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Foco em "Levar para o ambiente…" (WebKit)      | **Defeito da aplicação.** O Safari não dá o foco a um botão clicado. O foco ficava na página, o `Esc` ia para o atalho geral e **limpava a seleção**, em vez de fechar só a lista                                                                                                     | O botão pega o foco ao ser clicado (`take-to-room.tsx`)                                                                                                                                                                                           |
+| `Esc` no menu "Arquivo" (todos os navegadores) | **Defeito da aplicação, da SPEC-004**, achado na mesma investigação: o `Esc` fechava o menu **e** limpava a seleção, também no Chromium. O teste do menu não tinha nada selecionado                                                                                                   | O menu marca o `Esc` como tratado (`preventDefault`), como o catálogo e a lista de ambientes. `editor-files.spec.ts` agora seleciona um ambiente antes e confere que ele continua selecionado                                                     |
+| Foco em "Giro em graus" (WebKit)               | Do teste: ele ia de um botão para o campo com `Tab`, que no Safari pula botões (ver acima)                                                                                                                                                                                            | `Option+Tab` no WebKit, como em `furniture-keyboard.spec.ts`                                                                                                                                                                                      |
+| Comparação de imagens (Firefox)                | Do teste. A cena era igual, e os nomes dos ambientes, que são texto sobre o canvas, desciam 1 px. Para capturar, o Playwright rola a página só o necessário, e cada captura ficava em uma altura (0, 123,5 e 714 px). O Firefox posiciona o texto pela fração de pixel em que ele cai | `imageOfScene` põe o canvas no topo da tela, em um pixel inteiro, e devolve a rolagem depois da captura                                                                                                                                           |
+| Estilo recusado pela CSP (WebKit)              | Do Playwright: no WebKit, toda captura de tela insere um `<style>` na página, seja qual for a opção, e a CSP o recusa. A página recebe um `securitypolicyviolation` igual ao de um `<style>` da aplicação                                                                             | `imageOfScene` marca a página durante a captura, e `fixtures.ts` deixa de fora só as violações desse intervalo e o mesmo número de mensagens. Conferido com um teste temporário: um `<style>` inserido pela página logo depois da captura reprova |
+| `releasePointerCapture` (Firefox e WebKit)     | Do teste. O `pointercancel` sintético usava `pointerId: 1`, que é o do mouse só no Chromium, e o controle da câmera do three recusa um ponteiro que não existe. A camada de arraste já confere com `hasPointerCapture`                                                                | O teste usa a identidade do ponteiro que arrasta, lida na janela                                                                                                                                                                                  |
+| Toque com dois dedos                           | O teste usa o protocolo do Chromium (`newCDPSession`), que os outros navegadores não têm                                                                                                                                                                                              | Pulado fora do Chromium, com o motivo no teste                                                                                                                                                                                                    |
+
+Nos testes da SPEC-003 e da SPEC-004 rodados só para comparar, as falhas caíram de 3 no Firefox e 9 no WebKit para 3
+e 4. **Não foram investigadas**, porque estão fora da T105:
+
+- `editor-selection` "todo elemento é selecionado pela lista, só com o teclado": nos dois navegadores.
+- `scene-fallback` (2): `console.error` "Error" na falha simulada da cena, no Firefox.
+- `scene` "restaurar devolve a imagem inicial": estilo recusado no WebKit, porque o teste captura sem `imageOfScene`.
+- `visualization` (2): cor do fundo e margem da cena, no WebKit.
+
+No Chromium, a suíte inteira passou com as correções: 342 testes em 11,4 min, nesta máquina. O CI continua rodando só o Chromium. Os dois navegadores entram nele só se o responsável decidir.
+
 ## O que continua pendente (sem declarar sucesso)
 
 - **Teclado no Firefox e no Safari reais** (T108 da SPEC-004): precisa de uma pessoa nos navegadores reais. O que foi feito
@@ -54,5 +81,5 @@ navegadores, e a causa não foi investigada.
 - **Sessão com uma pessoa de fora** (T107 da SPEC-004 e a do P-21): não feita, e por isso SC-014 e SC-031 não estão medidos.
 - **Aparelho real por toque a 360 px**: o toque é o do Chromium emulado. O arraste por toque (NFR-004 "DEVERIA") segue
   coberto só pelo teste de dois dedos, que roda só no Chromium.
-- **Os E2E de objetos nos dois navegadores**: as falhas acima precisam de uma decisão (consertar os testes e a CSP, ou
-  manter a regra de que só o Chromium roda no CI).
+- **Os E2E nos dois navegadores no CI**: os de objetos passam neles (T105), mas o CI roda só o Chromium. Incluí-los é
+  decisão do responsável, e antes seria preciso resolver as falhas dos testes da SPEC-003 e da SPEC-004 acima.

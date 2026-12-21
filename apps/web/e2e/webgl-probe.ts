@@ -1,5 +1,7 @@
 import { expect, type Locator, type Page } from "@playwright/test";
 
+import { CAPTURE_FLAG } from "./fixtures";
+
 /** Recursos gráficos contados, pelo sufixo de `create…` e `delete…` no WebGL 2. */
 export type Resource = "Buffer" | "Texture" | "Program";
 type Counts = Record<Resource, number>;
@@ -182,10 +184,30 @@ export async function waitForIdle(page: Page) {
  */
 export async function imageOfScene(canvas: Locator) {
   // Direto no elemento: a opção `style` da captura insere um `<style>`, que a CSP da página bloqueia.
-  await canvas.evaluate((element) => {
+  // Sempre na mesma posição da tela: a captura rolaria a página só o necessário, cada vez a uma altura, e o Firefox
+  // desenha os nomes, que são texto sobre o canvas, conforme a fração de pixel em que caem (1 px de diferença, com a
+  // cena igual). O canvas vai para o topo, em um pixel inteiro, e a rolagem volta depois, com as coordenadas do teste.
+  const scrolled = await canvas.evaluate((element, flag) => {
+    (window as unknown as Record<string, boolean>)[flag] = true;
     element.closest("section")?.style.setProperty("border-radius", "0");
-  });
-  return canvas.screenshot();
+    const before = window.scrollY;
+    window.scrollTo({
+      top: Math.round(before + element.getBoundingClientRect().top),
+      behavior: "instant",
+    });
+    return before;
+  }, CAPTURE_FLAG);
+  const image = await canvas.screenshot();
+  await canvas.evaluate(
+    async (_, [top, flag]) => {
+      window.scrollTo({ top, behavior: "instant" });
+      // A violação chega numa tarefa depois da inserção do estilo: a marca sai só depois dela.
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      (window as unknown as Record<string, boolean>)[flag] = false;
+    },
+    [scrolled, CAPTURE_FLAG] as const,
+  );
+  return image;
 }
 
 /**

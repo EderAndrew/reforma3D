@@ -87,18 +87,19 @@ Janela de troca, com a frase do FR-133, e o que faltava da T084, no build de pro
 A avaliação seguiu os passos do `/speckit-converge`, pela rastreabilidade, pelos títulos dos testes e pelas partes do código em dúvida, e não por uma releitura de todo o código. Requisitos: 113 FR, 8 NFR, 14 SEC e 29 SC.
 Cinco achados, na Phase 20 de `tasks.md`:
 
-| Achado                                                                                  | Gravidade | Situação                               |
-| --------------------------------------------------------------------------------------- | --------- | -------------------------------------- |
-| SC-014 media só cinco das dez operações                                                 | Média     | Resolvido (T101): de 40 a 48 ms        |
-| Meta do R-16 para `buildFurnitureMesh` sem `bench`                                      | Média     | Resolvido (T102): pior p99 de 0,122 ms |
-| Texto das janelas de confirmação sem ligação com a janela (NFR-003)                     | Média     | Resolvido (T103)                       |
-| Verificações de design incompletas (DoD 6)                                              | Baixa     | Resolvido (T104)                       |
-| O plano promete Firefox e Safari, e há falhas neles sem causa conhecida (`browsers.md`) | Média     | **Aberto** (T105)                      |
+| Achado                                                                                  | Gravidade | Situação                                                                                    |
+| --------------------------------------------------------------------------------------- | --------- | ------------------------------------------------------------------------------------------- |
+| SC-014 media só cinco das dez operações                                                 | Média     | Resolvido (T101): de 40 a 48 ms                                                             |
+| Meta do R-16 para `buildFurnitureMesh` sem `bench`                                      | Média     | Resolvido (T102): pior p99 de 0,122 ms                                                      |
+| Texto das janelas de confirmação sem ligação com a janela (NFR-003)                     | Média     | Resolvido (T103)                                                                            |
+| Verificações de design incompletas (DoD 6)                                              | Baixa     | Resolvido (T104)                                                                            |
+| O plano promete Firefox e Safari, e há falhas neles sem causa conhecida (`browsers.md`) | Média     | Resolvido (T105): dois defeitos de `Esc` corrigidos, e os testes de objetos passam nos dois |
 
 Para o responsável decidir:
 
 - **Aprovação formal** da SPEC-005 (DoD 10, FR-192). A T097 fica aberta até lá.
-- **T105**: resolver antes da aprovação, ou aceitar como pendência registrada.
+- **Firefox e WebKit no CI**: os testes de objetos passam neles (T105), mas o CI roda só o Chromium, e testes da SPEC-003 e da
+  SPEC-004 ainda falham neles (`browsers.md`).
 - **R-14** diz 20 cores na paleta (14 do catálogo e 6 neutras). O catálogo tem 12 cores distintas e a paleta, 17. O código e o
   design system concordam: falta corrigir o número no plano ou pedir mais cores.
 - **Limite de objetos**: "Remova um para inserir outro" aparece também ao duplicar.

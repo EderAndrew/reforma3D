@@ -301,8 +301,13 @@ test("o giro é dito em texto, sem coordenadas, e os controles têm nome e rótu
     .focus();
   await page.keyboard.press("Enter");
   await expect(announced(page, "Sofá girado para 90°")).toHaveCount(1);
-  await page.keyboard.press("Tab");
-  await page.keyboard.press("Tab");
+  // O Safari só põe botões na ordem de tabulação com `Option+Tab` (validation/browsers.md).
+  const tab =
+    page.context().browser()?.browserType().name() === "webkit"
+      ? "Alt+Tab"
+      : "Tab";
+  await page.keyboard.press(tab);
+  await page.keyboard.press(tab);
   await expect(rotation(page)).toBeFocused();
 });
 
