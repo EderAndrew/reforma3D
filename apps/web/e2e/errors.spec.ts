@@ -1,14 +1,20 @@
 import AxeBuilder from "@axe-core/playwright";
+import type { Page } from "@playwright/test";
 
 import { expect, test, type PageProblems } from "./fixtures";
 
 // O Chrome registra a resposta 404 do próprio documento como console.error. É o resultado
 // esperado deste teste, não um erro da aplicação; qualquer outra mensagem continua reprovando.
+// O Firefox e o Safari não registram nada.
 const EXPECTED_404_LOG =
   "Failed to load resource: the server responded with a status of 404 (Not Found)";
 
-function discardExpected404(problems: PageProblems) {
+function discardExpected404(problems: PageProblems, page: Page) {
   const index = problems.consoleErrors.indexOf(EXPECTED_404_LOG);
+  if (page.context().browser()?.browserType().name() !== "chromium") {
+    expect(index).toBe(-1);
+    return;
+  }
   expect(index).toBeGreaterThanOrEqual(0);
   problems.consoleErrors.splice(index, 1);
 }
@@ -26,7 +32,7 @@ test.describe("página não encontrada", () => {
       page.getByRole("heading", { level: 1, name: "Página não encontrada" }),
     ).toBeVisible();
 
-    discardExpected404(problems);
+    discardExpected404(problems, page);
 
     await page.getByRole("link", { name: "Voltar ao início" }).click();
     await expect(page).toHaveURL("/");
@@ -55,6 +61,6 @@ test.describe("página não encontrada", () => {
     await page.mouse.move(0, 0);
     await page.mouse.up();
 
-    discardExpected404(problems);
+    discardExpected404(problems, page);
   });
 });

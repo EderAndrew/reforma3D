@@ -342,6 +342,7 @@ test.describe("falhas do 3D", () => {
     await expect(walls(page)).toBeEnabled();
 
     // O three e o React registram a falha simulada. Nenhuma outra mensagem é aceita.
+    await problems.settled();
     expect(problems.consoleErrors.length).toBeGreaterThan(0);
     problems.consoleErrors = problems.consoleErrors.filter(
       (message) => !message.includes("Error creating WebGL context"),

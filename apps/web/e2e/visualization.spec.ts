@@ -43,8 +43,9 @@ test.describe("visualização da casa", () => {
     const { canvas } = await openHouse(page);
     expect((await readProbe(page)).alive).toBe(1);
 
-    // Um canvas no DOM não prova o desenho: o centro da imagem precisa ser diferente do canto, que é fundo.
-    const image = (await canvas.screenshot()).toString("base64");
+    // Um canvas no DOM não prova o desenho: o centro da imagem precisa ser diferente do canto, que é fundo. Sem a borda
+    // arredondada do cartão: com densidade 2, como no Safari, o canto da imagem cai na curva dela.
+    const image = (await imageOfScene(canvas)).toString("base64");
     const { center, corner } = await page.evaluate(async (base64) => {
       const bytes = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
       const bitmap = await createImageBitmap(new Blob([bytes]));
@@ -79,7 +80,7 @@ test.describe("visualização da casa", () => {
     ]) {
       await page.setViewportSize(viewport);
       await waitForIdle(page);
-      const image = (await canvas.screenshot()).toString("base64");
+      const image = (await imageOfScene(canvas)).toString("base64");
       const strays = await page.evaluate(async (base64) => {
         const bytes = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
         const bitmap = await createImageBitmap(new Blob([bytes]));

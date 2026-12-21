@@ -132,8 +132,13 @@ test("todo elemento é selecionado pela lista, só com o teclado, e o foco não 
   expect(names.filter((name) => name.endsWith("lado de fora"))).toHaveLength(4);
 
   await list(page).getByRole("button", { name: "Recolher" }).focus();
+  // O Safari só põe botões na ordem de tabulação com `Option+Tab` (SPEC-005, validation/browsers.md).
+  const tab =
+    page.context().browser()?.browserType().name() === "webkit"
+      ? "Alt+Tab"
+      : "Tab";
   for (const name of names) {
-    await page.keyboard.press("Tab");
+    await page.keyboard.press(tab);
     await page.keyboard.press("Enter");
     await expect(selected(page)).toHaveText(name);
     await expect(page.locator(":focus")).toHaveText(name);

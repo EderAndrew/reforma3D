@@ -98,8 +98,8 @@ Cinco achados, na Phase 20 de `tasks.md`:
 Para o responsável decidir:
 
 - **Aprovação formal** da SPEC-005 (DoD 10, FR-192). A T097 fica aberta até lá.
-- **Firefox e WebKit no CI**: os testes de objetos passam neles (T105), mas o CI roda só o Chromium, e testes da SPEC-003 e da
-  SPEC-004 ainda falham neles (`browsers.md`).
+- **Firefox e WebKit no CI**: os testes de objetos passam neles (T105), e também os da SPEC-003 e da SPEC-004 que falhavam
+  (`browsers.md`). O CI roda só o Chromium, e a suíte inteira não foi rodada nesses dois navegadores.
 - **R-14** diz 20 cores na paleta (14 do catálogo e 6 neutras). O catálogo tem 12 cores distintas e a paleta, 17. O código e o
   design system concordam: falta corrigir o número no plano ou pedir mais cores.
 - **Limite de objetos**: "Remova um para inserir outro" aparece também ao duplicar.

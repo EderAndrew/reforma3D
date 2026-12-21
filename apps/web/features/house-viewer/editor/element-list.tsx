@@ -49,6 +49,9 @@ export function ElementList({
       <div
         id={`${id}-body`}
         hidden={!isOpen}
+        // O Firefox põe na ordem de tabulação toda área com rolagem, e esta seria uma parada sem nome antes dos itens.
+        // Os botões já a rolam quando recebem o foco.
+        tabIndex={-1}
         className="mt-4 max-h-96 overflow-y-auto"
       >
         {sections.map((section, index) => (
