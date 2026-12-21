@@ -44,29 +44,9 @@ export function rangeHelp(
   return `de ${formatMeters(range.minMm)} a ${formatMeters(range.maxMm)} m`;
 }
 
-/** O passo do histórico: "Sofá, largura". */
-export const sizeHistoryLabel = (
-  object: FurnitureObject,
-  dimension: SizeDimension,
-): string => `${object.name}, ${SIZE_LABELS[dimension].toLowerCase()}`;
-
-/** O aviso depois de aplicar: "Sofá, largura: 2,40 m". */
-export const objectMeasureAnnouncement = (
-  name: string,
-  measure: ObjectMeasure,
-  valueMm: number,
-): string =>
-  `${name}, ${MEASURE_LABELS[measure].toLowerCase()}: ${formatLength(valueMm)}`;
-
 /** "de 0 a 9,15 m": a altura do chão vai até onde o topo do objeto chega no limite (FR-101, EC-16). */
 export const elevationHelp = (object: FurnitureObject): string =>
   `de 0 a ${formatMeters(MAX_OBJECT_TOP_MM - object.heightMm)} m`;
-
-export const elevationHistoryLabel = (object: FurnitureObject): string =>
-  `${object.name}, altura do chão`;
-
-export const restoredAnnouncement = (name: string): string =>
-  `Medidas padrão de ${name} restauradas`;
 
 export const ALREADY_DEFAULT = "Nada mudou: as medidas já são as padrão.";
 

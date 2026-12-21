@@ -6,13 +6,7 @@ import { describe, expect, it } from "vitest";
 
 import { editOf, keyOf } from "../pending-value";
 
-import {
-  rangeHelp,
-  restoredAnnouncement,
-  objectMeasureAnnouncement,
-  sizeHistoryLabel,
-  objectMeasureRefusalText,
-} from "./size-texts";
+import { rangeHelp, objectMeasureRefusalText } from "./size-texts";
 
 /** As medidas do objeto: faixa dita no campo e recusa com medida, valor e faixa (SPEC-005, FR-046, EC-11, EC-12). */
 const opened = openHouse(
@@ -59,22 +53,6 @@ describe("os textos", () => {
   it("diz a faixa do tipo em metros, com a vírgula", () => {
     expect(rangeHelp(sofa, "width")).toMatch(
       /^de \d+,\d{2,3} a \d+,\d{2,3} m$/,
-    );
-  });
-
-  it("não usa 'do' nem 'da', porque o nome é da pessoa", () => {
-    expect(sizeHistoryLabel(sofa, "width")).toBe(`${sofa.name}, largura`);
-    expect(objectMeasureAnnouncement(sofa.name, "height", 850)).toBe(
-      `${sofa.name}, altura: 0,85\u00a0m`,
-    );
-    expect(restoredAnnouncement(sofa.name)).toBe(
-      `Medidas padrão de ${sofa.name} restauradas`,
-    );
-  });
-
-  it("a altura mínima do tapete aparece como 0,005 m (FR-029, EC-63)", () => {
-    expect(objectMeasureAnnouncement("Tapete", "height", 5)).toBe(
-      "Tapete, altura: 0,005\u00a0m",
     );
   });
 });

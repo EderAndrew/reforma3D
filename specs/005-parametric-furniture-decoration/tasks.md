@@ -242,9 +242,9 @@ description: "Task list for SPEC-005 — Parametric Furniture & Decoration"
 
 **Independent Test**: alternar edições da casa e de objetos, desfazer e refazer tudo e conferir cada estado (US-006).
 
-- [ ] T075 [US6] Escrever `apps/web/e2e/furniture-history.spec.ts`: cenários da US-006, rótulos de `contracts/ui-furniture.md` § Anúncios, EC-07 e EC-34, e nada no histórico por seleção, câmera, arraste cancelado ou recusa (FR-160 a FR-164)
-- [ ] T076 [US6] Implementar `apps/web/features/house-viewer/editor/furniture/object-labels.ts` (com teste) com os rótulos e anúncios de cada `ObjectChange`, e usá-los no `commit`
-- [ ] T077 [US6] Registrar em `specs/005-parametric-furniture-decoration/validation/stage-3.md` e `stage-4.md` os critérios da 005.3 e da 005.4, as três verificações de design dos controles novos, e a sessão com pessoa de fora marcada para depois do merge (P-21)
+- [x] T075 [US6] Escrever `apps/web/e2e/furniture-history.spec.ts`: cenários da US-006, rótulos de `contracts/ui-furniture.md` § Anúncios, EC-07 e EC-34, e nada no histórico por seleção, câmera, arraste cancelado ou recusa (FR-160 a FR-164)
+- [x] T076 [US6] Implementar `apps/web/features/house-viewer/editor/furniture/object-labels.ts` (com teste) com os rótulos e anúncios de cada `ObjectChange`, e usá-los no `commit`
+- [x] T077 [US6] Registrar em `specs/005-parametric-furniture-decoration/validation/stage-3.md` e `stage-4.md` os critérios da 005.3 e da 005.4, as três verificações de design dos controles novos, e a sessão com pessoa de fora marcada para depois do merge (P-21)
 
 **Checkpoint (fim do PR 2)**: SC-003 e SC-015 conferidos; V-01 cumprida ou, se falhou, os cinco passos do R-16 feitos e a decisão do responsável registrada. Sem isso o PR 2 não é mesclado, e `MAX_OBJECTS` não muda sem aprovação.
 

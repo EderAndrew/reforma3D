@@ -2,9 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   parseRotation,
-  rotatedText,
   rotationRefusalText,
-  turnHistoryLabel,
   understoodText,
 } from "./rotate-texts";
 
@@ -55,13 +53,6 @@ describe("textos do giro", () => {
     expect(understoodText(370, 10)).toBe("370° vira 10°");
     expect(understoodText(-90, 270)).toBe("−90° vira 270°");
     expect(understoodText(45, 45)).toBeNull();
-  });
-
-  it("o aviso e o passo do histórico dizem o objeto e o giro", () => {
-    expect(rotatedText("Sofá", 90)).toBe("Sofá girado para 90°");
-    expect(turnHistoryLabel("Sofá", "left")).toBe(
-      "girar Sofá 90° para a esquerda",
-    );
   });
 
   it("a recusa cita o objeto, o que foi digitado e o que se espera", () => {

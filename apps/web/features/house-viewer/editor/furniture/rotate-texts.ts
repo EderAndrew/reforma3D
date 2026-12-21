@@ -55,15 +55,5 @@ export const understoodText = (typedDeg: number, deg: number): string | null =>
     ? null
     : `${String(typedDeg).replace("-", "−")}° vira ${String(deg)}°`;
 
-/** O aviso depois de girar, pelos botões ou pelo campo: "Sofá girado para 90°". */
-export const rotatedText = (name: string, deg: number): string =>
-  `${name} girado para ${String(deg)}°`;
-
-/** O passo do histórico: "girar Sofá 90° para a esquerda". */
-export const turnHistoryLabel = (name: string, turn: RotateTurn): string =>
-  `girar ${name} 90° ${turn === "left" ? "para a esquerda" : "para a direita"}`;
-
-export const rotationHistoryLabel = (name: string): string => `${name}, giro`;
-
 export const alreadyRotated = (deg: number): string =>
   `Nada mudou: o giro já é ${String(deg)}°.`;

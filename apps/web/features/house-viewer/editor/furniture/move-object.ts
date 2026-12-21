@@ -4,13 +4,14 @@ import { editRejectionMessage } from "../rejection-texts";
 import { elementNamesOf } from "../element-names";
 
 import {
-  moveAnnouncement,
-  moveHistoryLabel,
-  takenToRoomAnnouncement,
   draggedAnnouncement,
-  type MoveDirection,
-  type MoveDistance,
-} from "./move-texts";
+  draggedLabel,
+  movedStepAnnouncement,
+  movedStepLabel,
+  takenToRoomAnnouncement,
+  takenToRoomLabel,
+} from "./object-labels";
+import type { MoveDirection, MoveDistance } from "./move-texts";
 
 const FAILED = "Não foi possível mudar o objeto. Nada foi alterado.";
 const OUTDATED = "A casa mudou enquanto isso. Tente de novo.";
@@ -74,8 +75,8 @@ export const stepObject = (
       objectId,
       step: { direction, distanceMm },
     },
-    (name) => moveHistoryLabel(name, distanceMm, direction),
-    (name) => moveAnnouncement(name, distanceMm, direction),
+    (name) => movedStepLabel(name, distanceMm, direction),
+    (name) => movedStepAnnouncement(name, distanceMm, direction),
   );
 
 /** "Levar para o ambiente…": só a posição no chão muda, e é um passo (FR-088). */
@@ -89,7 +90,7 @@ export const takeObjectToRoom = (
     store,
     objectId,
     { type: "object-to-room", objectId, roomId },
-    (name) => `levar ${name} para ${roomName}`,
+    (name) => takenToRoomLabel(name, roomName),
     (name) => takenToRoomAnnouncement(name, roomName),
   );
 
@@ -103,6 +104,6 @@ export const dropObject = (
     store,
     objectId,
     { type: "object-move", objectId, to },
-    (name) => `mover ${name}`,
+    draggedLabel,
     draggedAnnouncement,
   );

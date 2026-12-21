@@ -5,6 +5,8 @@ import type { EditorStoreApi } from "../editor-store";
 import type { ElementNames } from "../element-names";
 import { editRejectionMessage } from "../rejection-texts";
 
+import { insertedAnnouncement, insertedLabel } from "./object-labels";
+
 const FAILED = "Não foi possível inserir o objeto. Nada foi alterado.";
 const OUTDATED = "A casa mudou enquanto isso. Tente de novo.";
 
@@ -32,7 +34,11 @@ export async function insertObject(
   const result = await applyEdit(
     store,
     { type: "object-insert", objectType: type, roomId },
-    `inserir ${name.toLowerCase()}`,
+    // O nome é o do objeto novo, com o número quando já há outro igual: "inserir Sofá 2" (FR-164).
+    ({ house, effects }) =>
+      insertedLabel(
+        house.objects.find(({ id }) => id === effects.object?.id)?.name ?? name,
+      ),
   );
   if (!result.ok) {
     if ("rejection" in result)
@@ -51,6 +57,6 @@ export async function insertObject(
   return {
     ok: true,
     objectId,
-    announcement: `${name} inserido na ${names.room(roomId)}`,
+    announcement: insertedAnnouncement(name, names.room(roomId)),
   };
 }

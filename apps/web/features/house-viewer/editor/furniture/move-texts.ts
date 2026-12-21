@@ -34,30 +34,6 @@ export const STEP_TEXTS: Readonly<Record<MoveDistance, string>> = {
 export const directionsNote = (object: FurnitureObject): string =>
   `As direções são as de quem olha o objeto de frente. Frente: ${typeOf(object.type).frontLabel}.`;
 
-/** O aviso depois de mover: "Sofá movido 10 cm para a frente". */
-export const moveAnnouncement = (
-  name: string,
-  distance: MoveDistance,
-  direction: MoveDirection,
-): string =>
-  `${name} movido ${STEP_TEXTS[distance]} ${DIRECTION_TEXTS[direction]}`;
-
-/** O rótulo do passo no histórico: "Mover Sofá 10 cm para a frente". */
-export const moveHistoryLabel = (
-  name: string,
-  distance: MoveDistance,
-  direction: MoveDirection,
-): string =>
-  `mover ${name} ${STEP_TEXTS[distance]} ${DIRECTION_TEXTS[direction]}`;
-
-export const takenToRoomAnnouncement = (
-  name: string,
-  roomName: string,
-): string => `${name} levado para ${roomName}`;
-
-/** "Sofá movido" depois de um arraste. */
-export const draggedAnnouncement = (name: string): string => `${name} movido`;
-
 const ARROWS: Readonly<Record<string, MoveDirection>> = {
   ArrowUp: "front",
   ArrowDown: "back",

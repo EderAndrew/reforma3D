@@ -1,12 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import {
-  directionsNote,
-  moveAnnouncement,
-  moveHistoryLabel,
-  moveOfKey,
-  takenToRoomAnnouncement,
-} from "./move-texts";
+import { directionsNote, moveOfKey } from "./move-texts";
 
 const key = (name: string, extra: object = {}) => ({
   key: name,
@@ -46,23 +40,8 @@ describe("moveOfKey", () => {
   });
 });
 
-describe("os textos", () => {
-  it("avisam e rotulam o passo com a distância e a direção em palavras", () => {
-    expect(moveAnnouncement("Sofá", 100, "front")).toBe(
-      "Sofá movido 10 cm para a frente",
-    );
-    expect(moveAnnouncement("Sofá", 10, "left")).toBe(
-      "Sofá movido 1 cm para a esquerda",
-    );
-    expect(moveHistoryLabel("Sofá", 100, "back")).toBe(
-      "mover Sofá 10 cm para trás",
-    );
-    expect(takenToRoomAnnouncement("Sofá", "Cozinha")).toBe(
-      "Sofá levado para Cozinha",
-    );
-  });
-
-  it("a nota diz qual é a frente do tipo, sem eixo nem coordenada", () => {
+describe("a nota das direções", () => {
+  it("diz qual é a frente do tipo, sem eixo nem coordenada", () => {
     const note = directionsNote({
       type: "sofa",
     } as Parameters<typeof directionsNote>[0]);
