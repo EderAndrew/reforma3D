@@ -30,7 +30,7 @@
     - toque com um e dois dedos (CDP).
 
     O objeto é achado pelo cursor `grab`, a posição é lida do registro gravado, e a câmera é conferida pelo lugar dos rótulos dos ambientes.
-- **Desempenho (T072)**: em [performance.md](performance.md). Os tempos, o quadro do arraste, a gravação, as chamadas de desenho e os buffers atendem. A memória do JavaScript continua subindo ~0,45 MB a cada 100 ciclos, mesmo depois de zerar o histórico, e a causa não foi achada. **T072 fica aberta** nesse item.
+- **Desempenho (T072)**: em [performance.md](performance.md). Todas as metas atendem. O crescimento da memória visto nesta fase é código compilado pelo motor, e não dados retidos; a causa e a decisão sobre a meta estão em [stage-4.md](stage-4.md).
 - **Correções feitas durante a fase**:
   - Vazamento de buffers na vista superior: as marcas das aberturas eram refeitas a cada alteração de objeto ou de cor (`house-canvas.tsx`).
   - Chave duplicada na prévia do catálogo (`furniture-preview.tsx`): o React avisava no modo de desenvolvimento.
