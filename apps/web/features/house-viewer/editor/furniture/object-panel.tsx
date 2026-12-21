@@ -1,5 +1,7 @@
 import type { House } from "@repo/editor/house";
 
+import { Button } from "@/components/ui/button";
+
 import type { ElementNames } from "../element-names";
 
 import { FREEDOM_NOTICE, objectFactsOf } from "./object-texts";
@@ -13,10 +15,13 @@ export function ObjectPanel({
   objectId,
   house,
   names,
+  onRemove,
 }: {
   objectId: string;
   house: House;
   names: ElementNames;
+  /** Remove o objeto, sem confirmação: desfazer o devolve (FR-122). */
+  onRemove: (objectId: string) => void;
 }) {
   const object = house.objects.find(({ id }) => id === objectId);
   if (!object) return null;
@@ -60,6 +65,18 @@ export function ObjectPanel({
             <dd className="font-medium tabular-nums">{facts.rotation}</dd>
           </div>
         </dl>
+      </div>
+      <div className="mt-5 border-t border-border pt-4">
+        <Button
+          type="button"
+          variant="outline"
+          onClick={() => {
+            onRemove(objectId);
+          }}
+        >
+          Remover
+          <span className="sr-only"> {object.name}</span>
+        </Button>
       </div>
       <p className="mt-4 rounded-md bg-muted px-3 py-2 text-sm">
         {FREEDOM_NOTICE}
