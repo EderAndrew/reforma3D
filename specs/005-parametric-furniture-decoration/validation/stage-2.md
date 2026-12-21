@@ -35,9 +35,14 @@ Feito: `furniture/catalog-search.ts`, `furniture-preview.tsx`, `insertion-room.t
 4. **Catálogo carregado por `import()` no clique**, sem `lazy`/`Suspense`: o React segura a troca do aviso por ~300 ms, e a primeira abertura levava 317 ms. Agora leva ~34 ms.
 5. **Corrida nos testes antigos**: o novo `import()` mudou o agrupamento de chunks e o gerador da cena passou a ser buscado na primeira edição geométrica (≈10 ms a mais). `editor-narrow` e `editor-openings` apertavam Enter no campo seguinte antes de a edição anterior terminar, e o campo ignora Enter enquanto ocupado. Os dois passaram a esperar o fim da edição (aviso "Mudança aplicada." / botão "Aplicar" some). O app não mudou.
 
-### T054 — medição (aberta)
+### T054 — medição
 
-Não há base da T001 para comparar, então o limite de 15 ms não foi verificado. Números absolutos, build de produção, Chromium, 7 rodadas:
+**Fechada em 2026-12-22** com a base da T001 (`stage-0.md`): a abertura de `/visualizacao` com a SPEC-005 até a Phase 10
+ficou 3,1 ms acima da base pela mediana (493,1 contra 490,0 ms, 56 aberturas de cada), dentro dos 15 ms do SC-012. Não foi
+preciso carregar mais coisas sob demanda. A primeira abertura do catálogo, no Chrome do computador e com 7 navegadores
+novos ([run-catalog.mjs](measurement/run-catalog.mjs)), levou 44, 45, 45, 46, 48, 50 e 51 ms (mediana 46 ms).
+
+Números da primeira medição, feita antes da base, com o build de produção no Chromium e 7 rodadas:
 
 | Medida                                      | Mediana                                                                  |
 | ------------------------------------------- | ------------------------------------------------------------------------ |
