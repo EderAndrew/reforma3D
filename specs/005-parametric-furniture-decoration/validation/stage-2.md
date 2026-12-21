@@ -13,7 +13,15 @@
 
 Casa F com os 20 objetos, aberta por arquivo versão 2. Os objetos aparecem com a forma real e as sombras; clicar no sofá o seleciona com o destaque e a seta; o tapete no piso não tremula na visão 3D. Console sem erro (só o aviso `THREE.Clock` do Three.js).
 
-**T100 continua aberta**: faltam o tapete elevado, a vista de baixo, as vistas superior e interna e a conferência de que mudar a elevação não cria material, que dependem da tela de elevação (US-004).
+### Tapete no piso e elevado (T100, 2026-12-21)
+
+Chrome 159 com GPU real (ANGLE Metal, Apple M4), build de produção, casa de exemplo, tapete de 2,00 × 1,40 m com a altura mínima de 0,005 m na Sala de estar. Capturas em `captures/stage-2-rug.webp`.
+
+- **Sem tremular**: em cada quadro foram contados os pixels de outra cor dentro do contorno do tapete. No piso: 24 ângulos na visão 3D aproximada, 36 com a câmera afastada, 5 aproximações na vista superior e 36 passos na visão interna. As únicas falhas (até 251 pixels, em três ângulos seguidos da visão 3D) coincidem com a divisória da sala na frente do tapete, conferida em quadro ampliado.
+- **Elevado**: a 1,00 m, nas três vistas, inteiro (no máximo 9 pixels de outra cor, sem ampliar o quadro). A 2,20 m, visto de baixo na visão interna, a face de baixo aparece inteira nos 36 passos, sem buraco. Como o material só desenha a frente (`FrontSide`), isso mostra que ela está voltada para baixo.
+- **Geometria**: elevar (0 → 1,00 → 2,20 → 0) e mover (no piso e elevado) enviam zero buffers do tamanho dos atributos do tapete (432 bytes). O controle, mudar a altura do tapete, envia três. Os 20 buffers e o programa recriados a cada passo com o objeto selecionado são do destaque: ao desfazer os mesmos passos sem seleção, nada é criado nem apagado.
+- **Material**: o desenho com `polygonOffset` aparece só com elevação 0, e a troca entre os dois materiais compartilhados não cria programa. Que nenhum material é criado por objeto vem do código (`scene-materials.ts`, `furniture-layer.tsx`), porque o WebGL não expõe materiais.
+- **Console**: só avisos, o conhecido do `THREE.Clock` e um de `Permissions-Policy` (`browsing-topics`).
 
 ## Phase 5 — US1: consultar o catálogo e colocar um objeto (T048 a T053)
 
