@@ -701,6 +701,16 @@ test.describe("só a gravação falhou (EC-71, FR-145, V14)", () => {
 
 test("o menu 'Arquivo' com as quatro ações é acessível", async ({ page }) => {
   await open(page);
+  const selected = page.getByRole("region", {
+    name: "Elemento selecionado",
+    exact: true,
+  });
+  await page
+    .getByRole("region", { name: "Elementos da casa", exact: true })
+    .getByRole("button", { name: "Sala de estar", exact: true })
+    .first()
+    .click();
+  await expect(selected).toBeVisible();
   await openMenu(page);
   for (const name of [
     "Exportar para arquivo",
@@ -712,5 +722,7 @@ test("o menu 'Arquivo' com as quatro ações é acessível", async ({ page }) =>
   await accessible(page);
   await page.keyboard.press("Escape");
   await expect(page.getByText("Arquivo", { exact: true })).toBeFocused();
+  // Esc fecha só o menu, e a seleção continua.
+  await expect(selected).toBeVisible();
   await expect(status(page)).toHaveText(UNCHANGED);
 });

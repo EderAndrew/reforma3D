@@ -253,10 +253,24 @@ test("Esc, perda de foco e pointercancel cancelam o arraste e o objeto volta, se
   expect(distance(await positionOf(page), start)).toBe(0);
 
   // O navegador cancela o gesto.
+  // Com a identidade do ponteiro que arrasta, como num cancelamento de verdade: ela muda com o navegador, e o controle
+  // da câmera recusa uma que não existe. Na janela, porque a camada de arraste para o `pointerdown` antes do canvas.
+  await canvas(page).evaluate((element) => {
+    window.addEventListener(
+      "pointerdown",
+      (event) => {
+        element.dataset.pointer = String(event.pointerId);
+      },
+      { capture: true, once: true },
+    );
+  });
   await drag(page, from, { x: from.x + 60, y: from.y });
   await canvas(page).evaluate((element) => {
     element.dispatchEvent(
-      new PointerEvent("pointercancel", { pointerId: 1, bubbles: true }),
+      new PointerEvent("pointercancel", {
+        pointerId: Number(element.dataset.pointer),
+        bubbles: true,
+      }),
     );
   });
   await page.mouse.up();
@@ -396,6 +410,12 @@ test("na visão interna não há arraste: o movimento é pelo painel (FR-081, EC
 
 test.describe("toque", () => {
   test.use({ hasTouch: true });
+  // Vários dedos só pelo protocolo do Chromium. No Firefox e no Safari, o toque fica para um aparelho de verdade
+  // (validation/browsers.md).
+  test.skip(
+    ({ browserName }) => browserName !== "chromium",
+    "toque com vários dedos só pelo protocolo do Chromium",
+  );
 
   /** Um gesto de toque pelo protocolo do navegador: o Playwright não tem vários dedos. */
   async function touch(

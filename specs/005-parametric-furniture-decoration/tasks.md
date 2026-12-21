@@ -379,4 +379,4 @@ Depois: T011 → T012 → T013 → T014 → T015, e então T016 · T017 · T018 
 - [x] T102 Criar o `bench` de `buildFurnitureMesh` nas medidas máximas em `packages/renderer/bench/furniture-mesh.bench.ts` per plan: R-16 (missing)
 - [x] T103 Ligar o texto das janelas de confirmação ao `<dialog>` com `aria-describedby` em `apps/web/features/house-viewer/editor/confirm-dialog.tsx` per NFR-003 (partial)
 - [x] T104 Passar a frase nova da janela de troca e as vistas de 390 px que faltavam na T084 pelas três verificações de design per DoD 6 (partial)
-- [ ] T105 Investigar as falhas dos E2E de objetos no Firefox e no WebKit listadas em `specs/005-parametric-furniture-decoration/validation/browsers.md`, e corrigir o que for defeito da aplicação per plan: Target Platform (partial)
+- [x] T105 Investigar as falhas dos E2E de objetos no Firefox e no WebKit listadas em `specs/005-parametric-furniture-decoration/validation/browsers.md`, e corrigir o que for defeito da aplicação per plan: Target Platform (partial)

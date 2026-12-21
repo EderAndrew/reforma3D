@@ -52,6 +52,8 @@ export function FileMenu({
         className="group/menu relative min-w-0 open:w-full sm:open:w-auto"
         onKeyDown={(event) => {
           if (event.key !== "Escape" || !menu.current?.open) return;
+          // Esc fecha só o menu: o atalho geral, que limpa a seleção, desiste quando vê `defaultPrevented`.
+          event.preventDefault();
           event.stopPropagation();
           closeKeepingFocus();
         }}
