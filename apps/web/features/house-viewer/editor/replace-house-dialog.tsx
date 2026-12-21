@@ -150,6 +150,9 @@ export function ReplaceHouseFlow({
         actions={[{ value: "close", label: "Fechar" }]}
         onChoose={onClose}
       >
+        {phase.refusal.detail !== undefined && (
+          <p className="max-w-prose break-words">{phase.refusal.detail}</p>
+        )}
         {phase.refusal.issues.length > 0 && (
           <Problems
             issues={phase.refusal.issues}
