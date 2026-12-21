@@ -25,6 +25,7 @@ import type { ElementNames } from "./element-names";
 import {
   keyOf,
   refOf,
+  type HouseMeasureTarget,
   type MeasureTarget,
   type NameTarget,
 } from "./pending-value";
@@ -47,6 +48,11 @@ export interface PropertyEditor {
   readonly historyLabel: string;
   /** O que "Marcar como revisada" leva. `null` quando já está revisada (FR-077). */
   readonly confirm: ConfirmItem | null;
+  /**
+   * Aplicar o mesmo valor ainda é uma alteração: a medida de um objeto com origem "padrão do catálogo" passa a "informada"
+   * (SPEC-005, FR-026, EC-56).
+   */
+  readonly reapplies?: boolean;
 }
 
 export interface Property {
@@ -102,7 +108,7 @@ const calculated = (id: string, label: string, value: string): Property => ({
 
 /** Como a edição de uma medida é descrita, com o que só quem monta a propriedade sabe. */
 interface EditorSpec {
-  readonly target: MeasureTarget;
+  readonly target: HouseMeasureTarget;
   /** Quando o valor do campo não é o da medida, como a distância até o canto, que a posição no eixo não mostra. */
   readonly valueMm?: number;
   readonly help: string;

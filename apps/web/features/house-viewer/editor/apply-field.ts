@@ -18,6 +18,7 @@ import {
   refOf,
   type PendingValue,
 } from "./pending-value";
+import { sizeAnnouncement, sizeRefusalText } from "./furniture/size-texts";
 import {
   editRejectionMessage,
   NOT_A_NUMBER,
@@ -46,15 +47,30 @@ export async function applyField(
   };
   const { target } = value;
   let edit: Edit;
+  let valueMm = 0;
   if (isNameTarget(target)) edit = nameEditOf(target, value.text);
   else {
     const parsed = parseMeters(value.text);
     if (!parsed.ok) return refuse(withNothingChanged(NOT_A_NUMBER));
-    edit = editOf(target, parsed.valueMm);
+    valueMm = parsed.valueMm;
+    edit = editOf(target, valueMm);
   }
 
   const result = await applyEdit(store, edit, value.historyLabel, loadBuilder);
-  if (!result.ok) return refuse(messageOf(result, store));
+  if (!result.ok) {
+    if (target.type === "object-size" && "rejection" in result) {
+      const name =
+        store.getState().house.objects.find(({ id }) => id === target.objectId)
+          ?.name ?? "Objeto";
+      const text = sizeRefusalText(result.rejection, {
+        name,
+        dimension: target.field,
+        valueMm,
+      });
+      if (text !== null) return refuse(text);
+    }
+    return refuse(messageOf(result, store));
+  }
   if (isSameText()) store.getState().dropPending([value.key]);
   if (result.unchanged) {
     announce(isNameTarget(target) ? NO_NAME_CHANGE : NO_CHANGE);
@@ -66,6 +82,13 @@ export async function applyField(
     return true;
   }
   const { house, description } = store.getState();
+  if (target.type === "object-size") {
+    // Objetos não têm revisão nem cotas: só a medida mudou (FR-025).
+    const name =
+      house.objects.find(({ id }) => id === target.objectId)?.name ?? "Objeto";
+    announce(sizeAnnouncement(name, target.field, valueMm));
+    return true;
+  }
   announce(
     editSummaryOf({
       effects: result.effects,

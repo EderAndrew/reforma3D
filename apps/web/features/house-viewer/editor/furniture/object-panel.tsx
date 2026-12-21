@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import type { ElementNames } from "../element-names";
 
 import { FREEDOM_NOTICE, objectFactsOf } from "./object-texts";
+import { SizeFields } from "./size-fields";
 
 /**
  * O objeto selecionado (SPEC-005, FR-043, FR-044, FR-086, NFR-008): tipo e ambiente em texto, e as medidas só para ler,
@@ -16,12 +17,15 @@ export function ObjectPanel({
   house,
   names,
   onRemove,
+  announce,
 }: {
   objectId: string;
   house: House;
   names: ElementNames;
   /** Remove o objeto, sem confirmação: desfazer o devolve (FR-122). */
   onRemove: (objectId: string) => void;
+  /** Diz o que uma alteração aplicada mudou. */
+  announce: (message: string) => void;
 }) {
   const object = house.objects.find(({ id }) => id === objectId);
   if (!object) return null;
@@ -40,17 +44,10 @@ export function ObjectPanel({
       </dl>
       <div className="mt-5 border-t border-border pt-4">
         <h4 className="text-sm font-semibold">Medidas</h4>
+        <div className="mt-3">
+          <SizeFields object={object} announce={announce} />
+        </div>
         <dl className="mt-3 flex flex-col gap-3">
-          {facts.measures.map(({ id, label, value, origin }) => (
-            <div key={id}>
-              <dt className="text-sm text-muted-foreground">
-                {label}
-                <span className="sr-only">, só leitura</span>
-              </dt>
-              <dd className="font-medium tabular-nums">{value}</dd>
-              <dd className="text-sm text-muted-foreground">{origin}</dd>
-            </div>
-          ))}
           <div>
             <dt className="text-sm text-muted-foreground">
               Altura do chão

@@ -92,7 +92,7 @@ export function MeasureField({
   };
 
   async function apply() {
-    if (isBusy || !hasPending) return;
+    if (isBusy || !(hasPending || editor.reapplies)) return;
     setIsBusy(true);
     try {
       await applyField(store, draft(text), announce);
