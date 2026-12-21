@@ -9,9 +9,9 @@ import { editOf, keyOf } from "../pending-value";
 import {
   rangeHelp,
   restoredAnnouncement,
-  sizeAnnouncement,
+  objectMeasureAnnouncement,
   sizeHistoryLabel,
-  sizeRefusalText,
+  objectMeasureRefusalText,
 } from "./size-texts";
 
 /** As medidas do objeto: faixa dita no campo e recusa com medida, valor e faixa (SPEC-005, FR-046, EC-11, EC-12). */
@@ -31,9 +31,9 @@ const refusalOf = (valueMm: number) => {
     editOf({ type: "object-size", objectId: sofa.id, field: "width" }, valueMm),
   );
   if (result.ok) throw new Error("devia recusar");
-  return sizeRefusalText(result.rejection, {
+  return objectMeasureRefusalText(result.rejection, {
     name: sofa.name,
-    dimension: "width",
+    measure: "width",
     valueMm,
   });
 };
@@ -64,7 +64,7 @@ describe("os textos", () => {
 
   it("não usa 'do' nem 'da', porque o nome é da pessoa", () => {
     expect(sizeHistoryLabel(sofa, "width")).toBe(`${sofa.name}, largura`);
-    expect(sizeAnnouncement(sofa.name, "height", 850)).toBe(
+    expect(objectMeasureAnnouncement(sofa.name, "height", 850)).toBe(
       `${sofa.name}, altura: 0,85\u00a0m`,
     );
     expect(restoredAnnouncement(sofa.name)).toBe(
@@ -73,7 +73,7 @@ describe("os textos", () => {
   });
 
   it("a altura mínima do tapete aparece como 0,005 m (FR-029, EC-63)", () => {
-    expect(sizeAnnouncement("Tapete", "height", 5)).toBe(
+    expect(objectMeasureAnnouncement("Tapete", "height", 5)).toBe(
       "Tapete, altura: 0,005\u00a0m",
     );
   });
@@ -94,9 +94,9 @@ describe("a recusa de uma medida fora da faixa", () => {
 
   it("outros motivos ficam com o texto comum", () => {
     expect(
-      sizeRefusalText(
+      objectMeasureRefusalText(
         { reason: "invalid-value", by: null, limits: null, issues: [] },
-        { name: "Sofá", dimension: "width", valueMm: 1 },
+        { name: "Sofá", measure: "width", valueMm: 1 },
       ),
     ).toBeNull();
   });

@@ -29,6 +29,7 @@ import {
   type ReadyHouse,
 } from "./house-context";
 import { ElementPointerLayer } from "./element-highlight";
+import { ObjectDragLayer } from "./object-drag-layer";
 import { FurnitureLayer } from "./furniture-layer";
 import { HouseModel } from "./house-model";
 import { InteriorCamera } from "./interior-camera";
@@ -51,9 +52,24 @@ export function HouseCanvas(contextLoss: ContextLossHandlers) {
   const { house, viewpoints, edited } = useShownHouse();
   const generated = useGeneratedScene(house, edited);
   const scene = edited?.scene ?? generated;
+  // Só as chaves, e não o `edited` inteiro: uma alteração de objeto ou de cor troca `edited` e não pode refazer o que a cena
+  // deriva da casa (rótulos e marcas), nem soltar geometrias que ficariam presas na GPU (SC-013, NFR-006).
+  const openedKey = edited?.openedKey;
+  const sceneKey = edited?.sceneKey;
+  const hasEdits = edited !== undefined;
   const drawing = useMemo(
-    () => (scene ? drawingOf(house, viewpoints, scene, edited) : null),
-    [house, viewpoints, scene, edited],
+    () =>
+      scene
+        ? drawingOf(
+            house,
+            viewpoints,
+            scene,
+            hasEdits
+              ? { openedKey: openedKey ?? 0, sceneKey: sceneKey ?? 0 }
+              : undefined,
+          )
+        : null,
+    [house, viewpoints, scene, hasEdits, openedKey, sceneKey],
   );
   // O `alert` esconde a descrição da cena, que ensina a mover a câmera.
   return drawing ? (
@@ -166,6 +182,23 @@ function DrawnHouse({
             onSelect={picking.onSelect}
             onHiddenChange={picking.onHiddenChange}
             guide={picking.guide}
+            canDrag={
+              view.mode !== "interior" && picking.selection?.kind === "object"
+            }
+          />
+        )}
+        {/* Só o objeto já selecionado, nas vistas superior e 3D: na visão interna o movimento é pelo painel (FR-081). */}
+        {picking && view.mode !== "interior" && (
+          <ObjectDragLayer
+            objects={objects}
+            selectedId={
+              picking.selection?.kind === "object"
+                ? picking.selection.objectId
+                : null
+            }
+            origin={scene.origin}
+            onDrop={picking.onMoveObject}
+            onDragChange={picking.onDragChange}
           />
         )}
         {/* A câmera é da casa aberta, e por isso uma alteração não a recria (FR-081). */}
@@ -214,7 +247,7 @@ function drawingOf(
   { project }: ReadyHouse,
   viewpoints: Viewpoints,
   scene: HouseScene,
-  edited: EditedScene | undefined,
+  edited: Pick<EditedScene, "openedKey" | "sceneKey"> | undefined,
 ) {
   const key = edited
     ? `${String(edited.openedKey)}:${String(edited.sceneKey)}`

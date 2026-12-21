@@ -39,6 +39,13 @@ export interface Picking {
   readonly onHiddenChange: (isHidden: boolean) => void;
   /** A abertura que está sendo mudada, para a cena mostrar a ponta que fica parada (FR-063). */
   readonly guide: EditGuideTarget | null;
+  /** Soltar um arraste de objeto (SPEC-005, FR-082): uma só alteração. `true` quando a posição mudou. Identidade estável. */
+  readonly onMoveObject: (
+    objectId: string,
+    to: { readonly xMm: number; readonly yMm: number },
+  ) => Promise<boolean>;
+  /** O arraste de um objeto começou ou terminou. Identidade estável. */
+  readonly onDragChange: (isDragging: boolean) => void;
 }
 
 export interface ShownHouse {

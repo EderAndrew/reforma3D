@@ -53,9 +53,9 @@ export function FurniturePreview({ type }: { type: FurnitureType }) {
       viewBox={`${String(-widthMm / 2)} 0 ${String(widthMm)} ${String(heightMm)}`}
       className="h-14 w-20 shrink-0 rounded-md bg-muted p-1"
     >
-      {rects.map((rect) => (
+      {rects.map((rect, index) => (
         <rect
-          key={`${String(rect.x)}:${String(rect.y)}:${String(rect.width)}:${String(rect.height)}:${rect.fill}`}
+          key={`${String(index)}:${String(rect.x)}:${String(rect.y)}:${String(rect.width)}:${String(rect.height)}:${rect.fill}`}
           {...rect}
           stroke="#00000040"
           strokeWidth={8}

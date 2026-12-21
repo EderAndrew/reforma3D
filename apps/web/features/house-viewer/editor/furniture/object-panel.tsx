@@ -5,7 +5,9 @@ import { Button } from "@/components/ui/button";
 import type { ElementNames } from "../element-names";
 
 import { FREEDOM_NOTICE, objectFactsOf } from "./object-texts";
-import { SizeFields } from "./size-fields";
+import { MoveControls } from "./move-controls";
+import { ElevationField, SizeFields } from "./size-fields";
+import { TakeToRoom } from "./take-to-room";
 
 /**
  * O objeto selecionado (SPEC-005, FR-043, FR-044, FR-086, NFR-008): tipo e ambiente em texto, e as medidas só para ler,
@@ -47,14 +49,10 @@ export function ObjectPanel({
         <div className="mt-3">
           <SizeFields object={object} announce={announce} />
         </div>
+        <div className="mt-3">
+          <ElevationField object={object} announce={announce} />
+        </div>
         <dl className="mt-3 flex flex-col gap-3">
-          <div>
-            <dt className="text-sm text-muted-foreground">
-              Altura do chão
-              <span className="sr-only">, só leitura</span>
-            </dt>
-            <dd className="font-medium tabular-nums">{facts.elevation}</dd>
-          </div>
           <div>
             <dt className="text-sm text-muted-foreground">
               Giro<span className="sr-only">, só leitura</span>
@@ -63,6 +61,8 @@ export function ObjectPanel({
           </div>
         </dl>
       </div>
+      <MoveControls object={object} announce={announce} />
+      <TakeToRoom object={object} names={names} announce={announce} />
       <div className="mt-5 border-t border-border pt-4">
         <Button
           type="button"

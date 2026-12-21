@@ -53,6 +53,7 @@ import { FileMenu } from "./file-menu";
 import type { CatalogPanel, InsertReport } from "./furniture/catalog-panel";
 import { DELETE_CONTEXT, useDeleteKey } from "./furniture/delete-key";
 import { insertObject } from "./furniture/insert-object";
+import { dropObject } from "./furniture/move-object";
 import { removeObject } from "./furniture/remove-object";
 import { ReplaceHouseFlow, type ReplaceRequest } from "./replace-house-dialog";
 import { HistoryControls } from "./history-controls";
@@ -187,9 +188,12 @@ function fieldKeysOf(
   // Um objeto escolhido mostra as três medidas dele (SPEC-005, FR-070).
   const objectKeys =
     selection.kind === "object"
-      ? (["width", "depth", "height"] as const).map((field) =>
-          keyOf({ type: "object-size", objectId: selection.objectId, field }),
-        )
+      ? [
+          ...(["width", "depth", "height"] as const).map((field) =>
+            keyOf({ type: "object-size", objectId: selection.objectId, field }),
+          ),
+          keyOf({ type: "object-elevation", objectId: selection.objectId }),
+        ]
       : [];
   return new Set([
     PROJECT_NAME_KEY,
@@ -238,6 +242,8 @@ function EditorWorkspace({ session }: { session: SavingSession | undefined }) {
   const [isHidden, setIsHidden] = useState(false);
   const camera = useRef<CommandCamera>(null);
   const [isCatalogOpen, setIsCatalogOpen] = useState(false);
+  // Um arraste de objeto em andamento: o Delete não remove nada enquanto ele dura (SPEC-005, P-18).
+  const [isDragging, setIsDragging] = useState(false);
   // O código do catálogo chega na primeira abertura: o botão avisa que está abrindo e o catálogo aparece quando ele chega.
   const [Catalog, setCatalog] = useState<CatalogComponent | null>(null);
   const [isOpening, setIsOpening] = useState(false);
@@ -383,7 +389,7 @@ function EditorWorkspace({ session }: { session: SavingSession | undefined }) {
     {
       hasSelectedObject: selectedObjectId !== null,
       isCatalogOpen,
-      isDragging: false,
+      isDragging,
     },
     useCallback(() => {
       if (selectedObjectId !== null) remove(selectedObjectId);
@@ -551,14 +557,24 @@ function EditorWorkspace({ session }: { session: SavingSession | undefined }) {
     () => ({ scene, openedKey, sceneKey, appearance, preview, objects }),
     [scene, openedKey, sceneKey, appearance, preview, objects],
   );
+  const moveObject = useCallback(
+    async (objectId: string, to: { xMm: number; yMm: number }) => {
+      const result = await dropObject(store, objectId, to);
+      announce(result.ok ? result.announcement : result.message);
+      return result.ok && result.announcement !== "";
+    },
+    [store, announce],
+  );
   const picking = useMemo(
     () => ({
       selection,
       onSelect: choose,
       onHiddenChange: setIsHidden,
       guide,
+      onMoveObject: moveObject,
+      onDragChange: setIsDragging,
     }),
-    [selection, choose, guide],
+    [selection, choose, guide, moveObject],
   );
 
   return (
