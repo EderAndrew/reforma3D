@@ -152,7 +152,7 @@ export function CatalogPanel({
               type="search"
               value={query}
               autoComplete="off"
-              className="h-9 rounded-md border border-input bg-background px-3 text-sm"
+              className="min-h-10 rounded-md border border-input bg-card px-3 text-base"
               onChange={(event) => {
                 setQuery(event.target.value);
               }}
@@ -163,11 +163,13 @@ export function CatalogPanel({
               {reason}
             </p>
           )}
-          {groups.length === 0 && (
-            <p role="status" className="text-sm font-medium">
-              {NO_RESULT}
-            </p>
-          )}
+          {/* A região existe desde o início: uma que nasce já com o texto pode não ser lida. */}
+          <p
+            role="status"
+            className={groups.length === 0 ? "text-sm font-medium" : "sr-only"}
+          >
+            {groups.length === 0 ? NO_RESULT : ""}
+          </p>
           {shown.map((group) => (
             <section
               key={group.category}
@@ -189,12 +191,13 @@ export function CatalogPanel({
                     <FurniturePreview type={type} />
                     <div className="flex min-w-0 flex-1 flex-col gap-1">
                       <span className="text-sm font-medium">{type.name}</span>
-                      <span className="text-xs text-muted-foreground">
+                      <span className="text-sm text-muted-foreground tabular-nums">
                         {measuresOf(type)}
                       </span>
                       <Button
                         id={`${id}-insert-${type.id}`}
                         type="button"
+                        variant="outline"
                         size="sm"
                         className="self-start"
                         disabled={disabled}

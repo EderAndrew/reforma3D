@@ -35,7 +35,7 @@ export const TONES: Readonly<Record<Tone, string>> = Object.freeze({
   porcelain: "#f4f4f2",
   clay: "#a65a3a",
   frame: "#3b3b3b",
-  "door-line": "#8c8f91",
+  "door-line": "#5e6163",
 });
 
 export const MAIN: Paint = Object.freeze({ role: "main" });

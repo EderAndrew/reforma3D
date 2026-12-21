@@ -133,7 +133,7 @@ Regras de todos:
 | `porcelain`  | `#f4f4f2` | Cuba                                                                   |
 | `clay`       | `#a65a3a` | Vaso da planta                                                         |
 | `frame`      | `#3b3b3b` | Moldura do quadro                                                      |
-| `door-line`  | `#8c8f91` | Fundo entre portas e gavetas                                           |
+| `door-line`  | `#5e6163` | Fundo entre portas e gavetas                                           |
 
 Os tons e as cores principais passam pela V-02. Mudar um tom não muda a versão do tipo, porque não muda o que o arquivo descreve.
 
