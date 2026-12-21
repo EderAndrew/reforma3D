@@ -12,19 +12,19 @@ Eles não seriam desenhados, e por isso não servem para medir a cena.
 
 ## Resultados
 
-| Medida (meta)                                                      | Resultado                                                                                               | Situação   |
-| ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------- | ---------- |
-| Operação até o resultado na tela, com o desenho (≤ 100 ms, SC-014) | selecionar 46, mover 10 cm 45, desfazer 47, remover 31, inserir 31 ms                                   | Atende     |
-| Quadro durante o arraste, p95 (≤ 33 ms, SC-015)                    | p50 16,7, p95 18,3, máximo 39,9 ms (184 quadros, um acima de 33)                                        | Atende     |
-| Gravação completa, tarefas acima de 50 ms (nenhuma, SC-016)        | nenhuma                                                                                                 | Atende     |
-| Abrir o arquivo com 200 objetos até o desenho                      | 65 ms                                                                                                   | —          |
-| Chamadas de desenho do passe principal (casa + até 1 por objeto)   | 220 (casa 20 + 200 objetos)                                                                             | Atende     |
-| Destaque do objeto selecionado                                     | +4 (as quatro linhas do contorno e da seta)                                                             | —          |
-| Quadro de uma alteração, com o mapa de sombras refeito             | 439 (220 do passe principal + 219 do mapa de sombras)                                                   | —          |
-| Materiais do mobiliário (no máximo 2)                              | 2, compartilhados, pelo código (`FurnitureLayer`); programas de shader: 3 com e sem objetos, pela sonda | Atende     |
-| Buffers na GPU                                                     | 60 sem objetos, 300 com 200 objetos                                                                     | —          |
-| Buffers depois de 3 × 100 inserções e remoções (volta ao início)   | iguais a cada volta (320 antes; 299 depois de reabrir)                                                  | Atende     |
-| Memória do JavaScript depois das inserções e remoções (± 5%)       | ver abaixo                                                                                              | **Aberto** |
+| Medida (meta)                                                      | Resultado                                                                                               | Situação            |
+| ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------- | ------------------- |
+| Operação até o resultado na tela, com o desenho (≤ 100 ms, SC-014) | selecionar 46, mover 10 cm 45, desfazer 47, remover 31, inserir 31 ms                                   | Atende              |
+| Quadro durante o arraste, p95 (≤ 33 ms, SC-015)                    | p50 16,7, p95 18,3, máximo 39,9 ms (184 quadros, um acima de 33)                                        | Atende              |
+| Gravação completa, tarefas acima de 50 ms (nenhuma, SC-016)        | nenhuma                                                                                                 | Atende              |
+| Abrir o arquivo com 200 objetos até o desenho                      | 65 ms                                                                                                   | —                   |
+| Chamadas de desenho do passe principal (casa + até 1 por objeto)   | 220 (casa 20 + 200 objetos)                                                                             | Atende              |
+| Destaque do objeto selecionado                                     | +4 (as quatro linhas do contorno e da seta)                                                             | —                   |
+| Quadro de uma alteração, com o mapa de sombras refeito             | 439 (220 do passe principal + 219 do mapa de sombras)                                                   | —                   |
+| Materiais do mobiliário (no máximo 2)                              | 2, compartilhados, pelo código (`FurnitureLayer`); programas de shader: 3 com e sem objetos, pela sonda | Atende              |
+| Buffers na GPU                                                     | 60 sem objetos, 300 com 200 objetos                                                                     | —                   |
+| Buffers depois de 3 × 100 inserções e remoções (volta ao início)   | iguais a cada volta (320 antes; 299 depois de reabrir)                                                  | Atende              |
+| Memória do JavaScript depois das inserções e remoções (± 5%)       | dados da aplicação +1,3%; total +23%, do código compilado, e estabiliza (ver abaixo)                    | **Aguarda decisão** |
 
 Os 200 objetos usam uma malha cada, e as formas de mesmo tipo e medidas dividem posição e normal (R-08). Por isso os 200
 objetos acrescentam 240 buffers, e não 600.
@@ -45,14 +45,39 @@ Medida com `HeapProfiler.collectGarbage` e depois `JSHeapUsedSize`, em MB:
 | Mais 100 ciclos; aberta de novo                    | 18,7; 18,6 |
 | Mais 100 ciclos; aberta de novo                    | 19,0; 19,0 |
 
-Abrir a casa de novo zera o histórico, e mesmo assim a memória sobe cerca de 0,45 MB a cada 100 inserções e remoções,
-uns 4,5 KB por ciclo. Isso não é o histórico, e não são recursos da GPU, que voltam ao início. A causa **não foi
-identificada**. Pode ser código compilado pelo motor JavaScript, que tende a se estabilizar, ou algo retido de fato. A
-meta de ± 5% não está atendida (16,5 → 19,0 MB em 300 ciclos, +15%).
+Abrir a casa de novo zera o histórico, e mesmo assim a memória subiu cerca de 0,45 MB a cada 100 inserções e remoções.
+A causa está na seção seguinte.
 
-Pelo R-16, o passo seguinte é achar a causa: comparar dois instantâneos da memória (heap snapshot) entre voltas e repetir
-a medição com mais voltas, para ver se o crescimento para. O `MAX_OBJECTS` não muda. Esse item fica aberto até a
-decisão do responsável, antes do merge do PR 2.
+### Causa do crescimento
+
+Medido em 2026-12-21 com `apps/web/perf/heap-growth.spec.ts` (cerca de 30 s), nas mesmas condições. O teste separa a
+memória, por instantâneos (heap snapshot), em dados da aplicação (objetos, funções, vetores e textos), código compilado
+e o resto (do navegador e do motor). O primeiro e o último momento têm o mesmo estado: 199 objetos e um passo no
+histórico. Duas rodadas deram diferença de até 0,5%.
+
+| Momento       | Total usado (KB) | Dados da aplicação (KB) | Código (KB) | Objetos | Funções |
+| ------------- | ---------------- | ----------------------- | ----------- | ------- | ------- |
+| Início        | 14.616           | 5.578                   | 7.058       | 77.609  | 23.724  |
+| 100 ciclos    | 17.231           | 5.780                   | 9.303       | 79.288  | 24.137  |
+| 200 ciclos    | 17.676           | 5.804                   | 9.674       | 79.288  | 24.137  |
+| 300 ciclos    | 18.205           | 5.806                   | 10.163      | 79.288  | 24.137  |
+| 400 ciclos    | 18.260           | 5.791                   | 10.211      | 79.289  | 24.137  |
+| Casa reaberta | 17.959           | 5.651                   | 10.047      | 78.990  | 23.999  |
+
+As colunas não somam o total usado: o instantâneo também conta memória do navegador, fora do JavaScript.
+
+- **A aplicação não retém dados a cada ciclo.** De 100 a 400 ciclos, os objetos passam de 79.288 para 79.289, e as
+  funções ficam iguais. Com a casa reaberta, os dados da aplicação ficam 1,3% acima do início.
+- **O que cresce é o código compilado** pelo motor JavaScript, que otimiza o que se repete: 7.058 → 10.047 KB.
+- **O crescimento para.** Numa rodada de 1.000 ciclos, a memória total depois de cada 100 foi: 14,19 (início); 16,98;
+  17,67; 17,93; 18,02; 18,06; 18,14; 18,16; 18,18; 18,19; 18,20 MB. O último aumento foi de 0,012 MB. Entre as voltas 3 e
+  10, os instantâneos diferem em um objeto, nenhuma função e nenhum texto. As três voltas da medição anterior paravam
+  antes de a curva se estabilizar.
+- **Não é o Playwright**: os mesmos 1.000 ciclos com os cliques dele dão a mesma curva, até 18,33 MB.
+
+**Contra a meta** ("volta ao início ± 5%"): os dados da aplicação atendem (+1,3%), e os buffers também. A memória
+**total** não atende contra uma página recém-aberta (+23%), por causa do código compilado. O critério do R-16 não separa
+os dois, e aceitar essa leitura **aguarda a decisão do responsável**. O `MAX_OBJECTS` não muda.
 
 ## Vazamento encontrado e corrigido nesta medição
 
