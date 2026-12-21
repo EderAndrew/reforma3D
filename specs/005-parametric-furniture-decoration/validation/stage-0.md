@@ -1,9 +1,9 @@
 # Evidência da etapa 005.0 — `@repo/furniture`
 
-Estado: **em andamento**. As tarefas T002 a T022 estão feitas e verdes. Ficam abertas a T001 (parte da linha de base) e a
-T023 (triângulos reais), pelos motivos abaixo.
+Estado: **em andamento**. As tarefas T001 a T022 estão feitas e verdes. A T001 foi completada em 2026-12-22. Fica aberta
+a T023 (triângulos reais), pelo motivo abaixo.
 
-## T001 — Linha de base (parcial)
+## T001 — Linha de base
 
 Máquina: Apple M4 (arm64), Node 26.15.0, pnpm 11.29.1, commit `83a6103` (branch `005-parametric-furniture-decoration`),
 antes de qualquer mudança de código do PR 0.
@@ -15,9 +15,54 @@ antes de qualquer mudança de código do PR 0.
 | `@repo/editor`       | 355             |
 | `apps/web` (unidade) | 539             |
 
-- **Não executado**: o `bench` de `@repo/editor` e de `@repo/renderer`, e a abertura de `/visualizacao` na `main` pelo
-  método da T112 da SPEC-004 (base do SC-012). Precisam de uma sessão de medição sem outras cargas e, a abertura, do
-  navegador. Seguem como pendência da T001, e sem elas o SC-012 não tem base.
+- **Não ex- **`bench` de `@repo/editor`**: medido na T038 contra a `main` antes do PR 0 (`30a7b20`). Está em `stage-1.md` e cobre
+  a parte do editor.
+- **Completado em 2026-12-22**: o `bench` de `@repo/renderer` e a abertura de `/visualizacao`. A base não foi medida
+  antes do PR 0, e por isso foi montada depois, como na T112 da SPEC-004: um `git worktree` em `eb22c1a` (a `main` antes
+  da SPEC-005), no mesmo disco, com `pnpm install --frozen-lockfile` e build de produção. A comparação é a `main` atual
+  (`9579591`, depois do PR #52, fim da Phase 10). As duas versões foram medidas na mesma sessão, na mesma máquina.
+
+### Abertura de `/visualizacao` (base do SC-012)
+
+Método da T112 da SPEC-004, com o mesmo script
+([run-open.mjs](../../004-interactive-residential-editor/validation/measurement-page/run-open.mjs)): da navegação ao fim
+do primeiro quadro desenhado (`readPixels` espera a GPU), no Chrome do computador, em 1440 × 900 com densidade 2. A base
+ficou em :3001 e a atual em :3000. Foram duas séries de quatro rodadas por versão, intercaladas, a segunda na ordem
+invertida, com sete navegadores novos por rodada.
+
+| Série (carga da máquina) | Base, mediana de cada rodada | Atual, mediana de cada rodada |
+| ------------------------ | ---------------------------- | ----------------------------- |
+| 1 (2,95 a 3,87)          | 492,2, 484,1, 492,6 e 488,4  | 497,3, 495,2, 490,5 e 489,3   |
+| 2 (3,33 a 4,58)          | 492,9, 491,3, 491,5 e 489,6  | 490,4, 497,9, 489,5 e 489,8   |
+
+| Todas as 56 aberturas | Base     | Atual    |
+| --------------------- | -------- | -------- |
+| Com o código baixado  | 490,0 ms | 493,1 ms |
+| Pior                  | 515,4 ms | 513,2 ms |
+| Sem cache             | 536,9 ms | 537,4 ms |
+| Acima de 510 ms       | 1 de 56  | 3 de 56  |
+
+**SC-012 atendido**: com toda a SPEC-005 até a Phase 10, a abertura ficou **3,1 ms acima** da base pela mediana, e o
+limite é 15 ms. A variação entre rodadas da mesma versão foi de até 8,5 ms. A carga da máquina foi registrada, mas não
+controlada.
+
+### `bench` de `@repo/renderer`
+
+`vitest bench` de `bench/house-scene.bench.ts`, nas duas árvores, uma depois da outra. Mediana / p99, em ms. Os
+triângulos são os mesmos nas duas versões (720, 13.645, 28.780 e 6.026).
+
+| Operação          | Casa F      | Projeto no limite | Grade de 1.000 junções | Sala de 1.000 vértices |
+| ----------------- | ----------- | ----------------- | ---------------------- | ---------------------- |
+| `buildHouseScene` | 0,69 / 0,94 | 15,61 / 19,14     | 43,09 / 54,43          | 8,02 / 12,00           |
+| (atual)           | 0,70 / 1,03 | 16,03 / 19,60     | 43,06 / 51,63          | 8,06 / 11,37           |
+| `analyzeProject`  | 0,13 / 0,22 | 23,09 / 23,61     | 206,72 / 224,83        | 10,88 / 11,45          |
+| (atual)           | 0,13 / 0,21 | 23,10 / 29,69     | 207,92 / 226,27        | 10,85 / 11,41          |
+| Da entrada à cena | 1,03 / 1,39 | 65,61 / 75,69     | 688,73 / 717,35        | 29,52 / 37,44          |
+| (atual)           | 1,06 / 1,56 | 64,82 / 76,27     | 458,48 / 559,26        | 33,60 / 37,74          |
+
+A cena da casa não mudou com a SPEC-005: os objetos ficam numa camada à parte (R-08). As diferenças estão dentro da
+variação entre rodadas. A linha "da entrada à cena" da grade varia muito entre execuções (688 contra 458 ms), embora
+cada uma das etapas dê o mesmo valor nas duas versões. É efeito da ordem e do motor JavaScript, como já se viu na T038.
 
 ## T002 a T005 — Pacote e barreiras
 
