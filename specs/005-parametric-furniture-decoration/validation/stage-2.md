@@ -105,7 +105,33 @@ Feito: `furniture/delete-key.ts` (a regra do P-18 em `shouldRemove`, a classific
 - **T061** `e2e/furniture-storage.spec.ts` (5 testes, 15/15 com `--repeat-each 3`): recarregar mantém o objeto e o texto gravado é da versão 2; gravação da versão 2 com 20 objetos reabre igual; gravação da versão 1 abre sem objetos e o registro fica byte a byte igual depois de selecionar, de uma recusa e de mover a câmera (SC-028), e a primeira alteração confirmada grava a versão 2 com o mesmo projeto; falha simulada na primeira gravação mantém o registro da versão 1 e "Tentar de novo" grava (EC-62); objeto inválido e versão desconhecida não abrem e não apagam nada.
 - **T062** Conferido, sem mudança de código: `OpenSavedHouse` já abre a versão 1 com a fila `saved` e a revisão lida, e a fila só grava em `change`. `invalid-objects` e `unsupported-version` caem na tela de dado com problema, com o texto de `DAMAGED_TITLE`, baixar e apagar. O texto específico com o número do objeto é da importação (T083), não da abertura.
 - **T063** `visualization-lifecycle.spec.ts`: 100 inserções e remoções pela tela; os recursos gráficos em uso voltam aos do início (a cada 25 ciclos e no fim), sem contexto novo nem ouvinte a mais, e os buffers apagados provam que o contador funciona (SC-017, NFR-006). Nenhuma requisição nem mensagem do console contém dados de objetos, e o endereço não muda (SEC-010). Leva cerca de 1,4 min.
-- **T064 (parcial)**: Chrome com o build de produção, Casa F com os 20 tipos, aberta da gravação do navegador. Visão 3D, vista superior e visão interna desenhadas, sem tapete tremulando nem objeto sumido; console só com o aviso conhecido do `THREE.Clock`; Lighthouse (snapshot, desktop) 100 em Acessibilidade, Boas práticas, SEO e Navegação por agentes. **Não verificado**: a GPU é a do Chrome desta máquina, não uma matriz de GPUs; `gemini-frontend-design` e `modern-web-guidance` não foram usados nesta fase (nenhuma tela nova); as cores e tons não foram registrados em `docs/design-system.md`, e a captura do tapete elevado depende da US-004. T064 fica aberta.
+- **T064 (2026-12-21)**: concluída. Chrome 159 com GPU real (ANGLE Metal, Apple M4), build de produção, Casa F com os 20 tipos.
+
+### T064: os 20 tipos e as três verificações de design
+
+**Cena** (`captures/stage-2-types.webp`): os 20 tipos aparecem na visão 3D e na vista superior, e os ambientes foram vistos por dentro, nenhum objeto sumido nem com face faltando. O criado-mudo só foi visto na visão 3D e na superior. O tapete sem tremular está na T100. **Limite**: é uma GPU só, não uma matriz de GPUs.
+
+**Achados corrigidos**
+
+| Achado                                                                                                             | De onde veio                            | Correção                                                                                                                                                                           |
+| ------------------------------------------------------------------------------------------------------------------ | --------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A divisão das portas do rack tinha 1,21:1 sobre a cor principal, abaixo do 1,5:1 do R-14                           | Cálculo da V-02, visto na cena          | `door-line` passa de `#8c8f91` a `#5e6163` (1,58:1 no rack). Contrato, R-14 e `shapes.test.ts` atualizados, com teste novo do mínimo. Nenhuma cor principal aprovada no P-24 mudou |
+| Medidas do catálogo com 12 px, e o design system não aceita menos de 13                                            | Chrome DevTools                         | 14 px, com algarismos de largura fixa                                                                                                                                              |
+| 20 botões "Inserir" primários em sequência                                                                         | `gemini-frontend-design`                | Botão de contorno                                                                                                                                                                  |
+| Campo de busca com 14 px e 36 px de altura, diferente dos outros campos (o iOS amplia a página com menos de 16 px) | `modern-web-guidance` (`forms`)         | 16 px e 40 px, como os outros                                                                                                                                                      |
+| "Nenhum objeto encontrado" numa região viva criada já com o texto, que pode não ser lida                           | `modern-web-guidance` (`accessibility`) | A região existe desde que o catálogo abre                                                                                                                                          |
+
+**Achados aceitos, sem mudança**
+
+- A prévia do tapete é só um traço, porque R-15 define o desenho de frente. O nome e as medidas estão ao lado.
+- Os botões pequenos têm 32 px de altura: passam do mínimo AA (24 px), mas não dos 44 px sugeridos para toque. É o tamanho de todo o app, e mudar só o catálogo o deixaria diferente.
+- Louça e móveis brancos têm pouco contraste com alguns pisos (ver `docs/design-system.md`). A forma vem da sombra e das partes escuras.
+
+**Painel, lista e destaque**: sem achados. O contorno duplo e a seta ficam legíveis sobre o rack e a televisão (`captures/stage-2-highlight-mobile.png`).
+
+**Chrome DevTools**: Lighthouse (snapshot) com 100 nas quatro categorias, no computador (antes das correções) e em 390 px (depois, com o catálogo aberto, `captures/stage-2-catalog-mobile.png`), sem rolagem horizontal. Só a fonte Inter é pedida, da própria origem, e nenhuma imagem. Console só com o aviso do `THREE.Clock`.
+
+**Testes**: lint, check-types, build e unitários passaram em todos os pacotes. E2E no Chromium: `furniture-*`, `editor-a11y` e `visualization-a11y`, 63/63. A suíte E2E completa não foi rodada localmente. As cores e os tons estão em `docs/design-system.md`.
 
 ## Phase 9 — US3: usar as medidas do produto (T065, T066)
 

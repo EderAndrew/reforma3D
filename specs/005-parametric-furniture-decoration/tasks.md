@@ -191,7 +191,7 @@ description: "Task list for SPEC-005 — Parametric Furniture & Decoration"
 - [x] T061 [P] [US7] Escrever `apps/web/e2e/furniture-storage.spec.ts`: recarregar mantém objetos; SC-028 byte a byte (abrir, selecionar, mover a câmera, operação recusada); primeira alteração grava `formatVersion: 2`; falha simulada na primeira gravação mantém o registro da versão 1 (FR-170, FR-171, FR-175, EC-57, EC-62)
 - [x] T062 [US7] Conferir e ajustar `apps/web/features/house-viewer/editor/open-saved-house.tsx` e `apps/web/features/house-viewer/editor/storage/save-queue.ts` para que a leitura da versão 1 abra a fila como `saved` e nada grave antes da próxima alteração confirmada; as mensagens de `invalid-objects` e `unsupported-version` em texto (R-13)
 - [x] T063 [US7] Rodar o restante da 005.2 em `apps/web/e2e/visualization-lifecycle.spec.ts`: 100 inserções e remoções com a contagem de geometrias de volta ao início (SC-017, NFR-006); rede e console sem dados de objetos (SEC-010)
-- [ ] T064 [US7] Conferir os 20 tipos em GPU real nas três vistas, o tapete sem tremular (V-08) e as três verificações de design no catálogo, na lista, no painel e no destaque; registrar capturas e achados em `specs/005-parametric-furniture-decoration/validation/stage-2.md` e as cores e tons em `docs/design-system.md` (V-02, R-14, A-06)
+- [x] T064 [US7] Conferir os 20 tipos em GPU real nas três vistas, o tapete sem tremular (V-08) e as três verificações de design no catálogo, na lista, no painel e no destaque; registrar capturas e achados em `specs/005-parametric-furniture-decoration/validation/stage-2.md` e as cores e tons em `docs/design-system.md` (V-02, R-14, A-06)
 
 **Checkpoint (fim do PR 1)**: critérios da 005.2 em `delivery-stages.md`.
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { typeOf, type FurnitureTypeId } from "./catalog.ts";
+import { CATALOG, typeOf, type FurnitureTypeId } from "./catalog.ts";
 import type { FurnitureObject } from "./object.ts";
 import {
   extentsOf,
@@ -39,6 +39,23 @@ const withTone = (shape: Shape, tone: string): Primitive[] =>
 const boxes = (shape: Shape): number[][] =>
   shape.map((p) => [...p.min, ...p.max]);
 const handles = (shape: Shape): number => withTone(shape, "metal-dark").length;
+
+/** Contraste do WCAG 2.2, calculado aqui para não depender do código conferido. */
+function contrast(a: string, b: string): number {
+  const luminance = (hex: string) => {
+    const [r = 0, g = 0, b = 0] = [1, 3, 5].map((at) => {
+      const value = parseInt(hex.slice(at, at + 2), 16) / 255;
+      return value <= 0.04045
+        ? value / 12.92
+        : ((value + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  const [dark = 0, light = 0] = [luminance(a), luminance(b)].sort(
+    (x, y) => x - y,
+  );
+  return (light + 0.05) / (dark + 0.05);
+}
 
 describe("sofá padrão (O5)", () => {
   const shape = shapeOf(make("sofa"));
@@ -193,8 +210,21 @@ describe("tons fixos", () => {
       porcelain: "#f4f4f2",
       clay: "#a65a3a",
       frame: "#3b3b3b",
-      "door-line": "#8c8f91",
+      "door-line": "#5e6163",
     });
+  });
+
+  it("as divisões de porta e gaveta passam de 1,5:1 sobre a cor inicial do tipo (R-14, V-02)", () => {
+    const withDoors = CATALOG.filter((type) =>
+      shapeOf(make(type.id)).some(
+        ({ paint }) => paint.role === "fixed" && paint.tone === "door-line",
+      ),
+    );
+    expect(withDoors.length).toBeGreaterThan(0);
+    for (const { name, defaultColor } of withDoors)
+      expect(contrast(TONES["door-line"], defaultColor), name).toBeGreaterThan(
+        1.5,
+      );
   });
 });
 

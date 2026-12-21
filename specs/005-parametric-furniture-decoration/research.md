@@ -233,7 +233,7 @@ Regras:
 
 - **Cores principais iniciais**: as aprovadas no P-24.
 - **Paleta de objetos** no seletor: as 14 cores principais distintas do catálogo e mais seis neutras (branco, gelo, cinza claro, grafite, preto e madeira escura), além do código `#rrggbb`. Uma tabela em `docs/design-system.md`.
-- **Tons fixos** (`tone`): `wood-dark #4a3b30` (pés, estrutura da cama), `metal-dark #3a3d40` (puxadores, tampo e bocas do fogão, painel da máquina), `screen #1c1f22` (tela), `porcelain #f4f4f2` (cuba, louça), `clay #a65a3a` (vaso), `frame #3b3b3b` (moldura), `door-line #8c8f91` (divisões de porta e gaveta).
+- **Tons fixos** (`tone`): `wood-dark #4a3b30` (pés, estrutura da cama), `metal-dark #3a3d40` (puxadores, tampo e bocas do fogão, painel da máquina), `screen #1c1f22` (tela), `porcelain #f4f4f2` (cuba, louça), `clay #a65a3a` (vaso), `frame #3b3b3b` (moldura), `door-line #5e6163` (divisões de porta e gaveta; era `#8c8f91`, que dava só 1,21:1 no rack, e mudou na V-02 em 2026-12-21).
 - **Contraste** (V-02): não há requisito WCAG para superfícies 3D, mas o destaque e os textos sobre a cena continuam com os contrastes da SPEC-004, e as divisões de porta passam de 1,5:1 sobre a cor principal inicial do tipo, para a forma ser legível. As três verificações de design (gemini-frontend-design, modern-web-guidance e Chrome DevTools) ficam na 005.2 e na 005.5.
 
 ## R-15 — Catálogo, prévias e carga sob demanda (D-14, D-15)

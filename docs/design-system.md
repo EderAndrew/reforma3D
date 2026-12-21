@@ -131,6 +131,40 @@ A pessoa escolhe a cor de cada lado de parede, do lado de fora e do piso. A esco
 - Os nomes na cena usam `text-foreground` sobre `bg-card/85`, com 13 px, e são ocultos de leitores de tela, porque a lista já os traz.
 - As luzes ficam em `scene-lights.tsx`. Ao mudá-las, meça de novo na tela o contraste do topo, inclusive com as faces e os pisos na sombra.
 
+### Objetos de mobília (SPEC-005)
+
+As cores ficam em `packages/furniture` (`catalog.ts` e `parts.ts`), porque são dados do catálogo e servem à cena e às prévias em SVG. A origem é a [R-14 da SPEC-005](../specs/005-parametric-furniture-decoration/research.md). Cada objeto tem **uma cor principal**, que a pessoa poderá trocar, e partes de **tom fixo**, que não mudam.
+
+| Cor principal inicial | Tipos                                   |
+| --------------------- | --------------------------------------- |
+| `#6b6f72`             | Sofá                                    |
+| `#c49a45`             | Poltrona                                |
+| `#a0785a`             | Rack, mesa de centro, mesa, cadeira     |
+| `#2b2b2b`             | Televisão                               |
+| `#e8dfd0`             | Cama                                    |
+| `#eef0ec`             | Guarda-roupa, armário, gabinete com pia |
+| `#dcbf9c`             | Criado-mudo, cômoda                     |
+| `#c9ccce`             | Geladeira, fogão                        |
+| `#f4f4f2`             | Vaso sanitário, máquina de lavar        |
+| `#b86b4b`             | Tapete                                  |
+| `#5f8a4e`             | Planta                                  |
+| `#3f6e7a`             | Quadro                                  |
+
+| Tom fixo     | Cor       | Onde                                                                   |
+| ------------ | --------- | ---------------------------------------------------------------------- |
+| `wood-dark`  | `#4a3b30` | Pés, estrutura e cabeceira da cama                                     |
+| `metal-dark` | `#3a3d40` | Puxadores, tampo e bocas do fogão, painel e tampa da máquina, torneira |
+| `screen`     | `#1c1f22` | Tela da televisão, porta do forno                                      |
+| `porcelain`  | `#f4f4f2` | Cuba                                                                   |
+| `clay`       | `#a65a3a` | Vaso da planta                                                         |
+| `frame`      | `#3b3b3b` | Moldura do quadro                                                      |
+| `door-line`  | `#5e6163` | Divisões entre portas e gavetas                                        |
+
+- As divisões de porta e gaveta têm ao menos 1,5:1 sobre a cor principal inicial. O menor valor é o do rack, 1,58:1, e `shapes.test.ts` calcula todos.
+- Superfícies 3D não têm mínimo do WCAG. Louça e móveis brancos têm pouco contraste com alguns pisos (de 1,1 a 1,2:1), e a forma vem da luz, da sombra e das partes escuras. A lista e o painel sempre dizem o nome do objeto.
+- **Destaque do objeto escolhido**: as 12 arestas do volume e a seta da frente no chão, no mesmo contorno duplo `#262626` e `#ffffff` do destaque da casa, sem preenchimento.
+- No catálogo, "Inserir" usa o botão de contorno: são 20 ações iguais, e nenhuma é a principal da tela.
+
 ## Ícones
 
 `lucide-react`. O ícone que acompanha texto leva `aria-hidden="true"`. Um botão só com ícone precisa de
