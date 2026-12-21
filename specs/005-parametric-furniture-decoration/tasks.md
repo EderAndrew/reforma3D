@@ -269,8 +269,8 @@ description: "Task list for SPEC-005 — Parametric Furniture & Decoration"
 
 **Independent Test**: duplicar o sofá em 0° e em 90° e conferir posição, nome e independência (US-009, parte de duplicar).
 
-- [ ] T080 [P] [US9] Escrever `apps/web/e2e/furniture-duplicate.spec.ts`: cenários de duplicar da US-009, EC-08 e EC-53, cópia selecionada e anunciada (FR-120, FR-121)
-- [ ] T081 [US9] Implementar o botão "Duplicar" em `object-panel.tsx`, selecionando a cópia pelo `object.id` do efeito
+- [x] T080 [P] [US9] Escrever `apps/web/e2e/furniture-duplicate.spec.ts`: cenários de duplicar da US-009, EC-08 e EC-53, cópia selecionada e anunciada (FR-120, FR-121)
+- [x] T081 [US9] Implementar o botão "Duplicar" em `object-panel.tsx`, selecionando a cópia pelo `object.id` do efeito
 
 ---
 

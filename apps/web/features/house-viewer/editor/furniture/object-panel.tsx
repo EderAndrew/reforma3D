@@ -1,5 +1,7 @@
 import type { House } from "@repo/editor/house";
 
+import { useState } from "react";
+
 import { Button } from "@/components/ui/button";
 
 import type { ElementNames } from "../element-names";
@@ -25,6 +27,7 @@ export function ObjectPanel({
   house,
   names,
   onRemove,
+  onDuplicate,
   announce,
 }: {
   objectId: string;
@@ -32,9 +35,15 @@ export function ObjectPanel({
   names: ElementNames;
   /** Remove o objeto, sem confirmação: desfazer o devolve (FR-122). */
   onRemove: (objectId: string) => void;
+  /** Duplica o objeto e seleciona a cópia, em um só passo (FR-120). */
+  onDuplicate: (
+    objectId: string,
+    report: (message: string | null) => void,
+  ) => void;
   /** Diz o que uma alteração aplicada mudou. */
   announce: (message: string) => void;
 }) {
+  const [refusal, setRefusal] = useState<string | null>(null);
   const object = house.objects.find(({ id }) => id === objectId);
   if (!object) return null;
   const facts = objectFactsOf(object, house, names);
@@ -82,7 +91,17 @@ export function ObjectPanel({
       <RotateControls key={object.id} object={object} announce={announce} />
       <MoveControls object={object} announce={announce} />
       <TakeToRoom object={object} names={names} announce={announce} />
-      <div className="mt-5 border-t border-border pt-4">
+      <div className="mt-5 flex flex-wrap gap-2 border-t border-border pt-4">
+        <Button
+          type="button"
+          variant="outline"
+          onClick={() => {
+            onDuplicate(objectId, setRefusal);
+          }}
+        >
+          Duplicar
+          <span className="sr-only"> {object.name}</span>
+        </Button>
         <Button
           type="button"
           variant="outline"
@@ -94,6 +113,11 @@ export function ObjectPanel({
           <span className="sr-only"> {object.name}</span>
         </Button>
       </div>
+      {refusal && (
+        <p role="alert" className="mt-2 text-sm text-destructive">
+          {refusal}
+        </p>
+      )}
       <p className="mt-4 rounded-md bg-muted px-3 py-2 text-sm">
         {FREEDOM_NOTICE}
       </p>
