@@ -4,8 +4,8 @@ Catálogo, orientação, limites e formas dos objetos de móveis e decoração d
 servidor ([SPEC-005](../../specs/005-parametric-furniture-decoration/spec.md)). O editor usa o objeto e a orientação; o
 renderer, as formas.
 
-**Estado atual**: etapa 005.0 completa (catálogo de 20 tipos, objeto, orientação, limites e formas). Nenhuma tela usa o
-pacote ainda: as extensões do editor e do renderer vêm na etapa 005.1.
+**Estado atual**: completo na SPEC-005 (catálogo de 20 tipos, objeto, orientação, limites e formas), e usado pelo editor de
+`/visualizacao`, por `@repo/editor` e `@repo/renderer`.
 
 ## Responsabilidades
 
@@ -39,6 +39,29 @@ função recebe ou devolve casa, projeto ou análise: o que depende do ambiente 
 - **Fidelidade**: a união das caixas de `shapeOf(objeto)` é exatamente `[−L/2, L/2] × [−P/2, P/2] × [0, A]`.
 - **Limites**: 200 objetos, medidas de 5 a 10.000 mm, topo até 10.000 mm e envelope de ±100.000 mm nos quatro cantos.
 - **Recusa**: `checkObject` devolve `{ ok, value }` ou `{ ok, issue }`, sem o nome do objeto.
+
+## Para a validação espacial
+
+Para a SPEC-006: tudo sai de `frameOf(objeto)` (`/frame`), sem cena nem navegador, e é o mesmo cálculo que desenha o
+destaque, posiciona a cópia e confere a fidelidade (FR-180, FR-181). Nada disso é gravado: são valores derivados (FR-024).
+
+| Valor             | O que significa                                                                                                         |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `corners`         | Os quatro cantos da projeção no chão, em mm, na ordem frente-esquerda, frente-direita, trás-direita e trás-esquerda     |
+| `box`             | Caixa envolvente alinhada aos eixos: `min` e `max` em `[x, y, z]`. Num giro que não é reto ela é maior que o objeto     |
+| `baseMm`, `topMm` | Base e topo em relação ao plano de referência: a elevação zero global do projeto, onde os pisos são desenhados (FR-103) |
+| `front`, `right`  | Vetores unitários no plano. A frente do objeto olha para `front`; `right` é a direita de quem o olha de frente          |
+
+Convenções: milímetros e graus inteiros; X para a direita e Y para cima na vista superior; giro anti-horário na vista
+superior; `front = (sin θ, −cos θ)` e `right = (cos θ, sin θ)`, exatos em 0°, 90°, 180° e 270°. O volume do objeto é o
+paralelepípedo `L × P × A` girado em torno do centro da base. Para o volume exato, use `corners`, `baseMm` e `topMm`; `box`
+serve só para descartar candidatos. O ambiente do ponto de referência vem do editor (`referenceRoomOf`), porque depende da
+casa.
+
+**O que esta versão não verifica** (FR-152): colisão, sobreposição, encaixe, circulação e distância mínima. Uma casa com
+objetos sobrepostos, empilhados, atravessando paredes ou fora dos ambientes é válida, e as fixtures `overlapping`,
+`throughWalls`, `stacked` e `outsideRooms` existem para a SPEC-006 testar isso. Também não há associação entre objetos, nem
+com parede ou ambiente (FR-100): cada objeto vale por si.
 
 ## Exemplo
 

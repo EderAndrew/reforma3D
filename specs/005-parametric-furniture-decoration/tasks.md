@@ -317,19 +317,19 @@ description: "Task list for SPEC-005 — Parametric Furniture & Decoration"
 
 **Independent Test**: sem tela, para cada objeto das fixtures, obter volume, cantos, base, topo, frente e ambiente de referência iguais aos feitos à mão (US-012).
 
-- [ ] T089 [US12] Acrescentar a `packages/furniture/README.md` e `packages/editor/README.md` a seção "Para a validação espacial": o que cada valor significa, as convenções de eixo e frente, e o que esta versão não verifica (FR-182, NFR-007)
+- [x] T089 [US12] Acrescentar a `packages/furniture/README.md` e `packages/editor/README.md` a seção "Para a validação espacial": o que cada valor significa, as convenções de eixo e frente, e o que esta versão não verifica (FR-182, NFR-007)
 
 ---
 
 ## Phase 19: Polish & Cross-Cutting Concerns (etapa 005.6)
 
-- [ ] T090 [P] Atualizar `SECURITY.md` com a análise de ameaças do R-17 (arquivo, gravação, nomes, envelope, consumo gráfico) conferir cada controle de SEC-001 a SEC-014, e registrar que nenhuma dependência nova entrou (SEC-011, SEC-013, V-07)
-- [ ] T091 [P] Atualizar `docs/architecture.md` e `docs/design-system.md` com o estado final (pacote, direção de importação, paleta, tons, destaque, rótulo de origem) e `CLAUDE.md` com a SPEC-005 (FR-190)
-- [ ] T092 Repetir as medições de abertura, operações, arraste, gravação, leitura e memória e comparar com a base de T001 em `specs/005-parametric-furniture-decoration/validation/performance.md` com as metas do R-16, inclusive malhas, materiais e chamadas de desenho separadas por passe, nas mesmas condições da V-01 (SC-012 a SC-017, NFR-005)
-- [ ] T093 Conduzir a sessão de 15 minutos com uma pessoa de fora, com tarefas, resultados e dificuldades, ou registrá-la como pendente em `specs/005-parametric-furniture-decoration/validation/session.md` (SC-022, P-21, V-11)
-- [ ] T094 Conferir que nenhum texto da interface afirma que um objeto cabe, passa ou está bem posicionado, e que o aviso do P-19 aparece no catálogo e no painel (SC-019, FR-153)
-- [ ] T095 Rodar `pnpm format:check`, `lint`, `check-types`, `test`, `build`, `test:e2e`, `run audit` e `licenses:check`, e registrar a saída em `specs/005-parametric-furniture-decoration/validation/stage-6.md`
-- [ ] T096 Escrever `specs/005-parametric-furniture-decoration/validation/traceability.md`: cada FR, SEC, NFR e SC com teste ou evidência, ou pendência registrada; e as condições V-01 a V-11 cumpridas ou levadas ao responsável
+- [x] T090 [P] Atualizar `SECURITY.md` com a análise de ameaças do R-17 (arquivo, gravação, nomes, envelope, consumo gráfico) conferir cada controle de SEC-001 a SEC-014, e registrar que nenhuma dependência nova entrou (SEC-011, SEC-013, V-07)
+- [x] T091 [P] Atualizar `docs/architecture.md` e `docs/design-system.md` com o estado final (pacote, direção de importação, paleta, tons, destaque, rótulo de origem) e `CLAUDE.md` com a SPEC-005 (FR-190)
+- [x] T092 Repetir as medições de abertura, operações, arraste, gravação, leitura e memória e comparar com a base de T001 em `specs/005-parametric-furniture-decoration/validation/performance.md` com as metas do R-16, inclusive malhas, materiais e chamadas de desenho separadas por passe, nas mesmas condições da V-01 (SC-012 a SC-017, NFR-005)
+- [x] T093 Conduzir a sessão de 15 minutos com uma pessoa de fora, com tarefas, resultados e dificuldades, ou registrá-la como pendente em `specs/005-parametric-furniture-decoration/validation/session.md` (SC-022, P-21, V-11)
+- [x] T094 Conferir que nenhum texto da interface afirma que um objeto cabe, passa ou está bem posicionado, e que o aviso do P-19 aparece no catálogo e no painel (SC-019, FR-153)
+- [x] T095 Rodar `pnpm format:check`, `lint`, `check-types`, `test`, `build`, `test:e2e`, `run audit` e `licenses:check`, e registrar a saída em `specs/005-parametric-furniture-decoration/validation/stage-6.md`
+- [x] T096 Escrever `specs/005-parametric-furniture-decoration/validation/traceability.md`: cada FR, SEC, NFR e SC com teste ou evidência, ou pendência registrada; e as condições V-01 a V-11 cumpridas ou levadas ao responsável
 - [ ] T097 Rodar `/speckit-converge`, resolver os achados e pedir a aprovação formal do responsável (DoD 10, FR-192)
 
 ---
@@ -372,3 +372,11 @@ Depois: T011 → T012 → T013 → T014 → T015, e então T016 · T017 · T018 
 - **Incrementos**: cada PR deixa o produto funcionando e as casas gravadas abrindo. O formato 2 entra cedo (A2), por isso nada inserido se perde ao recarregar.
 - **Pontos de divisão** (de `delivery-stages.md`): PR 0 em 0a (Phases 1 e 2) e 0b (Phase 3); PR 2 em 2 (Phases 9, 11 e a parte de painel da 10) e 2b (T070 a T072 e Phase 12).
 - **Parar e pedir decisão** se: a fidelidade falhar em algum tipo (corrigir a forma, nunca a faixa); a V-01 não sustentar 200 objetos; a abertura passar de 15 ms acima da `main`; qualquer tarefa exigir mudar `packages/geometry` ou outra parte do renderer.
+
+## Phase 20: Convergence
+
+- [x] T101 Medir aplicar medida, girar, pintar, duplicar e refazer com 200 objetos em `apps/web/perf/furniture-performance.spec.ts` per SC-014 (partial)
+- [x] T102 Criar o `bench` de `buildFurnitureMesh` nas medidas máximas em `packages/renderer/bench/furniture-mesh.bench.ts` per plan: R-16 (missing)
+- [x] T103 Ligar o texto das janelas de confirmação ao `<dialog>` com `aria-describedby` em `apps/web/features/house-viewer/editor/confirm-dialog.tsx` per NFR-003 (partial)
+- [x] T104 Passar a frase nova da janela de troca e as vistas de 390 px que faltavam na T084 pelas três verificações de design per DoD 6 (partial)
+- [ ] T105 Investigar as falhas dos E2E de objetos no Firefox e no WebKit listadas em `specs/005-parametric-furniture-decoration/validation/browsers.md`, e corrigir o que for defeito da aplicação per plan: Target Platform (partial)

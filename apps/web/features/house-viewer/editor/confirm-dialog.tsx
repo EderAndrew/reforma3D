@@ -47,6 +47,8 @@ export function ConfirmDialog({
     <dialog
       ref={dialog}
       aria-labelledby="confirm-title"
+      // O foco cai no botão seguro: sem isto, um leitor de tela pode dizer só o título e o botão (NFR-003).
+      aria-describedby={children ? "confirm-description" : undefined}
       onClose={(event) => {
         const chosen = event.currentTarget.returnValue;
         event.currentTarget.returnValue = "";
@@ -58,7 +60,10 @@ export function ConfirmDialog({
         {title}
       </h1>
       {children && (
-        <div className="mt-3 flex flex-col gap-2 text-sm text-pretty text-muted-foreground">
+        <div
+          id="confirm-description"
+          className="mt-3 flex flex-col gap-2 text-sm text-pretty text-muted-foreground"
+        >
           {children}
         </div>
       )}
