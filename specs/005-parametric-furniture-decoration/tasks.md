@@ -306,8 +306,8 @@ description: "Task list for SPEC-005 — Parametric Furniture & Decoration"
 
 **Independent Test**: percorrer as US-001 a US-009 só com o teclado, e a 360 px por toque sem arraste e sem rolagem lateral (US-011).
 
-- [ ] T086 [US11] Escrever `apps/web/e2e/furniture-keyboard.spec.ts` e acrescentar a 360 px ao projeto de toque do Playwright: todos os fluxos das US-001 a US-009 sem mouse e sem a cena, foco visível e ordem de tabulação, sem rolagem lateral (NFR-003, NFR-004, SC-018)
-- [ ] T087 [US11] Rodar Firefox e WebKit pelo Playwright nos E2E de objetos, conferir o teclado no Firefox e no Safari reais e o Edge, ou registrar como pendente em `specs/005-parametric-furniture-decoration/validation/browsers.md` (V-11, T108 e T113 da SPEC-004)
+- [x] T086 [US11] Escrever `apps/web/e2e/furniture-keyboard.spec.ts` e acrescentar a 360 px ao projeto de toque do Playwright: todos os fluxos das US-001 a US-009 sem mouse e sem a cena, foco visível e ordem de tabulação, sem rolagem lateral (NFR-003, NFR-004, SC-018)
+- [x] T087 [US11] Rodar Firefox e WebKit pelo Playwright nos E2E de objetos, conferir o teclado no Firefox e no Safari reais e o Edge, ou registrar como pendente em `specs/005-parametric-furniture-decoration/validation/browsers.md` (V-11, T108 e T113 da SPEC-004)
 
 ---
 

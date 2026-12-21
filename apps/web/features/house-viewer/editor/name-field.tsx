@@ -36,9 +36,14 @@ export function NameField({
   const store = useEditorStoreApi();
   const pending = useEditorStore((current) => current.pending[editor.key]);
   const [isBusy, setIsBusy] = useState(false);
+  /** O texto com espaços a mais ou a menos nas pontas: não é uma mudança a aplicar, mas o campo precisa mostrá-lo. */
+  const [spaced, setSpaced] = useState<{ of: string; text: string } | null>(
+    null,
+  );
   const input = useRef<HTMLInputElement>(null);
 
-  const text = pending?.text ?? editor.value;
+  const kept = spaced?.of === editor.value ? spaced.text : null;
+  const text = pending?.text ?? kept ?? editor.value;
   const message = pending?.message;
   const hasPending = pending !== undefined && isPendingText(text, editor.value);
 
@@ -53,9 +58,16 @@ export function NameField({
   });
 
   const change = (typed: string) => {
-    if (isPendingText(typed, editor.value))
+    if (isPendingText(typed, editor.value)) {
+      setSpaced(null);
       store.getState().setPending(draft(typed));
-    else store.getState().dropPending([editor.key]);
+    } else {
+      // Acrescentar um espaço ao nome de agora não muda nada, mas o espaço digitado não pode sumir do campo.
+      setSpaced(
+        typed === editor.value ? null : { of: editor.value, text: typed },
+      );
+      store.getState().dropPending([editor.key]);
+    }
   };
 
   async function apply() {
