@@ -210,6 +210,41 @@ test("a casa mobiliada vai e volta byte a byte: exportar, importar, gravar, reca
   expect(problems.crossOriginRequests).toEqual([]);
 });
 
+test("a confirmação diz quantos objetos a casa atual tem, ao importar e ao voltar ao exemplo (US-010 cenário 4, FR-133)", async ({
+  page,
+}) => {
+  await openWith(page, {
+    revision: 2,
+    text: houseText(furnishedHouse.objects),
+  });
+  const count = furnishedHouse.objects.length;
+
+  await chooseFile(page, "outra.json", houseText([]));
+  await expect(dialog(page)).toContainText(
+    `A casa atual tem ${String(count)} objetos, que serão trocados junto com ela.`,
+  );
+  await dialog(page).getByRole("button", { name: "Cancelar" }).click();
+  await expect(dialog(page)).toHaveCount(0);
+
+  await openMenu(page);
+  await page
+    .getByRole("button", { name: "Voltar ao exemplo original" })
+    .click();
+  await expect(dialog(page)).toContainText(
+    `A casa atual tem ${String(count)} objetos, que serão trocados junto com ela.`,
+  );
+  await dialog(page).getByRole("button", { name: "Substituir" }).click();
+  await expect(dialog(page)).toHaveCount(0);
+
+  // Sem objetos, a confirmação diz isso, e cancelar não troca nada.
+  await openMenu(page);
+  await page
+    .getByRole("button", { name: "Voltar ao exemplo original" })
+    .click();
+  await expect(dialog(page)).toContainText("A casa atual não tem objetos.");
+  await dialog(page).getByRole("button", { name: "Cancelar" }).click();
+});
+
 test("um arquivo da versão 1 é importado como casa sem objetos e gravado na versão 2 antes de trocar (EC-40, SC-011)", async ({
   page,
 }) => {

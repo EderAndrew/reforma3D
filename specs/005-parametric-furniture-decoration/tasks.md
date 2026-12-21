@@ -296,7 +296,7 @@ description: "Task list for SPEC-005 — Parametric Furniture & Decoration"
 
 **Independent Test**: na `furnishedHouse`, deslocar e engrossar a parede do meio, baixar as paredes e mover uma porta, e conferir que nenhum objeto mudou e que o ambiente de referência foi recalculado (US-010).
 
-- [ ] T085 [US10] Escrever `apps/web/e2e/furniture-house-edits.spec.ts` com o caso `editedWithObjects`: objetos iguais depois de cada edição da casa e de desfazer, ambiente de referência recalculado na lista, nenhuma edição recusada por causa de objetos (FR-130 a FR-132, SC-009, EC-30 a EC-38)
+- [x] T085 [US10] Escrever `apps/web/e2e/furniture-house-edits.spec.ts` com o caso `editedWithObjects`: objetos iguais depois de cada edição da casa e de desfazer, ambiente de referência recalculado na lista, nenhuma edição recusada por causa de objetos (FR-130 a FR-132, SC-009, EC-30 a EC-38)
 
 ---
 

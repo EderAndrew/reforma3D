@@ -12,6 +12,10 @@ Itens do `quickstart.md` § 005.5. Fases 13 a 15 de `tasks.md`.
 | 6. "Voltar ao exemplo original": confirma e volta sem objetos                                                                     | `furniture-files.spec.ts` (registro igual ao exemplo, histórico limpo). "Exportar antes" nesta janela não foi conferido aqui                                                                                                                                                                     |
 | 7. Casa no limite (200 objetos) grava, reabre, exporta e importa de novo                                                          | `furniture-files.spec.ts`                                                                                                                                                                                                                                                                        |
 
+## Confirmação da troca (FR-133)
+
+A janela "Substituir o projeto?" e a de "Voltar ao exemplo original?" dizem quantos objetos a casa atual tem ("A casa atual tem 20 objetos, que serão trocados junto com ela.", "A casa atual não tem objetos."). Isso faltava na fase 15 e foi acrescentado na fase 16 (`REPLACE_OBJECTS`, conferido em `furniture-files.spec.ts`).
+
 ## Arquivos recusados por objeto (T083)
 
 `prepareReplacement` devolve `refusal.detail`, uma frase por motivo: "O objeto N do arquivo tem um tipo que esta versão não conhece: “…”." (tipo cortado em 40 caracteres, sem controles nem marcas de direção), "não tem o formato esperado", "aparece repetido", "tem uma medida fora do que o Reforma3D aceita", "O arquivo tem objetos demais" etc. O nome do objeto nunca entra (EC-42, SEC-006). N conta a partir de 1.
