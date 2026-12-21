@@ -12,19 +12,19 @@ Eles não seriam desenhados, e por isso não servem para medir a cena.
 
 ## Resultados
 
-| Medida (meta)                                                      | Resultado                                                                                               | Situação            |
-| ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------- | ------------------- |
-| Operação até o resultado na tela, com o desenho (≤ 100 ms, SC-014) | selecionar 46, mover 10 cm 45, desfazer 47, remover 31, inserir 31 ms                                   | Atende              |
-| Quadro durante o arraste, p95 (≤ 33 ms, SC-015)                    | p50 16,7, p95 18,3, máximo 39,9 ms (184 quadros, um acima de 33)                                        | Atende              |
-| Gravação completa, tarefas acima de 50 ms (nenhuma, SC-016)        | nenhuma                                                                                                 | Atende              |
-| Abrir o arquivo com 200 objetos até o desenho                      | 65 ms                                                                                                   | —                   |
-| Chamadas de desenho do passe principal (casa + até 1 por objeto)   | 220 (casa 20 + 200 objetos)                                                                             | Atende              |
-| Destaque do objeto selecionado                                     | +4 (as quatro linhas do contorno e da seta)                                                             | —                   |
-| Quadro de uma alteração, com o mapa de sombras refeito             | 439 (220 do passe principal + 219 do mapa de sombras)                                                   | —                   |
-| Materiais do mobiliário (no máximo 2)                              | 2, compartilhados, pelo código (`FurnitureLayer`); programas de shader: 3 com e sem objetos, pela sonda | Atende              |
-| Buffers na GPU                                                     | 60 sem objetos, 300 com 200 objetos                                                                     | —                   |
-| Buffers depois de 3 × 100 inserções e remoções (volta ao início)   | iguais a cada volta (320 antes; 299 depois de reabrir)                                                  | Atende              |
-| Memória do JavaScript depois das inserções e remoções (± 5%)       | dados da aplicação +1,3%; total +23%, do código compilado, e estabiliza (ver abaixo)                    | **Aguarda decisão** |
+| Medida (meta)                                                      | Resultado                                                                                               | Situação                       |
+| ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------- | ------------------------------ |
+| Operação até o resultado na tela, com o desenho (≤ 100 ms, SC-014) | selecionar 46, mover 10 cm 45, desfazer 47, remover 31, inserir 31 ms                                   | Atende                         |
+| Quadro durante o arraste, p95 (≤ 33 ms, SC-015)                    | p50 16,7, p95 18,3, máximo 39,9 ms (184 quadros, um acima de 33)                                        | Atende                         |
+| Gravação completa, tarefas acima de 50 ms (nenhuma, SC-016)        | nenhuma                                                                                                 | Atende                         |
+| Abrir o arquivo com 200 objetos até o desenho                      | 65 ms                                                                                                   | —                              |
+| Chamadas de desenho do passe principal (casa + até 1 por objeto)   | 220 (casa 20 + 200 objetos)                                                                             | Atende                         |
+| Destaque do objeto selecionado                                     | +4 (as quatro linhas do contorno e da seta)                                                             | —                              |
+| Quadro de uma alteração, com o mapa de sombras refeito             | 439 (220 do passe principal + 219 do mapa de sombras)                                                   | —                              |
+| Materiais do mobiliário (no máximo 2)                              | 2, compartilhados, pelo código (`FurnitureLayer`); programas de shader: 3 com e sem objetos, pela sonda | Atende                         |
+| Buffers na GPU                                                     | 60 sem objetos, 300 com 200 objetos                                                                     | —                              |
+| Buffers depois de 3 × 100 inserções e remoções (volta ao início)   | iguais a cada volta (320 antes; 299 depois de reabrir)                                                  | Atende                         |
+| Memória do JavaScript depois das inserções e remoções (± 5%)       | dados da aplicação +1,3%; total +23%, do código compilado, e estabiliza (ver abaixo)                    | Atende, nos dados da aplicação |
 
 Os 200 objetos usam uma malha cada, e as formas de mesmo tipo e medidas dividem posição e normal (R-08). Por isso os 200
 objetos acrescentam 240 buffers, e não 600.
@@ -76,8 +76,7 @@ As colunas não somam o total usado: o instantâneo também conta memória do na
 - **Não é o Playwright**: os mesmos 1.000 ciclos com os cliques dele dão a mesma curva, até 18,33 MB.
 
 **Contra a meta** ("volta ao início ± 5%"): os dados da aplicação atendem (+1,3%), e os buffers também. A memória
-**total** não atende contra uma página recém-aberta (+23%), por causa do código compilado. O critério do R-16 não separa
-os dois, e aceitar essa leitura **aguarda a decisão do responsável**. O `MAX_OBJECTS` não muda.
+**total** não atende contra uma página recém-aberta (+23%), por causa do código compilado. O critério do R-16 não separava os dois. **Decisão do responsável em 2026-12-21**: a meta de ± 5% vale só para os dados da aplicação, que são os que mostrariam um vazamento. Com ela, a meta está cumprida. O `MAX_OBJECTS` não muda.
 
 ## Vazamento encontrado e corrigido nesta medição
 

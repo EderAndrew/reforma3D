@@ -248,20 +248,20 @@ Regras:
 
 **Decisão**: metas de trabalho, a conferir; nenhuma é promessa fora da máquina de referência (Apple M4).
 
-| Medida                                                               | Meta                                                | Onde                                               |
-| -------------------------------------------------------------------- | --------------------------------------------------- | -------------------------------------------------- |
-| Abrir `/visualizacao` sem objetos, contra a `main`                   | ≤ 15 ms acima                                       | Método da T112, na 005.1 (base) e na 005.2         |
-| `proposeEdit` de objeto, casa F com 200 objetos                      | p99 ≤ 5 ms                                          | `bench/objects.bench.ts`                           |
-| `buildFurnitureMesh`, maior tipo nas medidas máximas                 | p99 ≤ 2 ms                                          | `bench` do renderer                                |
-| Operação de objeto até o desenho, F com 200 objetos                  | ≤ 100 ms (SC-014)                                   | E2E com `performance.now` e `readPixels`           |
-| Quadro durante o arraste, 200 objetos, p95                           | ≤ 33 ms (SC-015)                                    | E2E, como a SPEC-003                               |
-| `writeHouse` da Casa F com 200 objetos (`atLimit`), p95              | ≤ 16 ms (SC-016)                                    | `bench/objects.bench.ts`                           |
-| `readHouse` de `atLimit` menos `readHouse` da F sem objetos, mediana | ≤ 20 ms a mais (SC-016)                             | `bench/objects.bench.ts`                           |
-| Gravação completa no navegador com `atLimit`                         | nenhuma tarefa > 50 ms                              | E2E, como a SPEC-004                               |
-| Malhas de mobiliário                                                 | uma por objeto                                      | Cena na V-01 e na T092                             |
-| Materiais do mobiliário                                              | no máximo 2, compartilhados; zero por objeto        | Cena na V-01 e na T092                             |
-| Chamadas de desenho do passe principal                               | casa + até 1 por objeto; destaque e sombras à parte | `renderer.info` na V-01 e na T092                  |
-| Memória e buffers depois de 100 inserções e remoções                 | volta ao início ± 5%                                | Sonda da SPEC-003 e `performance.memory` no Chrome |
+| Medida                                                               | Meta                                                                               | Onde                                                                               |
+| -------------------------------------------------------------------- | ---------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| Abrir `/visualizacao` sem objetos, contra a `main`                   | ≤ 15 ms acima                                                                      | Método da T112, na 005.1 (base) e na 005.2                                         |
+| `proposeEdit` de objeto, casa F com 200 objetos                      | p99 ≤ 5 ms                                                                         | `bench/objects.bench.ts`                                                           |
+| `buildFurnitureMesh`, maior tipo nas medidas máximas                 | p99 ≤ 2 ms                                                                         | `bench` do renderer                                                                |
+| Operação de objeto até o desenho, F com 200 objetos                  | ≤ 100 ms (SC-014)                                                                  | E2E com `performance.now` e `readPixels`                                           |
+| Quadro durante o arraste, 200 objetos, p95                           | ≤ 33 ms (SC-015)                                                                   | E2E, como a SPEC-003                                                               |
+| `writeHouse` da Casa F com 200 objetos (`atLimit`), p95              | ≤ 16 ms (SC-016)                                                                   | `bench/objects.bench.ts`                                                           |
+| `readHouse` de `atLimit` menos `readHouse` da F sem objetos, mediana | ≤ 20 ms a mais (SC-016)                                                            | `bench/objects.bench.ts`                                                           |
+| Gravação completa no navegador com `atLimit`                         | nenhuma tarefa > 50 ms                                                             | E2E, como a SPEC-004                                                               |
+| Malhas de mobiliário                                                 | uma por objeto                                                                     | Cena na V-01 e na T092                                                             |
+| Materiais do mobiliário                                              | no máximo 2, compartilhados; zero por objeto                                       | Cena na V-01 e na T092                                                             |
+| Chamadas de desenho do passe principal                               | casa + até 1 por objeto; destaque e sombras à parte                                | `renderer.info` na V-01 e na T092                                                  |
+| Memória e buffers depois de 100 inserções e remoções                 | volta ao início ± 5%; na memória, só os dados da aplicação (decisão de 2026-12-21) | Sonda da SPEC-003 e instantâneos da memória no Chrome (`perf/heap-growth.spec.ts`) |
 
 - **Casa de benchmark**: Fixture F com 200 objetos, dez de cada tipo, nas medidas máximas, e o projeto no limite com os mesmos 200. Tipos e complexidades diferentes, como pede o P-15.
 - **Base das metas de gravar e ler**: na SPEC-004, a gravação não teve tarefa longa (> 50 ms) em dez gravações, e `readHouse` na grade de 1.000 junções levou 387 ms no `bench`, quase tudo na análise da casa. A meta de leitura mede só o que os objetos acrescentam.
