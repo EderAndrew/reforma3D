@@ -14,11 +14,15 @@ import { elementNamesOf } from "./element-names";
 import {
   editOf,
   isNameTarget,
+  isObjectTarget,
   nameEditOf,
   refOf,
   type PendingValue,
 } from "./pending-value";
-import { sizeAnnouncement, sizeRefusalText } from "./furniture/size-texts";
+import {
+  objectMeasureAnnouncement,
+  objectMeasureRefusalText,
+} from "./furniture/size-texts";
 import {
   editRejectionMessage,
   NOT_A_NUMBER,
@@ -58,13 +62,13 @@ export async function applyField(
 
   const result = await applyEdit(store, edit, value.historyLabel, loadBuilder);
   if (!result.ok) {
-    if (target.type === "object-size" && "rejection" in result) {
+    if (isObjectTarget(target) && "rejection" in result) {
       const name =
         store.getState().house.objects.find(({ id }) => id === target.objectId)
           ?.name ?? "Objeto";
-      const text = sizeRefusalText(result.rejection, {
+      const text = objectMeasureRefusalText(result.rejection, {
         name,
-        dimension: target.field,
+        measure: target.type === "object-size" ? target.field : "elevation",
         valueMm,
       });
       if (text !== null) return refuse(text);
@@ -82,11 +86,17 @@ export async function applyField(
     return true;
   }
   const { house, description } = store.getState();
-  if (target.type === "object-size") {
+  if (isObjectTarget(target)) {
     // Objetos não têm revisão nem cotas: só a medida mudou (FR-025).
     const name =
       house.objects.find(({ id }) => id === target.objectId)?.name ?? "Objeto";
-    announce(sizeAnnouncement(name, target.field, valueMm));
+    announce(
+      objectMeasureAnnouncement(
+        name,
+        target.type === "object-size" ? target.field : "elevation",
+        valueMm,
+      ),
+    );
     return true;
   }
   announce(

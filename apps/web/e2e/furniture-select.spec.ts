@@ -177,8 +177,9 @@ test("cada objeto é escolhido pela lista só com o teclado, e o painel diz o ti
   await expect(measure("Largura")).toHaveValue("2,00");
   await expect(measure("Profundidade")).toHaveValue("0,90");
   await expect(measure("Altura")).toHaveValue("0,85");
-  // Altura do chão e giro seguem só para ler até as histórias seguintes.
-  await expect(panel(page).getByRole("textbox")).toHaveCount(3);
+  await expect(measure("Altura do chão")).toHaveValue("0,00");
+  // O giro segue só para ler até a US-005: as três medidas e a altura do chão são os campos.
+  await expect(panel(page).getByRole("textbox")).toHaveCount(4);
   await expect(panel(page)).toContainText(
     "O sistema ainda não verifica se eles cabem no ambiente",
   );

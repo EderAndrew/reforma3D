@@ -26,13 +26,22 @@ export type MeasureTarget =
       readonly type: "object-size";
       readonly objectId: string;
       readonly field: "width" | "depth" | "height";
-    };
+    }
+  /** A altura do chão do objeto (SPEC-005, FR-101). */
+  | { readonly type: "object-elevation"; readonly objectId: string };
 
 /** As medidas da casa, as que têm revisão e entram na descrição do que mudou. */
 export type HouseMeasureTarget = Exclude<
   MeasureTarget,
-  { readonly type: "object-size" }
+  { readonly type: "object-size" | "object-elevation" }
 >;
+
+export type ObjectMeasureTarget = Exclude<MeasureTarget, HouseMeasureTarget>;
+
+export const isObjectTarget = (
+  target: FieldTarget,
+): target is ObjectMeasureTarget =>
+  target.type === "object-size" || target.type === "object-elevation";
 
 /** Um nome digitado, e não uma medida (FR-100, FR-109). */
 export type NameTarget =
@@ -56,6 +65,8 @@ export const keyOf = (target: FieldTarget): string => {
       return `dimension:${target.dimensionId}`;
     case "object-size":
       return `object:${target.objectId}:${target.field}`;
+    case "object-elevation":
+      return `object:${target.objectId}:elevation`;
     case "room-name":
       return `room:${target.roomId}:name`;
     case "project-name":
@@ -74,6 +85,8 @@ export const editOf = (target: MeasureTarget, valueMm: number): Edit => {
       dimension: target.field,
       valueMm,
     };
+  if (target.type === "object-elevation")
+    return { type: "object-elevation", objectId: target.objectId, valueMm };
   return { ...target, valueMm };
 };
 

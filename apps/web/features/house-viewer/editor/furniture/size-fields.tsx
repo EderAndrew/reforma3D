@@ -14,6 +14,8 @@ import { ORIGIN_TEXT } from "./object-texts";
 import {
   ALREADY_DEFAULT,
   DIMENSIONS,
+  elevationHelp,
+  elevationHistoryLabel,
   restoredAnnouncement,
   rangeHelp,
   SIZE_LABELS,
@@ -115,5 +117,43 @@ export function SizeFields({
         </Button>
       </div>
     </div>
+  );
+}
+
+/**
+ * A altura do chão do objeto (SPEC-005, FR-101, FR-103): o campo de medida, de zero até onde o topo chega no limite.
+ * Só a elevação muda, e nenhuma outra medida (FR-083).
+ */
+export function ElevationField({
+  object,
+  announce,
+}: {
+  object: FurnitureObject;
+  announce: (message: string) => void;
+}) {
+  const target = { type: "object-elevation", objectId: object.id } as const;
+  const property: Property & { editor: NonNullable<Property["editor"]> } = {
+    id: `${object.id}:elevation`,
+    label: "Altura do chão",
+    kind: "input",
+    value: formatLength(object.elevationMm),
+    state: null,
+    isUnreviewed: false,
+    editor: {
+      key: keyOf(target),
+      target,
+      valueMm: object.elevationMm,
+      help: elevationHelp(object),
+      historyLabel: elevationHistoryLabel(object),
+      confirm: null,
+    },
+  };
+  return (
+    <MeasureField
+      property={property}
+      where={object.name}
+      rank={3}
+      announce={announce}
+    />
   );
 }

@@ -163,6 +163,7 @@ export function ElementPointerLayer({
   onSelect,
   onHiddenChange,
   guide,
+  canDrag,
 }: {
   scene: HouseScene;
   /** Para achar o objeto selecionado ou sob o ponteiro, que tem o destaque dele. */
@@ -173,6 +174,8 @@ export function ElementPointerLayer({
   onSelect: (selection: Selection | null) => void;
   onHiddenChange: (isHidden: boolean) => void;
   guide: EditGuideTarget | null;
+  /** O objeto selecionado pode ser arrastado (vistas superior e 3D): o cursor sobre ele é a mão aberta. */
+  canDrag: boolean;
 }) {
   const [hovered, setHovered] = useState<Selection | null>(null);
   const showsHover = hovered !== null && !sameSelection(hovered, selection);
@@ -201,7 +204,11 @@ export function ElementPointerLayer({
   };
   return (
     <>
-      <ElementPicker onSelect={onSelect} onHover={setHovered} />
+      <ElementPicker
+        onSelect={onSelect}
+        onHover={setHovered}
+        grabbable={canDrag ? selection : null}
+      />
       {selection && highlight(selection, "selected")}
       <EditGuideLayer scene={scene} guide={guide} />
       {showsHover && highlight(hovered, "hover")}

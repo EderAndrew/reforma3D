@@ -1,7 +1,7 @@
 "use client";
 
 import { useThree } from "@react-three/fiber";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { Raycaster, Vector2, type Object3D } from "three";
 
 import type { Selection } from "../editor/editor-store";
@@ -26,12 +26,19 @@ const partsOf = (object: Object3D): readonly HitPart[] =>
 export function ElementPicker({
   onSelect,
   onHover,
+  grabbable,
 }: {
   /** Um clique em nada cancela a seleção, com `null`. */
   onSelect: (selection: Selection | null) => void;
   /** O elemento sob o ponteiro, só quando ele muda. Fica fora da store. */
   onHover: (selection: Selection | null) => void;
+  /** O elemento que se arrasta: sob o ponteiro, o cursor é a mão aberta (SPEC-005, contracts/ui-furniture.md § Arraste). */
+  grabbable?: Selection | null;
 }) {
+  const grabbableRef = useRef(grabbable ?? null);
+  useEffect(() => {
+    grabbableRef.current = grabbable ?? null;
+  }, [grabbable]);
   const gl = useThree((state) => state.gl);
   const get = useThree((state) => state.get);
   const invalidate = useThree((state) => state.invalidate);
@@ -74,7 +81,11 @@ export function ElementPicker({
       if (sameSelection(hovered, next)) return;
       hovered = next;
       onHover(next);
-      canvas.style.cursor = next ? "pointer" : "";
+      canvas.style.cursor = !next
+        ? ""
+        : sameSelection(next, grabbableRef.current)
+          ? "grab"
+          : "pointer";
       invalidate();
     };
     let down: {

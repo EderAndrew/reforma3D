@@ -103,7 +103,11 @@ function FurnitureItem({
   }, [color, shape, mainColor, invalidate]);
 
   return (
-    <group position={[...position]} rotation={[0, rotationY, 0]}>
+    <group
+      position={[...position]}
+      rotation={[0, rotationY, 0]}
+      userData={{ objectId: object.id }}
+    >
       <mesh
         geometry={geometry}
         material={isFlushWithFloor(object) ? materials.flush : materials.opaque}
