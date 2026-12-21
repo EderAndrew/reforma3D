@@ -54,6 +54,7 @@ import type { CatalogPanel, InsertReport } from "./furniture/catalog-panel";
 import { DELETE_CONTEXT, useDeleteKey } from "./furniture/delete-key";
 import { insertObject } from "./furniture/insert-object";
 import { dropObject } from "./furniture/move-object";
+import { duplicateObject } from "./furniture/duplicate-object";
 import { removeObject } from "./furniture/remove-object";
 import { ReplaceHouseFlow, type ReplaceRequest } from "./replace-house-dialog";
 import { HistoryControls } from "./history-controls";
@@ -384,6 +385,24 @@ function EditorWorkspace({ session }: { session: SavingSession | undefined }) {
     },
     [store, guarded, announce],
   );
+  // Duplicar (SPEC-005, FR-120): a cópia fica selecionada e o foco vai para o título do painel dela, como ao
+  // inserir. O motivo de uma recusa volta para o painel, que o mostra junto do botão (EC-08, EC-53).
+  const duplicate = useCallback(
+    (objectId: string, report: (message: string | null) => void) => {
+      guarded(
+        "select",
+        (key) => key === PROJECT_NAME_KEY,
+        () => {
+          void duplicateObject(store, objectId, names).then((result) => {
+            announce(result.ok ? result.announcement : result.message);
+            report(result.ok ? null : result.message);
+            if (result.ok) setTitleRequests((count) => count + 1);
+          });
+        },
+      );
+    },
+    [store, guarded, announce, names],
+  );
   const selectedObjectId =
     selection?.kind === "object" ? selection.objectId : null;
   useDeleteKey(
@@ -666,6 +685,7 @@ function EditorWorkspace({ session }: { session: SavingSession | undefined }) {
               viewedRoomId={view.mode === "interior" ? view.roomId : null}
               onSelect={choose}
               onRemoveObject={remove}
+              onDuplicateObject={duplicate}
               announce={announce}
             />
           )}

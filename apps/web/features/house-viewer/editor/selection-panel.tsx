@@ -36,6 +36,7 @@ export function SelectionPanel({
   viewedRoomId,
   onSelect,
   onRemoveObject,
+  onDuplicateObject,
   announce,
 }: {
   selection: Selection;
@@ -50,6 +51,11 @@ export function SelectionPanel({
   onSelect: (selection: Selection | null) => void;
   /** Remove o objeto escolhido (SPEC-005, FR-122). */
   onRemoveObject: (objectId: string) => void;
+  /** Duplica o objeto escolhido e seleciona a cópia (SPEC-005, FR-120). */
+  onDuplicateObject: (
+    objectId: string,
+    report: (message: string | null) => void,
+  ) => void;
   /** Diz o que uma alteração aplicada mudou. */
   announce: (message: string) => void;
 }) {
@@ -116,6 +122,7 @@ export function SelectionPanel({
           house={house}
           names={names}
           onRemove={onRemoveObject}
+          onDuplicate={onDuplicateObject}
           announce={announce}
         />
       )}
