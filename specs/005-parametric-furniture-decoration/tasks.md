@@ -132,7 +132,7 @@ description: "Task list for SPEC-005 — Parametric Furniture & Decoration"
 - [x] T045 Estender `apps/web/features/house-viewer/scene/element-at.ts` (com teste) para `role: "object"` e conferir que `element-picker.tsx` escolhe o mais próximo entre objetos e casa, e que, com uma parede e um objeto de mesma identidade, cada malha devolve o seu tipo e a seleção de um não destaca o outro (FR-063, A-03)
 - [x] T046 [P] Implementar `apps/web/features/house-viewer/scene/object-highlight.tsx`: as 12 arestas do volume e a seta da frente no chão, a partir de `frameOf`, no estilo do destaque da SPEC-004 (FR-064, FR-181)
 - [x] T047 Estender `apps/web/features/house-viewer/scene/scene-lights.tsx`: mapa de sombras refeito depois de cada alteração confirmada de objeto (R-08)
-- [ ] T100 Conferir em GPU real o tapete no piso e elevado nas vistas superior, 3D e interna: a face de baixo voltada para baixo, sem buraco visto de baixo, a de cima sem tremular sobre o piso (`polygonOffset`), e mudar a elevação ou mover sem refazer a geometria nem criar material; registrar capturas em `specs/005-parametric-furniture-decoration/validation/stage-2.md` (R-08, V-08, Q13)
+- [x] T100 Conferir em GPU real o tapete no piso e elevado nas vistas superior, 3D e interna: a face de baixo voltada para baixo, sem buraco visto de baixo, a de cima sem tremular sobre o piso (`polygonOffset`), e mudar a elevação ou mover sem refazer a geometria nem criar material; registrar capturas em `specs/005-parametric-furniture-decoration/validation/stage-2.md` (R-08, V-08, Q13)
 
 **Checkpoint**: um objeto posto pela store aparece com a forma real, é clicável e destacado, e a casa não é redesenhada.
 
