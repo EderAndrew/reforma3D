@@ -6,6 +6,7 @@ import type { ElementNames } from "../element-names";
 
 import { FREEDOM_NOTICE, objectFactsOf } from "./object-texts";
 import { MoveControls } from "./move-controls";
+import { RotateControls } from "./rotate-controls";
 import { ElevationField, SizeFields } from "./size-fields";
 import { TakeToRoom } from "./take-to-room";
 
@@ -52,15 +53,8 @@ export function ObjectPanel({
         <div className="mt-3">
           <ElevationField object={object} announce={announce} />
         </div>
-        <dl className="mt-3 flex flex-col gap-3">
-          <div>
-            <dt className="text-sm text-muted-foreground">
-              Giro<span className="sr-only">, só leitura</span>
-            </dt>
-            <dd className="font-medium tabular-nums">{facts.rotation}</dd>
-          </div>
-        </dl>
       </div>
+      <RotateControls key={object.id} object={object} announce={announce} />
       <MoveControls object={object} announce={announce} />
       <TakeToRoom object={object} names={names} announce={announce} />
       <div className="mt-5 border-t border-border pt-4">

@@ -24,6 +24,12 @@ import {
   objectMeasureRefusalText,
 } from "./furniture/size-texts";
 import {
+  alreadyRotated,
+  parseRotation,
+  rotatedText,
+  rotationRefusalText,
+} from "./furniture/rotate-texts";
+import {
   editRejectionMessage,
   NOT_A_NUMBER,
   SCENE_TEXT,
@@ -52,8 +58,21 @@ export async function applyField(
   const { target } = value;
   let edit: Edit;
   let valueMm = 0;
+  let rotationDeg = 0;
+  const objectName = (objectId: string): string =>
+    store.getState().house.objects.find(({ id }) => id === objectId)?.name ??
+    "Objeto";
   if (isNameTarget(target)) edit = nameEditOf(target, value.text);
-  else {
+  else if (target.type === "object-rotation") {
+    const { objectId } = target;
+    const parsed = parseRotation(value.text);
+    if (!parsed.ok)
+      return refuse(
+        rotationRefusalText(objectName(objectId), value.text, parsed.reason),
+      );
+    rotationDeg = parsed.deg;
+    edit = { type: "object-rotate", objectId, toDeg: rotationDeg };
+  } else {
     const parsed = parseMeters(value.text);
     if (!parsed.ok) return refuse(withNothingChanged(NOT_A_NUMBER));
     valueMm = parsed.valueMm;
@@ -63,11 +82,8 @@ export async function applyField(
   const result = await applyEdit(store, edit, value.historyLabel, loadBuilder);
   if (!result.ok) {
     if (isObjectTarget(target) && "rejection" in result) {
-      const name =
-        store.getState().house.objects.find(({ id }) => id === target.objectId)
-          ?.name ?? "Objeto";
       const text = objectMeasureRefusalText(result.rejection, {
-        name,
+        name: objectName(target.objectId),
         measure: target.type === "object-size" ? target.field : "elevation",
         valueMm,
       });
@@ -76,6 +92,14 @@ export async function applyField(
     return refuse(messageOf(result, store));
   }
   if (isSameText()) store.getState().dropPending([value.key]);
+  if (target.type === "object-rotation") {
+    announce(
+      result.unchanged
+        ? alreadyRotated(rotationDeg)
+        : rotatedText(objectName(target.objectId), rotationDeg),
+    );
+    return true;
+  }
   if (result.unchanged) {
     announce(isNameTarget(target) ? NO_NAME_CHANGE : NO_CHANGE);
     return true;
@@ -88,11 +112,9 @@ export async function applyField(
   const { house, description } = store.getState();
   if (isObjectTarget(target)) {
     // Objetos não têm revisão nem cotas: só a medida mudou (FR-025).
-    const name =
-      house.objects.find(({ id }) => id === target.objectId)?.name ?? "Objeto";
     announce(
       objectMeasureAnnouncement(
-        name,
+        objectName(target.objectId),
         target.type === "object-size" ? target.field : "elevation",
         valueMm,
       ),

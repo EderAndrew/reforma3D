@@ -12,7 +12,7 @@ import {
   type MoveDistance,
 } from "./move-texts";
 
-const FAILED = "Não foi possível mover o objeto. Nada foi alterado.";
+const FAILED = "Não foi possível mudar o objeto. Nada foi alterado.";
 const OUTDATED = "A casa mudou enquanto isso. Tente de novo.";
 
 export type Moved =
@@ -24,7 +24,8 @@ export type Moved =
   /** A casa, o histórico e a gravação ficam como estavam (FR-072). */
   | { readonly ok: false; readonly message: string };
 
-async function run(
+/** Aplica uma alteração de objeto como um passo do histórico, com o texto de recusa do domínio (FR-072). */
+export async function runObjectEdit(
   store: EditorStoreApi,
   objectId: string,
   edit: Parameters<typeof applyEdit>[1],
@@ -65,7 +66,7 @@ export const stepObject = (
   direction: MoveDirection,
   distanceMm: MoveDistance,
 ): Promise<Moved> =>
-  run(
+  runObjectEdit(
     store,
     objectId,
     {
@@ -84,7 +85,7 @@ export const takeObjectToRoom = (
   roomId: string,
   roomName: string,
 ): Promise<Moved> =>
-  run(
+  runObjectEdit(
     store,
     objectId,
     { type: "object-to-room", objectId, roomId },
@@ -98,7 +99,7 @@ export const dropObject = (
   objectId: string,
   to: { xMm: number; yMm: number },
 ): Promise<Moved> =>
-  run(
+  runObjectEdit(
     store,
     objectId,
     { type: "object-move", objectId, to },

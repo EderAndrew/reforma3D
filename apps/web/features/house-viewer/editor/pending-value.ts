@@ -48,7 +48,13 @@ export type NameTarget =
   | { readonly type: "room-name"; readonly roomId: string }
   | { readonly type: "project-name" };
 
-export type FieldTarget = MeasureTarget | NameTarget;
+/** O giro de um objeto, em graus inteiros, e não em metros (SPEC-005, FR-091, FR-092). */
+export interface RotationTarget {
+  readonly type: "object-rotation";
+  readonly objectId: string;
+}
+
+export type FieldTarget = MeasureTarget | NameTarget | RotationTarget;
 
 export const isNameTarget = (target: FieldTarget): target is NameTarget =>
   target.type === "room-name" || target.type === "project-name";
@@ -67,6 +73,8 @@ export const keyOf = (target: FieldTarget): string => {
       return `object:${target.objectId}:${target.field}`;
     case "object-elevation":
       return `object:${target.objectId}:elevation`;
+    case "object-rotation":
+      return `object:${target.objectId}:rotation`;
     case "room-name":
       return `room:${target.roomId}:name`;
     case "project-name":

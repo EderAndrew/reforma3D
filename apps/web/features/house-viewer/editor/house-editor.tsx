@@ -185,7 +185,7 @@ function fieldKeysOf(
     house.analysis,
     names,
   );
-  // Um objeto escolhido mostra as três medidas dele (SPEC-005, FR-070).
+  // Um objeto escolhido mostra as medidas e o giro dele (SPEC-005, FR-070, FR-091).
   const objectKeys =
     selection.kind === "object"
       ? [
@@ -193,6 +193,7 @@ function fieldKeysOf(
             keyOf({ type: "object-size", objectId: selection.objectId, field }),
           ),
           keyOf({ type: "object-elevation", objectId: selection.objectId }),
+          keyOf({ type: "object-rotation", objectId: selection.objectId }),
         ]
       : [];
   return new Set([
