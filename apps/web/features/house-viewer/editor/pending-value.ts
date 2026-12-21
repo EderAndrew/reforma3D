@@ -46,7 +46,8 @@ export const isObjectTarget = (
 /** Um nome digitado, e não uma medida (FR-100, FR-109). */
 export type NameTarget =
   | { readonly type: "room-name"; readonly roomId: string }
-  | { readonly type: "project-name" };
+  | { readonly type: "project-name" }
+  | { readonly type: "object-name"; readonly objectId: string };
 
 /** O giro de um objeto, em graus inteiros, e não em metros (SPEC-005, FR-091, FR-092). */
 export interface RotationTarget {
@@ -57,7 +58,9 @@ export interface RotationTarget {
 export type FieldTarget = MeasureTarget | NameTarget | RotationTarget;
 
 export const isNameTarget = (target: FieldTarget): target is NameTarget =>
-  target.type === "room-name" || target.type === "project-name";
+  target.type === "room-name" ||
+  target.type === "project-name" ||
+  target.type === "object-name";
 
 export const keyOf = (target: FieldTarget): string => {
   switch (target.type) {
@@ -79,6 +82,8 @@ export const keyOf = (target: FieldTarget): string => {
       return `room:${target.roomId}:name`;
     case "project-name":
       return "project:name";
+    case "object-name":
+      return `object:${target.objectId}:name`;
   }
 };
 
@@ -99,10 +104,13 @@ export const editOf = (target: MeasureTarget, valueMm: number): Edit => {
 };
 
 /** A alteração que o nome digitado pede. */
-export const nameEditOf = (target: NameTarget, name: string): Edit =>
-  target.type === "room-name"
-    ? { type: "room-name", roomId: target.roomId, name }
-    : { type: "project-name", name };
+export const nameEditOf = (target: NameTarget, name: string): Edit => {
+  if (target.type === "room-name")
+    return { type: "room-name", roomId: target.roomId, name };
+  if (target.type === "object-name")
+    return { type: "object-name", objectId: target.objectId, name };
+  return { type: "project-name", name };
+};
 
 /** A medida que o campo muda, para dizer o que perdeu a revisão. */
 export function refOf(target: HouseMeasureTarget): ConfirmRef {

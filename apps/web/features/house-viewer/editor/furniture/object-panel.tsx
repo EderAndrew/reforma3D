@@ -3,6 +3,11 @@ import type { House } from "@repo/editor/house";
 import { Button } from "@/components/ui/button";
 
 import type { ElementNames } from "../element-names";
+import { NameField } from "../name-field";
+import { keyOf, type NameTarget } from "../pending-value";
+
+import { ColorField } from "./color-field";
+import { renamedLabel } from "./object-labels";
 
 import { FREEDOM_NOTICE, objectFactsOf } from "./object-texts";
 import { MoveControls } from "./move-controls";
@@ -33,6 +38,7 @@ export function ObjectPanel({
   const object = house.objects.find(({ id }) => id === objectId);
   if (!object) return null;
   const facts = objectFactsOf(object, house, names);
+  const nameTarget: NameTarget = { type: "object-name", objectId: object.id };
   return (
     <>
       <dl className="mt-2 flex flex-col gap-1 text-sm">
@@ -45,6 +51,25 @@ export function ObjectPanel({
           <dd className="font-medium">{facts.roomText}</dd>
         </div>
       </dl>
+      <NameField
+        key={object.id}
+        className="mt-4"
+        label="Nome do objeto"
+        where={object.name}
+        rank={-1}
+        announce={announce}
+        editor={{
+          key: keyOf(nameTarget),
+          target: nameTarget,
+          value: object.name,
+          historyLabel: renamedLabel(object.name),
+        }}
+      />
+      <ColorField
+        key={`${object.id}:color`}
+        object={object}
+        announce={announce}
+      />
       <div className="mt-5 border-t border-border pt-4">
         <h4 className="text-sm font-semibold">Medidas</h4>
         <div className="mt-3">

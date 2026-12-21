@@ -251,7 +251,16 @@ describe("posição e nomes como campos (FR-064, FR-100, FR-109)", () => {
       type: "project-name",
       name: "Casa",
     });
+    expect(
+      nameEditOf({ type: "object-name", objectId: "objeto-1" }, "Sofá"),
+    ).toEqual({ type: "object-name", objectId: "objeto-1", name: "Sofá" });
+    expect(keyOf({ type: "object-name", objectId: "objeto-1" })).toBe(
+      "object:objeto-1:name",
+    );
     expect(isNameTarget({ type: "project-name" })).toBe(true);
+    expect(isNameTarget({ type: "object-name", objectId: "objeto-1" })).toBe(
+      true,
+    );
     expect(
       isNameTarget({ type: "wall-size", wallId: "south", field: "height" }),
     ).toBe(false);

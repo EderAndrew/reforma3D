@@ -20,6 +20,7 @@ import {
   type PendingValue,
 } from "./pending-value";
 import {
+  renamedAnnouncement,
   resizedAnnouncement,
   rotatedAnnouncement,
 } from "./furniture/object-labels";
@@ -106,7 +107,11 @@ export async function applyField(
   }
   if (isNameTarget(target)) {
     // Só o nome mudou: não há área, revisão nem cota a avisar.
-    announce(NAME_CHANGED);
+    announce(
+      target.type === "object-name"
+        ? renamedAnnouncement(objectName(target.objectId))
+        : NAME_CHANGED,
+    );
     return true;
   }
   const { house, description } = store.getState();
