@@ -36,6 +36,7 @@ import {
   NOT_A_NUMBER,
   withNothingChanged,
 } from "./rejection-texts";
+import { rememberFocus } from "./return-focus";
 
 /**
  * "Mover parede" (SPEC-004, FR-061, FR-088, FR-106, FR-108, contracts/ui-editor.md § Campos): o lado em termos da casa,
@@ -139,6 +140,7 @@ export function MoveWallField({
       setProblem(withNothingChanged(NOT_A_NUMBER));
       return;
     }
+    const returnFocus = rememberFocus();
     setIsBusy(true);
     setProblem(null);
     try {
@@ -166,7 +168,7 @@ export function MoveWallField({
       );
     } finally {
       setIsBusy(false);
-      input.current?.focus();
+      returnFocus(input.current);
     }
   }
 

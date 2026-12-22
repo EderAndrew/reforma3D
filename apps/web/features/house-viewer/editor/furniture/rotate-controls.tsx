@@ -18,6 +18,7 @@ import {
   type RotateTurn,
 } from "./rotate-texts";
 import type { FurnitureObject } from "@repo/furniture/object";
+import { rememberFocus } from "../return-focus";
 
 const TURNS: readonly RotateTurn[] = ["left", "right"];
 
@@ -91,6 +92,7 @@ export function RotateControls({
 
   async function apply() {
     if (isBusy || !hasPending) return;
+    const returnFocus = rememberFocus();
     setIsBusy(true);
     setTurnError(null);
     try {
@@ -103,7 +105,7 @@ export function RotateControls({
     } finally {
       setIsBusy(false);
       // O botão some com o valor aplicado, e o foco não pode sumir com ele.
-      input.current?.focus();
+      returnFocus(input.current);
     }
   }
 
