@@ -330,7 +330,7 @@ description: "Task list for SPEC-005 — Parametric Furniture & Decoration"
 - [x] T094 Conferir que nenhum texto da interface afirma que um objeto cabe, passa ou está bem posicionado, e que o aviso do P-19 aparece no catálogo e no painel (SC-019, FR-153)
 - [x] T095 Rodar `pnpm format:check`, `lint`, `check-types`, `test`, `build`, `test:e2e`, `run audit` e `licenses:check`, e registrar a saída em `specs/005-parametric-furniture-decoration/validation/stage-6.md`
 - [x] T096 Escrever `specs/005-parametric-furniture-decoration/validation/traceability.md`: cada FR, SEC, NFR e SC com teste ou evidência, ou pendência registrada; e as condições V-01 a V-11 cumpridas ou levadas ao responsável
-- [ ] T097 Rodar `/speckit-converge`, resolver os achados e pedir a aprovação formal do responsável (DoD 10, FR-192)
+- [x] T097 Rodar `/speckit-converge`, resolver os achados e pedir a aprovação formal do responsável (DoD 10, FR-192)
 
 ---
 
@@ -380,3 +380,7 @@ Depois: T011 → T012 → T013 → T014 → T015, e então T016 · T017 · T018 
 - [x] T103 Ligar o texto das janelas de confirmação ao `<dialog>` com `aria-describedby` em `apps/web/features/house-viewer/editor/confirm-dialog.tsx` per NFR-003 (partial)
 - [x] T104 Passar a frase nova da janela de troca e as vistas de 390 px que faltavam na T084 pelas três verificações de design per DoD 6 (partial)
 - [x] T105 Investigar as falhas dos E2E de objetos no Firefox e no WebKit listadas em `specs/005-parametric-furniture-decoration/validation/browsers.md`, e corrigir o que for defeito da aplicação per plan: Target Platform (partial)
+
+## Phase 21: Convergence
+
+- [x] T106 Levar ao responsável a diferença entre o R-14 (14 cores distintas do catálogo e 6 neutras, 20 na paleta) e o código (`object-palette.ts`, 17 amostras: o catálogo tem menos cores distintas e uma coincide com uma neutra), e registrar a decisão: corrigir o número no `research.md` ou acrescentar cores per plan: R-14 (partial)
