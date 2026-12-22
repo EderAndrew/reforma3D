@@ -59,13 +59,16 @@ logo, uma faixa de título e três colunas.
 | Controles de visualização | Coluna esquerda de `16rem`, `bg-card`, borda à direita                                                                                                         | Depois da cena                   |
 | Cena                      | Coluna do meio, a altura toda, sem cartão. A descrição fica numa faixa embaixo, e não sobre a cena, para não cobrir a casa                                     | Primeira, num cartão             |
 | Painel                    | Coluna direita de `24rem`, `bg-card`, borda à esquerda. O elemento escolhido, ou a casa e as medidas, o catálogo e a lista, separados por bordas e sem cartões | Depois dos controles, em cartões |
+| Conferência do espaço     | Topo da coluna da direita, fora da rolagem do painel                                                                                                           | Cartão logo abaixo da cena       |
 
 - Em três colunas, a página tem a altura da janela (`h-dvh`), e só as colunas laterais rolam. Elas são `relative`, para
   o texto só de leitores de tela, que é absoluto, não esticar a página.
 - A partir de 1024 px, sem largura ou altura para três colunas, são duas: a cena e os controles embaixo dela à esquerda, e
   o painel de `22rem` à direita, em cartões. A página rola, e o painel a acompanha (`sticky`) com a própria rolagem. A
   altura entra na regra porque a cena tem mínimo de `26rem`: numa janela baixa, três colunas a cortariam.
-- A ordem do código é a das telas estreitas: cena, controles e painel. Em três colunas, a grade põe os controles à esquerda.
+- A ordem do código é a das telas estreitas: cena, resumo da conferência, controles e painel. Em três colunas, a grade põe
+  os controles à esquerda e o resumo sobre o painel. O resumo não tem controle no estado normal; só "Tentar de novo", numa
+  falha.
 - Nada da captura que o produto não tem entra na tela: orçamento, ferramentas de medir e pisos, bússola e ajuda.
 
 ## Bordas, raios e sombra

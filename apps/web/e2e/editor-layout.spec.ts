@@ -12,6 +12,7 @@ const region = (page: Page, name: string) =>
 const scene = (page: Page) => region(page, "Casa em 3D");
 const controls = (page: Page) => region(page, "Controles de visualização");
 const list = (page: Page) => region(page, "Elementos da casa");
+const check = (page: Page) => region(page, "Conferência do espaço");
 
 async function open(page: Page, width: number, height: number) {
   await page.setViewportSize({ width, height });
@@ -60,6 +61,23 @@ for (const [width, height] of [
     expect(section.y + section.height).toBeLessThanOrEqual(
       height + scroll.y + 1,
     );
+
+    // O resumo da conferência está à vista: em três colunas, no topo da coluna da direita; nas demais, sob a cena.
+    const summary = await boxOf(check(page));
+    if (width >= 1280 && height >= 704) {
+      expect(summary.x).toBeGreaterThanOrEqual(section.x + section.width - 1);
+      expect(summary.y + summary.height).toBeLessThanOrEqual(height + 1);
+      expect((await boxOf(list(page))).y).toBeGreaterThanOrEqual(
+        summary.y + summary.height - 1,
+      );
+    } else {
+      expect(summary.y).toBeGreaterThanOrEqual(section.y + section.height - 1);
+      expect(summary.x).toBeLessThan(section.x + section.width);
+      expect(summary.y + summary.height).toBeLessThanOrEqual(
+        height + scroll.y + 1,
+      );
+    }
+    await expect(check(page)).toBeVisible();
   });
 }
 
