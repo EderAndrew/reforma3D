@@ -73,6 +73,12 @@
   --radius-xl: calc(var(--radius) + 4px);
 }
 
+/*
+ * As três colunas do editor pedem largura para a cena e altura para ela caber inteira: abaixo disso, a página rola
+ * (docs/design-system.md, layout do editor).
+ */
+@custom-variant wide (@media (width >= 80rem) and (height >= 44rem));
+
 @theme {
   /* Figma --shadow */
   --shadow-card: 0 12px 32px rgb(38 53 45 / 0.08);

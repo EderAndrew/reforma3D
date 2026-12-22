@@ -16,16 +16,17 @@ export const metadata: Metadata = {
  */
 export default function VisualizationPage() {
   return (
-    <>
-      <header className="border-b border-border bg-card">
-        <div className="mx-auto flex h-16 max-w-screen-2xl items-center px-6">
+    // No layout de três colunas, a página tem a altura da janela, e só os painéis rolam (docs/design, captura 18.14.13).
+    <div className="flex min-h-dvh flex-col wide:h-dvh">
+      <header className="shrink-0 border-b border-border bg-card">
+        <div className="flex h-14 items-center px-4 sm:px-6">
           <Reforma3DLogo />
         </div>
       </header>
 
-      <main className="mx-auto max-w-screen-2xl px-6 py-6">
+      <main className="flex min-h-0 flex-1 flex-col">
         <OpenSavedHouse example={defaultProject.project} />
       </main>
-    </>
+    </div>
   );
 }
