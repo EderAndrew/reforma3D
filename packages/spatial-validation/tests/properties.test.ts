@@ -10,7 +10,7 @@ import { relationOf } from "../src/checks/pairs.ts";
 import { objectAt } from "../src/fixtures.ts";
 import { SPATIAL_TOLERANCE_MM } from "../src/limits.ts";
 import { horizontalOverlap, verticalOverlap } from "../src/planar/overlap.ts";
-import type { Piece } from "../src/planar/piece.ts";
+import { type Piece, pieceOf } from "../src/planar/piece.ts";
 import { objectSolid, type ObjectSolid } from "../src/solids/object-solid.ts";
 
 const { project } = referenceHouse;
@@ -56,6 +56,12 @@ const solidOf = (object: FurnitureObject): ObjectSolid => {
   if (!solid) throw new Error("Um objeto válido tem volume.");
   return solid;
 };
+
+const shifted = ({ polygon, baseMm, topMm }: Piece, dx: number, dy: number) =>
+  pieceOf(
+    polygon.map(({ x, y }) => ({ x: x + dx, y: y + dy })),
+    { baseMm, topMm },
+  );
 
 const everyPair = <T>(items: readonly T[]) =>
   items.flatMap((a, i) => items.slice(i + 1).map((b) => [a, b] as const));
@@ -163,13 +169,11 @@ describe("a relação entre dois objetos", () => {
               (angle) =>
                 horizontalOverlap(
                   a.volume,
-                  solidOf({
-                    ...two,
-                    position: {
-                      xMm: two.position.xMm + distance * Math.cos(angle),
-                      yMm: two.position.yMm + distance * Math.sin(angle),
-                    },
-                  }).volume,
+                  shifted(
+                    b.volume,
+                    distance * Math.cos(angle),
+                    distance * Math.sin(angle),
+                  ),
                 ),
             ),
           );
