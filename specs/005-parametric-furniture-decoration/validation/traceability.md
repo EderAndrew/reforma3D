@@ -122,7 +122,7 @@ Caminhos: `fu:` é `packages/furniture/`, `ed:` é `packages/editor/`, `rd:` é 
 | FR-182 | A interface pública da base de objetos DEVE ser fixada por teste de contrato e documentada com exemp… | `fu:tests/public-contract.test.ts`                                                                                                                                    |
 | FR-190 | A SPEC-005 DEVE ser uma só, entregue em etapas e pull requests incrementais, cada um funcional, com … | `delivery-stages.md`; `stage-0.md`; `stage-6.md`; processo: PRs #43 a #62 em 005.0 a 005.6, cada um com CI verde †                                                    |
 | FR-191 | Uma extensão do Geometry Core, do renderer ou de contratos existentes, se necessária, DEVE vir em um… | processo: `packages/geometry` sem nenhuma mudança desde a aprovação do plano (`git diff 83a6103 HEAD -- packages/geometry` vazio); o PR 0 veio isolado (#43, #44) †   |
-| FR-192 | A SPEC-006 só DEVE começar depois do encerramento formal desta.                                       | pendente: o encerramento formal depende da pessoa responsável (T097) †                                                                                                |
+| FR-192 | A SPEC-006 só DEVE começar depois do encerramento formal desta.                                       | cumprido: encerramento formal pelo responsável em 2026-12-21 (T097, `stage-6.md`) †                                                                                   |
 
 ## Requisitos não funcionais (NFR)
 
