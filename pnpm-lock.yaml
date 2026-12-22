@@ -44,6 +44,9 @@ importers:
       '@repo/renderer':
         specifier: workspace:*
         version: link:../../packages/renderer
+      '@repo/spatial-validation':
+        specifier: workspace:*
+        version: link:../../packages/spatial-validation
       class-variance-authority:
         specifier: 0.7.1
         version: 0.7.1
