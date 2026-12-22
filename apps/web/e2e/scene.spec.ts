@@ -1,7 +1,13 @@
 import type { Page } from "@playwright/test";
 
 import { expect, test } from "./fixtures";
-import { draws, instrumentWebGL, readProbe, waitForIdle } from "./webgl-probe";
+import {
+  draws,
+  imageOfScene,
+  instrumentWebGL,
+  readProbe,
+  waitForIdle,
+} from "./webgl-probe";
 
 const EXPECTED_404_LOG =
   "Failed to load resource: the server responded with a status of 404 (Not Found)";
@@ -82,10 +88,10 @@ test.describe("cena 3D", () => {
     const reset = page.getByRole("button", {
       name: "Restaurar configuração inicial",
     });
-    const initial = await canvas.screenshot();
+    const initial = await imageOfScene(canvas);
     // Compara sem imprimir os bytes da imagem quando falha.
     const looksInitial = async () =>
-      (await canvas.screenshot()).equals(initial);
+      (await imageOfScene(canvas)).equals(initial);
 
     await reset.click();
     await waitForIdle(page);

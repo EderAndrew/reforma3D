@@ -128,6 +128,7 @@ test.describe("erro na cena", () => {
     );
 
     // O three e o React registram no console a falha simulada. Nenhum `pageerror` é tolerado.
+    await problems.settled();
     expect(problems.consoleErrors.length).toBeGreaterThan(0);
     problems.consoleErrors = problems.consoleErrors.filter(
       (message) => !message.includes("Error creating WebGL context"),
@@ -161,6 +162,7 @@ test.describe("erro na cena", () => {
     await scene.getByRole("button", { name: "Tentar novamente" }).click();
     await expect(scene.locator("canvas")).toBeVisible({ timeout: 15_000 });
 
+    await problems.settled();
     problems.consoleErrors = problems.consoleErrors.filter(
       (message) =>
         !message.includes("net::ERR_FAILED") &&

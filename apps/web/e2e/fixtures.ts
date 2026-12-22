@@ -6,6 +6,11 @@ export interface PageProblems {
   pageErrors: string[];
   crossOriginRequests: string[];
   cspViolations: string[];
+  /**
+   * Espera o detalhe das mensagens do console. O Firefox entrega `console.error(erro)` só como "Error": o nome e a
+   * mensagem do erro são lidos depois, do próprio objeto. Chame antes de filtrar `consoleErrors`.
+   */
+  settled: () => Promise<void>;
 }
 
 const IGNORED_PROTOCOLS = new Set(["data:", "blob:", "about:"]);
@@ -26,11 +31,15 @@ const REFUSED_STYLE = "Refused to apply a stylesheet because";
 export const test = base.extend<{ problems: PageProblems }>({
   problems: [
     async ({ page, baseURL }, use) => {
+      const pending = new Set<Promise<void>>();
       const problems: PageProblems = {
         consoleErrors: [],
         pageErrors: [],
         crossOriginRequests: [],
         cspViolations: [],
+        settled: async () => {
+          await Promise.all(pending);
+        },
       };
       const appOrigin = new URL(baseURL ?? "http://localhost:3000").origin;
 
@@ -52,8 +61,31 @@ export const test = base.extend<{ problems: PageProblems }>({
       });
 
       page.on("console", (message) => {
-        if (message.type() === "error")
-          problems.consoleErrors.push(message.text());
+        if (message.type() !== "error") return;
+        const text = message.text();
+        const list = problems.consoleErrors;
+        const index = list.push(text) - 1;
+        const detail = Promise.all(
+          message
+            .args()
+            .map((arg) =>
+              arg
+                .evaluate((value) =>
+                  value instanceof Error
+                    ? `${value.name}: ${value.message}`
+                    : "",
+                )
+                .catch(() => ""),
+            ),
+        ).then((errors) => {
+          const missing = errors.filter(
+            (error) => error !== "" && !text.includes(error),
+          );
+          if (missing.length > 0 && list[index] === text)
+            list[index] = `${text} (${missing.join("; ")})`;
+          pending.delete(detail);
+        });
+        pending.add(detail);
       });
       page.on("pageerror", (error) => {
         problems.pageErrors.push(error.message);
@@ -66,6 +98,7 @@ export const test = base.extend<{ problems: PageProblems }>({
       });
 
       await use(problems);
+      await problems.settled();
 
       const fromCapture = problems.cspViolations.filter((violation) =>
         violation.startsWith(CAPTURE_PREFIX),
