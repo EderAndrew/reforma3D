@@ -91,7 +91,7 @@ description: "Task list for SPEC-006 — Spatial Validation"
 - [x] T022 [US9] Implementar `sameSpatialInput` em `PKG/src/same-input.ts`: na dúvida, `false` (R-11); reexportar por `PKG/src/analyze.ts`, como pede o contrato
 - [x] T023 [US1] Criar `PKG/README.md` com exemplo executado e os testes `PKG/tests/readme-example.test.ts` e `PKG/tests/public-contract.test.ts`
 - [x] T024 [US1] Criar `PKG/bench/analyze.bench.ts` com K1 e K2 e registrar mediana, p95 e máximo em `VAL/performance.md` (SC-014); anotar que medem só a análise. K1 acima de 16 ms para a entrega (G-05)
-- [ ] T025 Encerrar a etapa 006.0: todos os portões e o E2E completo, para mostrar que o app não mudou, em `VAL/stage-0.md`; atualizar `SECURITY.md`, `docs/architecture.md`, `PKG/README.md` com o que o PR criou; pedir autorização para o **PR 1**
+- [x] T025 Encerrar a etapa 006.0: todos os portões e o E2E completo, para mostrar que o app não mudou, em `VAL/stage-0.md`; atualizar `SECURITY.md`, `docs/architecture.md`, `PKG/README.md` com o que o PR criou; pedir autorização para o **PR 1**
 
 ---
 
