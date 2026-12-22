@@ -103,17 +103,17 @@ description: "Task list for SPEC-006 — Spatial Validation"
 
 ### Tests
 
-- [ ] T026 [P] [US9] Testes de `HV/editor/spatial/check-state.test.ts`: transições da "Situação na tela" de data-model.md, relatório de entrada antiga nunca é `ready`, troca de casa, falha e nova tentativa (SEC-009, FR-123, FR-126, FR-180 a FR-183, EC-45, EC-46, EC-64, EC-65)
-- [ ] T027 [P] [US9] Testes de sequências geradas em `HV/editor/spatial/sequences.test.ts`: depois de cada operação, desfazer e refazer, o relatório é o de uma análise nova do estado atual (SC-011, FR-124)
-- [ ] T028 [P] [US9] E2E `E2E/spatial-lifecycle.spec.ts`: US-009, cenários 1, 4 e 5; zero análises em cor, nome, seleção, câmera, zoom, ocultação, arraste, cancelamento e recusa (SC-012, EC-42 a EC-44, EC-47, EC-50, EC-51)
+- [x] T026 [P] [US9] Testes de `HV/editor/spatial/check-state.test.ts`: transições da "Situação na tela" de data-model.md, relatório de entrada antiga nunca é `ready`, troca de casa, falha e nova tentativa (SEC-009, FR-123, FR-126, FR-180 a FR-183, EC-45, EC-46, EC-64, EC-65)
+- [x] T027 [P] [US9] Testes de sequências geradas em `HV/editor/spatial/sequences.test.ts`: depois de cada operação, desfazer e refazer, o relatório é o de uma análise nova do estado atual (SC-011, FR-124)
+- [x] T028 [P] [US9] E2E `E2E/spatial-lifecycle.spec.ts`: US-009, cenários 1, 4 e 5; zero análises em cor, nome, seleção, câmera, zoom, ocultação, arraste, cancelamento e recusa (SC-012, EC-42 a EC-44, EC-47, EC-50, EC-51)
 
 ### Implementation
 
-- [ ] T029 [US9] Acrescentar `@repo/spatial-validation` a `apps/web/package.json` e implementar a situação pura em `HV/editor/spatial/check-state.ts`: relatório guardado com a entrada que o gerou (R-11)
-- [ ] T030 [US9] Implementar o hook `HV/editor/spatial/use-spatial-check.ts`: pacote carregado depois da primeira pintura, tarefa própria depois de cada confirmação, nada durante arraste ou prévia, nada no console, só com a casa que saiu de `openHouse` ou `proposeEdit` (SEC-001, FR-122, FR-125)
-- [ ] T031 [US9] Implementar `HV/editor/spatial/spatial-announcer.tsx`: região própria, 1 s depois da última alteração, só se conflitos ou atenções mudaram, com teste ao lado (NFR-014, R-16)
-- [ ] T032 [US9] Implementar `HV/editor/spatial/spatial-summary.tsx` com todos os textos de situação de [ui-spatial.md](./contracts/ui-spatial.md) e os atributos `data-` para teste (EC-69, FR-131, FR-138, FR-163, SC-023); no PR 2, a ressalva do G-02 em todo resumo
-- [ ] T033 [US9] Encaixar o resumo em `HV/editor/house-editor.tsx`: topo da coluna da direita, fora da rolagem, em `wide`; abaixo da cena nas demais (A-04, R-12); ampliar `E2E/editor-layout.spec.ts` para conferir que ele está visível nos tamanhos já testados
+- [x] T029 [US9] Acrescentar `@repo/spatial-validation` a `apps/web/package.json` e implementar a situação pura em `HV/editor/spatial/check-state.ts`: relatório guardado com a entrada que o gerou (R-11)
+- [x] T030 [US9] Implementar o hook `HV/editor/spatial/use-spatial-check.ts`: pacote carregado depois da primeira pintura, tarefa própria depois de cada confirmação, nada durante arraste ou prévia, nada no console, só com a casa que saiu de `openHouse` ou `proposeEdit` (SEC-001, FR-122, FR-125)
+- [x] T031 [US9] Implementar `HV/editor/spatial/spatial-announcer.tsx`: região própria, 1 s depois da última alteração, só se conflitos ou atenções mudaram, com teste ao lado (NFR-014, R-16)
+- [x] T032 [US9] Implementar `HV/editor/spatial/spatial-summary.tsx` com todos os textos de situação de [ui-spatial.md](./contracts/ui-spatial.md) e os atributos `data-` para teste (EC-69, FR-131, FR-138, FR-163, SC-023); no PR 2, a ressalva do G-02 em todo resumo
+- [x] T033 [US9] Encaixar o resumo em `HV/editor/house-editor.tsx`: topo da coluna da direita, fora da rolagem, em `wide`; abaixo da cena nas demais (A-04, R-12); ampliar `E2E/editor-layout.spec.ts` para conferir que ele está visível nos tamanhos já testados
 
 ---
 

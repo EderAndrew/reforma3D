@@ -1,0 +1,52 @@
+# Etapa 006.1 (PR 2) — evidência
+
+**Status**: em andamento. Feita a Phase 4 (T026 a T033, US-009). Faltam T034 a T049.
+
+## Phase 4 — resultados que acompanham a edição
+
+| Portão                                      | Resultado                                             |
+| ------------------------------------------- | ----------------------------------------------------- |
+| `pnpm lint`, `check-types`, `test`, `build` | Passaram                                              |
+| E2E completo (Chromium)                     | 356 passaram e 2 falharam por tempo esgotado (abaixo) |
+
+### Os dois testes que falharam localmente
+
+"100 inserções e remoções de objetos", na Visão 3D e na Vista superior (`visualization-lifecycle.spec.ts`), passou do
+limite de 4 min nas duas suítes completas, com a carga da máquina perto de 27. Na segunda, parou no ciclo 87 de 100, sem
+os ciclos ficarem mais lentos ao longo do teste.
+
+| Só esse arquivo, máquina local | Execução 1 | Execução 2    |
+| ------------------------------ | ---------- | ------------- |
+| `main` (e6ec608)               | 2,9 min    | 2,9 e 3,0 min |
+| Primeira versão desta etapa    | 3,0 min    | 3,2 min       |
+
+Na CI da `main`, o teste leva de 1,2 a 1,9 min. Depois dessa medida, o estado da análise foi isolado em
+`spatial-check.tsx`, para o fim de uma análise não redesenhar o editor inteiro. O ganho não foi medido em separado. O
+limite de tempo não foi mudado. A operação é medida no T048.
+
+### Escopo
+
+- Testes novos: `check-state`, `spatial-texts`, `spatial-announcer`, `sequences` (8 sementes, 60 operações cada) e
+  `e2e/spatial-lifecycle.spec.ts`. `editor-layout.spec.ts` passou a conferir o lugar do resumo.
+- **Desvio do método**: os testes de unidade foram escritos junto com o código e não foram vistos falhar antes dele.
+- US-009: cenários 1, 3, 4 e 5 cobertos. O cenário 2 (parede) depende do PR 3.
+
+## Ainda fora do resumo
+
+- "Ver a conferência": entra com a lista (T041), que é o destino do botão.
+- "Não há ambientes para comparar com os limites da casa": entra no PR 3, que passa a conferir os limites.
+
+## Verificações de design
+
+- **modern-web-guidance** (guia `accessibility`): o resumo é uma `section` com título; o anúncio é `polite` e com
+  espera. O guia recomenda uma só região `polite` por página. Há uma segunda, de propósito, para não trocar o texto do
+  anúncio da operação (NFR-014). Não conferido com leitor de tela real.
+- **gemini-frontend-design**: tela de trabalho, sem cor, fonte, ícone ou imagem novos; usa o cartão e os tokens que já
+  existem.
+- **Chrome DevTools**, build de produção: 1440 × 900 (resumo fixo sobre o painel, sem rolagem lateral), 1024 × 768
+  (sob a cena) e 500 px, a menor largura que a janela aceitou (sem rolagem lateral). Lighthouse em modo `snapshot`,
+  desktop: acessibilidade, boas práticas e SEO 100. Console: só o aviso `THREE.Clock` da biblioteca. Fontes e scripts da
+  própria origem; nenhuma imagem pedida.
+- **Não conferido**: 360 px no DevTools (o T036 cobre por E2E), leitor de tela, Firefox e Safari, desempenho (T048).
+- **A observar**: em três colunas, o foco vai da cena ao resumo antes dos controles. No estado normal o resumo não
+  tem controle, e por isso a ordem só muda com "Tentar de novo".
