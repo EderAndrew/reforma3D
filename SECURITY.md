@@ -238,6 +238,23 @@ atualizações do Dependabot (`next`, `vite`, `turbo`, `@types/react`, `eslint-p
 desenvolvimento, entrou em 2026-12-19 pela SPEC-004. `pnpm run audit` e `pnpm licenses:check` da etapa estão em
 `validation/stage-6.md`.
 
+### Validação espacial (SPEC-006, etapa 006.0)
+
+Só o domínio, em `packages/spatial-validation`: nenhuma tela o usa ainda, e por isso nada muda na aplicação publicável.
+Ativos: a disponibilidade da página, quando a análise entrar nela, e a mobília da casa. Análise de ameaças: R-18 de
+[research.md](specs/006-spatial-validation/research.md). `sv:` é `packages/spatial-validation/`.
+
+| Ameaça                                                        | Controle                                                                                | Requisito        | Teste                                                               |
+| ------------------------------------------------------------- | --------------------------------------------------------------------------------------- | ---------------- | ------------------------------------------------------------------- |
+| Casa válida que multiplica pares                              | Teto de 200 objetos da SPEC-005: no máximo 19.900 pares, com um resultado por par       | SEC-002, SEC-003 | `sv:tests/properties.test.ts`, `sv:bench/analyze.bench.ts`          |
+| Valor não finito ou forma ilegível derruba a análise          | O objeto sai para `unanalyzed`, os outros seguem, e o relatório fica incompleto         | SEC-005          | `sv:src/solids/object-solid.test.ts`, `sv:tests/properties.test.ts` |
+| Coordenadas no limite do envelope mudam a conclusão           | Contas a partir das normais dos lados, conferidas a 95 m da origem                      | SEC-005          | `sv:tests/properties.test.ts`                                       |
+| Identidades iguais em coleções diferentes, ou com separadores | Identidade em JSON, com o tipo de cada elemento                                         | FR-114           | `sv:src/report.test.ts`                                             |
+| Nome, posição ou resultado em console ou rede                 | O lint proíbe `console`, rede, navegador e Node no pacote, e o relatório não traz nomes | SEC-008          | `sv:tests/boundaries.test.ts`                                       |
+
+**Riscos residuais**: a função não valida a casa que recebe (SEC-001). Quem chama tem de passar a que saiu de `openHouse`
+ou `proposeEdit`, o que será conferido na etapa 006.1. Nenhuma dependência externa nova.
+
 ## Integração contínua
 
 O workflow [`ci.yml`](.github/workflows/ci.yml) roda em todo pull request e em todo push para `main`.
