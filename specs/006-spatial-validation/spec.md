@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-22
 
-**Status**: Clarificação concluída e aprovada pelo responsável em 2026-12-22, com P-01 a P-24 e cinco definições complementares. O plano está em revisão, sem aprovação consolidada.
+**Status**: Clarificação concluída e aprovada pelo responsável em 2026-12-22, com P-01 a P-24 e cinco definições complementares. O plano foi aprovado integralmente por ele no mesmo dia, depois de duas rodadas de revisão.
 
 **Input**: User description: "SPEC-006 — Spatial Validation: analisar de forma determinística as relações espaciais entre móveis, paredes, aberturas, ambientes e limites da casa, e comunicar conflitos, possibilidades e limitações, sem mudar nada no projeto." (descrição completa, seções 1–40, fornecida via `/speckit-specify`)
 

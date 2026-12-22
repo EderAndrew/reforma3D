@@ -4,13 +4,13 @@ Funções puras, sem React, navegador, Node, relógio, acaso ou `console`. Não 
 
 ## Subcaminhos
 
-| Subcaminho    | Exporta                                                                         | Etapa |
-| ------------- | ------------------------------------------------------------------------------- | ----- |
-| `./analyze`   | `analyzeSpace`, `sameSpatialInput`, tipos do relatório                          | 006.0 |
-| `./relations` | `relationsOf`: o que o painel do elemento mostra                                | 006.3 |
-| `./distances` | `distancesAround`, `distancesInFrontOf`, `doorFindings`                         | 006.4 |
-| `./limits`    | `SPATIAL_TOLERANCE_MM = 1`, `MIN_REQUESTED_MM = 10`, `MAX_REQUESTED_MM = 10000` | 006.0 |
-| `./fixtures`  | Casas e objetos de [fixtures.md](fixtures.md)                                   | 006.0 |
+| Subcaminho    | Exporta                                                                         | Etapa                         |
+| ------------- | ------------------------------------------------------------------------------- | ----------------------------- |
+| `./analyze`   | `analyzeSpace`, `sameSpatialInput`, tipos do relatório                          | 006.0                         |
+| `./relations` | `relationsOf`: o que o painel do elemento mostra                                | 006.3                         |
+| `./distances` | `distancesAround`, `distancesInFrontOf`, `doorFindings`                         | 006.4                         |
+| `./limits`    | `SPATIAL_TOLERANCE_MM = 1`, `MIN_REQUESTED_MM = 10`, `MAX_REQUESTED_MM = 10000` | 006.0; os dois últimos, 006.4 |
+| `./fixtures`  | Casas e objetos de [fixtures.md](fixtures.md)                                   | 006.0                         |
 
 ## Tipos
 

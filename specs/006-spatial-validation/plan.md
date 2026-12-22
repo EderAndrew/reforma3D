@@ -2,7 +2,7 @@
 
 **Branch**: `006-spatial-validation` | **Date**: 2026-12-22 | **Spec**: [spec.md](./spec.md)
 
-**Status**: em revisão pelo responsável desde 2026-12-22. As rodadas 1 e 2 estão encerradas. Falta o aceite consolidado, e nada é implementado antes dele
+**Status**: **aprovado integralmente** pelo responsável em 2026-12-22, depois das rodadas 1 e 2, com os três pontos de medição. A implementação é autorizada PR a PR (G-08), e o PR 1 está autorizado
 
 **Input**: Feature specification from `specs/006-spatial-validation/spec.md`
 

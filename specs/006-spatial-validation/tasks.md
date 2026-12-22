@@ -21,7 +21,7 @@ description: "Task list for SPEC-006 — Spatial Validation"
 
 ## Regras para todas as tarefas
 
-- **Estado do plano**: em revisão, com A-01 a A-07 de [plan.md](./plan.md) mantidas e a A-07 revista. Nenhuma tarefa começa antes da aprovação consolidada e da autorização para implementar.
+- **Estado do plano**: aprovado em 2026-12-22, com A-01 a A-07 e G-01 a G-15 de [plan.md](./plan.md). Cada PR começa com a própria autorização (G-08).
 - `packages/geometry`, `packages/furniture`, `packages/editor` e `packages/renderer` **não mudam** (R-02). Se uma tarefa precisar disso, ela para e pede aprovação (FR-191).
 - Nenhuma dependência nova, Web Worker ou índice espacial (NFR-007). `pnpm install` só para ligar o pacote ao workspace, sem mudar versões no lockfile.
 - `MAX_OBJECTS` não muda. Uma meta não cumprida segue a V-01: registrar, achar a causa, propor e pedir aprovação.
