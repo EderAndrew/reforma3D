@@ -32,7 +32,9 @@ jobs:
       - run: pnpm format:check
       - run: pnpm lint
       - run: pnpm check-types
-      - run: pnpm test
+      # Um pacote por vez: o Vitest já usa todos os núcleos. Juntos, os pacotes disputavam a CPU, e um teste de
+      # `@repo/editor` passava do limite de 60 s.
+      - run: pnpm exec turbo run test --concurrency=1
       - run: pnpm build
 
   e2e:
