@@ -9,6 +9,7 @@ import { applyField } from "./apply-field";
 import { useEditorStore, useEditorStoreApi } from "./editor-store-provider";
 import type { NameEditor } from "./element-properties";
 import { isPendingText, type PendingValue } from "./pending-value";
+import { rememberFocus } from "./return-focus";
 
 /**
  * O nome de um ambiente ou do projeto (SPEC-004, FR-100, FR-109, EC-12). Como um campo de medida: o texto digitado fica
@@ -72,12 +73,13 @@ export function NameField({
 
   async function apply() {
     if (isBusy || !hasPending) return;
+    const returnFocus = rememberFocus();
     setIsBusy(true);
     try {
       await applyField(store, draft(text), announce);
     } finally {
       setIsBusy(false);
-      input.current?.focus();
+      returnFocus(input.current);
     }
   }
 

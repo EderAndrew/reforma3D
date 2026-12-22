@@ -20,6 +20,7 @@ import { applyField, confirmMeasure } from "./apply-field";
 import { useEditorStore, useEditorStoreApi } from "./editor-store-provider";
 import type { Property } from "./element-properties";
 import { isPendingText, type PendingValue } from "./pending-value";
+import { rememberFocus } from "./return-focus";
 
 /**
  * Um campo de medida de entrada (SPEC-004, FR-042, FR-045, FR-046, FR-055, FR-071, contracts/ui-editor.md § Campos).
@@ -93,13 +94,14 @@ export function MeasureField({
 
   async function apply() {
     if (isBusy || !(hasPending || editor.reapplies)) return;
+    const returnFocus = rememberFocus();
     setIsBusy(true);
     try {
       await applyField(store, draft(text), announce);
     } finally {
       setIsBusy(false);
       // O botão some com o valor aplicado, e o foco não pode sumir com ele.
-      input.current?.focus();
+      returnFocus(input.current);
     }
   }
 
