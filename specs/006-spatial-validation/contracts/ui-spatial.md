@@ -15,6 +15,8 @@ Textos em português comum, sem os termos do NFR-008. Nomes escolhidos pela pess
 | Com resultados                                       | "2 conflitos e 1 ponto de atenção" · "4 informações"                                            |
 | Só conflitos ou só atenções                          | "2 conflitos" ou "1 ponto de atenção": a quantidade zero não é escrita                          |
 | Zero conflitos **e** zero atenções, análise completa | "Nenhum conflito encontrado no que o sistema confere", com as informações à parte               |
+| **Só no PR 2**, zero conflitos e zero atenções       | "Nenhum conflito entre móveis. Paredes e portas ainda não são conferidas."                      |
+| **Só no PR 2**, com resultados                       | "2 conflitos entre móveis. Paredes e portas ainda não são conferidas."                          |
 | Incompleta                                           | "Conferência incompleta: ao menos 2 conflitos. Não foi possível conferir: Sofá "Sofá 2""        |
 | Incompleta, zero                                     | "Conferência incompleta" e os elementos. **Nunca** "nenhum conflito" (SC-023)                   |
 | Edição em andamento                                  | "Você está mudando a posição de um objeto. Estes números são de antes da mudança."              |
@@ -46,7 +48,7 @@ Botão "Ver a conferência": leva o foco ao título da lista.
 | K-08      | "Parte do Sofá "A" está fora dos ambientes e das paredes da casa."                                        |
 | K-09      | "Sofá "A" está fora dos ambientes e das paredes da casa."                                                 |
 | K-10      | "Guarda-roupa "A" é mais alto que as paredes do ambiente: 2,75 m e 2,70 m. O sistema não conhece o teto." |
-| K-11      | "Quadro "A" está a 1,20 m do chão, sem nada encostado."                                                   |
+| K-11      | "Quadro "A" está a 1,20 m do chão, sem nada encostado." Não fala em apoio, sustentação nem risco de cair  |
 | K-12      | "Tapete "A" está na passagem …."                                                                          |
 
 Toda frase de resultado identificado vale "no desenho e nas medidas da casa", dito no detalhe (FR-017).

@@ -56,7 +56,7 @@
 ## R-08 — Largura livre do vão (FR-061)
 
 - **Decisão**: cada parte dentro do vão é recortada nele e projetada na largura. Os trechos são unidos, e a largura livre é o maior intervalo que sobra. As larguras e alturas ocupadas do K-06 são as somas dos trechos unidos.
-- **Efeito a conhecer**: móveis com portas ou gavetas têm até 16 mm de relevo na frente. Um que preenche a porta de lado a lado pode dar "em parte, 0,02 m livres". O número é verdadeiro para o desenho.
+- **Efeito a conhecer**: móveis com portas ou gavetas têm até 16 mm de relevo na frente. Um que preenche a porta de lado a lado pode dar "em parte, 0,016 m livres". O número é verdadeiro para o desenho. `formatLength`, da SPEC-004, já mostra os milímetros quando existem, e por isso nenhuma precisão nova é necessária (G-04).
 
 ## R-09 — Distâncias (FR-065 a FR-067, FR-080 a FR-085)
 

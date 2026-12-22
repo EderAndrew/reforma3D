@@ -2,7 +2,7 @@
 
 **Branch**: `006-spatial-validation` | **Date**: 2026-12-22 | **Spec**: [spec.md](./spec.md)
 
-**Status**: **aprovado** pelo responsável em 2026-12-22, com os itens A-01 a A-07. Nenhum código foi escrito. A implementação espera o `/speckit-analyze` e a autorização dela
+**Status**: em revisão pelo responsável desde 2026-12-22. As rodadas 1 e 2 estão encerradas. Falta o aceite consolidado, e nada é implementado antes dele
 
 **Input**: Feature specification from `specs/006-spatial-validation/spec.md`
 
@@ -110,7 +110,7 @@ relatório + entrada que o gerou ──► resumo · lista · painel · destaque
 
 ## Aprovações
 
-Todos aprovados pelo responsável em 2026-12-22. São o que o plano decide ou interpreta e que muda o que a pessoa vê, ou o que se mantém no repositório.
+Aprovados pelo responsável em 2026-12-22, com a A-07 revista na rodada 1. São o que o plano decide ou interpreta e que muda o que a pessoa vê, ou o que se mantém no repositório.
 
 | #    | Item                                                                                                                              | Onde                                  | Se não for aprovado                                                 |
 | ---- | --------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------- | ------------------------------------------------------------------- |
@@ -120,18 +120,45 @@ Todos aprovados pelo responsável em 2026-12-22. São o que o plano decide ou in
 | A-04 | Resumo no topo da coluna da direita em telas largas e abaixo da cena nas demais                                                   | R-12, [tela](contracts/ui-spatial.md) | Outro lugar, desde que fora do painel que rola                      |
 | A-05 | Em frente a portas, conta também o que está fora da casa, como pede o EC-79. O "fim da casa" do FR-067 só vale quando não há nada | R-09                                  | A porta da rua teria só um dos lados medido                         |
 | A-06 | Lista por categoria, sem agrupar por móvel. O painel do móvel mostra o que é dele                                                 | R-13                                  | Outra regra de agrupamento, e de quem é o dono de cada par          |
-| A-07 | Quatro PRs, começando por um fluxo completo só entre móveis, sem PR 0                                                             | [etapas](delivery-stages.md)          | Outra divisão                                                       |
+| A-07 | **Revista na rodada 1.** Seis PRs, um por etapa (006.0 a 006.5), sem PR 0. Antes eram quatro                                      | [etapas](delivery-stages.md)          | Outra divisão                                                       |
+
+## Revisão do plano — rodada 1 (2026-12-22)
+
+| ID   | Decisão do responsável                                                                                                                                                                                                                                                            |
+| ---- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| G-01 | Seis PRs. Sem limite rígido de linhas: cada um tem responsabilidade delimitada, testes, segurança e critério de conclusão próprios                                                                                                                                                |
+| G-02 | Enquanto só móveis são conferidos, o resumo diz "Nenhum conflito entre móveis. Paredes e portas ainda não são conferidas." A ressalva fica no próprio resumo                                                                                                                      |
+| G-03 | Tolerância de 1 mm sem exceção para quadros. O K-11 fica recolhido, fora da contagem, e não fala em sustentação                                                                                                                                                                   |
+| G-04 | Vão com qualquer largura livre acima da tolerância está ocupado "em parte". Classifica-se pelo valor sem arredondar, e não se diz se alguém passa                                                                                                                                 |
+| G-05 | Casa comum acima de 16 ms: a entrega para. Só o caso hostil acima de 100 ms: registrar, achar a causa, otimizar, medir de novo e propor. A SPEC-006 não fecha com revisão de meta pendente. Travamento, consumo sem controle, dado corrompido e resultado errado sempre bloqueiam |
+| G-06 | Medições repetidas com a CPU limitada em 4× no Chrome. São informativas, não são meta nem equivalem a um aparelho real                                                                                                                                                            |
+| G-07 | Sessão com pessoa de fora depois do PR 4 e antes do PR 5. O que ela revelar vira proposta, e não mudança automática. Sem participante, a entrega segue e o critério fica pendente                                                                                                 |
+
+## Revisão do plano — rodada 2 (2026-12-22)
+
+G-08 a G-15 são as respostas às perguntas Q8 a Q15, como G-01 a G-07 são as da Q1 à Q7.
+
+| ID   | Decisão do responsável                                                                                                                                                                                                                                                                               |
+| ---- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| G-08 | Dentro de um PR autorizado: implementar, commits, push, abrir o PR, corrigir falhas sem afrouxar testes, documentar e relatar. Parar antes do merge. Um "sim" ao relatório autoriza o merge e o início do PR seguinte, sem antecipar tarefas nem mudar escopo                                        |
+| G-09 | Valor esperado diferente do calculado: parar a regra, recalcular sem usar o código, registrar a conta. Código errado se corrige. Valor errado só muda com aprovação, com o original, o proposto, a conta, a justificativa e o que é afetado. Regra ambígua vira pergunta. O que é independente segue |
+| G-10 | Decisão técnica interna é do agente, com registro. Pede autorização o que muda texto aprovado, escopo, classificação, gravidade, certeza, tolerância, limite, meta, critério, contrato público, pacote existente, dependência, arquitetura, persistência ou segurança                                |
+| G-11 | Casa comum: análise 16 ms, operação completa 100 ms. Caso hostil: análise 100 ms, operação completa medida sem meta, o que não autoriza travamento. Arraste: 33 ms no percentil 95                                                                                                                   |
+| G-12 | Três execuções independentes, com a máquina livre. Vale a mediana das três, e as três são publicadas. Percentil calculado em cada execução. Execução só se invalida com interferência comprovada e registrada                                                                                        |
+| G-13 | Bloqueadores e pendências externas em [etapas](delivery-stages.md#fechamento). A aprovação final é do responsável, por escrito                                                                                                                                                                       |
+| G-14 | PR 3 inteiro, com commits por paredes, vãos, limites e altura. Divisão só com evidência e proposta aprovada                                                                                                                                                                                          |
+| G-15 | O agente prepara roteiro, tarefas, critérios e formulário ao abrir o PR 4 e pergunta a data. O responsável conduz. Só se registra o que foi relatado. Sem data até o merge do PR 4, o PR 5 segue                                                                                                     |
 
 ## Condições a verificar
 
-| #    | Situação                                                                                                     |
-| ---- | ------------------------------------------------------------------------------------------------------------ |
-| V-01 | Aberta. O protótipo indica folga em casas comuns e pouca no muro com 200 vãos (73 ms de 100)                 |
-| V-02 | **Não se confirmou.** Tratada pela divisão em peças                                                          |
-| V-03 | Valores escritos em [fixtures.md](contracts/fixtures.md). A revisão deles faz parte da aprovação deste plano |
-| V-04 | Aberta. Medida já no primeiro PR                                                                             |
-| V-05 | Ameaças listadas no R-18. Entram no `SECURITY.md` na implementação                                           |
-| V-06 | Abertas: pessoa de fora, teclado em Firefox e Safari reais, Edge e toque em aparelho                         |
+| #    | Situação                                                                                                                                                         |
+| ---- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| V-01 | Aberta, com a regra do G-05. O protótipo, que é evidência exploratória e não benchmark, indica folga em casas comuns e pouca no muro com 200 vãos (73 ms de 100) |
+| V-02 | **Não se confirmou.** Tratada pela divisão em peças                                                                                                              |
+| V-03 | Valores escritos em [fixtures.md](contracts/fixtures.md). A revisão deles faz parte da aprovação deste plano                                                     |
+| V-04 | Aberta. Medida já no primeiro PR                                                                                                                                 |
+| V-05 | Ameaças listadas no R-18. Entram no `SECURITY.md` na implementação                                                                                               |
+| V-06 | Abertas: pessoa de fora, teclado em Firefox e Safari reais, Edge e toque em aparelho                                                                             |
 
 ## Riscos
 
@@ -141,7 +168,7 @@ Todos aprovados pelo responsável em 2026-12-22. São o que o plano decide ou in
 | Erro nas emendas entre peças                                 | União das peças no R-05, contorno original no R-07, propriedades com corpos não convexos |
 | Resumo tirar altura do painel em 1280 × 704                  | Uma linha no estado normal; conferido nos tamanhos de `editor-layout.spec.ts`            |
 | Primeiro PR dizer "nenhum conflito" sem conferir paredes     | O texto daquele PR lista paredes, vãos e limites como ainda não conferidos               |
-| Relevo de portas e gavetas deixar "0,02 m livres"            | Registrado no R-08 e nas limitações                                                      |
+| Relevo de portas e gavetas deixar "0,016 m livres"           | Registrado no R-08 e nas limitações                                                      |
 
 ## Complexity Tracking
 

@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-22
 
-**Status**: Clarificação concluída e aprovada pelo responsável em 2026-12-22, com P-01 a P-24 e cinco definições complementares. O plano foi aprovado por ele no mesmo dia.
+**Status**: Clarificação concluída e aprovada pelo responsável em 2026-12-22, com P-01 a P-24 e cinco definições complementares. O plano está em revisão, sem aprovação consolidada.
 
 **Input**: User description: "SPEC-006 — Spatial Validation: analisar de forma determinística as relações espaciais entre móveis, paredes, aberturas, ambientes e limites da casa, e comunicar conflitos, possibilidades e limitações, sem mudar nada no projeto." (descrição completa, seções 1–40, fornecida via `/speckit-specify`)
 
@@ -19,6 +19,8 @@
 ## Clarifications
 
 ### Session 2026-12-22
+
+Revisão do plano, rodada 1: G-01 a G-07, em [plan.md](./plan.md), mudaram FR-061, FR-082, FR-163 e SC-014. Rodada 2: a G-11 mudou o SC-013.
 
 Depois do plano: o FR-067 passou a dizer que a medida em frente à porta da rua conta também o lado de fora, como já pedia o EC-79 (A-05, aprovada na mesma data).
 
@@ -545,7 +547,7 @@ Das condições 2 e 3 segue que a base de O está dentro da espessura do tapete,
 **Portas, passagens e janelas**
 
 - **FR-060**: Uma parte de objeto dentro do vão de uma porta ou passagem DEVE gerar **K-05**, um por vão, com todos os objetos que o ocupam. (US-003)
-- **FR-061**: O K-05 DEVE informar a largura livre: o maior trecho contínuo da largura do vão sem nenhuma parte de objeto em nenhuma altura dele. Com largura livre dentro da tolerância, o vão está ocupado **por inteiro**; senão, **em parte**. (US-003)
+- **FR-061**: O K-05 DEVE informar a largura livre: o maior trecho contínuo da largura do vão sem nenhuma parte de objeto em nenhuma altura dele. Com largura livre dentro da tolerância, o vão está ocupado **por inteiro**; senão, **em parte**. A classificação DEVE usar o valor sem arredondar, e o texto NÃO DEVE dizer se uma pessoa passa (G-04). (US-003)
 - **FR-062**: Uma parte de objeto dentro do vão de uma janela DEVE gerar **K-06**, um por vão, sem supor que a janela abre ou precisa de acesso (P-07). (US-003)
 - **FR-063**: Um tapete no chão (`base ≤ τ`) dentro do vão de uma porta ou passagem DEVE gerar **K-12**, só como informação, sem contar como ocupação nem reduzir a largura livre. Um tapete elevado DEVE seguir o FR-060 (P-24). (US-003)
 - **FR-064**: O sistema NÃO DEVE supor folha, arco, sentido nem mecanismo de porta ou janela, e DEVE dizer que a abertura da folha não é conferida (P-07). (US-003)
@@ -572,7 +574,7 @@ Das condições 2 e 3 segue que a base de O está dentro da espessura do tapete,
 - **FR-084**: Nas distâncias do FR-080, NÃO DEVEM contar como obstáculo: tapete no chão, limite virtual e vão livre. A medida segue pelo vão até o próximo obstáculo. (US-006)
 - **FR-085**: Um obstáculo a até τ DEVE dar distância zero, e só DEVE ser dito como encostado pelo FR-023. Um que cruza o plano da face DEVE dar distância zero, com o texto de que ele já ocupa aquele lado. Sem obstáculo até o fim da área da casa, "nada encontrado até o limite da casa". Um objeto todo fora da casa NÃO DEVE ter distâncias. (US-006)
 - **FR-081**: Toda distância DEVE ser entre superfícies, com o sentido dito em palavras, e NUNCA entre centros. (US-006)
-- **FR-082**: Distâncias DEVEM ser calculadas em milímetros e mostradas em metros, com as regras da SPEC-004. (US-006)
+- **FR-082**: Distâncias DEVEM ser calculadas em milímetros e mostradas em metros, com as regras da SPEC-004, que mostram os milímetros quando existem: 16 mm é "0,016 m". (US-006)
 - **FR-083**: O painel DEVE dizer em que objetos e paredes o objeto está encostado, inclusive embaixo e em cima. (US-005, US-006)
 
 **Circulação**
@@ -631,7 +633,7 @@ Das condições 2 e 3 segue que a base de O está dentro da espessura do tapete,
 - **FR-164**: Enquanto as distâncias da US-006 não estiverem disponíveis, o texto DEVE dizer só "identifica conflitos". "Onde quiser" NÃO DEVE mudar os limites técnicos de posição, que continuam sendo recusados com explicação. (US-008, US-010)
 - **FR-161**: O sistema DEVE dizer, junto dos resultados, o que **não** confere: circulação, abertura de portas e janelas, espaço de instalação, teto, apoio e peso, e normas. (US-007, US-008)
 - **FR-162**: Nenhum texto DEVE afirmar que um objeto cabe, passa, está seguro ou bem posicionado, nem que a casa está sem problemas. (US-008)
-- **FR-163**: A ausência de resultados DEVE ser dita como "nenhum conflito encontrado no que o sistema confere", e só quando a análise do estado atual terminou completa. (US-008)
+- **FR-163**: A ausência de resultados DEVE ser dita como "nenhum conflito encontrado no que o sistema confere", e só quando a análise do estado atual terminou completa. Enquanto só as relações entre móveis forem conferidas, a frase DEVE ser "Nenhum conflito entre móveis. Paredes e portas ainda não são conferidas.", e a segunda parte DEVE acompanhar também qualquer contagem (G-02). (US-008)
 
 **Gravação e arquivo**
 
@@ -1182,8 +1184,8 @@ As etapas 006.0 a 006.9 são viáveis. Sugestões ao plano, sem decidi-las:
 - **SC-010**: Em casas geradas, zero resultados repetidos, e os mesmos resultados na mesma ordem com as listas embaralhadas.
 - **SC-011**: Depois de cada operação que muda objetos ou geometria, de desfazer e de refazer, os resultados são iguais aos de uma análise completa do estado atual em 100% das sequências geradas.
 - **SC-012**: Zero análises acontecem ao mudar cor, nome, seleção, câmera, zoom ou ocultação, durante um arraste, ao cancelar e numa operação recusada. Em 100% dos arrastes, o resumo diz que há edição em andamento.
-- **SC-013**: Com 200 objetos e a análise ligada, toda operação com objetos mostra o desenho **e** os resultados em até 100 ms, na máquina de referência.
-- **SC-014**: Na máquina de referência, a análise completa leva até 16 ms (percentil 95) com 200 objetos dentro da casa de referência, e até 100 ms no pior caso dos limites (200 objetos coincidentes, 200 paredes, 200 aberturas).
+- **SC-013**: Com 200 objetos e a análise ligada, toda operação com objetos mostra o desenho **e** os resultados em até 100 ms, na máquina de referência. Vale para a casa comum. No pior caso dos limites, a operação completa é medida e registrada, sem meta, e não pode travar a página (G-11).
+- **SC-014**: Na máquina de referência, a análise completa leva até 16 ms (percentil 95) com 200 objetos dentro da casa de referência, e até 100 ms no pior caso dos limites (200 objetos coincidentes, 200 paredes, 200 aberturas). Mede só `analyzeSpace`, sem desenho nem tela, que são do SC-013.
 - **SC-015**: O percentil 95 do quadro no arraste com 200 objetos continua em até 33 ms.
 - **SC-016**: Abrir o editor não fica mais de 15 ms acima da `main` pela mediana, pelo método da SPEC-005.
 - **SC-017**: 100% dos resultados podem ser lidos, abertos e levados à seleção só com o teclado, e a 360 px por toque.

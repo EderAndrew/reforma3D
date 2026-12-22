@@ -10,7 +10,7 @@ description: "Task list for SPEC-006 — Spatial Validation"
 
 **Tests**: **obrigatórios** (Estratégia de Testes da spec e Constitution, Princípio IX). Em cada fase vêm **antes** do código e precisam falhar primeiro. Os valores são os de [contracts/fixtures.md](./contracts/fixtures.md), feitos à mão: nunca mudam para acompanhar o código.
 
-**Organization**: as fases seguem as etapas 006.0 a 006.5 e os quatro pull requests de [delivery-stages.md](./delivery-stages.md). US3, US5 e US8 têm mais de uma fase, porque partes delas dependem das paredes ou são P2.
+**Organization**: as fases seguem as etapas 006.0 a 006.5 e os seis pull requests de [delivery-stages.md](./delivery-stages.md). US3, US5 e US8 têm mais de uma fase, porque partes delas dependem das paredes ou são P2.
 
 ## Format: `[ID] [P?] [Story] Description`
 
@@ -21,10 +21,14 @@ description: "Task list for SPEC-006 — Spatial Validation"
 
 ## Regras para todas as tarefas
 
-- **Estado do plano**: aprovado em 2026-12-22, com A-01 a A-07 de [plan.md](./plan.md). Nenhuma tarefa começa antes do `/speckit-analyze` e da autorização para implementar.
+- **Estado do plano**: em revisão, com A-01 a A-07 de [plan.md](./plan.md) mantidas e a A-07 revista. Nenhuma tarefa começa antes da aprovação consolidada e da autorização para implementar.
 - `packages/geometry`, `packages/furniture`, `packages/editor` e `packages/renderer` **não mudam** (R-02). Se uma tarefa precisar disso, ela para e pede aprovação (FR-191).
 - Nenhuma dependência nova, Web Worker ou índice espacial (NFR-007). `pnpm install` só para ligar o pacote ao workspace, sem mudar versões no lockfile.
 - `MAX_OBJECTS` não muda. Uma meta não cumprida segue a V-01: registrar, achar a causa, propor e pedir aprovação.
+- Autonomia, divergência de valores e o que pede autorização: G-08 a G-10 de [plan.md](./plan.md).
+- Medições pelo método de [delivery-stages.md](./delivery-stages.md) (G-11, G-12).
+- Os números das tarefas são estáveis: T078, T081 e T104 são executadas onde aparecem.
+- Segurança, testes e documentação entram em cada PR, com os critérios de [delivery-stages.md](./delivery-stages.md).
 - Cada PR entrega uma parte funcional, com CI verde (FR-190). Os comportamentos das SPECs 001 a 005 não mudam (FR-192).
 - Teste anterior não muda de valor esperado, salvo os do aviso trocado (C-01). Não se desliga teste, afrouxa asserção nem aumenta tempo limite para passar.
 - Nada de resultado, nome ou posição vai para console, rede, endereço ou armazenamento (SEC-008).
@@ -77,7 +81,7 @@ description: "Task list for SPEC-006 — Spatial Validation"
 - [ ] T015 [US1] Criar `PKG/src/fixtures.ts` com os casos A, B, C, D e I de fixtures.md, sem K-10 nem K-11, e as doze linhas da "Regra do tapete" da spec, com os valores esperados
 - [ ] T016 [P] [US1] Testes de `PKG/src/checks/pairs.test.ts` contra T015: K-01, K-02 com falha simulada, K-03, contato, "sem colisão entre as partes" (FR-016, FR-030 a FR-037, SC-004, EC-01 a EC-16, EC-19, EC-70, EC-71, EC-74, EC-75, EC-77, EC-78)
 - [ ] T017 [P] [US5] Testes de `PKG/src/checks/vertical.test.ts`: televisão a 550 e a 400, armário a 1.500 sobre outro, planta na mesa (FR-040, EC-10)
-- [ ] T018 [P] [US1] Propriedades em `PKG/tests/properties.test.ts`: simetria, sem repetição, listas embaralhadas, casa movida e girada, partes nunca acusam o que os volumes descartam, entrada congelada intacta (NFR-002, NFR-003, SC-010)
+- [ ] T018 [P] [US1] Propriedades em `PKG/tests/properties.test.ts`: simetria, sem repetição, listas embaralhadas, casa movida e girada, partes nunca acusam o que os volumes descartam, entrada congelada intacta (NFR-002, NFR-003, SC-010); coordenadas extremas e 200 objetos coincidentes, com 19.900 pares contados (SEC-003, SEC-005)
 - [ ] T019 [P] [US9] Testes de `PKG/src/same-input.test.ts`: cor, nome, cota, origem e confirmação dão `true`; cada operação de objeto e de geometria dá `false` (FR-120, FR-121, C-07)
 
 ### Implementation
@@ -86,12 +90,12 @@ description: "Task list for SPEC-006 — Spatial Validation"
 - [ ] T021 [US1] Implementar `analyzeSpace` em `PKG/src/analyze.ts`, recebendo `Entrada.project`, `Entrada.analysis` e `Entrada.objects` de data-model.md, com falha isolada por elemento e nenhum valor não finito (FR-004, FR-006, FR-181, SEC-005)
 - [ ] T022 [US9] Implementar `sameSpatialInput` em `PKG/src/same-input.ts`: na dúvida, `false` (R-11); reexportar por `PKG/src/analyze.ts`, como pede o contrato
 - [ ] T023 [US1] Criar `PKG/README.md` com exemplo executado e os testes `PKG/tests/readme-example.test.ts` e `PKG/tests/public-contract.test.ts`
-- [ ] T024 [US1] Criar `PKG/bench/analyze.bench.ts` com K1 e K2 e registrar mediana, p95 e máximo em `VAL/performance.md` (SC-014)
-- [ ] T025 Encerrar a etapa 006.0: format, lint, tipos, testes e build, com a saída em `VAL/stage-0.md`
+- [ ] T024 [US1] Criar `PKG/bench/analyze.bench.ts` com K1 e K2 e registrar mediana, p95 e máximo em `VAL/performance.md` (SC-014); anotar que medem só a análise. K1 acima de 16 ms para a entrega (G-05)
+- [ ] T025 Encerrar a etapa 006.0: todos os portões e o E2E completo, para mostrar que o app não mudou, em `VAL/stage-0.md`; atualizar `SECURITY.md`, `docs/architecture.md`, `PKG/README.md` com o que o PR criou; pedir autorização para o **PR 1**
 
 ---
 
-## Phase 4: User Story 9 — Resultados que acompanham a edição (P1) (etapa 006.1, PR 1)
+## Phase 4: User Story 9 — Resultados que acompanham a edição (P1) (etapa 006.1, PR 2)
 
 **Goal**: o relatório certo para a casa atual, ou o aviso de que ele não está pronto. **Bloqueia as fases de tela.**
 
@@ -108,12 +112,12 @@ description: "Task list for SPEC-006 — Spatial Validation"
 - [ ] T029 [US9] Acrescentar `@repo/spatial-validation` a `apps/web/package.json` e implementar a situação pura em `HV/editor/spatial/check-state.ts`: relatório guardado com a entrada que o gerou (R-11)
 - [ ] T030 [US9] Implementar o hook `HV/editor/spatial/use-spatial-check.ts`: pacote carregado depois da primeira pintura, tarefa própria depois de cada confirmação, nada durante arraste ou prévia, nada no console, só com a casa que saiu de `openHouse` ou `proposeEdit` (SEC-001, FR-122, FR-125)
 - [ ] T031 [US9] Implementar `HV/editor/spatial/spatial-announcer.tsx`: região própria, 1 s depois da última alteração, só se conflitos ou atenções mudaram, com teste ao lado (NFR-014, R-16)
-- [ ] T032 [US9] Implementar `HV/editor/spatial/spatial-summary.tsx` com todos os textos de situação de [ui-spatial.md](./contracts/ui-spatial.md) e os atributos `data-` para teste (EC-69, FR-131, FR-138, FR-163, SC-023)
+- [ ] T032 [US9] Implementar `HV/editor/spatial/spatial-summary.tsx` com todos os textos de situação de [ui-spatial.md](./contracts/ui-spatial.md) e os atributos `data-` para teste (EC-69, FR-131, FR-138, FR-163, SC-023); no PR 2, a ressalva do G-02 em todo resumo
 - [ ] T033 [US9] Encaixar o resumo em `HV/editor/house-editor.tsx`: topo da coluna da direita, fora da rolagem, em `wide`; abaixo da cena nas demais (A-04, R-12); ampliar `E2E/editor-layout.spec.ts` para conferir que ele está visível nos tamanhos já testados
 
 ---
 
-## Phase 5: User Story 8 — Consultar resultados, parte 1 (P1) (etapa 006.1, PR 1)
+## Phase 5: User Story 8 — Consultar resultados, parte 1 (P1) (etapa 006.1, PR 2)
 
 **Goal**: ler cada resultado e chegar aos elementos sem olhar a cena.
 
@@ -135,7 +139,7 @@ description: "Task list for SPEC-006 — Spatial Validation"
 
 ---
 
-## Phase 6: User Stories 7, 10 e 11 — Limites do que é dito, liberdade e integridade (P1) (etapa 006.1, PR 1)
+## Phase 6: User Stories 7, 10 e 11 — Limites do que é dito, liberdade e integridade (P1) (etapa 006.1, PR 2)
 
 **Independent Test**: numa casa com conflitos, repetir as operações das SPECs 004 e 005 e comparar o armazenamento byte a byte.
 
@@ -149,13 +153,13 @@ description: "Task list for SPEC-006 — Spatial Validation"
 
 - [ ] T045 [US7] Implementar `HV/editor/spatial/not-checked.tsx` com a lista do que não é conferido em cada PR
 - [ ] T046 [US7] Trocar o aviso em `HV/editor/furniture/object-texts.ts` pela forma curta do FR-164 e atualizar só os testes do texto antigo em `HV/editor/furniture/object-texts.test.ts`, `HV/editor/furniture/no-fit-claims.test.ts` e `E2E/furniture-select.spec.ts` (C-01)
-- [ ] T047 Fazer as três verificações de design do resumo e da lista e registrar em `VAL/design-pr1.md`
-- [ ] T048 Medir abertura e operação com 200 objetos e a análise ligada, comparar com T005 e registrar em `VAL/performance.md` (SC-013, SC-016)
-- [ ] T049 Encerrar a etapa 006.1: todos os portões e a suíte E2E completa em `VAL/stage-1.md`; atualizar `SECURITY.md`, `docs/architecture.md`, `docs/design-system.md` e `PKG/README.md` com o que o PR criou; pedir autorização para o **PR 1**
+- [ ] T047 Fazer as três verificações de design do resumo e da lista e registrar em `VAL/design-pr2.md`
+- [ ] T048 Medir abertura e operação com 200 objetos e a análise ligada, comparar com T005 e registrar em `VAL/performance.md` (SC-013, SC-016); repetir com CPU 4×, à parte e com ambiente, versão do navegador, cenários e método (G-06)
+- [ ] T049 Encerrar a etapa 006.1: todos os portões e a suíte E2E completa em `VAL/stage-1.md`; atualizar `SECURITY.md`, `docs/architecture.md`, `docs/design-system.md` e `PKG/README.md` com o que o PR criou; pedir autorização para o **PR 2**
 
 ---
 
-## Phase 7: Foundational — a casa em peças (etapa 006.2, PR 2)
+## Phase 7: Foundational — a casa em peças (etapa 006.2, PR 3)
 
 **Bloqueia US2, US3, US4 e o resto da US5.**
 
@@ -168,7 +172,7 @@ description: "Task list for SPEC-006 — Spatial Validation"
 
 ---
 
-## Phase 8: User Story 2 — Conflitos com paredes (P1) (etapa 006.2, PR 2)
+## Phase 8: User Story 2 — Conflitos com paredes (P1) (etapa 006.2, PR 3)
 
 **Independent Test**: tabela E de fixtures.md.
 
@@ -179,7 +183,7 @@ description: "Task list for SPEC-006 — Spatial Validation"
 
 ---
 
-## Phase 9: User Story 3 — Vãos ocupados, parte 1 (P1) (etapa 006.2, PR 2)
+## Phase 9: User Story 3 — Vãos ocupados, parte 1 (P1) (etapa 006.2, PR 3)
 
 **Independent Test**: tabela F de fixtures.md, menos as linhas de frente da porta.
 
@@ -190,7 +194,7 @@ description: "Task list for SPEC-006 — Spatial Validation"
 
 ---
 
-## Phase 10: User Story 4 — Objetos fora da casa (P1) (etapa 006.2, PR 2)
+## Phase 10: User Story 4 — Objetos fora da casa (P1) (etapa 006.2, PR 3)
 
 **Independent Test**: tabela G/H de fixtures.md.
 
@@ -201,20 +205,22 @@ description: "Task list for SPEC-006 — Spatial Validation"
 
 ---
 
-## Phase 11: User Story 5 — Altura e falta de contato (P1) (etapa 006.2, PR 2)
+## Phase 11: User Story 5 — Altura e falta de contato (P1) (etapa 006.2, PR 3)
 
 **Independent Test**: guarda-roupa de 2.750 e quadro solto da tabela D/I.
 
 - [ ] T068 [P] [US5] Testes de `PKG/src/checks/height.test.ts`: K-10 pela parede mais alta dos ambientes ocupados, K-11 só sem contato com área e sem sobreposição (FR-042, FR-043, EC-18, EC-38)
 - [ ] T069 [US5] Implementar `PKG/src/checks/height.ts` e ligar a `PKG/src/analyze.ts`; frases de K-10 e K-11 em `HV/editor/spatial/finding-texts.ts`, com teste
+- [ ] T078 [US8] Conferir em `HV/editor/spatial/finding-texts.test.ts` que toda categoria até o K-12, menos o K-07, tem frase; incluir o aviso de medida da parede ou da abertura não revisada (FR-104) e passar as frases por `HV/editor/furniture/no-fit-claims.test.ts` (FR-162)
+- [ ] T081 [US8] Tirar paredes, vãos e limites da lista de não conferidos em `HV/editor/spatial/not-checked.tsx` e a ressalva do G-02 do resumo, em `HV/editor/spatial/spatial-summary.tsx`; atualizar junto o que a T042 confere, porque o requisito muda neste PR
 - [ ] T070 [US5] Conferir a casa mobiliada (fixture J) em `PKG/tests/furnished-house.test.ts`: zero conflitos, zero atenções e um K-11 (SC-001, SC-003)
 - [ ] T071 [US11] Testes hostis em `PKG/tests/hostile.test.ts`: fixture L, coordenadas extremas, identidades iguais; e o teto do SEC-003 contado, e não cronometrado: até 19.900 pares e, no pior caso, resultados na quantidade que as identidades permitem (SEC-002, SEC-003, SEC-005, EC-37, EC-61 a EC-63, EC-66)
-- [ ] T072 Acrescentar K3, K4 e K5 a `PKG/bench/analyze.bench.ts` e registrar em `VAL/performance.md`; acima da meta, seguir a V-01 (SC-014, SEC-013)
-- [ ] T073 Encerrar a etapa 006.2: portões e fixtures em `VAL/stage-2.md`
+- [ ] T072 Acrescentar K3, K4 e K5 a `PKG/bench/analyze.bench.ts` e registrar em `VAL/performance.md`; acima da meta, seguir a V-01 (SC-014, SEC-013); medir de novo na tela a operação com 200 objetos, sem e com CPU 4×. K1 acima de 16 ms para a entrega (G-05, G-06)
+- [ ] T073 Encerrar a etapa 006.2: as três verificações de design dos textos novos em `VAL/design-pr3.md`; portões e E2E completo em `VAL/stage-2.md`; atualizar `SECURITY.md`, `docs/architecture.md`, `docs/design-system.md` e `PKG/README.md` com o que o PR criou; pedir autorização para o **PR 3**; commits por paredes, vãos, limites e altura (G-14)
 
 ---
 
-## Phase 12: User Story 8 — Painel e destaque, parte 2 (P1) (etapa 006.3, PR 2)
+## Phase 12: User Story 8 — Painel e destaque, parte 2 (P1) (etapa 006.3, PR 4)
 
 **Goal**: ver no painel e na cena o que envolve um elemento.
 
@@ -229,16 +235,20 @@ description: "Task list for SPEC-006 — Spatial Validation"
 ### Implementation
 
 - [ ] T077 [US8] Implementar `relationsOf` em `PKG/src/relations.ts`, exportar o subcaminho e atualizar `PKG/tests/public-contract.test.ts`
-- [ ] T078 [US8] Conferir em `HV/editor/spatial/finding-texts.test.ts` que toda categoria até o K-12, menos o K-07, tem frase; incluir o aviso de medida da parede ou da abertura não revisada (FR-104) e passar as frases por `HV/editor/furniture/no-fit-claims.test.ts` (FR-162)
 - [ ] T079 [US8] Implementar `HV/editor/spatial/element-findings.tsx` e encaixá-lo em `HV/editor/selection-panel.tsx`: resultados do elemento, com o limite de 50, contatos ditos só como "encostado", ambientes ocupados e a abertura da folha não conferida (FR-041, FR-064, FR-134)
 - [ ] T080 [US8] Implementar `HV/scene/finding-highlight-geometry.ts` e `HV/scene/finding-highlight.tsx`: tracejado duplo com no máximo 2 chamadas de desenho e liberação de recursos, e ligá-lo em `HV/scene/house-model.tsx` (NFR-016, FR-152)
-- [ ] T081 [US8] Tirar paredes, vãos e limites da lista de não conferidos em `HV/editor/spatial/not-checked.tsx`
-- [ ] T082 Fazer as três verificações de design, com contraste do traço em navegador com GPU, e registrar em `VAL/design-pr2.md`
-- [ ] T083 Encerrar a etapa 006.3: portões e E2E completo em `VAL/stage-3.md`; atualizar `SECURITY.md`, `docs/architecture.md`, `docs/design-system.md` e `PKG/README.md` com o que o PR criou; pedir autorização para o **PR 2**
+- [ ] T082 Fazer as três verificações de design, com contraste do traço em navegador com GPU, e registrar em `VAL/design-pr4.md`; medir o quadro do arraste e as chamadas de desenho com o traço, sem e com CPU 4×, em `VAL/performance.md`
+- [ ] T083 Encerrar a etapa 006.3: portões e E2E completo em `VAL/stage-3.md`; atualizar `SECURITY.md`, `docs/architecture.md`, `docs/design-system.md` e `PKG/README.md` com o que o PR criou; pedir autorização para o **PR 4**; entregar com o PR o roteiro da sessão, as tarefas do participante, os critérios e o formulário, em `VAL/session.md`, e perguntar a data (G-15)
 
 ---
 
-## Phase 13: User Story 6 — Distâncias em volta do móvel (P2) (etapa 006.4, PR 3)
+## Checkpoint de usabilidade (depois do PR 4, antes do PR 5)
+
+- [ ] T104 Registrar em `VAL/session.md` só o que o responsável relatar da sessão que conduzir, com evidências separadas para as SPECs 005 e 006 (G-15). Sem participante, registrar como pendente (SC-024, P-21). O que ela revelar vira proposta para aprovação, sem mudar requisito nem prioridade (G-07)
+
+---
+
+## Phase 13: User Story 6 — Distâncias em volta do móvel (P2) (etapa 006.4, PR 5)
 
 **Independent Test**: sofá em (3000, 1900): 1450, 3750, 1900 e 2000.
 
@@ -249,7 +259,7 @@ description: "Task list for SPEC-006 — Spatial Validation"
 
 ---
 
-## Phase 14: User Story 3 — Frente da porta, parte 2 (P2) (etapa 006.4, PR 3)
+## Phase 14: User Story 3 — Frente da porta, parte 2 (P2) (etapa 006.4, PR 5)
 
 **Independent Test**: armário a 50 mm da porta do quarto, com e sem 0,60 m pedidos.
 
@@ -262,7 +272,7 @@ description: "Task list for SPEC-006 — Spatial Validation"
 
 ---
 
-## Phase 15: User Story 8 — Filtros e navegação, parte 3 (P2) (etapa 006.4, PR 3)
+## Phase 15: User Story 8 — Filtros e navegação, parte 3 (P2) (etapa 006.4, PR 5)
 
 **Independent Test**: filtrar por ambiente e percorrer com "Próximo" e "Anterior" só com o teclado.
 
@@ -270,31 +280,31 @@ description: "Task list for SPEC-006 — Spatial Validation"
 - [ ] T095 [US8] Implementar `HV/editor/spatial/finding-filters.ts` e os controles em `HV/editor/spatial/finding-list.tsx`; regras em data-model.md: `EstadoDaTela.filters` e `EstadoDaTela.shownCount`
 - [ ] T096 [US8] Acrescentar a `E2E/spatial-results.spec.ts` o cenário 7 da US-008
 - [ ] T097 [US7] Trocar o aviso em `HV/editor/furniture/object-texts.ts` pelo texto completo do FR-160 e atualizar os testes dele
-- [ ] T098 Fazer as três verificações de design e registrar em `VAL/design-pr3.md`
-- [ ] T099 Encerrar a etapa 006.4: portões e E2E completo em `VAL/stage-4.md`; atualizar `SECURITY.md`, `docs/architecture.md`, `docs/design-system.md` e `PKG/README.md` com o que o PR criou; pedir autorização para o **PR 3**
+- [ ] T098 Fazer as três verificações de design e registrar em `VAL/design-pr5.md`; medir a operação com distâncias ligadas, sem e com CPU 4×, em `VAL/performance.md`
+- [ ] T099 Encerrar a etapa 006.4: portões e E2E completo em `VAL/stage-4.md`; atualizar `SECURITY.md`, `docs/architecture.md`, `docs/design-system.md` e `PKG/README.md` com o que o PR criou; pedir autorização para o **PR 5**
 
 ---
 
-## Phase 16: Polish & convergência (etapa 006.5, PR 4)
+## Phase 16: Polish & convergência (etapa 006.5, PR 6)
 
-- [ ] T100 Medir na tela, com 200 objetos: operação até desenho e resultados, quadro do arraste, abertura e tarefas longas, em `VAL/performance.md` (SC-013, SC-015, SC-016, NFR-005)
+- [ ] T100 Medir na tela, com 200 objetos: operação até desenho e resultados, quadro do arraste, abertura e tarefas longas, em `VAL/performance.md` (SC-013, SC-015, SC-016, NFR-005); repetir com CPU 4×, à parte (G-06)
 - [ ] T101 E2E `E2E/spatial-memory.spec.ts`: 100 alterações com um resultado aberto e recursos de volta ao início (NFR-006, SC-025)
 - [ ] T102 [P] Revisar em `SECURITY.md` se todas as ameaças do R-18 têm controle e teste, e registrar os riscos residuais (SEC-011, V-05)
 - [ ] T103 [P] Revisar `docs/architecture.md`, `docs/design-system.md` e `PKG/README.md` contra o que foi entregue, e atualizar `CLAUDE.md`
-- [ ] T104 [P] Preparar `VAL/session.md`: roteiro único com a SPEC-005, critérios e evidências separados. Sem participante, registrar como pendente (SC-024, P-21)
 - [ ] T105 Rodar o [quickstart.md](./quickstart.md) inteiro em navegador com GPU e registrar em `VAL/quickstart.md`, com as pendências do V-06: Firefox, Safari, Edge e toque reais
 - [ ] T106 Rodar format, lint, tipos, testes, build, E2E, `pnpm run audit` e `pnpm licenses:check`, com a saída em `VAL/stage-5.md`
-- [ ] T107 Escrever `VAL/traceability.md`: cada FR, SEC, NFR e SC com teste, evidência ou pendência; conferir também FR-190 a FR-192 e NFR-007, que valem para todas as tarefas
-- [ ] T108 Rodar `/speckit-converge`, resolver os achados, pedir autorização para o **PR 4** e a aprovação formal do responsável
+- [ ] T107 Escrever `VAL/traceability.md`: cada FR, SEC, NFR e SC com teste, evidência ou pendência; conferir também FR-190 a FR-192 e NFR-007, que valem para todas as tarefas; registrar em separado o que foi concluído, verificado, está pendente, é limitação e é risco (G-13)
+- [ ] T108 Rodar `/speckit-converge`, resolver os achados, pedir autorização para o **PR 6** e a aprovação formal do responsável
 
 ---
 
 ## Dependencies & Execution Order
 
 ```text
-Phases 1–3 (domínio) ─► 4 (US9) ─► 5 (US8) ─► 6 (US7, US10, US11) ─► [PR 1]
-  ─► 7 (casa em peças) ─► 8 (US2) · 9 (US3) · 10 (US4) ─► 11 (US5) ─► 12 (US8) ─► [PR 2]
-  ─► 13 (US6) ─► 14 (US3) ─► 15 (US8) ─► [PR 3] ─► 16 ─► [PR 4]
+Phases 1–3 (domínio) ─► [PR 1] ─► 4 (US9) ─► 5 (US8) ─► 6 (US7, US10, US11) ─► [PR 2]
+  ─► 7 (casa em peças) ─► 8 (US2) · 9 (US3) · 10 (US4) ─► 11 (US5) ─► [PR 3]
+  ─► 12 (US8) ─► [PR 4] ─► sessão (T104) ─► 13 (US6) ─► 14 (US3) ─► 15 (US8) ─► [PR 5]
+  ─► 16 ─► [PR 6]
 ```
 
 - **Phase 4** bloqueia as telas: sem ela não há relatório atual.
@@ -302,13 +312,14 @@ Phases 1–3 (domínio) ─► 4 (US9) ─► 5 (US8) ─► 6 (US7, US10, US11)
 - **Phase 11** usa os ambientes ocupados da 10 (K-10) e o contato da 7 (K-11).
 - **Phase 14** estende o arquivo de distâncias da 13.
 - Cada PR começa depois do merge do anterior.
+- A sessão (T104) não bloqueia o PR 5 se não houver participante.
 
 ## Parallel Opportunities
 
 - **Phase 1**: T003 a T005. **Phase 2**: T006 a T009. **Phase 3**: T016 a T019, depois da T015.
 - **Phase 4**: T026 a T028. **Phase 5**: T034 a T037. **Phase 6**: T043 e T044; T042 depois da T036, no mesmo arquivo.
 - **Phase 7**: T050 a T052. **Phases 8 a 10**: os testes T057, T061 e T065; cada um depois da sua fixture (T056, T060, T064), que são o mesmo arquivo.
-- **Phase 12**: T074 a T076. **Phase 14**: T088 e T089. **Phase 16**: T102 a T104.
+- **Phase 12**: T074 a T076. **Phase 14**: T088 e T089. **Phase 16**: T102 e T103.
 
 Exemplo, Phase 2:
 
@@ -319,6 +330,6 @@ Depois: T010 → T011 · T012 → T013 → T014
 
 ## Implementation Strategy
 
-- **MVP**: PR 1, as Phases 1 a 6. A US1 sozinha não chega à pessoa: o fluxo vertical mínimo da spec é US1, US5 entre móveis, US8 e US9.
-- **PR 2**: completa o que é P1. **PR 3**: P2. **PR 4**: medições e fechamento.
+- **MVP**: PRs 1 e 2, as Phases 1 a 6. A US1 sozinha não chega à pessoa: o fluxo vertical mínimo da spec é US1, US5 entre móveis, US8 e US9.
+- **PRs 3 e 4**: completam o que é P1. **PR 5**: P2. **PR 6**: medições e fechamento.
 - Medir desde a T024, e não só no fim: o caso K4 tem pouca folga no protótipo.
