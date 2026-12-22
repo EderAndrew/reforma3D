@@ -37,7 +37,9 @@ jobs:
 
   e2e:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    # A suíte leva de 15 a 19 min, e a mesma suíte já variou 30% entre execuções (PR #64: 14,6 min de testes; PR #65:
+    # 19,0 min, com todos os arquivos mais lentos por igual). Com 20, uma máquina mais lenta cancelava o job sem falha.
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
