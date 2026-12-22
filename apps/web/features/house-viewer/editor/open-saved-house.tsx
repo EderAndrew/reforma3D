@@ -112,7 +112,10 @@ export function OpenSavedHouse({ example }: { example: unknown }) {
     return (
       <>
         <PageTitle />
-        <p role="status" className="py-10 text-sm text-muted-foreground">
+        <p
+          role="status"
+          className="px-4 py-10 text-sm text-muted-foreground sm:px-6"
+        >
           Abrindo a casa…
         </p>
       </>
@@ -160,8 +163,8 @@ export function OpenSavedHouse({ example }: { example: unknown }) {
 /** O título da página, o mesmo da barra do editor: sempre visível, também antes de haver uma casa aberta. */
 function PageTitle() {
   return (
-    <div className="border-b border-border pb-4">
-      <h1 className="text-3xl font-semibold tracking-[-0.04em] text-balance sm:text-4xl">
+    <div className="border-b border-border bg-card px-4 py-3 sm:px-6">
+      <h1 className="text-lg font-semibold tracking-[-0.02em] text-balance">
         Casa de exemplo
       </h1>
     </div>
@@ -187,7 +190,7 @@ function DamagedStorage({
   return (
     <section
       aria-labelledby="damaged-title"
-      className="mt-6 flex max-w-xl flex-col gap-4 rounded-xl border border-border bg-card p-6 shadow-card"
+      className="m-4 flex max-w-xl flex-col gap-4 rounded-xl border border-border bg-card p-6 shadow-card sm:m-6"
     >
       <h2 id="damaged-title" className="text-lg font-semibold text-balance">
         {DAMAGED_TITLE}

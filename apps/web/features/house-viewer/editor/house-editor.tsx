@@ -2,6 +2,7 @@
 
 import { openHouse, type House } from "@repo/editor/house";
 import { readHouse } from "@repo/editor/house-file";
+import { Plus } from "lucide-react";
 import type { FurnitureTypeId } from "@repo/furniture/catalog";
 import {
   useCallback,
@@ -18,6 +19,7 @@ import {
 
 import { SceneSlot } from "@/components/scene/scene-slot";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 import { CameraControls } from "../camera-controls";
 import { DisplayControls } from "../display-controls";
@@ -123,7 +125,9 @@ export function HouseEditor({
       ) : (
         <>
           <EditorBar name={opened.ok ? opened.house.project.name : null} />
-          <HouseViewer project={project} />
+          <div className="px-4 pb-6 sm:px-6">
+            <HouseViewer project={project} />
+          </div>
         </>
       )}
     </>
@@ -143,17 +147,22 @@ function EditorBar({
   status?: ReactNode;
 }) {
   return (
-    <div className="flex flex-col gap-1 border-b border-border pb-4">
-      <div className="flex flex-wrap items-end gap-x-6 gap-y-3">
-        <h1 className="text-3xl font-semibold tracking-[-0.04em] text-balance sm:text-4xl">
+    // A faixa de título da captura 18.14.13: o nome e a situação à esquerda, as ações à direita.
+    <div className="flex shrink-0 flex-col gap-3 border-b border-border bg-card px-4 py-3 sm:px-6 lg:flex-row lg:items-end lg:justify-between lg:gap-6">
+      <div className="flex min-w-0 flex-col gap-0.5">
+        <h1 className="text-lg font-semibold tracking-[-0.02em] text-balance">
           Casa de exemplo
         </h1>
-        {children}
+        {name !== null && (
+          <p className="text-sm font-medium wrap-anywhere">{name}</p>
+        )}
+        {status}
       </div>
-      {name !== null && (
-        <p className="text-sm font-medium wrap-anywhere">{name}</p>
+      {children && (
+        <div className="flex flex-wrap items-end gap-x-3 gap-y-3">
+          {children}
+        </div>
       )}
-      {status}
     </div>
   );
 }
@@ -634,13 +643,47 @@ function EditorWorkspace({ session }: { session: SavingSession | undefined }) {
             onErase={askToErase}
           />
         )}
+        <Button
+          ref={addButton}
+          type="button"
+          aria-expanded={isCatalogOpen}
+          aria-busy={isOpening}
+          aria-controls={isCatalogOpen ? `${id}-catalog` : undefined}
+          onClick={() => {
+            if (isCatalogOpen) setIsCatalogOpen(false);
+            else if (Catalog) setIsCatalogOpen(true);
+            else {
+              setIsOpening(true);
+              void loadCatalogPanel().then(
+                (loaded) => {
+                  setCatalog(() => loaded);
+                  setIsCatalogOpen(true);
+                  setIsOpening(false);
+                },
+                () => {
+                  setIsOpening(false);
+                  announce("Não foi possível abrir o catálogo. Tente de novo.");
+                },
+              );
+            }
+          }}
+        >
+          <Plus aria-hidden="true" />
+          Adicionar objeto
+        </Button>
       </EditorBar>
-      <div className="mt-6 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
+      {/*
+        Em telas largas, três colunas da altura da janela, como na captura 18.14.13: os controles de visualização à
+        esquerda, a cena no meio e o painel do que está escolhido à direita. Cada painel rola sozinho. Em telas estreitas,
+        a ordem do código: a cena primeiro, depois os controles e o painel (NFR-004 da SPEC-003). Os painéis que rolam são
+        `relative`, para o texto só de leitores de tela, que é absoluto, não esticar a página.
+      */}
+      <div className="flex flex-col gap-6 p-4 sm:p-6 lg:grid lg:min-h-0 lg:flex-1 lg:grid-cols-[16rem_minmax(0,1fr)_24rem] lg:grid-rows-[minmax(0,1fr)] lg:gap-0 lg:p-0">
         <section
           aria-labelledby={`${id}-scene`}
           aria-describedby={hasScene ? `${id}-description` : undefined}
           {...{ [DELETE_CONTEXT]: "" }}
-          className="group/scene flex flex-col overflow-hidden rounded-xl border border-border bg-card shadow-card lg:sticky lg:top-6 lg:min-h-[36rem]"
+          className="group/scene relative flex flex-col overflow-hidden rounded-xl border border-border bg-card shadow-card lg:col-start-2 lg:row-start-1 lg:min-h-0 lg:rounded-none lg:border-0 lg:shadow-none"
         >
           <h2 id={`${id}-scene`} className="sr-only">
             Casa em 3D
@@ -663,12 +706,40 @@ function EditorWorkspace({ session }: { session: SavingSession | undefined }) {
           </HouseContext>
           <p
             id={`${id}-description`}
-            className="border-t border-border px-5 py-3 text-sm text-muted-foreground group-has-[[role=alert]]/scene:hidden"
+            className="border-t border-border px-5 py-3 text-sm text-muted-foreground group-has-[[role=alert]]/scene:hidden lg:bg-card"
           >
             {descriptionOf(description, view)}
           </p>
         </section>
-        <div className="flex min-w-0 flex-col gap-6">
+        <section
+          aria-labelledby={`${id}-controls`}
+          className={cn(
+            PANEL,
+            "lg:relative lg:col-start-1 lg:row-start-1 lg:overflow-y-auto lg:rounded-none lg:border-0 lg:border-r lg:p-5 lg:shadow-none",
+          )}
+        >
+          <h2 id={`${id}-controls`} className="text-base font-semibold">
+            Controles de visualização
+          </h2>
+          <ModeControls
+            rooms={description.project.rooms}
+            viewpoints={viewpoints}
+            view={view}
+            disabled={!hasScene}
+            onAction={dispatchView}
+          />
+          <CameraControls
+            mode={view.mode}
+            disabled={!hasScene}
+            onCommand={(command) => camera.current?.(command)}
+          />
+          <DisplayControls
+            view={view}
+            disabled={!hasScene}
+            onAction={dispatchView}
+          />
+        </section>
+        <div className="flex min-w-0 flex-col gap-6 lg:relative lg:col-start-3 lg:row-start-1 lg:gap-0 lg:overflow-y-auto lg:border-l lg:border-border lg:bg-card lg:*:rounded-none lg:*:border-0 lg:*:border-b lg:*:shadow-none">
           {/* Primeiro, para o resultado de um clique na cena estar à vista (FR-011). */}
           {selection && (
             <SelectionPanel
@@ -689,28 +760,6 @@ function EditorWorkspace({ session }: { session: SavingSession | undefined }) {
               announce={announce}
             />
           )}
-          <section aria-labelledby={`${id}-controls`} className={PANEL}>
-            <h2 id={`${id}-controls`} className="text-base font-semibold">
-              Controles de visualização
-            </h2>
-            <ModeControls
-              rooms={description.project.rooms}
-              viewpoints={viewpoints}
-              view={view}
-              disabled={!hasScene}
-              onAction={dispatchView}
-            />
-            <CameraControls
-              mode={view.mode}
-              disabled={!hasScene}
-              onCommand={(command) => camera.current?.(command)}
-            />
-            <DisplayControls
-              view={view}
-              disabled={!hasScene}
-              onAction={dispatchView}
-            />
-          </section>
           {!selection && (
             <>
               <section aria-labelledby={`${id}-summary`} className={PANEL}>
@@ -744,50 +793,21 @@ function EditorWorkspace({ session }: { session: SavingSession | undefined }) {
               </section>
             </>
           )}
-          <section aria-label="Objetos" className="flex flex-col gap-4">
-            <Button
-              ref={addButton}
-              type="button"
-              variant="outline"
-              aria-expanded={isCatalogOpen}
-              aria-busy={isOpening}
-              aria-controls={isCatalogOpen ? `${id}-catalog` : undefined}
-              onClick={() => {
-                if (isCatalogOpen) setIsCatalogOpen(false);
-                else if (Catalog) setIsCatalogOpen(true);
-                else {
-                  setIsOpening(true);
-                  void loadCatalogPanel().then(
-                    (loaded) => {
-                      setCatalog(() => loaded);
-                      setIsCatalogOpen(true);
-                      setIsOpening(false);
-                    },
-                    () => {
-                      setIsOpening(false);
-                      announce(
-                        "Não foi possível abrir o catálogo. Tente de novo.",
-                      );
-                    },
-                  );
-                }
-              }}
+          {isCatalogOpen && Catalog && (
+            <div
+              id={`${id}-catalog`}
+              className="lg:*:rounded-none lg:*:border-0 lg:*:shadow-none"
             >
-              Adicionar objeto
-            </Button>
-            {isCatalogOpen && Catalog && (
-              <div id={`${id}-catalog`}>
-                <Catalog
-                  house={house}
-                  names={names}
-                  selection={selection}
-                  viewedRoomId={view.mode === "interior" ? view.roomId : null}
-                  onInsert={insert}
-                  onClose={closeCatalog}
-                />
-              </div>
-            )}
-          </section>
+              <Catalog
+                house={house}
+                names={names}
+                selection={selection}
+                viewedRoomId={view.mode === "interior" ? view.roomId : null}
+                onInsert={insert}
+                onClose={closeCatalog}
+              />
+            </div>
+          )}
           <ElementList
             sections={sections}
             selection={selection}

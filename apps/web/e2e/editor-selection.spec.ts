@@ -187,6 +187,11 @@ test("na visão 3D, o clique seleciona o visível mais próximo, e nunca o que e
 }) => {
   // São 1.344 cliques, com dois quadros cada: 50 s sozinho, e bem mais junto com os outros.
   test.setTimeout(180_000);
+  // A grade de cliques foi ajustada a um canvas de cerca de 856 por 530 px: a janela da Cozinha e a Lavanderia são
+  // alvos pequenos. A cena agora divide a largura com duas colunas (docs/design-system.md, layout do editor), e com
+  // 1280 px o canvas teria 640. Com 1496 por 720, ele volta ao tamanho de antes.
+  await page.setViewportSize({ width: 1496, height: 720 });
+  await waitForIdle(page);
   const found = await sweep(page);
   for (const room of ROOMS) expect(found).toContain(room);
   // O lado clicado, e não a parede inteira (FR-021), e o vidro leva à janela (EC-02).

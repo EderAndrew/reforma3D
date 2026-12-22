@@ -24,6 +24,7 @@ Fonte **Inter** variável, servida pela própria aplicação (`apps/web/app/font
 | Uso                     | Classes                                                  |
 | ----------------------- | -------------------------------------------------------- |
 | Título da página (`h1`) | `text-3xl sm:text-4xl font-semibold tracking-[-0.04em]`  |
+| Título do editor (`h1`) | `text-lg font-semibold tracking-[-0.02em]`               |
 | Título de tela de erro  | `text-3xl font-semibold tracking-tight`                  |
 | Título de painel (`h2`) | `text-base font-semibold`                                |
 | Corpo                   | `text-base` (16 px), peso 400                            |
@@ -45,6 +46,24 @@ Escala padrão do Tailwind (múltiplos de 4 px), sem valores próprios.
 | Entre regiões            | `gap-6`                                 |
 | Dentro de um painel      | `p-6`, com grupos separados por `gap-6` |
 | Entre ícone e texto      | `gap-2` ou `gap-3`                      |
+
+## Layout do editor (`/visualizacao`)
+
+Segue de longe a captura `18.14.13` de [design/references](design/README.md#capturas-em-references): uma barra fina com o
+logo, uma faixa de título e três colunas.
+
+| Parte                     | Telas largas (`lg`, 1024 px ou mais)                                                                                                                           | Telas estreitas                  |
+| ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------- |
+| Barra do topo             | Logo, `h-14`, `bg-card`                                                                                                                                        | Igual                            |
+| Faixa de título           | `h1`, nome e situação da gravação à esquerda. Nome do projeto, histórico, "Arquivo" e "Adicionar objeto" (botão primário) à direita                            | Empilhada                        |
+| Controles de visualização | Coluna esquerda de `16rem`, `bg-card`, borda à direita                                                                                                         | Depois da cena                   |
+| Cena                      | Coluna do meio, a altura toda, sem cartão. A descrição fica numa faixa embaixo, e não sobre a cena, para não cobrir a casa                                     | Primeira, num cartão             |
+| Painel                    | Coluna direita de `24rem`, `bg-card`, borda à esquerda. O elemento escolhido, ou a casa e as medidas, o catálogo e a lista, separados por bordas e sem cartões | Depois dos controles, em cartões |
+
+- Em telas largas, a página tem a altura da janela (`h-dvh`), e só as colunas laterais rolam. Elas são `relative`, para
+  o texto só de leitores de tela, que é absoluto, não esticar a página.
+- A ordem do código é a das telas estreitas: cena, controles e painel. Nas largas, a grade põe os controles à esquerda.
+- Nada da captura que o produto não tem entra na tela: orçamento, ferramentas de medir e pisos, bússola e ajuda.
 
 ## Bordas, raios e sombra
 
