@@ -69,6 +69,7 @@ interface SpatialReport {
   readonly findings: readonly Finding[];
   readonly counts: Readonly<Record<Severity, number>>;
   readonly unanalyzed: readonly ElementRef[];
+  /** A partir da etapa 006.2, que passa a conferir os limites. */
   readonly limits: "checked" | "no-rooms";
 }
 ```

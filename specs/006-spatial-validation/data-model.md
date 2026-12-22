@@ -12,23 +12,26 @@ Tudo aqui é **derivado e temporário**. Nada é gravado, exportado nem posto no
 
 ## Derivados internos
 
-| Entidade            | Conteúdo                                                       | Regra                                                                 |
-| ------------------- | -------------------------------------------------------------- | --------------------------------------------------------------------- |
-| Peça                | Polígono convexo anti-horário, base, topo, caixa e normais     | Só números finitos. A soma das áreas confere com a do contorno (R-03) |
-| Objeto representado | Volume e partes, na posição da casa                            | `frameOf` e `shapeOf`. Sem partes disponíveis, só o volume (K-02)     |
-| Parede sólida       | Peças por parede, sem os vãos, e os lados do contorno original | Uma vez por parede, mesmo entre dois ambientes                        |
-| Vão                 | Peças, eixo e largura                                          | Altura conta da base da parede (EC-26)                                |
-| Área da casa        | Peças de ambientes e de corpos, aumentadas em τ                | Vazia se não há ambiente declarado                                    |
+| Campo                       | Conteúdo                                        | Regra                                                                                    |
+| --------------------------- | ----------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| `Peça.polygon`              | Contorno convexo, anti-horário                  | Só números finitos. A soma das áreas das peças confere com a do contorno original (R-03) |
+| `Peça.baseMm`, `Peça.topMm` | Intervalo vertical                              | `topMm > baseMm`, da elevação zero global                                                |
+| `ObjetoRepresentado.volume` | Uma peça                                        | De `frameOf`                                                                             |
+| `ObjetoRepresentado.parts`  | Peças, ou nenhuma informação                    | De `shapeOf`. Sem ela, só o volume é usado, e o par vira K-02                            |
+| `ParedeSólida.pieces`       | Peças da parede, sem os vãos                    | Uma vez por parede, mesmo entre dois ambientes                                           |
+| `ParedeSólida.sides`        | Lados do contorno original                      | Nunca os lados criados pela divisão (R-07)                                               |
+| `Vão.pieces`, `Vão.widthMm` | O espaço tirado da parede e a largura           | Altura conta da base da parede (EC-26)                                                   |
+| `ÁreaDaCasa.pieces`         | Peças de ambientes e de corpos, aumentadas em τ | Vazia se não há ambiente declarado                                                       |
 
 ## Relatório
 
-| Campo        | Valores                         | Regra                                                       |
-| ------------ | ------------------------------- | ----------------------------------------------------------- |
-| `status`     | `complete`, `incomplete`        | `incomplete` se há item em `unanalyzed`                     |
-| `findings`   | Lista de resultados             | Ordenada e sem repetição (FR-112, FR-113)                   |
-| `counts`     | `conflict`, `attention`, `info` | Sempre o total real. Se `incomplete`, a tela diz "ao menos" |
-| `unanalyzed` | Elementos (tipo e identidade)   | Em ordem                                                    |
-| `limits`     | `checked`, `no-rooms`           | `no-rooms`: sem K-08 nem K-09 (EC-36)                       |
+| Campo        | Valores                         | Regra                                                                                                                             |
+| ------------ | ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `status`     | `complete`, `incomplete`        | `incomplete` se há item em `unanalyzed`                                                                                           |
+| `findings`   | Lista de resultados             | Ordenada e sem repetição (FR-112, FR-113)                                                                                         |
+| `counts`     | `conflict`, `attention`, `info` | Sempre o total real. Se `incomplete`, a tela diz "ao menos"                                                                       |
+| `unanalyzed` | Elementos (tipo e identidade)   | Em ordem                                                                                                                          |
+| `limits`     | `checked`, `no-rooms`           | Só existe a partir da etapa 006.2, que confere os limites: antes, o campo não está no tipo. `no-rooms`: sem K-08 nem K-09 (EC-36) |
 
 "Em andamento" e "indisponível" são situações da tela, e não do relatório.
 
@@ -90,9 +93,9 @@ running ──► ready (complete | incomplete) ──► editing ──► read
 
 ## Estado temporário da tela
 
-| Estado              | Valor                       | Vida                                   |
-| ------------------- | --------------------------- | -------------------------------------- |
-| Resultado aberto    | `key` ou nenhum             | Até fechar, sumir ou trocar de casa    |
-| Quantidade mostrada | 50, 100, …                  | Volta a 50 ao trocar de casa ou filtro |
-| Filtros (P2)        | Gravidade e ambiente        | Até trocar de casa                     |
-| Distância pedida    | Vazio, ou de 10 a 10.000 mm | Até trocar de casa ou recarregar       |
+| Campo                       | Valor                                                     | Vida                                   |
+| --------------------------- | --------------------------------------------------------- | -------------------------------------- |
+| `EstadoDaTela.openKey`      | `Resultado.key` ou nenhum                                 | Até fechar, sumir ou trocar de casa    |
+| `EstadoDaTela.shownCount`   | 50, 100, …                                                | Volta a 50 ao trocar de casa ou filtro |
+| `EstadoDaTela.filters` (P2) | Gravidade e ambiente                                      | Até trocar de casa                     |
+| `EstadoDaTela.requestedMm`  | Vazio, ou de 10 a 10.000 mm, com até três casas em metros | Até trocar de casa ou recarregar       |

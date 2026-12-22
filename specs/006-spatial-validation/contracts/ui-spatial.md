@@ -9,17 +9,18 @@ Textos em português comum, sem os termos do NFR-008. Nomes escolhidos pela pess
 | Três colunas (`wide`) | Topo da coluna da direita, fixo, com o painel rolando embaixo |
 | Duas colunas e uma    | Logo abaixo da cena                                           |
 
-| Situação            | Texto                                                                                           |
-| ------------------- | ----------------------------------------------------------------------------------------------- |
-| Em andamento        | "Conferindo o espaço…"                                                                          |
-| Com resultados      | "2 conflitos e 1 ponto de atenção" · "4 informações"                                            |
-| Sem conflito        | "Nenhum conflito encontrado no que o sistema confere"                                           |
-| Incompleta          | "Conferência incompleta: ao menos 2 conflitos. Não foi possível conferir: Sofá "Sofá 2""        |
-| Incompleta, zero    | "Conferência incompleta" e os elementos. **Nunca** "nenhum conflito" (SC-023)                   |
-| Edição em andamento | "Você está mudando a posição de um objeto. Estes números são de antes da mudança."              |
-| Indisponível        | "Não foi possível conferir o espaço. A casa e a gravação continuam normais." e "Tentar de novo" |
-| Sem objetos         | "Nada a conferir: a casa ainda não tem móveis"                                                  |
-| Sem ambientes       | Acrescenta "Não há ambientes para comparar com os limites da casa"                              |
+| Situação                                             | Texto                                                                                           |
+| ---------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| Em andamento                                         | "Conferindo o espaço…"                                                                          |
+| Com resultados                                       | "2 conflitos e 1 ponto de atenção" · "4 informações"                                            |
+| Só conflitos ou só atenções                          | "2 conflitos" ou "1 ponto de atenção": a quantidade zero não é escrita                          |
+| Zero conflitos **e** zero atenções, análise completa | "Nenhum conflito encontrado no que o sistema confere", com as informações à parte               |
+| Incompleta                                           | "Conferência incompleta: ao menos 2 conflitos. Não foi possível conferir: Sofá "Sofá 2""        |
+| Incompleta, zero                                     | "Conferência incompleta" e os elementos. **Nunca** "nenhum conflito" (SC-023)                   |
+| Edição em andamento                                  | "Você está mudando a posição de um objeto. Estes números são de antes da mudança."              |
+| Indisponível                                         | "Não foi possível conferir o espaço. A casa e a gravação continuam normais." e "Tentar de novo" |
+| Sem objetos                                          | "Nada a conferir: a casa ainda não tem móveis"                                                  |
+| Sem ambientes                                        | Acrescenta "Não há ambientes para comparar com os limites da casa"                              |
 
 Botão "Ver a conferência": leva o foco ao título da lista.
 
