@@ -41,11 +41,11 @@ description: "Task list for SPEC-006 — Spatial Validation"
 
 ## Phase 1: Setup (etapa 006.0, PR 1)
 
-- [ ] T001 Criar `PKG/package.json`, `PKG/tsconfig.json`, `PKG/src/tsconfig.json`, `PKG/vitest.config.ts` e `PKG/eslint.config.js` no molde de `packages/furniture`, com os subcaminhos de [spatial-validation-api.md](./contracts/spatial-validation-api.md) que a etapa 006.0 entrega e os scripts `lint`, `check-types`, `test` e `bench`; ligar com `pnpm install`
-- [ ] T002 Criar as barreiras em `packages/config/eslint/spatial-validation.js` e exportá-las em `packages/config/package.json`: só `@repo/geometry`, os subcaminhos `frame`, `shapes`, `object` e `catalog` de `@repo/furniture` e o próprio pacote; `@repo/furniture/fixtures` só em `PKG/src/fixtures.ts`, nos testes e no benchmark; sem `Date`, `Math.random`, `console` ou globais de navegador e Node (FR-005, R-01)
-- [ ] T003 [P] Escrever `PKG/tests/boundaries.test.ts` com amostras reprovadas em `PKG/tests/samples/`: React, `three`, `@repo/editor`, `@repo/renderer`, Zustand e `node:fs`; e `@repo/furniture/fixtures` fora de `PKG/src/fixtures.ts`
-- [ ] T004 [P] Escrever `docs/adr/0013-analise-espacial-derivada.md`: pacote próprio, tolerância própria de 1 mm, duas etapas, certeza separada de gravidade, resultado que nunca recusa nem é gravado (R-17, D-10)
-- [ ] T005 [P] Medir a abertura de `/visualizacao` na `main`, pelo método da SPEC-005, e registrar a base em `VAL/performance.md` (SC-016, V-04)
+- [X] T001 Criar `PKG/package.json`, `PKG/tsconfig.json`, `PKG/src/tsconfig.json`, `PKG/vitest.config.ts` e `PKG/eslint.config.js` no molde de `packages/furniture`, com os subcaminhos de [spatial-validation-api.md](./contracts/spatial-validation-api.md) que a etapa 006.0 entrega e os scripts `lint`, `check-types`, `test` e `bench`; ligar com `pnpm install`
+- [X] T002 Criar as barreiras em `packages/config/eslint/spatial-validation.js` e exportá-las em `packages/config/package.json`: só `@repo/geometry`, os subcaminhos `frame`, `shapes`, `object` e `catalog` de `@repo/furniture` e o próprio pacote; `@repo/furniture/fixtures` só em `PKG/src/fixtures.ts`, nos testes e no benchmark; sem `Date`, `Math.random`, `console` ou globais de navegador e Node (FR-005, R-01)
+- [X] T003 [P] Escrever `PKG/tests/boundaries.test.ts` com amostras reprovadas em `PKG/tests/samples/`: React, `three`, `@repo/editor`, `@repo/renderer`, Zustand e `node:fs`; e `@repo/furniture/fixtures` fora de `PKG/src/fixtures.ts`
+- [X] T004 [P] Escrever `docs/adr/0013-analise-espacial-derivada.md`: pacote próprio, tolerância própria de 1 mm, duas etapas, certeza separada de gravidade, resultado que nunca recusa nem é gravado (R-17, D-10)
+- [X] T005 [P] Medir a abertura de `/visualizacao` na `main`, pelo método da SPEC-005, e registrar a base em `VAL/performance.md` (SC-016, V-04)
 
 ---
 
@@ -55,18 +55,18 @@ description: "Task list for SPEC-006 — Spatial Validation"
 
 ### Tests
 
-- [ ] T006 [P] Testes de `PKG/src/planar/overlap.test.ts`: `h` e `v` com sinal, distância real quando separados, cantos, giros de 0°, 45°, 90° e 359°, folgas da tabela B, sem arredondar (FR-020, FR-022, NFR-001, SC-002)
-- [ ] T007 [P] Testes de `PKG/src/planar/pieces.test.ts`: polígono convexo vira uma peça, não convexo vira peças com a mesma área, contorno de 400 vértices, e falha explícita quando a área não confere (R-03, V-02)
-- [ ] T008 [P] Testes de `PKG/src/solids/object-solid.test.ts`: volume igual ao de `frameOf`, partes iguais às de `shapeOf` na posição da casa, cilindro de 16 lados, falha de `shapeOf` deixa só o volume (FR-010, FR-011, FR-012, FR-015)
-- [ ] T009 [P] Testes de `PKG/src/report.test.ts`: identidade estável, ordem, sem repetição, contagem, possível nunca é conflito, identidades iguais em coleções diferentes (FR-100 a FR-103, FR-110 a FR-114, EC-62)
+- [X] T006 [P] Testes de `PKG/src/planar/overlap.test.ts`: `h` e `v` com sinal, distância real quando separados, cantos, giros de 0°, 45°, 90° e 359°, folgas da tabela B, sem arredondar (FR-020, FR-022, NFR-001, SC-002)
+- [X] T007 [P] Testes de `PKG/src/planar/pieces.test.ts`: polígono convexo vira uma peça, não convexo vira peças com a mesma área, contorno de 400 vértices, e falha explícita quando a área não confere (R-03, V-02)
+- [X] T008 [P] Testes de `PKG/src/solids/object-solid.test.ts`: volume igual ao de `frameOf`, partes iguais às de `shapeOf` na posição da casa, cilindro de 16 lados, falha de `shapeOf` deixa só o volume (FR-010, FR-011, FR-012, FR-015)
+- [X] T009 [P] Testes de `PKG/src/report.test.ts`: identidade estável, ordem, sem repetição, contagem, possível nunca é conflito, identidades iguais em coleções diferentes (FR-100 a FR-103, FR-110 a FR-114, EC-62)
 
 ### Implementation
 
-- [ ] T010 Criar `PKG/src/limits.ts` com `SPATIAL_TOLERANCE_MM`, comentando o uso único e por que não reaproveita a do Geometry Core (FR-021, C-04)
-- [ ] T011 Implementar `PKG/src/planar/overlap.ts`: sobreposição, separação e distância entre peças convexas, com descarte pela caixa (R-04)
-- [ ] T012 Implementar `PKG/src/planar/pieces.ts`: divisão em peças convexas com conferência de área (R-03); regras em data-model.md: `Peça.polygon`
-- [ ] T013 Implementar `PKG/src/solids/object-solid.ts` sobre `frameOf` e `shapeOf`, guardado em `WeakMap` por objeto (R-10); regras em data-model.md: `ObjetoRepresentado.volume`, `ObjetoRepresentado.parts`, `Peça.baseMm` e `Peça.topMm`
-- [ ] T014 Criar os tipos em `PKG/src/report.ts`, pelas regras de data-model.md: `Relatório.status`, `Relatório.findings`, `Relatório.counts`, `Relatório.unanalyzed`, `Resultado.key`, `Resultado.category`, `Resultado.severity`, `Resultado.certainty`, `Resultado.elements`, `Resultado.measures` e `Resultado.place`; e a ordenação sem idioma do navegador (NFR-002)
+- [X] T010 Criar `PKG/src/limits.ts` com `SPATIAL_TOLERANCE_MM`, comentando o uso único e por que não reaproveita a do Geometry Core (FR-021, C-04)
+- [X] T011 Implementar `PKG/src/planar/overlap.ts`: sobreposição, separação e distância entre peças convexas, com descarte pela caixa (R-04)
+- [X] T012 Implementar `PKG/src/planar/pieces.ts`: divisão em peças convexas com conferência de área (R-03); regras em data-model.md: `Peça.polygon`
+- [X] T013 Implementar `PKG/src/solids/object-solid.ts` sobre `frameOf` e `shapeOf`, guardado em `WeakMap` por objeto (R-10); regras em data-model.md: `ObjetoRepresentado.volume`, `ObjetoRepresentado.parts`, `Peça.baseMm` e `Peça.topMm`
+- [X] T014 Criar os tipos em `PKG/src/report.ts`, pelas regras de data-model.md: `Relatório.status`, `Relatório.findings`, `Relatório.counts`, `Relatório.unanalyzed`, `Resultado.key`, `Resultado.category`, `Resultado.severity`, `Resultado.certainty`, `Resultado.elements`, `Resultado.measures` e `Resultado.place`; e a ordenação sem idioma do navegador (NFR-002)
 
 ---
 
@@ -78,19 +78,19 @@ description: "Task list for SPEC-006 — Spatial Validation"
 
 ### Tests
 
-- [ ] T015 [US1] Criar `PKG/src/fixtures.ts` com os casos A, B, C, D e I de fixtures.md, sem K-10 nem K-11, e as doze linhas da "Regra do tapete" da spec, com os valores esperados
-- [ ] T016 [P] [US1] Testes de `PKG/src/checks/pairs.test.ts` contra T015: K-01, K-02 com falha simulada, K-03, contato, "sem colisão entre as partes" (FR-016, FR-030 a FR-037, SC-004, EC-01 a EC-16, EC-19, EC-70, EC-71, EC-74, EC-75, EC-77, EC-78)
-- [ ] T017 [P] [US5] Testes de `PKG/src/checks/vertical.test.ts`: televisão a 550 e a 400, armário a 1.500 sobre outro, planta na mesa (FR-040, EC-10)
-- [ ] T018 [P] [US1] Propriedades em `PKG/tests/properties.test.ts`: simetria, sem repetição, listas embaralhadas, casa movida e girada, partes nunca acusam o que os volumes descartam, entrada congelada intacta (NFR-002, NFR-003, SC-010); coordenadas extremas e 200 objetos coincidentes, com 19.900 pares contados (SEC-003, SEC-005)
-- [ ] T019 [P] [US9] Testes de `PKG/src/same-input.test.ts`: cor, nome, cota, origem e confirmação dão `true`; cada operação de objeto e de geometria dá `false` (FR-120, FR-121, C-07)
+- [X] T015 [US1] Criar `PKG/src/fixtures.ts` com os casos A, B, C, D e I de fixtures.md, sem K-10 nem K-11, e as doze linhas da "Regra do tapete" da spec, com os valores esperados
+- [X] T016 [P] [US1] Testes de `PKG/src/checks/pairs.test.ts` contra T015: K-01, K-02 com falha simulada, K-03, contato, "sem colisão entre as partes" (FR-016, FR-030 a FR-037, SC-004, EC-01 a EC-16, EC-19, EC-70, EC-71, EC-74, EC-75, EC-77, EC-78)
+- [X] T017 [P] [US5] Testes de `PKG/src/checks/vertical.test.ts`: televisão a 550 e a 400, armário a 1.500 sobre outro, planta na mesa (FR-040, EC-10)
+- [X] T018 [P] [US1] Propriedades em `PKG/tests/properties.test.ts`: simetria, sem repetição, listas embaralhadas, casa movida e girada, partes nunca acusam o que os volumes descartam, entrada congelada intacta (NFR-002, NFR-003, SC-010); coordenadas extremas e 200 objetos coincidentes, com 19.900 pares contados (SEC-003, SEC-005)
+- [X] T019 [P] [US9] Testes de `PKG/src/same-input.test.ts`: cor, nome, cota, origem e confirmação dão `true`; cada operação de objeto e de geometria dá `false` (FR-120, FR-121, C-07)
 
 ### Implementation
 
-- [ ] T020 [US1] Implementar `PKG/src/checks/pairs.ts`: volumes, partes, regra do tapete e medidas `separation` e `sharedHeight` (FR-031 a FR-037)
-- [ ] T021 [US1] Implementar `analyzeSpace` em `PKG/src/analyze.ts`, recebendo `Entrada.project`, `Entrada.analysis` e `Entrada.objects` de data-model.md, com falha isolada por elemento e nenhum valor não finito (FR-004, FR-006, FR-181, SEC-005)
-- [ ] T022 [US9] Implementar `sameSpatialInput` em `PKG/src/same-input.ts`: na dúvida, `false` (R-11); reexportar por `PKG/src/analyze.ts`, como pede o contrato
-- [ ] T023 [US1] Criar `PKG/README.md` com exemplo executado e os testes `PKG/tests/readme-example.test.ts` e `PKG/tests/public-contract.test.ts`
-- [ ] T024 [US1] Criar `PKG/bench/analyze.bench.ts` com K1 e K2 e registrar mediana, p95 e máximo em `VAL/performance.md` (SC-014); anotar que medem só a análise. K1 acima de 16 ms para a entrega (G-05)
+- [X] T020 [US1] Implementar `PKG/src/checks/pairs.ts`: volumes, partes, regra do tapete e medidas `separation` e `sharedHeight` (FR-031 a FR-037)
+- [X] T021 [US1] Implementar `analyzeSpace` em `PKG/src/analyze.ts`, recebendo `Entrada.project`, `Entrada.analysis` e `Entrada.objects` de data-model.md, com falha isolada por elemento e nenhum valor não finito (FR-004, FR-006, FR-181, SEC-005)
+- [X] T022 [US9] Implementar `sameSpatialInput` em `PKG/src/same-input.ts`: na dúvida, `false` (R-11); reexportar por `PKG/src/analyze.ts`, como pede o contrato
+- [X] T023 [US1] Criar `PKG/README.md` com exemplo executado e os testes `PKG/tests/readme-example.test.ts` e `PKG/tests/public-contract.test.ts`
+- [X] T024 [US1] Criar `PKG/bench/analyze.bench.ts` com K1 e K2 e registrar mediana, p95 e máximo em `VAL/performance.md` (SC-014); anotar que medem só a análise. K1 acima de 16 ms para a entrega (G-05)
 - [ ] T025 Encerrar a etapa 006.0: todos os portões e o E2E completo, para mostrar que o app não mudou, em `VAL/stage-0.md`; atualizar `SECURITY.md`, `docs/architecture.md`, `PKG/README.md` com o que o PR criou; pedir autorização para o **PR 1**
 
 ---
