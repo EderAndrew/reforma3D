@@ -148,7 +148,7 @@ function EditorBar({
 }) {
   return (
     // A faixa de título da captura 18.14.13: o nome e a situação à esquerda, as ações à direita.
-    <div className="flex shrink-0 flex-col gap-3 border-b border-border bg-card px-4 py-3 sm:px-6 lg:flex-row lg:items-end lg:justify-between lg:gap-6">
+    <div className="flex shrink-0 flex-col gap-3 border-b border-border bg-card px-4 py-3 sm:px-6 xl:flex-row xl:items-end xl:justify-between xl:gap-6">
       <div className="flex min-w-0 flex-col gap-0.5">
         <h1 className="text-lg font-semibold tracking-[-0.02em] text-balance">
           Casa de exemplo
@@ -673,73 +673,77 @@ function EditorWorkspace({ session }: { session: SavingSession | undefined }) {
         </Button>
       </EditorBar>
       {/*
-        Em telas largas, três colunas da altura da janela, como na captura 18.14.13: os controles de visualização à
-        esquerda, a cena no meio e o painel do que está escolhido à direita. Cada painel rola sozinho. Em telas estreitas,
-        a ordem do código: a cena primeiro, depois os controles e o painel (NFR-004 da SPEC-003). Os painéis que rolam são
-        `relative`, para o texto só de leitores de tela, que é absoluto, não esticar a página.
+        Três colunas da altura da janela (`wide`), como na captura 18.14.13: os controles de visualização à esquerda, a
+        cena no meio e o painel do que está escolhido à direita, cada painel com a própria rolagem. Sem largura ou altura
+        para isso, a partir de 1024 px, duas colunas: a página rola com a cena e os controles, e o painel a acompanha,
+        para a cena continuar à vista. Em telas estreitas, a ordem do código: a cena primeiro, depois os controles e o
+        painel (NFR-004 da SPEC-003). Os painéis que rolam são posicionados, para o texto só de leitores de tela, que é
+        absoluto, não esticar a página.
       */}
-      <div className="flex flex-col gap-6 p-4 sm:p-6 lg:grid lg:min-h-0 lg:flex-1 lg:grid-cols-[16rem_minmax(0,1fr)_24rem] lg:grid-rows-[minmax(0,1fr)] lg:gap-0 lg:p-0">
-        <section
-          aria-labelledby={`${id}-scene`}
-          aria-describedby={hasScene ? `${id}-description` : undefined}
-          {...{ [DELETE_CONTEXT]: "" }}
-          className="group/scene relative flex flex-col overflow-hidden rounded-xl border border-border bg-card shadow-card lg:col-start-2 lg:row-start-1 lg:min-h-0 lg:rounded-none lg:border-0 lg:shadow-none"
-        >
-          <h2 id={`${id}-scene`} className="sr-only">
-            Casa em 3D
-          </h2>
-          <HouseContext
-            value={{
-              house: description,
-              viewpoints,
-              view,
-              camera,
-              edited,
-              picking,
-              onSceneChange: setHasScene,
-            }}
+      <div className="flex flex-col gap-6 p-4 sm:p-6 lg:grid lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start wide:min-h-0 wide:flex-1 wide:grid-cols-[16rem_minmax(0,1fr)_24rem] wide:grid-rows-[minmax(0,1fr)] wide:items-stretch wide:gap-0 wide:p-0">
+        <div className="flex min-w-0 flex-col gap-6 wide:contents">
+          <section
+            aria-labelledby={`${id}-scene`}
+            aria-describedby={hasScene ? `${id}-description` : undefined}
+            {...{ [DELETE_CONTEXT]: "" }}
+            className="group/scene relative flex flex-col overflow-hidden rounded-xl border border-border bg-card shadow-card wide:col-start-2 wide:row-start-1 wide:min-h-0 wide:rounded-none wide:border-0 wide:shadow-none"
           >
-            <SceneSlot
-              loadScene={loadHouse}
-              unsupportedMessage={UNSUPPORTED_BROWSER}
+            <h2 id={`${id}-scene`} className="sr-only">
+              Casa em 3D
+            </h2>
+            <HouseContext
+              value={{
+                house: description,
+                viewpoints,
+                view,
+                camera,
+                edited,
+                picking,
+                onSceneChange: setHasScene,
+              }}
+            >
+              <SceneSlot
+                loadScene={loadHouse}
+                unsupportedMessage={UNSUPPORTED_BROWSER}
+              />
+            </HouseContext>
+            <p
+              id={`${id}-description`}
+              className="border-t border-border px-5 py-3 text-sm text-muted-foreground group-has-[[role=alert]]/scene:hidden wide:bg-card"
+            >
+              {descriptionOf(description, view)}
+            </p>
+          </section>
+          <section
+            aria-labelledby={`${id}-controls`}
+            className={cn(
+              PANEL,
+              "wide:relative wide:col-start-1 wide:row-start-1 wide:overflow-y-auto wide:rounded-none wide:border-0 wide:border-r wide:p-5 wide:shadow-none",
+            )}
+          >
+            <h2 id={`${id}-controls`} className="text-base font-semibold">
+              Controles de visualização
+            </h2>
+            <ModeControls
+              rooms={description.project.rooms}
+              viewpoints={viewpoints}
+              view={view}
+              disabled={!hasScene}
+              onAction={dispatchView}
             />
-          </HouseContext>
-          <p
-            id={`${id}-description`}
-            className="border-t border-border px-5 py-3 text-sm text-muted-foreground group-has-[[role=alert]]/scene:hidden lg:bg-card"
-          >
-            {descriptionOf(description, view)}
-          </p>
-        </section>
-        <section
-          aria-labelledby={`${id}-controls`}
-          className={cn(
-            PANEL,
-            "lg:relative lg:col-start-1 lg:row-start-1 lg:overflow-y-auto lg:rounded-none lg:border-0 lg:border-r lg:p-5 lg:shadow-none",
-          )}
-        >
-          <h2 id={`${id}-controls`} className="text-base font-semibold">
-            Controles de visualização
-          </h2>
-          <ModeControls
-            rooms={description.project.rooms}
-            viewpoints={viewpoints}
-            view={view}
-            disabled={!hasScene}
-            onAction={dispatchView}
-          />
-          <CameraControls
-            mode={view.mode}
-            disabled={!hasScene}
-            onCommand={(command) => camera.current?.(command)}
-          />
-          <DisplayControls
-            view={view}
-            disabled={!hasScene}
-            onAction={dispatchView}
-          />
-        </section>
-        <div className="flex min-w-0 flex-col gap-6 lg:relative lg:col-start-3 lg:row-start-1 lg:gap-0 lg:overflow-y-auto lg:border-l lg:border-border lg:bg-card lg:*:rounded-none lg:*:border-0 lg:*:border-b lg:*:shadow-none">
+            <CameraControls
+              mode={view.mode}
+              disabled={!hasScene}
+              onCommand={(command) => camera.current?.(command)}
+            />
+            <DisplayControls
+              view={view}
+              disabled={!hasScene}
+              onAction={dispatchView}
+            />
+          </section>
+        </div>
+        <div className="flex min-w-0 flex-col gap-6 lg:sticky lg:top-6 lg:max-h-[calc(100dvh-3rem)] lg:overflow-y-auto wide:relative wide:top-0 wide:col-start-3 wide:row-start-1 wide:max-h-none wide:gap-0 wide:border-l wide:border-border wide:bg-card wide:*:rounded-none wide:*:border-0 wide:*:border-b wide:*:shadow-none">
           {/* Primeiro, para o resultado de um clique na cena estar à vista (FR-011). */}
           {selection && (
             <SelectionPanel
@@ -796,7 +800,7 @@ function EditorWorkspace({ session }: { session: SavingSession | undefined }) {
           {isCatalogOpen && Catalog && (
             <div
               id={`${id}-catalog`}
-              className="lg:*:rounded-none lg:*:border-0 lg:*:shadow-none"
+              className="wide:*:rounded-none wide:*:border-0 wide:*:shadow-none"
             >
               <Catalog
                 house={house}

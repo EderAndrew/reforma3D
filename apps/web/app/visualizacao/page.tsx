@@ -16,8 +16,8 @@ export const metadata: Metadata = {
  */
 export default function VisualizationPage() {
   return (
-    // Em telas largas, a página tem a altura da janela, e só os painéis rolam (docs/design, captura 18.14.13).
-    <div className="flex min-h-dvh flex-col lg:h-dvh">
+    // No layout de três colunas, a página tem a altura da janela, e só os painéis rolam (docs/design, captura 18.14.13).
+    <div className="flex min-h-dvh flex-col wide:h-dvh">
       <header className="shrink-0 border-b border-border bg-card">
         <div className="flex h-14 items-center px-4 sm:px-6">
           <Reforma3DLogo />
