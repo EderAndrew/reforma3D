@@ -278,6 +278,34 @@ importers:
         specifier: 5.1.2
         version: 5.1.2(@types/node@26.6.12)(vite@8.4.4(@types/node@26.6.12)(jiti@2.7.0))
 
+  packages/spatial-validation:
+    dependencies:
+      '@repo/furniture':
+        specifier: workspace:*
+        version: link:../furniture
+      '@repo/geometry':
+        specifier: workspace:*
+        version: link:../geometry
+    devDependencies:
+      '@repo/config':
+        specifier: workspace:*
+        version: link:../config
+      '@types/node':
+        specifier: 26.6.12
+        version: 26.6.12
+      eslint:
+        specifier: 10.17.0
+        version: 10.17.0(jiti@2.7.0)(supports-color@7.2.0)
+      fast-check:
+        specifier: 4.11.0
+        version: 4.11.0
+      typescript:
+        specifier: 6.0.3
+        version: 6.0.3
+      vitest:
+        specifier: 5.1.2
+        version: 5.1.2(@types/node@26.6.12)(vite@8.4.4(@types/node@26.6.12)(jiti@2.7.0))
+
 packages:
 
   '@alloc/quick-lru@5.3.0':

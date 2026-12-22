@@ -10,26 +10,27 @@ Este documento descreve o que existe. As decisões e seus motivos estão nas [AD
 pnpm workspaces com Turborepo: uma aplicação, um pacote de geometria, um de edição, um de dados de cena e um de configuração
 ([ADR-0001](adr/0001-organizacao-do-monorepo.md)).
 
-| Caminho                                   | Responsabilidade                                                                          |
-| ----------------------------------------- | ----------------------------------------------------------------------------------------- |
-| `apps/web/`                               | Aplicação Next.js (App Router)                                                            |
-| `apps/web/app/`                           | Rotas, layout raiz, páginas de erro, estilos globais, fonte e ícone                       |
-| `apps/web/components/ui/`                 | Componentes do shadcn/ui, copiados pela CLI. Não conhecem as features                     |
-| `apps/web/components/brand/`              | Logo                                                                                      |
-| `apps/web/components/scene/`              | Carga da cena 3D, alternativa em texto e perda de contexto, comuns às páginas             |
-| `apps/web/components/errors/`             | Conteúdo comum das páginas de erro                                                        |
-| `apps/web/features/<nome>/`               | Código de uma funcionalidade: estado, schemas, componentes e testes unitários             |
-| `apps/web/lib/`                           | Utilitários sem regra de negócio (`cn`, detecção de WebGL 2)                              |
-| `apps/web/e2e/`                           | Testes Playwright e a fixture que reprova erros de console, CSP e origem externa          |
-| `apps/web/proxy.ts`                       | CSP com nonce por requisição                                                              |
-| `packages/config/` (`@repo/config`)       | `tsconfig` e regras de ESLint compartilhadas entre a raiz e os workspaces                 |
-| `packages/geometry/` (`@repo/geometry`)   | Domínio geométrico, sem framework. Veja [Geometry Core](#geometry-core)                   |
-| `packages/renderer/` (`@repo/renderer`)   | Projeto validado → dados de cena, sem React. Veja [Renderer](#renderer)                   |
-| `packages/editor/` (`@repo/editor`)       | Alterações, histórico e aparência da casa, sem framework. Veja [Editor](#editor)          |
-| `packages/furniture/` (`@repo/furniture`) | Catálogo, objeto, orientação e formas da mobília, sem framework. Veja [Mobília](#mobília) |
-| `scripts/`                                | Verificações da raiz (licenças)                                                           |
-| `docs/`                                   | Arquitetura, design system, referências de design e ADRs                                  |
-| `specs/`                                  | Specs, planos, tarefas e evidências (Spec Kit)                                            |
+| Caminho                                                     | Responsabilidade                                                                                                  |
+| ----------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `apps/web/`                                                 | Aplicação Next.js (App Router)                                                                                    |
+| `apps/web/app/`                                             | Rotas, layout raiz, páginas de erro, estilos globais, fonte e ícone                                               |
+| `apps/web/components/ui/`                                   | Componentes do shadcn/ui, copiados pela CLI. Não conhecem as features                                             |
+| `apps/web/components/brand/`                                | Logo                                                                                                              |
+| `apps/web/components/scene/`                                | Carga da cena 3D, alternativa em texto e perda de contexto, comuns às páginas                                     |
+| `apps/web/components/errors/`                               | Conteúdo comum das páginas de erro                                                                                |
+| `apps/web/features/<nome>/`                                 | Código de uma funcionalidade: estado, schemas, componentes e testes unitários                                     |
+| `apps/web/lib/`                                             | Utilitários sem regra de negócio (`cn`, detecção de WebGL 2)                                                      |
+| `apps/web/e2e/`                                             | Testes Playwright e a fixture que reprova erros de console, CSP e origem externa                                  |
+| `apps/web/proxy.ts`                                         | CSP com nonce por requisição                                                                                      |
+| `packages/config/` (`@repo/config`)                         | `tsconfig` e regras de ESLint compartilhadas entre a raiz e os workspaces                                         |
+| `packages/geometry/` (`@repo/geometry`)                     | Domínio geométrico, sem framework. Veja [Geometry Core](#geometry-core)                                           |
+| `packages/renderer/` (`@repo/renderer`)                     | Projeto validado → dados de cena, sem React. Veja [Renderer](#renderer)                                           |
+| `packages/editor/` (`@repo/editor`)                         | Alterações, histórico e aparência da casa, sem framework. Veja [Editor](#editor)                                  |
+| `packages/furniture/` (`@repo/furniture`)                   | Catálogo, objeto, orientação e formas da mobília, sem framework. Veja [Mobília](#mobília)                         |
+| `packages/spatial-validation/` (`@repo/spatial-validation`) | O que o sistema confere entre os elementos da casa, sem framework. Veja [Validação espacial](#validação-espacial) |
+| `scripts/`                                                  | Verificações da raiz (licenças)                                                                                   |
+| `docs/`                                                     | Arquitetura, design system, referências de design e ADRs                                                          |
+| `specs/`                                                    | Specs, planos, tarefas e evidências (Spec Kit)                                                                    |
 
 Um pacote novo só é criado quando uma spec traz a primeira necessidade concreta. A direção prevista na
 [constituição](../.specify/memory/constitution.md) (`domain`, `geometry`, `renderer`, `schemas`, `ui` e
@@ -167,6 +168,19 @@ apps/web → editor   → furniture → geometry/limits
 apps/web → renderer → furniture
 ```
 
+## Validação espacial
+
+`packages/spatial-validation` (SPEC-006, [ADR-0013](adr/0013-analise-espacial-derivada.md)) recebe `{ project, analysis, objects }`, que a `House` do editor já tem, e devolve um relatório, por funções puras. Só importa `@repo/geometry`, os subcaminhos `frame`, `shapes`, `object` e `catalog` de `@repo/furniture` e ele mesmo. O uso está no [README do pacote](../packages/spatial-validation/README.md).
+
+- **Derivado**: o relatório não recusa operação, não muda a casa, não entra no histórico e não é gravado. A análise é sempre refeita por inteiro, e só as peças de cada objeto e de cada casa ficam guardadas, por referência.
+- **Pastas**: `src/planar` (polígonos convexos), `src/solids` (objetos e ambientes em peças) e `src/checks` (as regras).
+- **Estado atual (etapa 006.0)**: só relações entre objetos, e nenhuma tela usa o pacote ainda.
+
+```text
+(etapa 006.1) apps/web → spatial-validation → furniture
+                                            → geometry
+```
+
 ## Fluxo de imports
 
 Os imports seguem uma única direção:
@@ -182,7 +196,7 @@ Para evitar ciclos:
 - Não há arquivos `index.ts` que reexportam módulos. Importe do arquivo que define o símbolo.
 - `packages/*` nunca importa de `apps/*`.
 
-Em `packages/geometry`, `packages/furniture`, `packages/editor` e `packages/renderer`, o lint verifica tudo isso, inclusive ciclos. Em `apps/web`, continua sendo uma convenção
+Em `packages/geometry`, `packages/furniture`, `packages/editor`, `packages/renderer` e `packages/spatial-validation`, o lint verifica tudo isso, inclusive ciclos. Em `apps/web`, continua sendo uma convenção
 conferida na revisão.
 
 ## Convenções de código

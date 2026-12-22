@@ -16,7 +16,8 @@
     "./eslint/furniture": "./eslint/furniture.js",
     "./eslint/geometry": "./eslint/geometry.js",
     "./eslint/next": "./eslint/next.js",
-    "./eslint/renderer": "./eslint/renderer.js"
+    "./eslint/renderer": "./eslint/renderer.js",
+    "./eslint/spatial-validation": "./eslint/spatial-validation.js"
   },
   "devDependencies": {
     "@eslint-community/eslint-plugin-eslint-comments": "4.8.1",

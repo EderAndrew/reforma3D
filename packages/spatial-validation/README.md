@@ -1,0 +1,86 @@
+# @repo/spatial-validation
+
+O que o sistema confere numa casa mobiliada: quais objetos ocupam o mesmo espaço e, nas próximas etapas da [SPEC-006](../../specs/006-spatial-validation/spec.md), paredes, vãos, limites da casa e distâncias. Funções puras, sem React, navegador, Node, relógio ou acaso.
+
+**O usuário posiciona. O sistema analisa. A interface informa. O usuário decide.** Um resultado nunca recusa uma operação, não muda a casa e não é gravado ([ADR-0013](../../docs/adr/0013-analise-espacial-derivada.md)).
+
+## O que já é conferido
+
+| Categoria | O que é                                                       | Gravidade  | Certeza      |
+| --------- | ------------------------------------------------------------- | ---------- | ------------ |
+| K-01      | Dois objetos ocupam o mesmo espaço                            | conflito   | identificado |
+| K-02      | Os volumes se cruzam, e a forma de um deles não pôde ser lida | atenção    | possível     |
+| K-03      | Tapete no chão sob um objeto                                  | informação | identificado |
+
+**Ainda não**: paredes, portas, janelas, passagens, limites da casa, altura e distâncias. Quem mostra o relatório precisa dizer isso (G-02).
+
+## Subcaminhos
+
+| Subcaminho   | Exporta                                                    |
+| ------------ | ---------------------------------------------------------- |
+| `./analyze`  | `analyzeSpace`, `sameSpatialInput` e os tipos do relatório |
+| `./limits`   | `SPATIAL_TOLERANCE_MM`, de 1 mm                            |
+| `./fixtures` | Casos com valores feitos à mão, só para testes             |
+
+## Exemplo
+
+```ts
+import { analyzeProject } from "@repo/geometry/analysis";
+import { referenceHouse } from "@repo/geometry/fixtures/reference-house";
+import {
+  analyzeSpace,
+  sameSpatialInput,
+} from "@repo/spatial-validation/analyze";
+import { objectAt } from "@repo/spatial-validation/fixtures";
+import { expect, it } from "vitest";
+
+it("acha dois sofás no mesmo lugar e vê o conflito sumir", () => {
+  // 1. A casa que saiu do editor tem estes três campos. Aqui, a de referência com dois sofás.
+  const { project } = referenceHouse;
+  const analysis = analyzeProject(project);
+  const first = objectAt({ id: "sofa-1", type: "sofa", at: [3000, 1900] });
+  const second = objectAt({ id: "sofa-2", type: "sofa", at: [3000, 1900] });
+  const house = { project, analysis, objects: [first, second] };
+
+  // 2. Cada par dá no máximo um resultado, com medidas em milímetros e sem texto pronto.
+  const report = analyzeSpace(house);
+  expect(report.status).toBe("complete");
+  expect(report.counts.conflict).toBe(1);
+  expect(report.findings[0]).toMatchObject({
+    category: "K-01",
+    certainty: "identified",
+    measures: [
+      { name: "separation", valueMm: 900 },
+      { name: "sharedHeight", valueMm: 850 },
+    ],
+  });
+
+  // 3. Mudar a cor não pede outra análise. Mover, sim.
+  const painted = { ...second, color: "#112233" };
+  const moved = { ...second, position: { xMm: 3000, yMm: 2800 } };
+  expect(sameSpatialInput(house, { ...house, objects: [first, painted] })).toBe(
+    true,
+  );
+  const after = { ...house, objects: [first, moved] };
+  expect(sameSpatialInput(house, after)).toBe(false);
+
+  // 4. Afastados 900 mm, os dois se tocam, e contato não é conflito.
+  expect(analyzeSpace(after).findings).toEqual([]);
+});
+```
+
+## Regras
+
+- **Entrada**: uma casa que já passou por `openHouse` ou `proposeEdit`. A função não valida de novo, e o tipo não prova nada (SEC-001).
+- **Duas etapas**: volumes girados e, quando eles se sobrepõem, as partes de `shapeOf`. A caixa alinhada aos eixos só descarta candidatos.
+- **Tolerância**: sobreposição só com mais de 1 mm na horizontal **e** na vertical. 1 mm exato é contato, e contato não é resultado.
+- **Tapete**: a exceção vale só para tapete no chão, com um objeto que não é tapete e passa do topo dele.
+- **Falhas**: um objeto que não pode ser representado vai para `unanalyzed`, o relatório fica `incomplete`, e os outros são analisados. Um relatório incompleto não permite dizer que não há conflitos.
+- **Medidas**: em milímetros, sem arredondar. `separation` é o menor deslocamento horizontal que separa os volumes.
+- **Identidade**: `key` tem a categoria e os elementos, com tipo, e não muda com a ordem das listas.
+
+## Limites conhecidos
+
+- A conclusão vale para o desenho simplificado e as medidas da casa, e não para o produto real.
+- O custo cresce com o quadrado da quantidade de objetos. As medições estão em [performance.md](../../specs/006-spatial-validation/validation/performance.md), e se repetem com `pnpm --filter @repo/spatial-validation bench --reporter=default --silent=false`.
+- As peças ficam guardadas enquanto o objeto e a análise da casa forem a mesma referência. Alterar um objeto no lugar, em vez de trocá-lo, daria um resultado antigo.
