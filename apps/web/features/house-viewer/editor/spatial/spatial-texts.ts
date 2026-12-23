@@ -6,6 +6,7 @@
 import type { SpatialReport } from "@repo/spatial-validation/analyze";
 
 import type { Situation } from "./check-state";
+import { formatCount } from "./finding-texts";
 
 export interface SummaryText {
   readonly headline: string;
@@ -20,7 +21,7 @@ const CAVEAT = "Paredes e portas ainda não são conferidas.";
 const NAMED = 5;
 
 const counted = (count: number, one: string, many: string) =>
-  `${String(count)} ${count === 1 ? one : many}`;
+  `${formatCount(count)} ${count === 1 ? one : many}`;
 
 /** "2 conflitos e 1 ponto de atenção". A quantidade zero não é escrita. */
 function problemsOf({ counts }: SpatialReport): string {

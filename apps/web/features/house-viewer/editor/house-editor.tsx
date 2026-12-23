@@ -72,7 +72,11 @@ import {
 } from "./pending-value";
 import { SaveStatusView } from "./save-status";
 import { SelectionPanel } from "./selection-panel";
-import { SpatialCheck } from "./spatial/spatial-check";
+import { FindingList } from "./spatial/finding-list";
+import {
+  SpatialCheckProvider,
+  SpatialCheckSummary,
+} from "./spatial/spatial-check";
 import { downloadHouse } from "./storage/house-download";
 import { houseFileName } from "./storage/house-file-name";
 import {
@@ -682,205 +686,218 @@ function EditorWorkspace({ session }: { session: SavingSession | undefined }) {
         painel (NFR-004 da SPEC-003). Os painéis que rolam são posicionados, para o texto só de leitores de tela, que é
         absoluto, não esticar a página.
       */}
-      <div className="flex flex-col gap-6 p-4 sm:p-6 lg:grid lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start wide:min-h-0 wide:flex-1 wide:grid-cols-[16rem_minmax(0,1fr)_24rem] wide:grid-rows-[auto_minmax(0,1fr)] wide:items-stretch wide:gap-0 wide:p-0">
-        <div className="flex min-w-0 flex-col gap-6 wide:contents">
-          <section
-            aria-labelledby={`${id}-scene`}
-            aria-describedby={hasScene ? `${id}-description` : undefined}
-            {...{ [DELETE_CONTEXT]: "" }}
-            className="group/scene relative flex flex-col overflow-hidden rounded-xl border border-border bg-card shadow-card wide:col-start-2 wide:row-span-2 wide:row-start-1 wide:min-h-0 wide:rounded-none wide:border-0 wide:shadow-none"
-          >
-            <h2 id={`${id}-scene`} className="sr-only">
-              Casa em 3D
-            </h2>
-            <HouseContext
-              value={{
-                house: description,
-                viewpoints,
-                view,
-                camera,
-                edited,
-                picking,
-                onSceneChange: setHasScene,
-              }}
+      <SpatialCheckProvider isEditing={isDragging} names={names}>
+        <div className="flex flex-col gap-6 p-4 sm:p-6 lg:grid lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start wide:min-h-0 wide:flex-1 wide:grid-cols-[16rem_minmax(0,1fr)_24rem] wide:grid-rows-[auto_minmax(0,1fr)] wide:items-stretch wide:gap-0 wide:p-0">
+          <div className="flex min-w-0 flex-col gap-6 wide:contents">
+            <section
+              aria-labelledby={`${id}-scene`}
+              aria-describedby={hasScene ? `${id}-description` : undefined}
+              {...{ [DELETE_CONTEXT]: "" }}
+              className="group/scene relative flex flex-col overflow-hidden rounded-xl border border-border bg-card shadow-card wide:col-start-2 wide:row-span-2 wide:row-start-1 wide:min-h-0 wide:rounded-none wide:border-0 wide:shadow-none"
             >
-              <SceneSlot
-                loadScene={loadHouse}
-                unsupportedMessage={UNSUPPORTED_BROWSER}
-              />
-            </HouseContext>
-            <p
-              id={`${id}-description`}
-              className="border-t border-border px-5 py-3 text-sm text-muted-foreground group-has-[[role=alert]]/scene:hidden wide:bg-card"
-            >
-              {descriptionOf(description, view)}
-            </p>
-          </section>
-          {/* Logo abaixo da cena; em três colunas, no topo da coluna da direita, fora da rolagem (R-12). */}
-          <SpatialCheck
-            isEditing={isDragging}
-            className={cn(
-              PANEL,
-              "wide:col-start-3 wide:row-start-1 wide:rounded-none wide:border-0 wide:border-b wide:border-l wide:p-5 wide:shadow-none",
-            )}
-          />
-          <section
-            aria-labelledby={`${id}-controls`}
-            className={cn(
-              PANEL,
-              "wide:relative wide:col-start-1 wide:row-span-2 wide:row-start-1 wide:overflow-y-auto wide:rounded-none wide:border-0 wide:border-r wide:p-5 wide:shadow-none",
-            )}
-          >
-            <h2 id={`${id}-controls`} className="text-base font-semibold">
-              Controles de visualização
-            </h2>
-            <ModeControls
-              rooms={description.project.rooms}
-              viewpoints={viewpoints}
-              view={view}
-              disabled={!hasScene}
-              onAction={dispatchView}
-            />
-            <CameraControls
-              mode={view.mode}
-              disabled={!hasScene}
-              onCommand={(command) => camera.current?.(command)}
-            />
-            <DisplayControls
-              view={view}
-              disabled={!hasScene}
-              onAction={dispatchView}
-            />
-          </section>
-        </div>
-        <div className="flex min-w-0 flex-col gap-6 lg:sticky lg:top-6 lg:max-h-[calc(100dvh-3rem)] lg:overflow-y-auto wide:relative wide:top-0 wide:col-start-3 wide:row-start-2 wide:max-h-none wide:min-h-0 wide:gap-0 wide:border-l wide:border-border wide:bg-card wide:*:rounded-none wide:*:border-0 wide:*:border-b wide:*:shadow-none">
-          {/* Primeiro, para o resultado de um clique na cena estar à vista (FR-011). */}
-          {selection && (
-            <SelectionPanel
-              selection={selection}
-              names={names}
-              properties={propertiesOf(
-                selection,
-                house.project,
-                house.analysis,
-                names,
-              )}
-              sections={sections}
-              isHidden={isHidden}
-              viewedRoomId={view.mode === "interior" ? view.roomId : null}
-              onSelect={choose}
-              onRemoveObject={remove}
-              onDuplicateObject={duplicate}
-              announce={announce}
-            />
-          )}
-          {!selection && (
-            <>
-              <section aria-labelledby={`${id}-summary`} className={PANEL}>
-                <h2 id={`${id}-summary`} className="text-base font-semibold">
-                  Sobre a casa
-                </h2>
-                <HouseSummary {...description} appearance={house.appearance} />
-                <p className="mt-4 text-sm text-muted-foreground">
-                  Este projeto tem uma só versão. O editor não compara a casa de
-                  hoje com a mudança que você está testando.
-                </p>
-              </section>
-              <section aria-labelledby={`${id}-measurements`} className={PANEL}>
-                <h2
-                  id={`${id}-measurements`}
-                  className="text-base font-semibold"
-                >
-                  Medidas
-                </h2>
-                <MeasurementPanel
-                  key={description.project.id}
-                  house={description}
-                  renderField={(detail, index) => (
-                    <DimensionField
-                      detail={detail}
-                      rank={DIMENSION_RANK + index}
-                      announce={announce}
-                    />
-                  )}
+              <h2 id={`${id}-scene`} className="sr-only">
+                Casa em 3D
+              </h2>
+              <HouseContext
+                value={{
+                  house: description,
+                  viewpoints,
+                  view,
+                  camera,
+                  edited,
+                  picking,
+                  onSceneChange: setHasScene,
+                }}
+              >
+                <SceneSlot
+                  loadScene={loadHouse}
+                  unsupportedMessage={UNSUPPORTED_BROWSER}
                 />
-              </section>
-            </>
-          )}
-          {isCatalogOpen && Catalog && (
-            <div
-              id={`${id}-catalog`}
-              className="wide:*:rounded-none wide:*:border-0 wide:*:shadow-none"
+              </HouseContext>
+              <p
+                id={`${id}-description`}
+                className="border-t border-border px-5 py-3 text-sm text-muted-foreground group-has-[[role=alert]]/scene:hidden wide:bg-card"
+              >
+                {descriptionOf(description, view)}
+              </p>
+            </section>
+            {/* Logo abaixo da cena; em três colunas, no topo da coluna da direita, fora da rolagem (R-12). */}
+            <SpatialCheckSummary
+              className={cn(
+                PANEL,
+                "wide:col-start-3 wide:row-start-1 wide:rounded-none wide:border-0 wide:border-b wide:border-l wide:p-5 wide:shadow-none",
+              )}
+            />
+            <section
+              aria-labelledby={`${id}-controls`}
+              className={cn(
+                PANEL,
+                "wide:relative wide:col-start-1 wide:row-span-2 wide:row-start-1 wide:overflow-y-auto wide:rounded-none wide:border-0 wide:border-r wide:p-5 wide:shadow-none",
+              )}
             >
-              <Catalog
-                house={house}
-                names={names}
-                selection={selection}
-                viewedRoomId={view.mode === "interior" ? view.roomId : null}
-                onInsert={insert}
-                onClose={closeCatalog}
+              <h2 id={`${id}-controls`} className="text-base font-semibold">
+                Controles de visualização
+              </h2>
+              <ModeControls
+                rooms={description.project.rooms}
+                viewpoints={viewpoints}
+                view={view}
+                disabled={!hasScene}
+                onAction={dispatchView}
               />
-            </div>
+              <CameraControls
+                mode={view.mode}
+                disabled={!hasScene}
+                onCommand={(command) => camera.current?.(command)}
+              />
+              <DisplayControls
+                view={view}
+                disabled={!hasScene}
+                onAction={dispatchView}
+              />
+            </section>
+          </div>
+          <div className="flex min-w-0 flex-col gap-6 lg:sticky lg:top-6 lg:max-h-[calc(100dvh-3rem)] lg:overflow-y-auto wide:relative wide:top-0 wide:col-start-3 wide:row-start-2 wide:max-h-none wide:min-h-0 wide:gap-0 wide:border-l wide:border-border wide:bg-card wide:*:rounded-none wide:*:border-0 wide:*:border-b wide:*:shadow-none">
+            {/* Primeiro, para o resultado de um clique na cena estar à vista (FR-011). */}
+            {selection && (
+              <SelectionPanel
+                selection={selection}
+                names={names}
+                properties={propertiesOf(
+                  selection,
+                  house.project,
+                  house.analysis,
+                  names,
+                )}
+                sections={sections}
+                isHidden={isHidden}
+                viewedRoomId={view.mode === "interior" ? view.roomId : null}
+                onSelect={choose}
+                onRemoveObject={remove}
+                onDuplicateObject={duplicate}
+                announce={announce}
+              />
+            )}
+            <FindingList
+              names={names}
+              onSelectObject={(objectId) => {
+                choose({ kind: "object", objectId });
+              }}
+            />
+            {!selection && (
+              <>
+                <section aria-labelledby={`${id}-summary`} className={PANEL}>
+                  <h2 id={`${id}-summary`} className="text-base font-semibold">
+                    Sobre a casa
+                  </h2>
+                  <HouseSummary
+                    {...description}
+                    appearance={house.appearance}
+                  />
+                  <p className="mt-4 text-sm text-muted-foreground">
+                    Este projeto tem uma só versão. O editor não compara a casa
+                    de hoje com a mudança que você está testando.
+                  </p>
+                </section>
+                <section
+                  aria-labelledby={`${id}-measurements`}
+                  className={PANEL}
+                >
+                  <h2
+                    id={`${id}-measurements`}
+                    className="text-base font-semibold"
+                  >
+                    Medidas
+                  </h2>
+                  <MeasurementPanel
+                    key={description.project.id}
+                    house={description}
+                    renderField={(detail, index) => (
+                      <DimensionField
+                        detail={detail}
+                        rank={DIMENSION_RANK + index}
+                        announce={announce}
+                      />
+                    )}
+                  />
+                </section>
+              </>
+            )}
+            {isCatalogOpen && Catalog && (
+              <div
+                id={`${id}-catalog`}
+                className="wide:*:rounded-none wide:*:border-0 wide:*:shadow-none"
+              >
+                <Catalog
+                  house={house}
+                  names={names}
+                  selection={selection}
+                  viewedRoomId={view.mode === "interior" ? view.roomId : null}
+                  onInsert={insert}
+                  onClose={closeCatalog}
+                />
+              </div>
+            )}
+            <ElementList
+              sections={sections}
+              selection={selection}
+              onSelect={choose}
+            />
+          </div>
+          {asking && (
+            <PendingDialog
+              values={inScreenOrder(store.getState().pending)}
+              onChoose={(choice) => {
+                void onChoose(choice);
+              }}
+            />
           )}
-          <ElementList
-            sections={sections}
-            selection={selection}
-            onSelect={choose}
-          />
+          <Announcer message={announcement} />
+          {queue && session && replacing && (
+            <ReplaceHouseFlow
+              request={replacing}
+              store={store}
+              queue={queue}
+              storage={houseStorage}
+              example={session.example}
+              announce={announce}
+              onDownloadKept={downloadKept}
+              onReplaced={() => {
+                setKeptText(null);
+              }}
+              onClose={() => {
+                setReplacing(null);
+              }}
+            />
+          )}
+          {confirming && (
+            <ConfirmDialog
+              title={ERASE_QUESTION}
+              safeValue="cancel"
+              actions={[
+                ...(downloadKept && queue?.status() === "disabled"
+                  ? [
+                      {
+                        value: "download-kept",
+                        label: DOWNLOAD_KEPT,
+                        stays: true,
+                      },
+                    ]
+                  : []),
+                { value: "cancel", label: "Cancelar" },
+                { value: "erase", label: "Apagar", variant: "destructive" },
+              ]}
+              onStay={() => {
+                downloadKept?.();
+              }}
+              onChoose={(value) => {
+                setConfirming(false);
+                if (value === "erase") void eraseSaved();
+              }}
+            />
+          )}
         </div>
-        {asking && (
-          <PendingDialog
-            values={inScreenOrder(store.getState().pending)}
-            onChoose={(choice) => {
-              void onChoose(choice);
-            }}
-          />
-        )}
-        <Announcer message={announcement} />
-        {queue && session && replacing && (
-          <ReplaceHouseFlow
-            request={replacing}
-            store={store}
-            queue={queue}
-            storage={houseStorage}
-            example={session.example}
-            announce={announce}
-            onDownloadKept={downloadKept}
-            onReplaced={() => {
-              setKeptText(null);
-            }}
-            onClose={() => {
-              setReplacing(null);
-            }}
-          />
-        )}
-        {confirming && (
-          <ConfirmDialog
-            title={ERASE_QUESTION}
-            safeValue="cancel"
-            actions={[
-              ...(downloadKept && queue?.status() === "disabled"
-                ? [
-                    {
-                      value: "download-kept",
-                      label: DOWNLOAD_KEPT,
-                      stays: true,
-                    },
-                  ]
-                : []),
-              { value: "cancel", label: "Cancelar" },
-              { value: "erase", label: "Apagar", variant: "destructive" },
-            ]}
-            onStay={() => {
-              downloadKept?.();
-            }}
-            onChoose={(value) => {
-              setConfirming(false);
-              if (value === "erase") void eraseSaved();
-            }}
-          />
-        )}
-      </div>
+      </SpatialCheckProvider>
     </>
   );
 }

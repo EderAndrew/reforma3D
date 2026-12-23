@@ -1,4 +1,6 @@
 import { CATALOG, CATEGORIES } from "@repo/furniture/catalog";
+import type { Finding, SpatialReport } from "@repo/spatial-validation/analyze";
+import { objectAt } from "@repo/spatial-validation/fixtures";
 import { describe, expect, it } from "vitest";
 
 import {
@@ -7,6 +9,8 @@ import {
   NAME_TEXT,
   editRejectionMessage,
 } from "../rejection-texts";
+import * as findingTexts from "../spatial/finding-texts";
+import { CHECK_TITLE, RETRY, summaryOf } from "../spatial/spatial-texts";
 
 import * as labels from "./object-labels";
 import { DIRECTION_TEXTS, STEP_TEXTS } from "./move-texts";
@@ -88,6 +92,96 @@ function objectTexts(): readonly string[] {
     ...CATALOG.flatMap((type) => [type.name, type.frontLabel]),
   ];
 }
+
+/** Os textos da conferência do espaço: resumo, lista e detalhe (SPEC-006). */
+function spatialTexts(): readonly string[] {
+  const objects = [
+    objectAt({ id: "a", type: "sofa", at: [0, 0] }),
+    objectAt({ id: "b", type: "rug", at: [0, 0] }),
+  ];
+  const label = findingTexts.labelsOf(objects, () => ROOM);
+  const findings: Finding[] = (["K-01", "K-02", "K-03"] as const).map(
+    (category) => ({
+      key: category,
+      category,
+      severity: "conflict",
+      certainty: category === "K-02" ? "possible" : "identified",
+      elements: [
+        { entity: "object", id: "a" },
+        { entity: "object", id: "b" },
+      ],
+      measures: [{ name: "separation", valueMm: 300 }],
+      place: { point: { x: 0, y: 0 }, roomIds: [] },
+    }),
+  );
+  const report: SpatialReport = {
+    status: "incomplete",
+    findings,
+    counts: { conflict: 2, attention: 1, info: 1 },
+    unanalyzed: [{ entity: "object", id: "a" }],
+  };
+  const summaries = [
+    summaryOf({ status: "running" }, 2, label),
+    summaryOf({ status: "unavailable" }, 2, label),
+    summaryOf({ status: "running" }, 0, label),
+    ...(["complete", "incomplete", "editing"] as const).map((status) =>
+      summaryOf(
+        { status, report: { ...report, status: "complete" } },
+        2,
+        label,
+      ),
+    ),
+    summaryOf({ status: "incomplete", report }, 2, label),
+  ];
+  return [
+    CHECK_TITLE,
+    RETRY,
+    ...summaries.flatMap(({ headline, details }) => [headline, ...details]),
+    ...findings.flatMap((finding) => {
+      const detail = findingTexts.detailOf(finding, {
+        objects,
+        label,
+        roomName: () => ROOM,
+      });
+      return [
+        findingTexts.sentenceOf(finding, label),
+        detail.room,
+        detail.measure ?? "",
+        detail.certainty,
+        ...detail.limits,
+        findingTexts.categoryTitleOf(finding.category, 2, true),
+      ];
+    }),
+    findingTexts.countLineOf(50, 120, false),
+    ...Object.values(findingTexts.SEVERITY_TEXTS),
+    ...Object.values(findingTexts.LIST_TEXTS),
+    findingTexts.selectText('Sofá "Sofá"'),
+    findingTexts.moreText(50),
+  ];
+}
+
+/** Termos que a pessoa não precisa entender (NFR-008). */
+const JARGON =
+  /(colisão de volumes|bounding|interseç|\beixos?\b|tolerância|three|fiber|drei)/iu;
+
+describe("textos da conferência do espaço (FR-091, FR-162, SC-018)", () => {
+  it("nenhum afirma que algo cabe ou passa, nem usa termo técnico", () => {
+    const texts = spatialTexts();
+    expect(texts.length).toBeGreaterThan(30);
+    expect(
+      texts.filter(
+        (text) =>
+          CLAIM.test(text) ||
+          JARGON.test(text) ||
+          /\b(segur[oa]s?|atende|sem problemas)\b/iu.test(text),
+      ),
+    ).toEqual([]);
+  });
+
+  it("a varredura de termos técnicos não é vazia", () => {
+    expect(JARGON.test("Há colisão de volumes no eixo X")).toBe(true);
+  });
+});
 
 describe("textos de objetos (FR-153, SC-019)", () => {
   it("nenhum afirma que o objeto cabe, passa ou está bem posicionado", () => {
