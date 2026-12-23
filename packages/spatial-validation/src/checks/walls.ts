@@ -13,7 +13,11 @@ import {
   findingOf,
   type Measure,
 } from "../report.ts";
-import type { HouseSolid, WallSolid } from "../solids/house-solid.ts";
+import type {
+  HouseSolid,
+  WallSolid,
+  WallStretch,
+} from "../solids/house-solid.ts";
 import type { PlacedSolid } from "./pair-findings.ts";
 
 interface WallFindings {
@@ -54,7 +58,10 @@ export function wallFindings(
         crossed.push(ref);
         separations.push({
           name: "separation",
-          valueMm: escapeMm(volume.polygon, stretchesBeside(volume, wall)),
+          valueMm: escapeMm(
+            volume.polygon,
+            stretchesBeside(volume, wall.stretches),
+          ),
           of: ref,
         });
       }
@@ -74,7 +81,7 @@ export function wallFindings(
 }
 
 /** Os trechos da parede com mais que τ de altura em comum com a peça. */
-const stretchesBeside = (piece: Piece, { stretches }: WallSolid) =>
+const stretchesBeside = (piece: Piece, stretches: readonly WallStretch[]) =>
   stretches.filter(
     (stretch) =>
       Math.min(piece.topMm, stretch.topMm) -
@@ -83,11 +90,14 @@ const stretchesBeside = (piece: Piece, { stretches }: WallSolid) =>
   );
 
 /**
- * As peças da parede que a peça cruza. Vazio quando não cruza. As emendas entre peças não existem na parede: se várias
- * são tocadas e nenhuma passa de τ sozinha, decide o deslocamento para fora da união delas (R-03).
+ * As peças de uma parede ou de um vão que a peça cruza. Vazio quando não cruza. As emendas entre peças não existem na
+ * casa: se várias são tocadas e nenhuma passa de τ sozinha, decide o deslocamento para fora da união delas (R-03).
  */
-function piecesCrossed(piece: Piece, wall: WallSolid): readonly Piece[] {
-  const touched = wall.pieces.filter(
+export function piecesCrossed(
+  piece: Piece,
+  solid: Pick<WallSolid, "pieces" | "stretches">,
+): readonly Piece[] {
+  const touched = solid.pieces.filter(
     (other) =>
       verticalOverlap(piece, other) > TOLERANCE_MM &&
       overlapsBeyond(piece, other, 0),
@@ -97,7 +107,8 @@ function piecesCrossed(piece: Piece, wall: WallSolid): readonly Piece[] {
   );
   if (beyond.length > 0) return beyond;
   return touched.length > 1 &&
-    escapeMm(piece.polygon, stretchesBeside(piece, wall)) > TOLERANCE_MM
+    escapeMm(piece.polygon, stretchesBeside(piece, solid.stretches)) >
+      TOLERANCE_MM
     ? touched
     : [];
 }

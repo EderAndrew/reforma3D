@@ -16,3 +16,17 @@ Em andamento. A T073 encerra a etapa e completa este arquivo.
 - **Móveis de testes antigos**: alguns ficavam em cima de paredes da Casa F, em `pairs.test.ts` e
   `spatial-results.spec.ts`, e foram movidos. Nenhum valor esperado das tabelas mudou.
 - **Falta**: as três verificações de design dos textos novos e o desempenho com paredes (T072, T073).
+
+## Phase 9: vãos ocupados, parte 1 (T060 a T063)
+
+- **Portões**, em 2026-12-23: formatação, lint, tipos, testes de unidade e build passam.
+- **E2E completa** (Chromium, local): 380 de 380, em 11,1 min. As três que falharam na Phase 8 passaram.
+- **Ordem do trabalho**: os testes de `openings.test.ts` e os das frases foram vistos falhando antes do código. O E2E foi
+  escrito depois da tela.
+- **Tabela F**: as sete linhas desta parte dão os valores feitos à mão. O K-11 do tapete a 200 mm do chão ainda não é
+  conferido, porque a categoria chega em outra fase. As duas linhas da frente da porta também ficam para depois.
+- **Casos além da tabela**: verga (EC-28), móvel que atravessa a porta (EC-29), partes que não podem ser comparadas e
+  porta movida sobre um móvel (EC-41).
+- **Textos do resumo**: outra parte da T081 foi adiantada. A ressalva agora cita só os limites da casa, e a lista do que
+  não é conferido perdeu portas, passagens e janelas. "Abertura de portas e janelas" continua nela (FR-064).
+- **Falta**: as três verificações de design dos textos novos e o desempenho com vãos (T072, T073).

@@ -1,18 +1,22 @@
 # @repo/spatial-validation
 
-O que o sistema confere numa casa mobiliada: quais objetos ocupam o mesmo espaço e, nas próximas etapas da [SPEC-006](../../specs/006-spatial-validation/spec.md), paredes, vãos, limites da casa e distâncias. Funções puras, sem React, navegador, Node, relógio ou acaso.
+O que o sistema confere numa casa mobiliada: quais objetos ocupam o mesmo espaço, quais atravessam paredes ou ocupam vãos e, nas próximas etapas da [SPEC-006](../../specs/006-spatial-validation/spec.md), limites da casa, altura e distâncias.
 
 **O usuário posiciona. O sistema analisa. A interface informa. O usuário decide.** Um resultado nunca recusa uma operação, não muda a casa e não é gravado ([ADR-0013](../../docs/adr/0013-analise-espacial-derivada.md)).
 
 ## O que já é conferido
 
-| Categoria | O que é                                                       | Gravidade  | Certeza      |
-| --------- | ------------------------------------------------------------- | ---------- | ------------ |
-| K-01      | Dois objetos ocupam o mesmo espaço                            | conflito   | identificado |
-| K-02      | Os volumes se cruzam, e a forma de um deles não pôde ser lida | atenção    | possível     |
-| K-03      | Tapete no chão sob um objeto                                  | informação | identificado |
+| Categoria | O que é                                                     | Gravidade  | Certeza      |
+| --------- | ----------------------------------------------------------- | ---------- | ------------ |
+| K-01      | Dois objetos ocupam o mesmo espaço                          | conflito   | identificado |
+| K-02      | Um volume cruza outro, uma parede ou um vão, sem forma lida | atenção    | possível     |
+| K-03      | Tapete no chão sob um objeto                                | informação | identificado |
+| K-04      | Um objeto atravessa uma ou mais paredes                     | conflito   | identificado |
+| K-05      | Uma porta ou passagem está ocupada, em parte ou por inteiro | conflito   | identificado |
+| K-06      | Uma janela está ocupada                                     | atenção    | identificado |
+| K-12      | Tapete no chão numa porta ou passagem                       | informação | identificado |
 
-**Ainda não**: paredes, portas, janelas, passagens, limites da casa, altura e distâncias. Quem mostra o relatório precisa dizer isso (G-02).
+**Ainda não**: o espaço em frente a portas e passagens, os limites da casa, altura e distâncias. Quem mostra o relatório precisa dizer isso (G-02).
 
 ## Subcaminhos
 

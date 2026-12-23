@@ -10,7 +10,7 @@ import type { ElementRef } from "../report.ts";
 /** A casa em peças: cada parede sem os vãos, e os vãos (SPEC-006, FR-013, FR-014, R-05). Limites virtuais não entram. */
 
 /** Um trecho sólido da parede, com a altura dele. */
-type WallStretch = Stretch & Extent;
+export type WallStretch = Stretch & Extent;
 
 export interface WallSolid {
   readonly wallId: string;
@@ -28,7 +28,15 @@ export interface OpeningSolid {
   readonly wallId: string;
   /** O espaço tirado da parede. */
   readonly pieces: readonly Piece[];
+  /** As mesmas peças antes do corte. */
+  readonly stretches: readonly WallStretch[];
+  /** O eixo da parede e, nele, onde o vão começa. */
+  readonly axis: Axis;
+  readonly fromMm: number;
   readonly widthMm: number;
+  /** As alturas do vão, já contadas da base da parede (EC-26). */
+  readonly baseMm: number;
+  readonly topMm: number;
 }
 
 export interface HouseSolid {
@@ -115,12 +123,21 @@ function openingSolid(
   const { id, type, wallId, offsetMm, widthMm } = opening;
   const span = { axis, fromMm: offsetMm, toMm: offsetMm + widthMm };
   const heights = heightsOf(opening, wallBaseMm);
+  const stretches = cores.map((core): WallStretch => ({
+    core,
+    ...span,
+    ...heights,
+  }));
   return {
     id,
     type,
     wallId,
+    stretches,
+    axis,
+    fromMm: offsetMm,
     widthMm,
-    pieces: cores.flatMap((core) => piecesOf({ core, ...span }, heights)),
+    ...heights,
+    pieces: stretches.flatMap((stretch) => piecesOf(stretch, heights)),
   };
 }
 
