@@ -51,3 +51,65 @@ A carga sobe na terceira execução por causa das próprias aberturas.
 **Série anterior, logo depois do build** (carga entre 7,2 e 7,8): 543,6, 551,6 e 564,8 ms. Não serve de base porque a máquina não estava ociosa.
 
 Esta base é uma referência. Na T048, a comparação que decide a meta de 15 ms é feita com a `main` e a versão final intercaladas, na mesma sessão.
+
+## Operação com 200 móveis e a análise ligada (T048, SC-013)
+
+Medição de 2026-12-22, com [spatial-performance.spec.ts](../../../apps/web/perf/spatial-performance.spec.ts): `pnpm --filter web exec playwright test -c playwright.perf.config.ts spatial-performance`, e `PLAYWRIGHT_CPU_RATE=4` na frente para limitar o processador.
+
+- **Ambiente**: Apple M4, Chrome 159.0.8154.113 com janela e placa de vídeo real, 1280 × 900, build de produção. Carga de 1 min antes das execuções entre 1,2 e 3,1; a das duas primeiras não foi anotada no começo.
+- **Casas**: a comum é a do K1 (200 móveis em grade na Casa F), com uma vaga aberta para duplicar e inserir, e por isso as operações correm com 199 ou 200. A hostil é a do K2 (200 sofás no mesmo ponto).
+- **Método (G-11)**: do clique ou Enter até o quadro em que a cena foi redesenhada **e** o resumo já é o do estado novo. 20 amostras por operação, sem aquecimento, três execuções. Escolher e pintar não refazem a análise. A referência é a mediana dos três maiores valores.
+
+| Casa   | Operação   | Medianas (ms) | Maiores valores (ms) | Referência |
+| ------ | ---------- | ------------- | -------------------- | ---------- |
+| comum  | selecionar | 47, 46, 46    | 49, 49, 48           | 49         |
+| comum  | mover      | 59, 61, 62    | 62, 62, 63           | 62         |
+| comum  | desfazer   | 47, 47, 47    | 63, 61, 64           | 63         |
+| comum  | refazer    | 47, 47, 47    | 63, 63, 48           | 63         |
+| comum  | girar      | 60, 61, 62    | 62, 62, 63           | 62         |
+| comum  | medida     | 50, 52, 54    | 67, 55, 67           | 67         |
+| comum  | pintar     | 43, 43, 45    | 46, 47, 47           | 47         |
+| comum  | duplicar   | 61, 61, 62    | 63, 77, 64           | 64         |
+| comum  | remover    | 60, 61, 62    | 62, 62, 63           | 62         |
+| comum  | inserir    | 60, 60, 62    | 63, 77, 78           | 77         |
+| hostil | selecionar | 47, 45, 46    | 50, 48, 48           | 48         |
+| hostil | mover      | 78, 78, 79    | 93, 95, 96           | 95         |
+
+**SC-013 atingido**: o maior valor de todas as amostras da casa comum foi 78 ms, contra a meta de 100 ms. A hostil não tem meta, e o maior valor foi 96 ms: a página não trava.
+
+**Com CPU 4× (G-06)**, informativo, sem meta, e não equivale a um aparelho real:
+
+| Casa   | Operação   | Medianas (ms) | Maiores valores (ms) | Referência |
+| ------ | ---------- | ------------- | -------------------- | ---------- |
+| comum  | selecionar | 46, 46, 47    | 48, 48, 48           | 48         |
+| comum  | mover      | 95, 95, 80    | 110, 113, 110        | 110        |
+| comum  | desfazer   | 79, 80, 79    | 110, 97, 96          | 97         |
+| comum  | refazer    | 79, 80, 79    | 128, 97, 95          | 97         |
+| comum  | girar      | 80, 80, 79    | 95, 97, 95           | 95         |
+| comum  | medida     | 75, 76, 76    | 92, 91, 91           | 91         |
+| comum  | pintar     | 61, 62, 62    | 77, 63, 64           | 64         |
+| comum  | duplicar   | 97, 96, 96    | 112, 127, 116        | 116        |
+| comum  | remover    | 95, 95, 95    | 113, 112, 126        | 113        |
+| comum  | inserir    | 111, 111, 111 | 126, 128, 113        | 126        |
+| hostil | selecionar | 47, 46, 47    | 48, 48, 49           | 48         |
+| hostil | mover      | 162, 162, 146 | 195, 194, 194        | 194        |
+
+O Playwright travou ao fechar o Chrome no fim de execuções já medidas. Os processos foram encerrados à parte, e nenhum número depende disso.
+
+## Abertura de `/visualizacao` com a análise ligada (T048, SC-016)
+
+Medição de 2026-12-22 pelo método da SPEC-005, com o Chrome 159.0.8154.113: `e127f92` (a `main` de antes da SPEC-006, montada de novo num `git worktree` no mesmo disco) e a versão final, as duas compiladas na hora, intercaladas em duas séries com a ordem invertida, 28 aberturas de cada uma. Carga entre 1,7 e 2,3, e entre 2,9 e 3,5 com CPU 4×.
+
+| Medida            | Base (medianas das rodadas)    | Final (medianas das rodadas)   | Diferença das medianas | Meta   |
+| ----------------- | ------------------------------ | ------------------------------ | ---------------------- | ------ |
+| Sem cache         | 533,5, 534,7, 535,2 e 532,6 ms | 246,2, 245,8, 246,1 e 246,4 ms | **-288,5 ms**          | +15 ms |
+| Com cache         | 487,3, 487,7, 485,8 e 484,8 ms | 183,1, 182,9, 182,8 e 182,8 ms | **-303,0 ms**          | +15 ms |
+| CPU 4×, sem cache | 904,7 ms                       | 686,9 ms                       | -217,8 ms              | —      |
+| CPU 4×, com cache | 703,1 ms                       | 454,1 ms                       | -248,9 ms              | —      |
+
+**SC-016 atingido.** O ganho não vem de menos trabalho, e não deve ser tratado como garantido:
+
+- As duas versões desenham o mesmo no primeiro quadro: 35 chamadas e 2.058 vértices, num único quadro.
+- Na base, há uns 300 ms parados antes de a cena ser montada. Com o arquivo da análise atrasado em 1,5 s, a versão final volta a 501 a 534 ms (três aberturas), contra 244 a 315 ms sem atraso.
+- Ou seja, a atualização de estado que recebe a análise antecipa a montagem da cena. A explicação provável é o tempo mínimo que o React segura um aviso de carregamento, mas isso não foi conferido no código dele.
+- No pior caso, com a análise chegando tarde, a abertura fica igual à da base, dentro da meta.

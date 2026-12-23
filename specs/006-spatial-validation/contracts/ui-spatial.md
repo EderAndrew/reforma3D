@@ -33,7 +33,7 @@ Botão "Ver a conferência": leva o foco ao título da lista.
 - Cada item é um botão que abre o detalhe no lugar (`aria-expanded`). Um aberto por vez.
 - O detalhe traz: o que foi encontrado, elementos, ambiente, medida, "Identificado" ou "Possível", o que limita a conclusão e um botão "Selecionar Sofá "Sofá 2"" por elemento.
 - "Informações" vem recolhida, com a quantidade.
-- "O que não é conferido" fica sempre visível no fim: circulação, abertura de portas e janelas, espaço de instalação, teto, apoio e peso, normas.
+- "O que não é conferido" fica sempre visível no fim: circulação, abertura de portas e janelas, espaço de instalação, teto, apoio e peso, normas. É um cartão próprio, logo abaixo da lista, e aparece também sem lista (casa sem móveis ou falha). No PR 2, traz também paredes, vãos e limites da casa.
 - Gravidade com ícone **e** palavra (NFR-012).
 
 | Categoria | Frase                                                                                                     |

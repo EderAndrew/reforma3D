@@ -69,3 +69,25 @@ limite de tempo não foi mudado. A operação é medida no T048.
   medida da casa entra na conta, e por isso o detalhe só cita medida padrão do catálogo (FR-104); medida não revisada
   chega com as paredes, na etapa 006.2.
 - **Design**: [design-pr2.md](./design-pr2.md).
+
+## Phase 6: limites do que é dito, liberdade e integridade (T042 a T049)
+
+- **Portões**, em 2026-12-22: formatação, lint, tipos, build, auditoria, licenças e testes de unidade (4.272 nos seis
+  pacotes, 738 em `web`) passam.
+- **E2E completa** (Chromium, local): 371 testes, e mais um de arquivo da versão 1, escrito depois e que passou. O de 100 inserções e remoções roda à parte, nos dois modos, porque
+  passa do limite de tempo quando divide esta máquina com o resto: passou, 2,2 min. Nos outros 369, um falhou:
+  `furniture-insert.spec.ts` ainda procurava o aviso antigo, e a T046 não o citava. O texto foi atualizado (C-01), e o
+  arquivo passou de novo junto com `furniture-select.spec.ts`. A suíte inteira não foi repetida depois disso.
+- **Ordem do trabalho**: os testes de unidade do aviso e da lista foram vistos falhando antes. Os E2E (T042 a T044)
+  foram escritos depois da tela.
+- **US-007**: a lista aparece com conflitos, sem conflitos e sem móveis. Dois sofás a 30 cm não geram resultado.
+- **US-010**: a posição com conflito é aceita, sem pergunta, muda só o móvel e só o que foi pedido, e é um passo no
+  histórico. Duas recusas (altura de parede e largura de móvel) têm o mesmo texto com e sem conflito. Inserir, girar,
+  medir, duplicar e remover foram repetidos numa casa com conflito. **As outras operações das SPECs 004 e 005 não
+  foram repetidas uma a uma**: a análise não participa de `proposeEdit`, e a suíte existente passa com ela ligada.
+- **US-011**: gravações das versões 1 e 2 ficam byte a byte iguais depois de consultadas. Arquivos das
+  duas versões são abertos, e consultar não muda o que ficou gravado. A falha da análise é simulada
+  dentro dela: editar, gravar, exportar e desfazer continuam, e "Tentar de novo" recupera.
+- **CSP**: `proxy.ts` não mudou, e a fixture dos E2E não viu violação.
+- **Desempenho**: SC-013 e SC-016 atingidos, em [performance.md](./performance.md). **Design**: [design-pr2.md](./design-pr2.md).
+- **Pendente**: autorização para o PR com esta fase. As Phases 4 e 5 já entraram na `main` pelos PRs #71 e #72.

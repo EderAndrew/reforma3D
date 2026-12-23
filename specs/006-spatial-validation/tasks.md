@@ -145,17 +145,17 @@ description: "Task list for SPEC-006 — Spatial Validation"
 
 ### Tests
 
-- [ ] T042 [US7] Conferir em `E2E/spatial-results.spec.ts` que "O que não é conferido" está visível em casa com e sem conflitos, cita a circulação e, neste PR, também paredes, vãos e limites (FR-090, FR-161)
-- [ ] T043 [P] [US10] E2E `E2E/spatial-freedom.spec.ts`: posição com conflito aceita e gravada, recusas iguais às de hoje, nenhum passo novo no histórico (FR-001 a FR-003, SC-009, SC-021)
-- [ ] T044 [P] [US11] E2E `E2E/spatial-storage.spec.ts`: gravações e arquivos das versões 1 e 2 abertos e consultados com o armazenamento igual, importação com conflitos aceita, falha simulada sem afetar edição, gravação e exportação, nada em console, rede ou endereço, CSP sem exceção nova (FR-170, FR-171, FR-182, SEC-006, SEC-008, SEC-010, SC-022, SC-023)
+- [x] T042 [US7] Conferir em `E2E/spatial-results.spec.ts` que "O que não é conferido" está visível em casa com e sem conflitos, cita a circulação e, neste PR, também paredes, vãos e limites (FR-090, FR-161)
+- [x] T043 [P] [US10] E2E `E2E/spatial-freedom.spec.ts`: posição com conflito aceita e gravada, recusas iguais às de hoje, nenhum passo novo no histórico (FR-001 a FR-003, SC-009, SC-021)
+- [x] T044 [P] [US11] E2E `E2E/spatial-storage.spec.ts`: gravações e arquivos das versões 1 e 2 abertos e consultados com o armazenamento igual, importação com conflitos aceita, falha simulada sem afetar edição, gravação e exportação, nada em console, rede ou endereço, CSP sem exceção nova (FR-170, FR-171, FR-182, SEC-006, SEC-008, SEC-010, SC-022, SC-023)
 
 ### Implementation
 
-- [ ] T045 [US7] Implementar `HV/editor/spatial/not-checked.tsx` com a lista do que não é conferido em cada PR
-- [ ] T046 [US7] Trocar o aviso em `HV/editor/furniture/object-texts.ts` pela forma curta do FR-164 e atualizar só os testes do texto antigo em `HV/editor/furniture/object-texts.test.ts`, `HV/editor/furniture/no-fit-claims.test.ts` e `E2E/furniture-select.spec.ts` (C-01)
-- [ ] T047 Fazer as três verificações de design do resumo e da lista e registrar em `VAL/design-pr2.md`
-- [ ] T048 Medir abertura e operação com 200 objetos e a análise ligada, comparar com T005 e registrar em `VAL/performance.md` (SC-013, SC-016); repetir com CPU 4×, à parte e com ambiente, versão do navegador, cenários e método (G-06)
-- [ ] T049 Encerrar a etapa 006.1: todos os portões e a suíte E2E completa em `VAL/stage-1.md`; atualizar `SECURITY.md`, `docs/architecture.md`, `docs/design-system.md` e `PKG/README.md` com o que o PR criou; pedir autorização para o **PR 2**
+- [x] T045 [US7] Implementar `HV/editor/spatial/not-checked.tsx` com a lista do que não é conferido em cada PR
+- [x] T046 [US7] Trocar o aviso em `HV/editor/furniture/object-texts.ts` pela forma curta do FR-164 e atualizar só os testes do texto antigo em `HV/editor/furniture/object-texts.test.ts`, `HV/editor/furniture/no-fit-claims.test.ts`, `E2E/furniture-select.spec.ts` e `E2E/furniture-insert.spec.ts` (C-01)
+- [x] T047 Fazer as três verificações de design do resumo e da lista e registrar em `VAL/design-pr2.md`
+- [x] T048 Medir abertura e operação com 200 objetos e a análise ligada, comparar com T005 e registrar em `VAL/performance.md` (SC-013, SC-016); repetir com CPU 4×, à parte e com ambiente, versão do navegador, cenários e método (G-06)
+- [x] T049 Encerrar a etapa 006.1: todos os portões e a suíte E2E completa em `VAL/stage-1.md`; atualizar `SECURITY.md`, `docs/architecture.md`, `docs/design-system.md` e `PKG/README.md` com o que o PR criou; pedir autorização para o **PR 2**
 
 ---
 
