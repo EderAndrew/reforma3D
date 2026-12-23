@@ -163,12 +163,12 @@ description: "Task list for SPEC-006 — Spatial Validation"
 
 **Bloqueia US2, US3, US4 e o resto da US5.**
 
-- [ ] T050 [P] Testes de `PKG/src/solids/house-solid.test.ts`: parede menos vãos, peitoril, verga, base elevada, parede compartilhada uma vez, divisória, diagonal, corpo não convexo, limite virtual ausente (FR-013, FR-014, EC-20 a EC-26, EC-31, EC-72)
-- [ ] T051 [P] Testes de `PKG/src/planar/escape.test.ts`: "quanto afastar" com e sem vão, corpo não convexo, e a propriedade de que a medida separa e 0,1 mm a menos não separa (R-05, D-03)
-- [ ] T052 [P] Testes de `PKG/src/planar/contact.test.ts`: vertical, lateral, canto, aresta, quadro na face da parede, giros da spec, e lados criados pela divisão que não contam (FR-023, FR-024, EC-17, EC-78, EC-84 a EC-87, R-07)
-- [ ] T053 Implementar `PKG/src/solids/house-solid.ts`: peças por parede, vãos e lados do contorno, guardados em `WeakMap` por análise (R-05, R-10); regras em data-model.md: `ParedeSólida.pieces`, `ParedeSólida.sides`, `Vão.pieces` e `Vão.widthMm`
-- [ ] T054 Implementar `PKG/src/planar/escape.ts`, juntando antes os trechos vizinhos sem folga (R-05)
-- [ ] T055 Implementar `PKG/src/planar/contact.ts` (R-07)
+- [x] T050 [P] Testes de `PKG/src/solids/house-solid.test.ts`: parede menos vãos, peitoril, verga, base elevada, parede compartilhada uma vez, divisória, diagonal, corpo não convexo, limite virtual ausente (FR-013, FR-014, EC-20 a EC-26, EC-31, EC-72)
+- [x] T051 [P] Testes de `PKG/src/planar/escape.test.ts`: "quanto afastar" com e sem vão, corpo não convexo, e a propriedade de que a medida separa e 0,1 mm a menos não separa (R-05, D-03)
+- [x] T052 [P] Testes de `PKG/src/planar/contact.test.ts`: vertical, lateral, canto, aresta, quadro na face da parede, giros da spec, e lados criados pela divisão que não contam (FR-023, FR-024, EC-17, EC-78, EC-84 a EC-87, R-07)
+- [x] T053 Implementar `PKG/src/solids/house-solid.ts`: peças por parede, vãos e lados do contorno, guardados em `WeakMap` por análise (R-05, R-10); regras em data-model.md: `ParedeSólida.pieces`, `ParedeSólida.sides`, `Vão.pieces` e `Vão.widthMm`
+- [x] T054 Implementar `PKG/src/planar/escape.ts`, juntando antes os trechos vizinhos sem folga (R-05)
+- [x] T055 Implementar `PKG/src/planar/contact.ts` (R-07)
 
 ---
 
