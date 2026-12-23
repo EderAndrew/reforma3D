@@ -125,17 +125,17 @@ description: "Task list for SPEC-006 — Spatial Validation"
 
 ### Tests
 
-- [ ] T034 [P] [US8] Testes de `HV/editor/spatial/finding-texts.test.ts`: frases de K-01 a K-03, nome entre aspas com o tipo, nome longo cortado, medida padrão ou não revisada dita no detalhe (FR-017, FR-104, SEC-007, SEC-012, EC-68, EC-76)
-- [ ] T035 [P] [US8] Ampliar `HV/editor/furniture/no-fit-claims.test.ts` para os textos novos e os termos proibidos do NFR-008 (FR-091, FR-162, SC-018)
-- [ ] T036 [P] [US8] E2E `E2E/spatial-results.spec.ts`: US-008, cenários 1, 2, 4 e 6, e US-001, cenários 1, 3 e 4; teclado, 360 px, foco quando o resultado some (FR-133, NFR-004, NFR-010 a NFR-013, NFR-015, SC-017, SC-019)
-- [ ] T037 [P] [US8] E2E `E2E/spatial-many.spec.ts`: 200 objetos no mesmo ponto, total exato, 50 itens por vez e tela que responde (FR-136, SEC-004, SC-020, EC-60)
+- [x] T034 [P] [US8] Testes de `HV/editor/spatial/finding-texts.test.ts`: frases de K-01 a K-03, nome entre aspas com o tipo, nome longo cortado, medida padrão ou não revisada dita no detalhe (FR-017, FR-104, SEC-007, SEC-012, EC-68, EC-76)
+- [x] T035 [P] [US8] Ampliar `HV/editor/furniture/no-fit-claims.test.ts` para os textos novos e os termos proibidos do NFR-008 (FR-091, FR-162, SC-018)
+- [x] T036 [P] [US8] E2E `E2E/spatial-results.spec.ts`: US-008, cenários 1, 2, 4 e 6, e US-001, cenários 1, 3 e 4; teclado, 360 px, foco quando o resultado some (FR-133, NFR-004, NFR-010 a NFR-013, NFR-015, SC-017, SC-019)
+- [x] T037 [P] [US8] E2E `E2E/spatial-many.spec.ts`: 200 objetos no mesmo ponto, total exato, 50 itens por vez e tela que responde (FR-136, SEC-004, SC-020, EC-60)
 
 ### Implementation
 
-- [ ] T038 [US8] Implementar `HV/editor/spatial/finding-texts.ts`, lendo nomes e origem das medidas da casa atual
-- [ ] T039 [US8] Implementar `HV/editor/spatial/finding-list.tsx`: título e quantidade por categoria, `EstadoDaTela.shownCount` de data-model.md, informações recolhidas (R-13)
-- [ ] T040 [US8] Implementar `HV/editor/spatial/finding-detail.tsx`: um aberto por vez, por `EstadoDaTela.openKey` de data-model.md, e um botão de seleção por elemento, pela seleção que já existe (FR-132, FR-133)
-- [ ] T041 [US8] Encaixar a seção "Conferência do espaço" no painel de `HV/editor/house-editor.tsx` e ligar "Ver a conferência" ao título dela (FR-130)
+- [x] T038 [US8] Implementar `HV/editor/spatial/finding-texts.ts`, lendo nomes e origem das medidas da casa atual
+- [x] T039 [US8] Implementar `HV/editor/spatial/finding-list.tsx`: título e quantidade por categoria, `EstadoDaTela.shownCount` de data-model.md, informações recolhidas (R-13)
+- [x] T040 [US8] Implementar `HV/editor/spatial/finding-detail.tsx`: um aberto por vez, por `EstadoDaTela.openKey` de data-model.md, e um botão de seleção por elemento, pela seleção que já existe (FR-132, FR-133)
+- [x] T041 [US8] Encaixar a seção "Conferência do espaço" no painel de `HV/editor/house-editor.tsx` e ligar "Ver a conferência" ao título dela (FR-130)
 
 ---
 

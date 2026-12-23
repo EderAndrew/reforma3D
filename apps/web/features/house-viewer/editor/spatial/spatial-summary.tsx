@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 import type { Situation } from "./check-state";
+import { LIST_TEXTS } from "./finding-texts";
 import { CHECK_TITLE, RETRY, summaryOf } from "./spatial-texts";
 
 /**
@@ -18,6 +19,7 @@ export function SpatialSummary({
   objectCount,
   nameOf,
   onRetry,
+  onShowList,
   className,
 }: {
   situation: Situation;
@@ -25,6 +27,8 @@ export function SpatialSummary({
   objectCount: number;
   nameOf: (objectId: string) => string;
   onRetry: () => void;
+  /** Leva o foco ao título da lista. Ausente enquanto não há lista. */
+  onShowList?: (() => void) | undefined;
   className?: string;
 }) {
   const id = useId();
@@ -53,6 +57,16 @@ export function SpatialSummary({
           {detail}
         </p>
       ))}
+      {onShowList && (
+        <Button
+          type="button"
+          variant="outline"
+          className="mt-2 self-start"
+          onClick={onShowList}
+        >
+          {LIST_TEXTS.show}
+        </Button>
+      )}
       {situation.status === "unavailable" && objectCount > 0 && (
         <Button
           type="button"

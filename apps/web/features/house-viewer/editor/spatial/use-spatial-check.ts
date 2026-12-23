@@ -1,6 +1,7 @@
 "use client";
 
 import type { House } from "@repo/editor/house";
+import type { SpatialReport } from "@repo/spatial-validation/analyze";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 import {
@@ -24,6 +25,8 @@ export function useSpatialCheck(
   isEditing: boolean,
 ): {
   situation: Situation;
+  /** O último relatório desta casa, que a lista mantém enquanto a análise seguinte não termina. */
+  lastReport: SpatialReport | null;
   /** Quantas análises já rodaram, para os testes conferirem que nada a mais foi refeito (SC-012). */
   runs: number;
   retry: () => void;
@@ -82,5 +85,9 @@ export function useSpatialCheck(
   const situation: Situation = hasLoadFailed
     ? { status: "unavailable" }
     : situationOf(checked, current, isEditing, check);
-  return { situation, runs, retry };
+  const lastReport =
+    !hasLoadFailed && checked?.openedCount === openedCount
+      ? checked.report
+      : null;
+  return { situation, lastReport, runs, retry };
 }
