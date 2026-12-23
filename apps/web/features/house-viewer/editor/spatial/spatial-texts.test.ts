@@ -8,7 +8,7 @@ import { summaryOf } from "./spatial-texts";
  * Os textos do resumo (SPEC-006, contracts/ui-spatial.md § Resumo, FR-131, FR-138, FR-163, SC-023, EC-69). Enquanto só
  * móveis são conferidos, a ressalva do G-02 acompanha todo resumo.
  */
-const CAVEAT = "Paredes e portas ainda não são conferidas.";
+const CAVEAT = "Portas, janelas e limites da casa ainda não são conferidos.";
 
 const report = (
   conflict: number,
@@ -32,12 +32,12 @@ const textOf = (situation: Situation, objectCount = 3) =>
 
 describe("summaryOf", () => {
   it.each([
-    [2, 1, "2 conflitos e 1 ponto de atenção entre móveis."],
-    [2, 0, "2 conflitos entre móveis."],
-    [1, 0, "1 conflito entre móveis."],
-    [0, 1, "1 ponto de atenção entre móveis."],
-    [0, 2, "2 pontos de atenção entre móveis."],
-    [0, 0, "Nenhum conflito entre móveis."],
+    [2, 1, "2 conflitos e 1 ponto de atenção."],
+    [2, 0, "2 conflitos."],
+    [1, 0, "1 conflito."],
+    [0, 1, "1 ponto de atenção."],
+    [0, 2, "2 pontos de atenção."],
+    [0, 0, "Nenhum conflito encontrado no que o sistema confere."],
   ])(
     "%i conflitos e %i atenções: a quantidade zero não é escrita",
     (conflict, attention, sentence) => {
@@ -55,7 +55,7 @@ describe("summaryOf", () => {
 
   it("incompleta diz o mínimo encontrado e cita o que ficou de fora", () => {
     expect(textOf(ready(report(2, 0, 0, ["Sofá 2"])))).toEqual({
-      headline: `Conferência incompleta: ao menos 2 conflitos entre móveis. ${CAVEAT}`,
+      headline: `Conferência incompleta: ao menos 2 conflitos. ${CAVEAT}`,
       details: ['Não foi possível conferir: Sofá "Sofá 2"'],
     });
   });
@@ -79,7 +79,7 @@ describe("summaryOf", () => {
     expect(textOf({ status: "editing", report: report(1, 0, 0) })).toEqual({
       headline:
         "Você está mudando a posição de um objeto. Estes números são de antes da mudança.",
-      details: [`1 conflito entre móveis. ${CAVEAT}`],
+      details: [`1 conflito. ${CAVEAT}`],
     });
   });
 

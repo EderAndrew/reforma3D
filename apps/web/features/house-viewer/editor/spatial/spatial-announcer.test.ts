@@ -62,7 +62,7 @@ describe("createSpatialAnnouncer", () => {
     expect(said).toEqual([]);
     vi.advanceTimersByTime(1);
     expect(said).toEqual([
-      "2 conflitos entre móveis. Paredes e portas ainda não são conferidas.",
+      "2 conflitos. Portas, janelas e limites da casa ainda não são conferidos.",
     ]);
   });
 

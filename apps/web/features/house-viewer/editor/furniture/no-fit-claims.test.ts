@@ -120,6 +120,20 @@ function spatialTexts(): readonly string[] {
       place: { point: { x: 0, y: 0 }, roomIds: [] },
     }),
   );
+  findings.push({
+    key: "K-04",
+    category: "K-04",
+    severity: "conflict",
+    certainty: "identified",
+    elements: [
+      { entity: "object", id: "a" },
+      { entity: "wall", id: "w" },
+    ],
+    measures: [
+      { name: "separation", valueMm: 300, of: { entity: "wall", id: "w" } },
+    ],
+    place: { point: { x: 0, y: 0 }, roomIds: [] },
+  });
   const report: SpatialReport = {
     status: "incomplete",
     findings,
@@ -150,9 +164,10 @@ function spatialTexts(): readonly string[] {
         objects,
         label,
         roomName: () => ROOM,
+        wallName: () => ROOM,
       });
       return [
-        findingTexts.sentenceOf(finding, label),
+        findingTexts.sentenceOf(finding, label, () => ROOM),
         detail.room,
         detail.measure ?? "",
         detail.certainty,

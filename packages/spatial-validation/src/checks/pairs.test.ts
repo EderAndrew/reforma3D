@@ -160,7 +160,7 @@ describe("relação entre dois objetos (FR-016)", () => {
     const item = rugCases.find(({ unanalyzed }) => unanalyzed.length > 0);
     const [piano] = item?.objects ?? [];
     if (!piano) throw new Error("Falta o caso.");
-    const far = objectAt({ id: "longe", type: "sofa", at: [8000, 5000] });
+    const far = objectAt({ id: "longe", type: "sofa", at: [8000, 1800] });
     expect(analyze([piano, far])).toMatchObject({
       status: "complete",
       findings: [],

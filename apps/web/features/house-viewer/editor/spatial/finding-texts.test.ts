@@ -45,6 +45,34 @@ const context = (
   roomName: () => "Sala",
 });
 
+const WALLS: Readonly<Record<string, string>> = {
+  w1: "Parede entre Sala e Quarto",
+  w2: "Parede externa (Banheiro)",
+  w3: "Parede externa (Banheiro)",
+};
+const wallName = (id: string) => WALLS[id] ?? "Parede";
+
+/** Um resultado de um móvel com paredes, como o relatório traz: o móvel primeiro. */
+const withWalls = (
+  category: "K-02" | "K-04",
+  walls: readonly (readonly [string, number])[],
+): Finding =>
+  finding(category, ["a"], {
+    elements: [
+      { entity: "object", id: "a" },
+      ...walls.map(([id]) => ({ entity: "wall" as const, id })),
+    ],
+    measures:
+      category === "K-02"
+        ? []
+        : walls.map(([id, valueMm]) => ({
+            name: "separation",
+            valueMm,
+            of: { entity: "wall", id },
+          })),
+    ...(category === "K-02" && { certainty: "possible" }),
+  });
+
 const sofas = [object("a", "sofa", "A"), object("b", "sofa", "B")];
 
 describe("nomes dos elementos (SEC-007, SEC-012, EC-68, EC-76)", () => {
@@ -85,19 +113,19 @@ describe("frases de K-01 a K-03", () => {
   ]);
 
   it("móveis no mesmo espaço", () => {
-    expect(sentenceOf(finding("K-01", ["a", "b"]), label)).toBe(
+    expect(sentenceOf(finding("K-01", ["a", "b"]), label, wallName)).toBe(
       'Sofá "A" e Sofá "B" ocupam o mesmo espaço.',
     );
   });
 
   it("possível conflito", () => {
-    expect(sentenceOf(finding("K-02", ["a", "b"]), label)).toBe(
+    expect(sentenceOf(finding("K-02", ["a", "b"]), label, wallName)).toBe(
       'Pode haver um conflito entre Sofá "A" e Sofá "B". Não foi possível comparar o desenho dos dois.',
     );
   });
 
   it("sobre o tapete: o relatório traz o tapete antes do objeto", () => {
-    expect(sentenceOf(finding("K-03", ["t", "a"]), label)).toBe(
+    expect(sentenceOf(finding("K-03", ["t", "a"]), label, wallName)).toBe(
       'Sofá "A" está sobre o Tapete "B".',
     );
   });
@@ -167,6 +195,70 @@ describe("quantidades (FR-136, SC-020, SC-023)", () => {
     );
     expect(countLineOf(50, 19_900, true)).toBe(
       "Mostrando 50 de ao menos 19.900.",
+    );
+  });
+});
+
+describe("móveis e paredes (FR-050, FR-051, SC-005)", () => {
+  const { label } = context(sofas);
+  const sentence = (found: Finding) => sentenceOf(found, label, wallName);
+
+  it("diz a parede atravessada e quanto afastar", () => {
+    const found = withWalls("K-04", [["w1", 50]]);
+    expect(sentence(found)).toBe(
+      'Sofá "A" atravessa a parede entre Sala e Quarto.',
+    );
+    expect(detailOf(found, context(sofas)).measure).toBeNull();
+    expect(detailOf(found, { ...context(sofas), wallName }).measure).toBe(
+      "Para separar da parede entre Sala e Quarto, afaste 0,05\u00a0m.",
+    );
+  });
+
+  it("duas paredes de mesmo nome são numeradas, e cada uma tem a medida dela", () => {
+    const found = withWalls("K-04", [
+      ["w2", 50],
+      ["w3", 200],
+    ]);
+    expect(sentence(found)).toBe(
+      'Sofá "A" atravessa a parede externa (Banheiro) (1) e a parede externa (Banheiro) (2).',
+    );
+    expect(detailOf(found, { ...context(sofas), wallName }).measure).toBe(
+      "Para separar da parede externa (Banheiro) (1), afaste 0,05\u00a0m. Para separar da parede externa (Banheiro) (2), afaste 0,20\u00a0m.",
+    );
+  });
+
+  it("três paredes são listadas", () => {
+    expect(
+      sentence(
+        withWalls("K-04", [
+          ["w1", 1],
+          ["x", 1],
+          ["w2", 1],
+        ]),
+      ),
+    ).toBe(
+      'Sofá "A" atravessa a parede entre Sala e Quarto, a parede e a parede externa (Banheiro).',
+    );
+  });
+
+  it("possível conflito com uma parede não fala no desenho dela", () => {
+    expect(sentence(withWalls("K-02", [["w1", 0]]))).toBe(
+      'Pode haver um conflito entre Sofá "A" e a parede entre Sala e Quarto. Não foi possível comparar o desenho do móvel com ela.',
+    );
+  });
+
+  it("uma parede com a identidade de um móvel não vira o móvel (FR-114)", () => {
+    const found = withWalls("K-04", [["a", 50]]);
+    expect(sentence(found)).toBe('Sofá "A" atravessa a parede.');
+    expect(
+      detailOf(found, context([object("a", "sofa", "A")])).limits,
+    ).toHaveLength(2);
+  });
+
+  it("os títulos não falam só em móveis quando há paredes", () => {
+    expect(categoryTitleOf("K-02", 1, false)).toBe("Possível conflito: 1");
+    expect(categoryTitleOf("K-04", 2, false)).toBe(
+      "Móveis que atravessam paredes: 2",
     );
   });
 });

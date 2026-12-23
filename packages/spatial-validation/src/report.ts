@@ -77,16 +77,20 @@ export interface SpatialReport {
   readonly unanalyzed: readonly ElementRef[];
 }
 
-/** Os elementos já vêm na ordem que define a identidade: um par, em ordem; um tapete, antes do objeto. */
+/**
+ * Os elementos já vêm na ordem que define a identidade: um par, em ordem; um tapete, antes do objeto. `identity` são
+ * os que a definem, quando não são todos (data-model.md § Resultado).
+ */
 export function findingOf(
   category: Category,
   elements: readonly ElementRef[],
   measures: readonly Measure[],
   place: Place,
+  identity: readonly ElementRef[] = elements,
 ): Finding {
   const [severity, certainty] = CATEGORIES[category];
   return {
-    key: keyOf(category, elements),
+    key: keyOf(category, identity),
     category,
     severity,
     certainty,

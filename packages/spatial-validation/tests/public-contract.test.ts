@@ -23,6 +23,7 @@ const SUBPATHS: Readonly<
       "separationCases",
       "sideBySide",
       "verticalCases",
+      "wallCases",
     ],
   },
 };
