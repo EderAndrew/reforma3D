@@ -88,7 +88,7 @@ export function intersectionPoint(a: Piece, b: Piece): Point {
 }
 
 /** O que fica do lado de dentro de `x·nx + y·ny ≤ max`. */
-function clipped(
+export function clipped(
   polygon: Polygon,
   nx: number,
   ny: number,
