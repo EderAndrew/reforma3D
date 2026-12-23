@@ -8,7 +8,7 @@ import { summaryOf } from "./spatial-texts";
  * Os textos do resumo (SPEC-006, contracts/ui-spatial.md § Resumo, FR-131, FR-138, FR-163, SC-023, EC-69). Enquanto só
  * móveis são conferidos, a ressalva do G-02 acompanha todo resumo.
  */
-const CAVEAT = "Portas, janelas e limites da casa ainda não são conferidos.";
+const CAVEAT = "Os limites da casa ainda não são conferidos.";
 
 const report = (
   conflict: number,

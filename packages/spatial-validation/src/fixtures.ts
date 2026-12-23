@@ -557,3 +557,146 @@ export const wallCases: readonly WallCase[] = [
     ["armario"],
   ),
 ];
+
+export interface ExpectedOpeningFinding {
+  readonly category: "K-02" | "K-05" | "K-06" | "K-12";
+  readonly opening: string;
+  /** Na ordem das identidades. */
+  readonly objects: readonly string[];
+  /** Só no K-05. */
+  readonly freeWidthMm?: number;
+  readonly extent?: "whole" | "partial";
+  /** Só no K-06: largura e altura ocupadas. */
+  readonly occupiedMm?: readonly [number, number];
+}
+
+/** Um caso de vãos, com o que ele dá também nas paredes. */
+export interface OpeningCase {
+  readonly name: string;
+  readonly project: Project;
+  readonly objects: readonly FurnitureObject[];
+  readonly expected: readonly ExpectedOpeningFinding[];
+  /** Os K-04, que continuam valendo ao lado dos resultados do vão (EC-27). */
+  readonly walls: readonly ExpectedWallFinding[];
+  readonly unanalyzed: readonly string[];
+}
+
+const openingCase = (
+  name: string,
+  objects: readonly FurnitureObject[],
+  expected: readonly ExpectedOpeningFinding[] = [],
+  walls: readonly ExpectedWallFinding[] = [],
+  unanalyzed: readonly string[] = [],
+): OpeningCase => ({
+  name,
+  project: referenceHouse.project,
+  objects,
+  expected,
+  walls,
+  unanalyzed,
+});
+
+/** Na porta do quarto, de `y` 500 a 1300 na parede `middle`, com a largura da cômoda ao longo de `x`. */
+const dresser = (y: number, depthMm: number) =>
+  objectAt({
+    id: "comoda",
+    type: "dresser",
+    at: [5950, y],
+    rotation: 180,
+    size: [1000, depthMm, 850],
+  });
+
+const coffeeTable = (id: string, y: number) =>
+  objectAt({ id, type: "coffee-table", at: [5950, y], size: [1000, 450, 400] });
+
+/** 2000 × 800, inteiro dentro da passagem, de `y` 4000 a 4900. */
+const rugInPassage = (elevation = 0) =>
+  objectAt({
+    id: "tapete",
+    type: "rug",
+    at: [5950, 4450],
+    elevation,
+    size: [2000, 800, 10],
+  });
+
+const occupies = (
+  opening: string,
+  freeWidthMm: number,
+  ...objects: readonly string[]
+): ExpectedOpeningFinding => ({
+  category: "K-05",
+  opening,
+  objects,
+  freeWidthMm,
+  extent: freeWidthMm === 0 ? "whole" : "partial",
+});
+
+/** Tabela F, menos as linhas da frente da porta, e os casos de borda dos vãos. */
+export const openingCases: readonly OpeningCase[] = [
+  openingCase(
+    "cômoda em parte na porta do quarto",
+    [dresser(1050, 500)],
+    [occupies("bedroom-door", 300, "comoda")],
+  ),
+  openingCase(
+    "cômoda em parte na porta e 150 mm na parede (EC-27)",
+    [dresser(1225, 450)],
+    [occupies("bedroom-door", 500, "comoda")],
+    [crosses("comoda", ["middle", 150])],
+  ),
+  openingCase(
+    "duas mesas de centro fecham a passagem",
+    [coffeeTable("mesa-1", 4225), coffeeTable("mesa-2", 4675)],
+    [occupies("laundry-passage", 0, "mesa-1", "mesa-2")],
+  ),
+  openingCase(
+    "tapete no chão na passagem: só informação (EC-34)",
+    [rugInPassage()],
+    [{ category: "K-12", opening: "laundry-passage", objects: ["tapete"] }],
+  ),
+  openingCase(
+    "tapete elevado na passagem ocupa como um móvel",
+    [rugInPassage(200)],
+    [occupies("laundry-passage", 50, "tapete")],
+  ),
+  openingCase("sofá sob o peitoril", [
+    objectAt({ id: "sofa", type: "sofa", at: [4000, 450] }),
+  ]),
+  openingCase(
+    "armário sobre o peitoril, dentro da janela da sala",
+    [cabinet(4000, 225, 180, 900)],
+    [
+      {
+        category: "K-06",
+        opening: "living-window",
+        objects: ["armario"],
+        occupiedMm: [800, 850],
+      },
+    ],
+  ),
+  openingCase(
+    "armário na verga, acima da porta (EC-28)",
+    [cabinet(5950, 900, 90, 2100)],
+    [],
+    // De x 5675 a 6225, numa parede de 5900 a 6000: 325 para qualquer dos lados.
+    [crosses("armario", ["middle", 325])],
+  ),
+  openingCase(
+    "mesa de centro atravessa a porta de um ambiente ao outro (EC-29)",
+    // De y 675 a 1125 numa porta de 500 a 1300: sobram 175 de cada lado.
+    [coffeeTable("mesa", 900)],
+    [occupies("bedroom-door", 175, "mesa")],
+  ),
+  openingCase(
+    "partes não comparáveis dentro do vão",
+    [
+      {
+        ...cabinet(5950, 900, 90),
+        type: "piano" as FurnitureTypeId,
+      },
+    ],
+    [{ category: "K-02", opening: "bedroom-door", objects: ["armario"] }],
+    [],
+    ["armario"],
+  ),
+];

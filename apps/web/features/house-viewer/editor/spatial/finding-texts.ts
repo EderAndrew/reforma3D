@@ -9,6 +9,7 @@ import type {
   Category,
   Certainty,
   Finding,
+  Measure,
   Severity,
 } from "@repo/spatial-validation/analyze";
 
@@ -33,12 +34,15 @@ const CERTAINTY_TEXTS: Readonly<Record<Certainty, string>> = {
   possible: "Possível",
 };
 
-/** As categorias que o sistema confere hoje. As de porta, limites e altura chegam nas fases seguintes. */
+/** As categorias que o sistema confere hoje. As de frente da porta, limites e altura chegam nas fases seguintes. */
 const CATEGORY_TITLES: Partial<Record<Category, string>> = {
   "K-01": "Móveis no mesmo espaço",
   "K-02": "Possível conflito",
   "K-03": "Sobre tapete",
   "K-04": "Móveis que atravessam paredes",
+  "K-05": "Portas e passagens ocupadas",
+  "K-06": "Janelas ocupadas",
+  "K-12": "Tapetes em portas e passagens",
 };
 
 /** Quantos caracteres de um nome aparecem antes das reticências (SEC-007). */
@@ -81,6 +85,11 @@ export function labelsOf(
 }
 
 export type WallName = (wallId: string) => string;
+export type OpeningName = (openingId: string) => string;
+
+/** Para um nome ficar no meio de uma frase. */
+const lowerFirst = (name: string) =>
+  name.charAt(0).toLowerCase() + name.slice(1);
 
 /**
  * Como cada parede do resultado é chamada no meio de uma frase. Duas de mesmo nome são numeradas, na ordem do
@@ -90,7 +99,7 @@ function wallsOf(finding: Finding, wallName: WallName): Map<string, string> {
   const walls = finding.elements.filter(({ entity }) => entity === "wall");
   const names = new Map<string, string>();
   for (const [name, same] of Map.groupBy(walls, ({ id }) => wallName(id))) {
-    const lower = name.charAt(0).toLowerCase() + name.slice(1);
+    const lower = lowerFirst(name);
     same.forEach(({ id }, index) => {
       const order = same.length > 1 ? ` (${String(index + 1)})` : "";
       names.set(id, `${lower}${order}`);
@@ -104,23 +113,41 @@ export function sentenceOf(
   finding: Finding,
   label: LabelOf,
   wallName: WallName,
+  openingName: OpeningName,
 ): string {
   const [first = "", second = ""] = finding.elements.map(({ id }) => label(id));
   const walls = [...wallsOf(finding, wallName).values()].map(
     (name) => `a ${name}`,
   );
+  // "porta …", "passagem …" ou "janela …": os três são femininos.
+  const [opening] = finding.elements
+    .filter(({ entity }) => entity === "opening")
+    .map(({ id }) => lowerFirst(openingName(id)));
+  const objects = finding.elements
+    .filter(({ entity }) => entity === "object")
+    .map(({ id }) => label(id));
   switch (finding.category) {
     case "K-01":
       return `${first} e ${second} ocupam o mesmo espaço.`;
-    case "K-02":
-      if (walls.length > 0)
-        return `Pode haver um conflito entre ${first} e ${listed(walls)}. Não foi possível comparar o desenho do móvel com ela.`;
+    case "K-02": {
+      const house = opening ? [`a ${opening}`] : walls;
+      if (house.length > 0)
+        return `Pode haver um conflito entre ${first} e ${listed(house)}. Não foi possível comparar o desenho do móvel com ela.`;
       return `Pode haver um conflito entre ${first} e ${second}. Não foi possível comparar o desenho dos dois.`;
+    }
     // O relatório traz o tapete antes do objeto.
     case "K-03":
       return `${second} está sobre o ${first}.`;
     case "K-04":
       return `${first} atravessa ${listed(walls)}.`;
+    case "K-05":
+      return finding.extent === "whole"
+        ? `A ${opening ?? ""} está ocupada por inteiro.`
+        : `A ${opening ?? ""} está ocupada em parte. ${measureTexts(finding).join(" ")}`;
+    case "K-06":
+      return `${listed(objects)} ${objects.length > 1 ? "ocupam" : "ocupa"} parte da ${opening ?? ""}.`;
+    case "K-12":
+      return `${first} está na ${opening ?? ""}.`;
     default:
       return `Resultado sobre ${finding.elements.map(({ id }) => label(id)).join(" e ")}.`;
   }
@@ -153,6 +180,21 @@ const listed = (items: readonly string[]) =>
     ? items.join("")
     : `${items.slice(0, -1).join(", ")} e ${items.at(-1) ?? ""}`;
 
+const OPENING_MEASURES: Partial<Record<Measure["name"], string>> = {
+  freeWidth: "Largura livre",
+  occupiedWidth: "Largura ocupada",
+  occupiedHeight: "Altura ocupada",
+};
+
+/** As medidas de um vão. Ocupado por inteiro, não há largura livre a dizer (FR-061). */
+const measureTexts = ({ measures, extent }: Finding): string[] =>
+  measures.flatMap(({ name, valueMm }) => {
+    const title = OPENING_MEASURES[name];
+    return title === undefined || extent === "whole"
+      ? []
+      : [`${title}: ${formatLength(valueMm)}.`];
+  });
+
 /** "Quanto afastar": um só entre móveis, e um por parede. Sem o nome da parede, nada é dito sobre ela. */
 function measureOf(
   finding: Finding,
@@ -169,7 +211,7 @@ function measureOf(
       `Para separar${from ? ` da ${from}` : ""}, afaste ${formatLength(valueMm)}.`,
     ];
   });
-  return sentences.join(" ") || null;
+  return [...sentences, ...measureTexts(finding)].join(" ") || null;
 }
 
 /** As medidas dos móveis que entram no resultado. */

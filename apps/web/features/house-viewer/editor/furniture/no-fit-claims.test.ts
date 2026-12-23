@@ -134,6 +134,31 @@ function spatialTexts(): readonly string[] {
     ],
     place: { point: { x: 0, y: 0 }, roomIds: [] },
   });
+  findings.push(
+    ...(
+      [
+        ["K-02", undefined],
+        ["K-05", "whole"],
+        ["K-05", "partial"],
+        ["K-06", undefined],
+        ["K-12", undefined],
+      ] as const
+    ).map(([category, extent]): Finding => ({
+      key: `${category}:${extent ?? "o"}`,
+      category,
+      severity: "conflict",
+      certainty: category === "K-02" ? "possible" : "identified",
+      elements: [
+        { entity: "object", id: "a" },
+        { entity: "opening", id: "o" },
+      ],
+      measures: (["freeWidth", "occupiedWidth", "occupiedHeight"] as const).map(
+        (name) => ({ name, valueMm: 300 }),
+      ),
+      place: { point: { x: 0, y: 0 }, roomIds: [] },
+      ...(extent && { extent }),
+    })),
+  );
   const report: SpatialReport = {
     status: "incomplete",
     findings,
@@ -167,7 +192,12 @@ function spatialTexts(): readonly string[] {
         wallName: () => ROOM,
       });
       return [
-        findingTexts.sentenceOf(finding, label, () => ROOM),
+        findingTexts.sentenceOf(
+          finding,
+          label,
+          () => ROOM,
+          () => ROOM,
+        ),
         detail.room,
         detail.measure ?? "",
         detail.certainty,

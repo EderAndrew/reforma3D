@@ -27,7 +27,7 @@ const items = (page: Page) => results(page).locator("button[aria-expanded]");
 const item = (page: Page, text: string) =>
   items(page).filter({ hasText: text });
 
-const CAVEAT = "Portas, janelas e limites da casa ainda não são conferidos.";
+const CAVEAT = "Os limites da casa ainda não são conferidos.";
 const TWO = `2 conflitos. ${CAVEAT}`;
 const SOFAS = 'Sofá "Sofá" e Sofá "Sofá 2" ocupam o mesmo espaço.';
 const STANDS =
@@ -227,7 +227,6 @@ test.describe("em 360 px, por toque", () => {
 
 const notChecked = (page: Page) => region(page, "O que não é conferido");
 const NOT_CHECKED_ITEMS = [
-  "Móveis em portas, passagens e janelas",
   "Móveis fora dos limites da casa",
   "Circulação pela casa",
   "Abertura de portas e janelas",

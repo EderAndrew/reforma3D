@@ -22,7 +22,7 @@ const controls = (page: Page) => region(page, "Controles de visualização");
 const announced = (page: Page, text: string) =>
   page.getByRole("status").filter({ hasText: text });
 
-const CAVEAT = "Portas, janelas e limites da casa ainda não são conferidos.";
+const CAVEAT = "Os limites da casa ainda não são conferidos.";
 const ONE = `1 conflito. ${CAVEAT}`;
 const NONE = `Nenhum conflito encontrado no que o sistema confere. ${CAVEAT}`;
 const EDITING =

@@ -19,6 +19,7 @@ const SUBPATHS: Readonly<
       "gaps",
       "objectAt",
       "oneAbove",
+      "openingCases",
       "rugCases",
       "separationCases",
       "sideBySide",

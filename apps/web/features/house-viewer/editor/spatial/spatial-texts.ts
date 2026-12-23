@@ -1,6 +1,6 @@
 /**
  * Os textos do resumo da conferência do espaço (SPEC-006, contracts/ui-spatial.md § Resumo). Nenhum afirma que algo
- * cabe, passa ou está seguro (FR-162). Enquanto portas, janelas e limites da casa não são conferidos, a ressalva do
+ * cabe, passa ou está seguro (FR-162). Enquanto os limites da casa não são conferidos, a ressalva do
  * G-02 acompanha todo resumo.
  */
 import type { SpatialReport } from "@repo/spatial-validation/analyze";
@@ -18,11 +18,10 @@ export const RETRY = "Tentar de novo";
 
 export const NOT_CHECKED_TITLE = "O que não é conferido";
 /**
- * O que a conferência deixa de fora (FR-090, FR-161), sempre à vista junto dos resultados. Vãos e limites da casa saem
- * daqui quando passarem a ser conferidos.
+ * O que a conferência deixa de fora (FR-090, FR-161), sempre à vista junto dos resultados. Os limites da casa saem daqui
+ * quando passarem a ser conferidos.
  */
 export const NOT_CHECKED: readonly string[] = [
-  "Móveis em portas, passagens e janelas",
   "Móveis fora dos limites da casa",
   "Circulação pela casa",
   "Abertura de portas e janelas",
@@ -32,7 +31,7 @@ export const NOT_CHECKED: readonly string[] = [
   "Normas técnicas",
 ];
 
-const CAVEAT = "Portas, janelas e limites da casa ainda não são conferidos.";
+const CAVEAT = "Os limites da casa ainda não são conferidos.";
 /** Quantos elementos sem análise são citados pelo nome antes de "e mais N". */
 const NAMED = 5;
 

@@ -1,3 +1,4 @@
+import { openingFindings } from "./checks/openings.ts";
 import { type PlacedSolid, pairFindings } from "./checks/pair-findings.ts";
 import { wallFindings } from "./checks/walls.ts";
 import { type ElementRef, reportOf, type SpatialReport } from "./report.ts";
@@ -40,13 +41,15 @@ export function analyzeSpace({
   const pairs = pairFindings(placed);
   const house = houseSolid(project, analysis);
   const walls = wallFindings(placed, house);
+  const openings = openingFindings(placed, house);
   return reportOf(
-    [...pairs.findings, ...walls.findings],
+    [...pairs.findings, ...walls.findings, ...openings.findings],
     [
       ...unanalyzed,
       ...house.unanalyzed,
       ...pairs.unanalyzed,
       ...walls.unanalyzed,
+      ...openings.unanalyzed,
     ],
   );
 }
