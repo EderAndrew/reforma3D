@@ -10,7 +10,13 @@ import {
   editRejectionMessage,
 } from "../rejection-texts";
 import * as findingTexts from "../spatial/finding-texts";
-import { CHECK_TITLE, RETRY, summaryOf } from "../spatial/spatial-texts";
+import {
+  CHECK_TITLE,
+  NOT_CHECKED,
+  NOT_CHECKED_TITLE,
+  RETRY,
+  summaryOf,
+} from "../spatial/spatial-texts";
 
 import * as labels from "./object-labels";
 import { DIRECTION_TEXTS, STEP_TEXTS } from "./move-texts";
@@ -24,8 +30,8 @@ import {
 import { ALREADY_DEFAULT, SIZE_LABELS } from "./size-texts";
 
 /**
- * Nenhum texto de objeto afirma que algo cabe, passa ou está bem posicionado (SPEC-005, FR-153, SC-019, P-04). O aviso do
- * P-19 diz o contrário, de propósito, e por isso fica fora da varredura: o outro teste confere que ele existe.
+ * Nenhum texto de objeto afirma que algo cabe, passa ou está bem posicionado (SPEC-005, FR-153, SC-019, P-04). O aviso
+ * do P-19 nega o que o sistema não garante, e fica fora da varredura: o outro teste confere o que ele diz.
  */
 const CLAIM =
   /\b(cabe|cabem|caber|passa|passam|encaixa|encaixam|bem posicionad[oa]s?|posição (ideal|correta)|sem colis(ão|ões))\b/iu;
@@ -136,6 +142,8 @@ function spatialTexts(): readonly string[] {
   return [
     CHECK_TITLE,
     RETRY,
+    NOT_CHECKED_TITLE,
+    ...NOT_CHECKED,
     ...summaries.flatMap(({ headline, details }) => [headline, ...details]),
     ...findings.flatMap((finding) => {
       const detail = findingTexts.detailOf(finding, {
@@ -199,7 +207,9 @@ describe("textos de objetos (FR-153, SC-019)", () => {
       expect(CLAIM.test(claim), claim).toBe(true);
   });
 
-  it("o aviso do P-19 diz o que o sistema ainda não verifica", () => {
-    expect(FREEDOM_NOTICE).toContain("ainda não verifica");
+  it("o aviso do P-19 diz o que o sistema não confere (SPEC-006, FR-160)", () => {
+    expect(FREEDOM_NOTICE).toContain(
+      "não confere a abertura de portas e janelas",
+    );
   });
 });

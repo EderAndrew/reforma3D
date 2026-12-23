@@ -16,6 +16,23 @@ export interface SummaryText {
 export const CHECK_TITLE = "Conferência do espaço";
 export const RETRY = "Tentar de novo";
 
+export const NOT_CHECKED_TITLE = "O que não é conferido";
+/**
+ * O que a conferência deixa de fora (FR-090, FR-161), sempre à vista junto dos resultados. Paredes, vãos e limites da
+ * casa saem daqui quando passarem a ser conferidos.
+ */
+export const NOT_CHECKED: readonly string[] = [
+  "Móveis que atravessam paredes",
+  "Móveis em portas, passagens e janelas",
+  "Móveis fora dos limites da casa",
+  "Circulação pela casa",
+  "Abertura de portas e janelas",
+  "Espaço de instalação",
+  "Altura em relação ao teto",
+  "Apoio e peso",
+  "Normas técnicas",
+];
+
 const CAVEAT = "Paredes e portas ainda não são conferidas.";
 /** Quantos elementos sem análise são citados pelo nome antes de "e mais N". */
 const NAMED = 5;

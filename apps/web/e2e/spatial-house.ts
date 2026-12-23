@@ -44,3 +44,59 @@ export async function openHouseFile(page: Page, text: string) {
   );
   await waitForIdle(page);
 }
+
+export interface StoredHouse {
+  readonly revision: number;
+  readonly text: string;
+}
+
+/** O registro como está no navegador, lido por fora da aplicação. */
+export const storedHouse = (page: Page) =>
+  page.evaluate(
+    () =>
+      new Promise<StoredHouse | null>((resolve, reject) => {
+        const request = indexedDB.open("reforma3d", 1);
+        request.onupgradeneeded = () => {
+          request.result.createObjectStore("houses");
+        };
+        request.onerror = () => {
+          reject(new Error("open"));
+        };
+        request.onsuccess = () => {
+          const database = request.result;
+          const get = database
+            .transaction("houses", "readonly")
+            .objectStore("houses")
+            .get("current");
+          get.onsuccess = () => {
+            database.close();
+            resolve((get.result ?? null) as StoredHouse | null);
+          };
+        };
+      }),
+  );
+
+/** Grava um registro por fora da aplicação, como se ele já estivesse no navegador. */
+export const seedStoredHouse = (page: Page, value: StoredHouse) =>
+  page.evaluate(
+    (stored) =>
+      new Promise<void>((resolve, reject) => {
+        const request = indexedDB.open("reforma3d", 1);
+        request.onupgradeneeded = () => {
+          request.result.createObjectStore("houses");
+        };
+        request.onerror = () => {
+          reject(new Error("open"));
+        };
+        request.onsuccess = () => {
+          const database = request.result;
+          const transaction = database.transaction("houses", "readwrite");
+          transaction.objectStore("houses").put(stored, "current");
+          transaction.oncomplete = () => {
+            database.close();
+            resolve();
+          };
+        };
+      }),
+    value,
+  );
