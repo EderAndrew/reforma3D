@@ -176,10 +176,10 @@ description: "Task list for SPEC-006 — Spatial Validation"
 
 **Independent Test**: tabela E de fixtures.md.
 
-- [ ] T056 [US2] Acrescentar os casos E a `PKG/src/fixtures.ts`, com a casa de parede diagonal, a de base elevada e uma com corpo não convexo
-- [ ] T057 [P] [US2] Testes de `PKG/src/checks/walls.test.ts`: um K-04 por objeto, cada parede uma vez, K-02 com parede (FR-050, FR-051, SC-005); e um móvel que cruza a emenda de duas peças em mais que τ no total, mas não em cada uma (R-03)
-- [ ] T058 [US2] Implementar `PKG/src/checks/walls.ts` e ligar a `PKG/src/analyze.ts`; quando peças da mesma parede são tocadas e nenhuma passa de τ sozinha, decidir pelo deslocamento para fora da união, de `PKG/src/planar/escape.ts` (R-03); frases do K-04 e do K-02 com parede em `HV/editor/spatial/finding-texts.ts`, com teste
-- [ ] T059 [US2] E2E `E2E/spatial-walls.spec.ts`: US-002, cenários 1 a 5, e US-009, cenários 2 e 3; ocultar a parede não muda nada (FR-052, EC-40, EC-48)
+- [x] T056 [US2] Acrescentar os casos E a `PKG/src/fixtures.ts`, com a casa de parede diagonal, a de base elevada e uma com corpo não convexo
+- [x] T057 [P] [US2] Testes de `PKG/src/checks/walls.test.ts`: um K-04 por objeto, cada parede uma vez, K-02 com parede (FR-050, FR-051, SC-005); e um móvel que cruza a emenda de duas peças em mais que τ no total, mas não em cada uma (R-03)
+- [x] T058 [US2] Implementar `PKG/src/checks/walls.ts` e ligar a `PKG/src/analyze.ts`; quando peças da mesma parede são tocadas e nenhuma passa de τ sozinha, decidir pelo deslocamento para fora da união, de `PKG/src/planar/escape.ts` (R-03); frases do K-04 e do K-02 com parede em `HV/editor/spatial/finding-texts.ts`, com teste
+- [x] T059 [US2] E2E `E2E/spatial-walls.spec.ts`: US-002, cenários 1 a 5, e US-009, cenários 2 e 3; ocultar a parede não muda nada (FR-052, EC-40, EC-48)
 
 ---
 
@@ -212,7 +212,7 @@ description: "Task list for SPEC-006 — Spatial Validation"
 - [ ] T068 [P] [US5] Testes de `PKG/src/checks/height.test.ts`: K-10 pela parede mais alta dos ambientes ocupados, K-11 só sem contato com área e sem sobreposição (FR-042, FR-043, EC-18, EC-38)
 - [ ] T069 [US5] Implementar `PKG/src/checks/height.ts` e ligar a `PKG/src/analyze.ts`; frases de K-10 e K-11 em `HV/editor/spatial/finding-texts.ts`, com teste
 - [ ] T078 [US8] Conferir em `HV/editor/spatial/finding-texts.test.ts` que toda categoria até o K-12, menos o K-07, tem frase; incluir o aviso de medida da parede ou da abertura não revisada (FR-104) e passar as frases por `HV/editor/furniture/no-fit-claims.test.ts` (FR-162)
-- [ ] T081 [US8] Tirar paredes, vãos e limites da lista de não conferidos em `HV/editor/spatial/not-checked.tsx` e a ressalva do G-02 do resumo, em `HV/editor/spatial/spatial-summary.tsx`; atualizar junto o que a T042 confere, porque o requisito muda neste PR
+- [ ] T081 [US8] Tirar paredes, vãos e limites da lista de não conferidos em `HV/editor/spatial/not-checked.tsx` e a ressalva do G-02 do resumo, em `HV/editor/spatial/spatial-summary.tsx`; atualizar junto o que a T042 confere, porque o requisito muda neste PR. As paredes já saíram na Phase 8, com a ressalva trocada por "Portas, janelas e limites da casa ainda não são conferidos."
 - [ ] T070 [US5] Conferir a casa mobiliada (fixture J) em `PKG/tests/furnished-house.test.ts`: zero conflitos, zero atenções e um K-11 (SC-001, SC-003)
 - [ ] T071 [US11] Testes hostis em `PKG/tests/hostile.test.ts`: fixture L, coordenadas extremas, identidades iguais; e o teto do SEC-003 contado, e não cronometrado: até 19.900 pares e, no pior caso, resultados na quantidade que as identidades permitem (SEC-002, SEC-003, SEC-005, EC-37, EC-61 a EC-63, EC-66)
 - [ ] T072 Acrescentar K3, K4 e K5 a `PKG/bench/analyze.bench.ts` e registrar em `VAL/performance.md`; acima da meta, seguir a V-01 (SC-014, SEC-013); medir de novo na tela a operação com 200 objetos, sem e com CPU 4×. K1 acima de 16 ms para a entrega (G-05, G-06)

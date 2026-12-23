@@ -179,7 +179,7 @@ describe("a casa em peças (FR-013, FR-014, R-05)", () => {
       wallBodies: [],
     });
     expect(house.walls).toEqual([]);
-    expect(house.unanalyzed).toEqual(["a"]);
+    expect(house.unanalyzed).toEqual([{ entity: "wall", id: "a" }]);
   });
 
   it("a mesma análise devolve a mesma casa (R-10)", () => {

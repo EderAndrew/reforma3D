@@ -1,6 +1,13 @@
 import { type FurnitureTypeId, typeOf } from "@repo/furniture/catalog";
-import { overlapping, sameType, stacked } from "@repo/furniture/fixtures";
+import {
+  overlapping,
+  sameType,
+  stacked,
+  throughWalls,
+} from "@repo/furniture/fixtures";
 import type { FurnitureObject } from "@repo/furniture/object";
+import { referenceHouse } from "@repo/geometry/fixtures/reference-house";
+import type { Project, Wall } from "@repo/geometry/project";
 
 /**
  * Casos da análise espacial entre objetos, todos na Casa F (SPEC-006, contracts/fixtures.md § A a D e I). Os valores
@@ -363,5 +370,190 @@ export const rugCases: readonly SpatialCase[] = [
     ],
     [{ category: "K-02", between: ["sofa", "tapete"] }],
     ["sofa"],
+  ),
+];
+
+export interface ExpectedWallFinding {
+  readonly category: "K-02" | "K-04";
+  readonly object: string;
+  /** Na ordem das identidades. `separationMm` só existe no K-04. */
+  readonly walls: readonly {
+    readonly id: string;
+    readonly separationMm?: number;
+  }[];
+}
+
+/** Um caso com a casa própria. */
+export interface WallCase {
+  readonly name: string;
+  readonly project: Project;
+  readonly objects: readonly FurnitureObject[];
+  readonly expected: readonly ExpectedWallFinding[];
+  readonly unanalyzed: readonly string[];
+}
+
+const confirmed = <Value>(value: Value) =>
+  ({ value, source: "user", status: "confirmed" }) as const;
+
+/** Uma parede de 2.700 mm de altura. */
+const wallBetween = (
+  id: string,
+  from: readonly [number, number],
+  to: readonly [number, number],
+  thicknessMm: number,
+  baseMm = 0,
+): Wall => ({
+  id,
+  start: confirmed({ x: from[0], y: from[1] }),
+  end: confirmed({ x: to[0], y: to[1] }),
+  thickness: confirmed(thicknessMm),
+  height: confirmed(2700),
+  baseElevation: confirmed(baseMm),
+});
+
+const onlyWalls = (...walls: readonly Wall[]): Project => ({
+  ...referenceHouse.project,
+  walls,
+  rooms: [],
+  virtualBoundaries: [],
+  openings: [],
+  dimensions: [],
+});
+
+const wallCase = (
+  name: string,
+  objects: readonly FurnitureObject[],
+  expected: readonly ExpectedWallFinding[] = [],
+  project: Project = referenceHouse.project,
+  unanalyzed: readonly string[] = [],
+): WallCase => ({ name, project, objects, expected, unanalyzed });
+
+const cabinet = (
+  x: number,
+  y: number,
+  rotation = 0,
+  elevation = 0,
+): FurnitureObject =>
+  objectAt({
+    id: "armario",
+    type: "cabinet",
+    at: [x, y],
+    rotation,
+    elevation,
+  });
+
+const crosses = (
+  object: string,
+  ...walls: readonly (readonly [string, number])[]
+): ExpectedWallFinding => ({
+  category: "K-04",
+  object,
+  walls: walls.map(([id, separationMm]) => ({ id, separationMm })),
+});
+
+/** Parede de (0, 0) a (3000, 3000), e o armário de costas para ela, com o centro a `distanceMm` do eixo. */
+const facingDiagonal = (distanceMm: number) => {
+  const offset = distanceMm / Math.SQRT2;
+  return cabinet(1500 - offset, 1500 + offset, 225);
+};
+const diagonal = onlyWalls(wallBetween("diagonal", [0, 0], [3000, 3000], 100));
+
+/**
+ * Três paredes de 100 mm que saem de (0, 0): o corpo de `a` fica com o miolo da junção e não é convexo, com a
+ * reentrância em (120,71; 50).
+ */
+const junction = onlyWalls(
+  wallBetween("a", [0, 0], [2000, 0], 100),
+  wallBetween("b", [0, 0], [0, 2000], 100),
+  wallBetween("c", [0, 0], [2000, 2000], 100),
+);
+
+/** Tabela E: paredes, na casa de referência, salvo o que for dito. */
+export const wallCases: readonly WallCase[] = [
+  wallCase("sofá com o centro na parede do meio", fromFurniture(throughWalls), [
+    crosses("objeto-1", ["middle", 1050]),
+  ]),
+  wallCase(
+    "armário dentro da parede oeste",
+    [cabinet(350, 2000)],
+    [crosses("armario", ["west", 50])],
+  ),
+  wallCase(
+    "armário na parede do meio",
+    [cabinet(5550, 2500)],
+    [crosses("armario", ["middle", 50])],
+  ),
+  wallCase(
+    "armário na divisória",
+    [cabinet(1150, 700)],
+    [crosses("armario", ["partition", 50])],
+  ),
+  wallCase(
+    "armário em volta da ponta da divisória",
+    [cabinet(1550, 1300)],
+    [crosses("armario", ["partition", 175])],
+  ),
+  wallCase(
+    "armário no canto, em duas paredes",
+    [cabinet(350, 5875)],
+    [crosses("armario", ["north", 50], ["west", 50])],
+  ),
+  wallCase("armário encostado na parede oeste", [cabinet(400, 2000)]),
+  wallCase(
+    "quadro na verga da porta",
+    [
+      objectAt({
+        id: "quadro",
+        type: "picture",
+        at: [5950, 900],
+        elevation: 2200,
+      }),
+    ],
+    [crosses("quadro", ["middle", 350])],
+  ),
+  wallCase(
+    "armário 50 mm dentro de uma parede diagonal",
+    [facingDiagonal(275)],
+    [crosses("armario", ["diagonal", 50])],
+    diagonal,
+  ),
+  wallCase(
+    "armário encostado numa parede diagonal",
+    [facingDiagonal(325)],
+    [],
+    diagonal,
+  ),
+  wallCase(
+    "armário embaixo de uma parede de base elevada",
+    [cabinet(1000, 0)],
+    [],
+    onlyWalls(wallBetween("alta", [0, 0], [3000, 0], 150, 1000)),
+  ),
+  wallCase(
+    "armário 50 mm dentro de uma parede de corpo não convexo",
+    [cabinet(1500, 275)],
+    [crosses("armario", ["a", 50])],
+    junction,
+  ),
+  wallCase(
+    "armário encostado numa parede de corpo não convexo",
+    [cabinet(1500, 325)],
+    [],
+    junction,
+  ),
+  wallCase(
+    "armário 262 mm dentro da diagonal, encostado na de corpo não convexo",
+    [cabinet(700, 325)],
+    // Canto (300, 600) até a face y = x − 70,71 da diagonal: 370,71 / √2.
+    [crosses("armario", ["c", 262.13])],
+    junction,
+  ),
+  wallCase(
+    "partes não comparáveis dentro da parede",
+    // Um tipo que o catálogo não conhece: o volume existe, e a forma não.
+    [{ ...cabinet(350, 2000), type: "piano" as FurnitureTypeId }],
+    [{ category: "K-02", object: "armario", walls: [{ id: "west" }] }],
+    referenceHouse.project,
+    ["armario"],
   ),
 ];

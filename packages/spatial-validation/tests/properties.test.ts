@@ -18,6 +18,19 @@ const analysis = analyzeProject(project);
 const analyze = (objects: readonly FurnitureObject[]) =>
   analyzeSpace({ project, analysis, objects });
 
+/** Sem paredes: para o que vale só entre os objetos, quando só eles são movidos. */
+const bare = { ...project, walls: [], rooms: [], openings: [] };
+const bareHouse = {
+  project: { ...bare, virtualBoundaries: [], dimensions: [] },
+  analysis: analyzeProject({
+    ...bare,
+    virtualBoundaries: [],
+    dimensions: [],
+  }),
+};
+const analyzeBare = (objects: readonly FurnitureObject[]) =>
+  analyzeSpace({ ...bareHouse, objects });
+
 /** Um objeto válido do catálogo, na sala, para os cruzamentos serem comuns. */
 const objectArbitrary = fc
   .record({
@@ -185,7 +198,7 @@ describe("a relação entre dois objetos", () => {
     );
   });
 
-  it("não muda quando a casa inteira é movida e girada, fora da faixa de 0,01 mm (NFR-003)", () => {
+  it("não muda quando todos os objetos são movidos e girados juntos, fora da faixa de 0,01 mm (NFR-003)", () => {
     fc.assert(
       fc.property(
         objectsArbitrary,
@@ -207,7 +220,9 @@ describe("a relação entre dois objetos", () => {
               },
             };
           });
-          expect(summary(analyze(moved))).toEqual(summary(analyze(objects)));
+          expect(summary(analyzeBare(moved))).toEqual(
+            summary(analyzeBare(objects)),
+          );
         },
       ),
     );

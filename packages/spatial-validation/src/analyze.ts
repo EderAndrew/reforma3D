@@ -1,6 +1,8 @@
 import { type PlacedSolid, pairFindings } from "./checks/pair-findings.ts";
+import { wallFindings } from "./checks/walls.ts";
 import { type ElementRef, reportOf, type SpatialReport } from "./report.ts";
 import type { SpatialInput } from "./same-input.ts";
+import { houseSolid } from "./solids/house-solid.ts";
 import { objectSolid } from "./solids/object-solid.ts";
 import { roomSolids, roomsUnder } from "./solids/room-solid.ts";
 
@@ -23,6 +25,7 @@ export { sameSpatialInput, type SpatialInput } from "./same-input.ts";
  * Um objeto que não pode ser representado vai para `unanalyzed`, e os outros são analisados (FR-181).
  */
 export function analyzeSpace({
+  project,
   analysis,
   objects,
 }: SpatialInput): SpatialReport {
@@ -35,5 +38,15 @@ export function analyzeSpace({
     else placed.push({ solid, roomIds: roomsUnder(solid.volume, rooms) });
   }
   const pairs = pairFindings(placed);
-  return reportOf(pairs.findings, [...unanalyzed, ...pairs.unanalyzed]);
+  const house = houseSolid(project, analysis);
+  const walls = wallFindings(placed, house);
+  return reportOf(
+    [...pairs.findings, ...walls.findings],
+    [
+      ...unanalyzed,
+      ...house.unanalyzed,
+      ...pairs.unanalyzed,
+      ...walls.unanalyzed,
+    ],
+  );
 }

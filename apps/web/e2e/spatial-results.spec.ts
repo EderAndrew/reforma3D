@@ -27,8 +27,8 @@ const items = (page: Page) => results(page).locator("button[aria-expanded]");
 const item = (page: Page, text: string) =>
   items(page).filter({ hasText: text });
 
-const CAVEAT = "Paredes e portas ainda não são conferidas.";
-const TWO = `2 conflitos entre móveis. ${CAVEAT}`;
+const CAVEAT = "Portas, janelas e limites da casa ainda não são conferidos.";
+const TWO = `2 conflitos. ${CAVEAT}`;
 const SOFAS = 'Sofá "Sofá" e Sofá "Sofá 2" ocupam o mesmo espaço.';
 const STANDS =
   'Criado-mudo "Criado-mudo" e Criado-mudo "Criado-mudo 2" ocupam o mesmo espaço.';
@@ -48,19 +48,19 @@ const house = () =>
       }),
       name: "Sofá 2",
     },
-    objectAt({ id: "stand-1", type: "nightstand", at: [6000, 3000] }),
+    objectAt({ id: "stand-1", type: "nightstand", at: [6500, 2500] }),
     {
-      ...objectAt({ id: "stand-2", type: "nightstand", at: [6200, 3000] }),
+      ...objectAt({ id: "stand-2", type: "nightstand", at: [6700, 2500] }),
       name: "Criado-mudo 2",
     },
-    objectAt({ id: "table", type: "coffee-table", at: [2000, 1000] }),
-    objectAt({ id: "rug", type: "rug", at: [2000, 1000] }),
-    objectAt({ id: "wardrobe-1", type: "wardrobe", at: [6000, 800] }),
+    objectAt({ id: "table", type: "coffee-table", at: [3000, 1000] }),
+    objectAt({ id: "rug", type: "rug", at: [3000, 1000] }),
+    objectAt({ id: "wardrobe-1", type: "wardrobe", at: [7000, 800] }),
     {
       ...objectAt({
         id: "wardrobe-2",
         type: "wardrobe",
-        at: [6000 + wardrobeWidth, 800],
+        at: [7000 + wardrobeWidth, 800],
       }),
       name: "Guarda-roupa 2",
     },
@@ -227,7 +227,6 @@ test.describe("em 360 px, por toque", () => {
 
 const notChecked = (page: Page) => region(page, "O que não é conferido");
 const NOT_CHECKED_ITEMS = [
-  "Móveis que atravessam paredes",
   "Móveis em portas, passagens e janelas",
   "Móveis fora dos limites da casa",
   "Circulação pela casa",
@@ -273,7 +272,7 @@ test("o que não é conferido aparece com conflitos, sem conflitos e sem móveis
     ]),
   );
   await expect(check(page)).toContainText(
-    `Nenhum conflito entre móveis. ${CAVEAT}`,
+    `Nenhum conflito encontrado no que o sistema confere. ${CAVEAT}`,
   );
   await expect(items(page)).toHaveCount(0);
   await expect(results(page)).not.toContainText(/passagem|circula/iu);

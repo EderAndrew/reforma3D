@@ -33,11 +33,12 @@ const CERTAINTY_TEXTS: Readonly<Record<Certainty, string>> = {
   possible: "Possível",
 };
 
-/** As categorias que o sistema confere hoje. As de parede, porta e limites chegam na etapa 006.2. */
+/** As categorias que o sistema confere hoje. As de porta, limites e altura chegam nas fases seguintes. */
 const CATEGORY_TITLES: Partial<Record<Category, string>> = {
   "K-01": "Móveis no mesmo espaço",
-  "K-02": "Possível conflito entre móveis",
+  "K-02": "Possível conflito",
   "K-03": "Sobre tapete",
+  "K-04": "Móveis que atravessam paredes",
 };
 
 /** Quantos caracteres de um nome aparecem antes das reticências (SEC-007). */
@@ -79,16 +80,47 @@ export function labelsOf(
   return (objectId) => labels.get(objectId) ?? "";
 }
 
-export function sentenceOf(finding: Finding, label: LabelOf): string {
+export type WallName = (wallId: string) => string;
+
+/**
+ * Como cada parede do resultado é chamada no meio de uma frase. Duas de mesmo nome são numeradas, na ordem do
+ * resultado, para nenhuma parecer citada duas vezes (SC-005).
+ */
+function wallsOf(finding: Finding, wallName: WallName): Map<string, string> {
+  const walls = finding.elements.filter(({ entity }) => entity === "wall");
+  const names = new Map<string, string>();
+  for (const [name, same] of Map.groupBy(walls, ({ id }) => wallName(id))) {
+    const lower = name.charAt(0).toLowerCase() + name.slice(1);
+    same.forEach(({ id }, index) => {
+      const order = same.length > 1 ? ` (${String(index + 1)})` : "";
+      names.set(id, `${lower}${order}`);
+    });
+  }
+  // Na ordem do resultado, e não na dos nomes.
+  return new Map(walls.map(({ id }) => [id, names.get(id) ?? ""]));
+}
+
+export function sentenceOf(
+  finding: Finding,
+  label: LabelOf,
+  wallName: WallName,
+): string {
   const [first = "", second = ""] = finding.elements.map(({ id }) => label(id));
+  const walls = [...wallsOf(finding, wallName).values()].map(
+    (name) => `a ${name}`,
+  );
   switch (finding.category) {
     case "K-01":
       return `${first} e ${second} ocupam o mesmo espaço.`;
     case "K-02":
+      if (walls.length > 0)
+        return `Pode haver um conflito entre ${first} e ${listed(walls)}. Não foi possível comparar o desenho do móvel com ela.`;
       return `Pode haver um conflito entre ${first} e ${second}. Não foi possível comparar o desenho dos dois.`;
     // O relatório traz o tapete antes do objeto.
     case "K-03":
       return `${second} está sobre o ${first}.`;
+    case "K-04":
+      return `${first} atravessa ${listed(walls)}.`;
     default:
       return `Resultado sobre ${finding.elements.map(({ id }) => label(id)).join(" e ")}.`;
   }
@@ -98,6 +130,8 @@ export interface DetailContext {
   readonly objects: readonly FurnitureObject[];
   readonly label: LabelOf;
   readonly roomName: (roomId: string) => string;
+  /** Só é preciso para os resultados com paredes. */
+  readonly wallName?: WallName;
 }
 
 export interface FindingDetailText {
@@ -119,12 +153,32 @@ const listed = (items: readonly string[]) =>
     ? items.join("")
     : `${items.slice(0, -1).join(", ")} e ${items.at(-1) ?? ""}`;
 
-/** Só as medidas dos móveis entram nestas categorias: nenhuma depende de medida da casa. */
+/** "Quanto afastar": um só entre móveis, e um por parede. Sem o nome da parede, nada é dito sobre ela. */
+function measureOf(
+  finding: Finding,
+  { wallName }: DetailContext,
+): string | null {
+  const walls = wallName
+    ? wallsOf(finding, wallName)
+    : new Map<string, string>();
+  const sentences = finding.measures.flatMap(({ name, valueMm, of }) => {
+    if (name !== "separation") return [];
+    const from = of ? walls.get(of.id) : "";
+    if (from === undefined) return [];
+    return [
+      `Para separar${from ? ` da ${from}` : ""}, afaste ${formatLength(valueMm)}.`,
+    ];
+  });
+  return sentences.join(" ") || null;
+}
+
+/** As medidas dos móveis que entram no resultado. */
 function catalogLimitsOf(
   finding: Finding,
   { objects, label }: DetailContext,
 ): string[] {
-  return finding.elements.flatMap(({ id }) => {
+  return finding.elements.flatMap(({ entity, id }) => {
+    if (entity !== "object") return [];
     const object = objects.find((candidate) => candidate.id === id);
     if (!object) return [];
     const standard = DIMENSIONS.filter(
@@ -142,12 +196,9 @@ export function detailOf(
   finding: Finding,
   context: DetailContext,
 ): FindingDetailText {
-  const separation = finding.measures.find(({ name }) => name === "separation");
   return {
     room: listed(finding.place.roomIds.map(context.roomName)) || OUTSIDE_ROOMS,
-    measure: separation
-      ? `Para separar, afaste ${formatLength(separation.valueMm)}.`
-      : null,
+    measure: measureOf(finding, context),
     certainty: CERTAINTY_TEXTS[finding.certainty],
     limits: [
       finding.certainty === "identified"

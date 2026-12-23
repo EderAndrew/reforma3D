@@ -32,7 +32,7 @@ test("200 móveis no mesmo ponto: total exato e 50 itens por vez", async ({
   const results = region(page, "Resultados da conferência");
   const items = results.locator("button[aria-expanded]");
 
-  await expect(check).toContainText("19.900 conflitos entre móveis.");
+  await expect(check).toContainText("19.900 conflitos.");
   await expect(results.getByRole("heading", { level: 3 })).toHaveText(
     "Móveis no mesmo espaço: 19.900",
   );

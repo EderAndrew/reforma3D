@@ -17,6 +17,8 @@ Textos em português comum, sem os termos do NFR-008. Nomes escolhidos pela pess
 | Zero conflitos **e** zero atenções, análise completa | "Nenhum conflito encontrado no que o sistema confere", com as informações à parte               |
 | **Só no PR 2**, zero conflitos e zero atenções       | "Nenhum conflito entre móveis. Paredes e portas ainda não são conferidas."                      |
 | **Só no PR 2**, com resultados                       | "2 conflitos entre móveis. Paredes e portas ainda não são conferidas."                          |
+| **No PR 3, até a T081**, zero conflitos e atenções   | A frase final e "Portas, janelas e limites da casa ainda não são conferidos."                   |
+| **No PR 3, até a T081**, com resultados              | "2 conflitos. Portas, janelas e limites da casa ainda não são conferidos."                      |
 | Incompleta                                           | "Conferência incompleta: ao menos 2 conflitos. Não foi possível conferir: Sofá "Sofá 2""        |
 | Incompleta, zero                                     | "Conferência incompleta" e os elementos. **Nunca** "nenhum conflito" (SC-023)                   |
 | Edição em andamento                                  | "Você está mudando a posição de um objeto. Estes números são de antes da mudança."              |
@@ -33,7 +35,7 @@ Botão "Ver a conferência": leva o foco ao título da lista.
 - Cada item é um botão que abre o detalhe no lugar (`aria-expanded`). Um aberto por vez.
 - O detalhe traz: o que foi encontrado, elementos, ambiente, medida, "Identificado" ou "Possível", o que limita a conclusão e um botão "Selecionar Sofá "Sofá 2"" por elemento.
 - "Informações" vem recolhida, com a quantidade.
-- "O que não é conferido" fica sempre visível no fim: circulação, abertura de portas e janelas, espaço de instalação, teto, apoio e peso, normas. É um cartão próprio, logo abaixo da lista, e aparece também sem lista (casa sem móveis ou falha). No PR 2, traz também paredes, vãos e limites da casa.
+- "O que não é conferido" fica sempre visível no fim: circulação, abertura de portas e janelas, espaço de instalação, teto, apoio e peso, normas. É um cartão próprio, logo abaixo da lista, e aparece também sem lista (casa sem móveis ou falha). No PR 2, traz também paredes, vãos e limites da casa; as paredes saem na T058.
 - Gravidade com ícone **e** palavra (NFR-012).
 
 | Categoria | Frase                                                                                                     |

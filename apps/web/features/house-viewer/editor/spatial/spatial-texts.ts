@@ -1,7 +1,7 @@
 /**
  * Os textos do resumo da conferência do espaço (SPEC-006, contracts/ui-spatial.md § Resumo). Nenhum afirma que algo
- * cabe, passa ou está seguro (FR-162). Enquanto só as relações entre móveis são conferidas, a ressalva do G-02 acompanha
- * todo resumo, e a quantidade diz "entre móveis".
+ * cabe, passa ou está seguro (FR-162). Enquanto portas, janelas e limites da casa não são conferidos, a ressalva do
+ * G-02 acompanha todo resumo.
  */
 import type { SpatialReport } from "@repo/spatial-validation/analyze";
 
@@ -18,11 +18,10 @@ export const RETRY = "Tentar de novo";
 
 export const NOT_CHECKED_TITLE = "O que não é conferido";
 /**
- * O que a conferência deixa de fora (FR-090, FR-161), sempre à vista junto dos resultados. Paredes, vãos e limites da
- * casa saem daqui quando passarem a ser conferidos.
+ * O que a conferência deixa de fora (FR-090, FR-161), sempre à vista junto dos resultados. Vãos e limites da casa saem
+ * daqui quando passarem a ser conferidos.
  */
 export const NOT_CHECKED: readonly string[] = [
-  "Móveis que atravessam paredes",
   "Móveis em portas, passagens e janelas",
   "Móveis fora dos limites da casa",
   "Circulação pela casa",
@@ -33,7 +32,7 @@ export const NOT_CHECKED: readonly string[] = [
   "Normas técnicas",
 ];
 
-const CAVEAT = "Paredes e portas ainda não são conferidas.";
+const CAVEAT = "Portas, janelas e limites da casa ainda não são conferidos.";
 /** Quantos elementos sem análise são citados pelo nome antes de "e mais N". */
 const NAMED = 5;
 
@@ -55,11 +54,11 @@ function sentenceOf(report: SpatialReport): string {
   const problems = problemsOf(report);
   if (report.status === "complete")
     return problems
-      ? `${problems} entre móveis.`
-      : "Nenhum conflito entre móveis.";
+      ? `${problems}.`
+      : "Nenhum conflito encontrado no que o sistema confere.";
   // Uma análise incompleta nunca diz que não há conflito (SC-023).
   return problems
-    ? `Conferência incompleta: ao menos ${problems} entre móveis.`
+    ? `Conferência incompleta: ao menos ${problems}.`
     : "Conferência incompleta.";
 }
 

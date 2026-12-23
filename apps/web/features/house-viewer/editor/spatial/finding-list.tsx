@@ -74,7 +74,7 @@ export function FindingList({
     return {
       ...lastReport,
       findings: lastReport.findings.filter(({ elements }) =>
-        elements.every(({ id }) => ids.has(id)),
+        elements.every(({ entity, id }) => entity !== "object" || ids.has(id)),
       ),
     };
   }, [lastReport, objects]);
@@ -290,7 +290,7 @@ function Item({
           <span className="font-semibold">
             {SEVERITY_TEXTS[finding.severity]}:
           </span>{" "}
-          {sentenceOf(finding, label)}
+          {sentenceOf(finding, label, names.wall)}
         </span>
       </Button>
       {isOpen && (

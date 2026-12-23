@@ -5,6 +5,7 @@ import { type Face, faceOf } from "../planar/contact.ts";
 import { type Axis, slabOf, type Stretch } from "../planar/escape.ts";
 import { at, type Extent, type Piece, pieceOf } from "../planar/piece.ts";
 import { convexPieces } from "../planar/pieces.ts";
+import type { ElementRef } from "../report.ts";
 
 /** A casa em peças: cada parede sem os vãos, e os vãos (SPEC-006, FR-013, FR-014, R-05). Limites virtuais não entram. */
 
@@ -35,7 +36,7 @@ export interface HouseSolid {
   readonly walls: readonly WallSolid[];
   readonly openings: readonly OpeningSolid[];
   /** Paredes e vãos que não puderam ser representados (FR-181). */
-  readonly unanalyzed: readonly string[];
+  readonly unanalyzed: readonly ElementRef[];
 }
 
 /** Enquanto a análise da casa for a mesma referência, nada é calculado de novo (R-10). */
@@ -55,14 +56,18 @@ export function houseSolid(project: Project, analysis: Analysis): HouseSolid {
   const openingsByWall = Map.groupBy(analysis.openings, ({ wallId }) => wallId);
   const walls: WallSolid[] = [];
   const openings: OpeningSolid[] = [];
-  const unanalyzed: string[] = [];
+  const unanalyzed: ElementRef[] = [];
+  const openingRef = ({ id }: { readonly id: string }): ElementRef => ({
+    entity: "opening",
+    id,
+  });
   for (const wall of project.walls) {
     const own = openingsByWall.get(wall.id) ?? [];
     const outline = bodies.get(wall.id)?.map(({ start }) => start) ?? [];
     const cores = convexPieces(outline);
     const axis = axisOf(wall);
     if (!cores || !axis) {
-      unanalyzed.push(wall.id, ...own.map(({ id }) => id));
+      unanalyzed.push({ entity: "wall", id: wall.id }, ...own.map(openingRef));
       continue;
     }
     const baseMm = wall.baseElevation.value;
@@ -70,7 +75,7 @@ export function houseSolid(project: Project, analysis: Analysis): HouseSolid {
       (opening): opening is AvailableOpening => opening.available,
     );
     unanalyzed.push(
-      ...own.filter(({ available }) => !available).map(({ id }) => id),
+      ...own.filter(({ available }) => !available).map(openingRef),
     );
     walls.push(
       wallSolid(wall.id, outline, cores, axis, holes, {

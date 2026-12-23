@@ -31,6 +31,7 @@ export function FindingDetail({
     objects,
     label,
     roomName: names.room,
+    wallName: names.wall,
   });
   return (
     <div id={id} className="flex flex-col gap-2 pb-3 pl-6 text-sm">
@@ -49,19 +50,21 @@ export function FindingDetail({
           {limit}
         </p>
       ))}
-      {finding.elements.map(({ id: objectId }) => (
-        <Button
-          key={objectId}
-          type="button"
-          variant="outline"
-          className="h-auto justify-start py-2 text-left wrap-anywhere whitespace-normal"
-          onClick={() => {
-            onSelectObject(objectId);
-          }}
-        >
-          {selectText(label(objectId))}
-        </Button>
-      ))}
+      {finding.elements
+        .filter(({ entity }) => entity === "object")
+        .map(({ id: objectId }) => (
+          <Button
+            key={objectId}
+            type="button"
+            variant="outline"
+            className="h-auto justify-start py-2 text-left wrap-anywhere whitespace-normal"
+            onClick={() => {
+              onSelectObject(objectId);
+            }}
+          >
+            {selectText(label(objectId))}
+          </Button>
+        ))}
     </div>
   );
 }
