@@ -69,6 +69,8 @@ logo, uma faixa de título e três colunas.
 - A ordem do código é a das telas estreitas: cena, resumo da conferência, controles e painel. Em três colunas, a grade põe
   os controles à esquerda e o resumo sobre o painel. O resumo não tem controle no estado normal; só "Tentar de novo", numa
   falha.
+- A lista "Resultados da conferência" fica no painel, depois do elemento escolhido, e "O que não é conferido" vem logo
+  abaixo dela, sempre à vista, mesmo sem lista. A gravidade é dita com ícone **e** palavra.
 - Nada da captura que o produto não tem entra na tela: orçamento, ferramentas de medir e pisos, bússola e ajuda.
 
 ## Bordas, raios e sombra
@@ -190,7 +192,7 @@ As cores ficam em `packages/furniture` (`catalog.ts` e `parts.ts`), porque são 
 - **Paleta de cores dos objetos**: 17 amostras com nome em `apps/web/features/house-viewer/editor/furniture/object-palette.ts` (as 12 cores iniciais distintas do catálogo e cinco neutras: branco, cinza claro, grafite, preto e madeira escura; o gelo já é do catálogo), mais o código `#rrggbb` e "Cor padrão do tipo". A amostra em uso tem marca e `aria-pressed`, e a cor atual é dita em texto. Um teste confere que toda cor inicial do catálogo está na paleta.
 - **Destaque do objeto escolhido**: as 12 arestas do volume e a seta da frente no chão, no mesmo contorno duplo `#262626` e `#ffffff` do destaque da casa, sem preenchimento.
 - **Rótulo de origem das medidas**: cada medida do objeto diz em texto de onde vem, "Padrão do catálogo" ou "Informada por você" (`ORIGIN_TEXT`, em `object-texts.ts`). A informação não depende de cor nem de ícone.
-- **Aviso permanente (P-19)**: o texto "Você pode posicionar e personalizar os objetos livremente. O sistema ainda não verifica…" fica em texto comum, sobre `bg-muted`, no topo do catálogo e no fim do painel do objeto. Não bloqueia nada e não é um alerta. Nenhum outro texto de objeto afirma que algo cabe ou passa (`no-fit-claims.test.ts`).
+- **Aviso permanente (P-19 da SPEC-006)**: o texto "Você pode deixar os objetos onde quiser. O sistema identifica conflitos…" fica em texto comum, sobre `bg-muted`, no topo do catálogo e no fim do painel do objeto. Não bloqueia nada e não é um alerta. Nenhum outro texto de objeto afirma que algo cabe ou passa (`no-fit-claims.test.ts`).
 - No catálogo, "Inserir" usa o botão de contorno: são 20 ações iguais, e nenhuma é a principal da tela.
 
 ## Ícones

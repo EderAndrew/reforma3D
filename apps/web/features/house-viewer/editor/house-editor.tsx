@@ -73,6 +73,7 @@ import {
 import { SaveStatusView } from "./save-status";
 import { SelectionPanel } from "./selection-panel";
 import { FindingList } from "./spatial/finding-list";
+import { NotChecked } from "./spatial/not-checked";
 import {
   SpatialCheckProvider,
   SpatialCheckSummary,
@@ -784,6 +785,7 @@ function EditorWorkspace({ session }: { session: SavingSession | undefined }) {
                 choose({ kind: "object", objectId });
               }}
             />
+            <NotChecked />
             {!selection && (
               <>
                 <section aria-labelledby={`${id}-summary`} className={PANEL}>

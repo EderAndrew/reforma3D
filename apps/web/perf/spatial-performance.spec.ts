@@ -1,0 +1,291 @@
+import { openHouse } from "@repo/editor/house";
+import { writeHouse } from "@repo/editor/house-file";
+import { CATALOG } from "@repo/furniture/catalog";
+import { referenceHouse } from "@repo/geometry/fixtures/reference-house";
+import { objectAt } from "@repo/spatial-validation/fixtures";
+import type { Page } from "@playwright/test";
+
+import { expect, test } from "../e2e/fixtures";
+import { instrumentWebGL, waitForIdle } from "../e2e/webgl-probe";
+
+/**
+ * A operação completa com 200 móveis e a análise ligada (SPEC-006, T048, SC-013, G-11): do clique ou Enter que confirma
+ * até o quadro em que a cena foi redesenhada e o resumo já é o do estado novo, 20 vezes por operação. A casa comum é a
+ * do K1; a hostil, a do K2. `PLAYWRIGHT_CPU_RATE=4` limita o processador (G-06). É uma medição: os números vão para o console, e o
+ * registro é `specs/006-spatial-validation/validation/performance.md`.
+ */
+test.use({
+  channel: "chrome",
+  headless: false,
+  launchOptions: { args: ["--ignore-gpu-blocklist"] },
+  viewport: { width: 1280, height: 900 },
+});
+
+const SAMPLES = 20;
+const RATE = Number(process.env.PLAYWRIGHT_CPU_RATE ?? "1");
+
+const region = (page: Page, name: string) =>
+  page.getByRole("region", { name, exact: true });
+const panel = (page: Page) => region(page, "Elemento selecionado");
+const list = (page: Page) => region(page, "Elementos da casa");
+const check = (page: Page) => region(page, "Conferência do espaço");
+
+/** 200 móveis; o primeiro, um sofá, se chama "Alvo". */
+function text(place: (index: number) => Parameters<typeof objectAt>[0]) {
+  const objects = Array.from({ length: 200 }, (_, index) => ({
+    ...objectAt(place(index)),
+    ...(index === 0 && { name: "Alvo" }),
+  }));
+  const opened = openHouse(
+    JSON.parse(JSON.stringify(referenceHouse.project)),
+    undefined,
+    objects,
+  );
+  if (!opened.ok) throw new Error(opened.reason);
+  const written = writeHouse(opened.house);
+  if (!written.ok) throw new Error("a casa não foi escrita");
+  return written.text;
+}
+
+const common = () =>
+  text((i) => {
+    const type = CATALOG[i % CATALOG.length];
+    if (!type) throw new Error("Catálogo vazio.");
+    return {
+      id: `objeto-${String(i)}`,
+      type: type.id,
+      at: [250 + (i % 20) * 500, 305 + Math.floor(i / 20) * 610],
+      rotation: (i * 37) % 360,
+      elevation: type.defaultElevationMm,
+    };
+  });
+
+const hostile = () =>
+  text((i) => ({
+    id: `objeto-${String(i)}`,
+    type: "sofa",
+    at: [5950, 2000],
+  }));
+
+async function open(page: Page, house: string) {
+  await page.addInitScript(instrumentWebGL);
+  await page.goto("/visualizacao");
+  await expect(region(page, "Casa em 3D").locator("canvas")).toBeVisible({
+    timeout: 15_000,
+  });
+  await waitForIdle(page);
+  await page.getByText("Arquivo", { exact: true }).click();
+  const [chooser] = await Promise.all([
+    page.waitForEvent("filechooser"),
+    page
+      .getByRole("button", { name: "Abrir projeto salvo em arquivo" })
+      .click(),
+  ]);
+  await chooser.setFiles({
+    name: "casa-200.json",
+    mimeType: "application/octet-stream",
+    buffer: Buffer.from(house, "utf8"),
+  });
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: "Substituir" })
+    .click();
+  await expect(check(page)).toHaveAttribute("data-conflicts", /\d+/, {
+    timeout: 60_000,
+  });
+  await waitForIdle(page);
+  const session = await page.context().newCDPSession(page);
+  await session.send("Emulation.setCPUThrottlingRate", { rate: RATE });
+}
+
+/** Do gesto até o quadro com a cena redesenhada e, quando a operação muda o espaço, a análise nova já no resumo. */
+async function latencyOf(
+  page: Page,
+  act: () => Promise<void>,
+  analyzes: boolean,
+): Promise<number> {
+  await waitForIdle(page);
+  await page.evaluate((needsRun) => {
+    const w = window as unknown as {
+      __latency: Promise<number>;
+      __webglProbe: { draws: number };
+    };
+    const summary = () => document.querySelector("[data-spatial-status]");
+    const runs = () => Number(summary()?.getAttribute("data-runs"));
+    const drawsBefore = w.__webglProbe.draws;
+    const runsBefore = runs();
+    w.__latency = new Promise<number>((resolve) => {
+      let t0 = 0;
+      const started = (event: Event) => {
+        if (t0 > 0 || (event instanceof KeyboardEvent && event.key !== "Enter"))
+          return;
+        t0 = performance.now();
+      };
+      addEventListener("click", started, { capture: true });
+      addEventListener("keydown", started, { capture: true });
+      const poll = () => {
+        const isCurrent =
+          summary()?.getAttribute("data-spatial-status") !== "running" &&
+          (!needsRun || runs() > runsBefore);
+        if (t0 > 0 && isCurrent && w.__webglProbe.draws > drawsBefore)
+          requestAnimationFrame(() => {
+            removeEventListener("click", started, { capture: true });
+            removeEventListener("keydown", started, { capture: true });
+            resolve(performance.now() - t0);
+          });
+        else requestAnimationFrame(poll);
+      };
+      poll();
+    });
+  }, analyzes);
+  await act();
+  return page.evaluate(
+    () => (window as unknown as { __latency: Promise<number> }).__latency,
+  );
+}
+
+const times: Record<string, number[]> = {};
+const add = async (name: string, value: Promise<number>) => {
+  (times[name] ??= []).push(await value);
+};
+const print = (scenario: string) => {
+  const summary = Object.fromEntries(
+    Object.entries(times).map(([name, values]) => {
+      const sorted = values.toSorted((a, b) => a - b);
+      return [
+        name,
+        {
+          samples: sorted.length,
+          median: Math.round(sorted[Math.floor(sorted.length / 2)] ?? 0),
+          max: Math.round(sorted.at(-1) ?? 0),
+        },
+      ];
+    }),
+  );
+  console.log(`${scenario} CPU ${String(RATE)}x ${JSON.stringify(summary)}`);
+  for (const name of Object.keys(times)) Reflect.deleteProperty(times, name);
+};
+
+const button = (page: Page, name: string | RegExp) =>
+  panel(page).getByRole("button", { name });
+const history = (page: Page, name: RegExp) =>
+  page.getByRole("button", { name });
+
+async function selectTarget(page: Page) {
+  await list(page)
+    .getByRole("button", { name: "Alvo, Sofá", exact: true })
+    .first()
+    .click();
+}
+
+/** Escolhe outra coisa, para a próxima escolha do alvo mudar a seleção. */
+async function selectRoom(page: Page) {
+  await list(page)
+    .getByRole("button", { name: "Sala de estar", exact: true })
+    .first()
+    .click();
+}
+
+test("casa comum (K1): cada operação, 20 vezes", async ({ page }) => {
+  test.setTimeout(900_000);
+  await open(page, common());
+  // A casa está no limite de 200: uma vaga para duplicar e inserir.
+  await list(page)
+    .getByRole("button", { name: "Geladeira", exact: true })
+    .first()
+    .click();
+  await button(page, /^Remover/).click();
+
+  for (let i = 0; i < SAMPLES; i += 1) {
+    const even = i % 2 === 0;
+    await selectRoom(page);
+    await add(
+      "selecionar",
+      latencyOf(page, () => selectTarget(page), false),
+    );
+    await add(
+      "mover",
+      latencyOf(
+        page,
+        () => button(page, even ? "Para a frente" : "Para trás").click(),
+        true,
+      ),
+    );
+    await add(
+      "desfazer",
+      latencyOf(page, () => history(page, /^Desfazer/).click(), true),
+    );
+    await add(
+      "refazer",
+      latencyOf(page, () => history(page, /^Refazer/).click(), true),
+    );
+    await add(
+      "girar",
+      latencyOf(
+        page,
+        () => button(page, "Girar 90° para a esquerda").click(),
+        true,
+      ),
+    );
+    const width = panel(page).getByRole("textbox", { name: "Largura" });
+    await width.fill(even ? "2,20" : "2,00");
+    await add(
+      "medida",
+      latencyOf(page, () => width.press("Enter"), true),
+    );
+    await add(
+      "pintar",
+      latencyOf(
+        page,
+        () => button(page, even ? /^Azul petróleo,/ : /^Terracota,/).click(),
+        false,
+      ),
+    );
+    await add(
+      "duplicar",
+      latencyOf(page, () => button(page, /^Duplicar/).click(), true),
+    );
+    await add(
+      "remover",
+      latencyOf(page, () => button(page, /^Remover/).click(), true),
+    );
+    await selectRoom(page);
+    await page
+      .getByRole("button", { name: "Adicionar objeto", exact: true })
+      .click();
+    await add(
+      "inserir",
+      latencyOf(
+        page,
+        () =>
+          region(page, "Catálogo de objetos")
+            .getByRole("button", { name: "Inserir Sofá", exact: true })
+            .click(),
+        true,
+      ),
+    );
+    await button(page, /^Remover/).click();
+  }
+  print("K1");
+});
+
+test("casa hostil (K2): escolher e mover, 20 vezes", async ({ page }) => {
+  test.setTimeout(900_000);
+  await open(page, hostile());
+  for (let i = 0; i < SAMPLES; i += 1) {
+    await selectRoom(page);
+    await add(
+      "selecionar",
+      latencyOf(page, () => selectTarget(page), false),
+    );
+    await add(
+      "mover",
+      latencyOf(
+        page,
+        () => button(page, i % 2 === 0 ? "Para a frente" : "Para trás").click(),
+        true,
+      ),
+    );
+  }
+  print("K2");
+});

@@ -180,9 +180,7 @@ test("cada objeto é escolhido pela lista só com o teclado, e o painel diz o ti
   await expect(measure("Altura do chão")).toHaveValue("0,00");
   // Sete campos: o nome, o código da cor (US-008), as três medidas, a altura do chão e o giro (US-005).
   await expect(panel(page).getByRole("textbox")).toHaveCount(7);
-  await expect(panel(page)).toContainText(
-    "O sistema ainda não verifica se eles cabem no ambiente",
-  );
+  await expect(panel(page)).toContainText("O sistema identifica conflitos");
   await expect(panel(page)).not.toContainText(/eixo|offset|mesh/i);
 });
 

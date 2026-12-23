@@ -224,3 +224,58 @@ test.describe("em 360 px, por toque", () => {
     ).toBeLessThanOrEqual(360);
   });
 });
+
+const notChecked = (page: Page) => region(page, "O que não é conferido");
+const NOT_CHECKED_ITEMS = [
+  "Móveis que atravessam paredes",
+  "Móveis em portas, passagens e janelas",
+  "Móveis fora dos limites da casa",
+  "Circulação pela casa",
+  "Abertura de portas e janelas",
+  "Espaço de instalação",
+  "Altura em relação ao teto",
+  "Apoio e peso",
+  "Normas técnicas",
+];
+
+async function expectNotChecked(page: Page) {
+  await expect(notChecked(page).getByRole("listitem")).toHaveText(
+    NOT_CHECKED_ITEMS,
+  );
+  await expect(notChecked(page)).toBeVisible();
+}
+
+test("o que não é conferido aparece com conflitos, sem conflitos e sem móveis (US-007, FR-090, FR-161)", async ({
+  page,
+}) => {
+  await page.addInitScript(instrumentWebGL);
+  await page.goto("/visualizacao");
+  await expect(canvas(page)).toBeVisible({ timeout: 15_000 });
+  await expectNotChecked(page);
+
+  await openHouseFile(page, house());
+  await expect(check(page)).toContainText(TWO);
+  await expectNotChecked(page);
+
+  // Um corredor de 30 cm entre dois móveis não gera resultado nenhum sobre a passagem (US-007, cenário 2).
+  await openHouseFile(
+    page,
+    houseText([
+      objectAt({ id: "sofa-1", type: "sofa", at: [1500, 3000] }),
+      {
+        ...objectAt({
+          id: "sofa-2",
+          type: "sofa",
+          at: [1500 + sofaWidth + 300, 3000],
+        }),
+        name: "Sofá 2",
+      },
+    ]),
+  );
+  await expect(check(page)).toContainText(
+    `Nenhum conflito entre móveis. ${CAVEAT}`,
+  );
+  await expect(items(page)).toHaveCount(0);
+  await expect(results(page)).not.toContainText(/passagem|circula/iu);
+  await expectNotChecked(page);
+});

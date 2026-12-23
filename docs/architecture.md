@@ -174,11 +174,11 @@ apps/web → renderer → furniture
 
 - **Derivado**: o relatório não recusa operação, não muda a casa, não entra no histórico e não é gravado. A análise é sempre refeita por inteiro, e só as peças de cada objeto e de cada casa ficam guardadas, por referência.
 - **Pastas**: `src/planar` (polígonos convexos), `src/solids` (objetos e ambientes em peças) e `src/checks` (as regras).
-- **Estado atual (etapa 006.0)**: só relações entre objetos, e nenhuma tela usa o pacote ainda.
+- **Estado atual (etapa 006.1)**: só relações entre objetos. Na tela, `apps/web/features/house-viewer/editor/spatial` carrega o pacote depois da primeira pintura, analisa numa tarefa própria depois de cada alteração confirmada, nunca durante um arraste, e guarda o resultado no estado do componente, fora da store e do histórico.
 
 ```text
-(etapa 006.1) apps/web → spatial-validation → furniture
-                                            → geometry
+apps/web → spatial-validation → furniture
+                              → geometry
 ```
 
 ## Fluxo de imports

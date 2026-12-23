@@ -79,6 +79,10 @@ it("acha dois sofás no mesmo lugar e vê o conflito sumir", () => {
 - **Medidas**: em milímetros, sem arredondar. `separation` é o menor deslocamento horizontal que separa os volumes.
 - **Identidade**: `key` tem a categoria e os elementos, com tipo, e não muda com a ordem das listas.
 
+## Quem usa
+
+`apps/web/features/house-viewer/editor/spatial` chama `sameSpatialInput` para decidir se refaz a análise, e `analyzeSpace` para refazê-la. Os textos ficam na aplicação: o relatório não traz nomes nem frases.
+
 ## Limites conhecidos
 
 - A conclusão vale para o desenho simplificado e as medidas da casa, e não para o produto real.

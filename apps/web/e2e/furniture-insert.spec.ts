@@ -107,7 +107,7 @@ test("o catálogo abre só com o teclado, com cinco grupos, desenho e medidas de
     catalog(page).getByText("largura × profundidade × altura"),
   ).toBeVisible();
   await expect(
-    catalog(page).getByText("Você pode posicionar e personalizar"),
+    catalog(page).getByText("Você pode deixar os objetos onde quiser"),
   ).toBeVisible();
   // Os 20 tipos, cada um com o desenho, o nome e as medidas padrão em metros.
   await expect(catalog(page).getByRole("img")).toHaveCount(20);
