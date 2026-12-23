@@ -28,7 +28,7 @@ Botão "Ver a conferência": leva o foco ao título da lista.
 
 ## Lista e detalhe
 
-- Seção "Conferência do espaço" no painel. Ordem do FR-112, um título por categoria com a quantidade real.
+- Seção "Resultados da conferência" no painel: o nome "Conferência do espaço" fica só com a região do resumo, para não haver duas regiões iguais. Ordem do FR-112, um título por categoria com a quantidade real.
 - 50 itens e "Mostrar mais 50", com "Mostrando 50 de 19.900. Todos foram conferidos."
 - Cada item é um botão que abre o detalhe no lugar (`aria-expanded`). Um aberto por vez.
 - O detalhe traz: o que foi encontrado, elementos, ambiente, medida, "Identificado" ou "Possível", o que limita a conclusão e um botão "Selecionar Sofá "Sofá 2"" por elemento.

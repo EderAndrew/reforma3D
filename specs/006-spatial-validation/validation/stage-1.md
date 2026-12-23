@@ -50,3 +50,22 @@ limite de tempo não foi mudado. A operação é medida no T048.
 - **Não conferido**: 360 px no DevTools (o T036 cobre por E2E), leitor de tela, Firefox e Safari, desempenho (T048).
 - **A observar**: em três colunas, o foco vai da cena ao resumo antes dos controles. No estado normal o resumo não
   tem controle, e por isso a ordem só muda com "Tentar de novo".
+
+## Phase 5: lista e detalhe (T034 a T041)
+
+- **Portões**, em 2026-12-22: formatação, lint, tipos, testes de unidade (4.272 nos seis pacotes, 738 em `web`) e
+  build passam.
+- **E2E completa** (Chromium, local): 362 de 363. Falhou "100 inserções e remoções" na Visão 3D, que passou do limite
+  de 4 min no último passo, como já ocorria nesta máquina na Phase 4. Só esse teste, nos dois modos: passou, 2,9 min no
+  total. O teste e o limite não mudaram.
+- **Ordem do trabalho**: os testes de texto (T034, T035) foram vistos falhando antes, por falta do módulo. Os E2E (T036,
+  T037) foram escritos depois da tela.
+- **Coberto fora do E2E**: o ponto de atenção (K-02) não se produz com móveis válidos, e a frase dele é conferida em
+  unidade. O tapete elevado, da US-001 cenário 3, está nas fixtures do pacote.
+- **Fica para a Phase 6**: a lista do que não é conferido, parte da US-008 cenários 2 e 6 (T042, T045), e a troca do
+  aviso da SPEC-005 (T046). Até lá, o catálogo ainda diz que o sistema não verifica colisões.
+- **Decisões**: a seção chama-se "Resultados da conferência", para não repetir o nome da região do resumo. As
+  informações têm a própria contagem de 50, para não ficarem atrás de milhares de conflitos. Em K-01 a K-03 nenhuma
+  medida da casa entra na conta, e por isso o detalhe só cita medida padrão do catálogo (FR-104); medida não revisada
+  chega com as paredes, na etapa 006.2.
+- **Design**: [design-pr2.md](./design-pr2.md).
