@@ -27,8 +27,12 @@ const measureOf = (finding: Finding, name: string) =>
 
 function check({ objects, expected, unanalyzed }: SpatialCase) {
   const report = analyze(objects);
+  // Estas tabelas são de pares: um móvel fora da casa também ganha o resultado de limites, conferido em bounds.test.ts.
+  const pairsOnly = report.findings.filter(
+    ({ category }) => category !== "K-09",
+  );
   expect(
-    report.findings.map(({ category, elements }) => [
+    pairsOnly.map(({ category, elements }) => [
       category,
       elements.map(({ entity, id }) => `${entity} ${id}`),
     ]),
@@ -38,7 +42,7 @@ function check({ objects, expected, unanalyzed }: SpatialCase) {
       between.map((id) => `object ${id}`),
     ]),
   );
-  for (const [i, finding] of report.findings.entries()) {
+  for (const [i, finding] of pairsOnly.entries()) {
     const { separationMm, sharedHeightMm } = expected[i] ?? {};
     if (separationMm !== undefined)
       expect(measureOf(finding, "separation")).toBeCloseTo(separationMm, 8);

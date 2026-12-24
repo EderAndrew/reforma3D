@@ -1,6 +1,6 @@
 # @repo/spatial-validation
 
-O que o sistema confere numa casa mobiliada: quais objetos ocupam o mesmo espaço, quais atravessam paredes ou ocupam vãos e, nas próximas etapas da [SPEC-006](../../specs/006-spatial-validation/spec.md), limites da casa, altura e distâncias.
+O que o sistema confere numa casa mobiliada: quais objetos ocupam o mesmo espaço, quais atravessam paredes, ocupam vãos ou saem da casa e, nas próximas etapas da [SPEC-006](../../specs/006-spatial-validation/spec.md), altura e distâncias.
 
 **O usuário posiciona. O sistema analisa. A interface informa. O usuário decide.** Um resultado nunca recusa uma operação, não muda a casa e não é gravado ([ADR-0013](../../docs/adr/0013-analise-espacial-derivada.md)).
 
@@ -14,9 +14,11 @@ O que o sistema confere numa casa mobiliada: quais objetos ocupam o mesmo espaç
 | K-04      | Um objeto atravessa uma ou mais paredes                     | conflito   | identificado |
 | K-05      | Uma porta ou passagem está ocupada, em parte ou por inteiro | conflito   | identificado |
 | K-06      | Uma janela está ocupada                                     | atenção    | identificado |
+| K-08      | Parte de um objeto está fora dos ambientes e das paredes    | atenção    | identificado |
+| K-09      | Um objeto está todo fora                                    | atenção    | identificado |
 | K-12      | Tapete no chão numa porta ou passagem                       | informação | identificado |
 
-**Ainda não**: o espaço em frente a portas e passagens, os limites da casa, altura e distâncias. Quem mostra o relatório precisa dizer isso (G-02).
+**Ainda não**: o espaço em frente a portas e passagens, altura e distâncias. Quem mostra o relatório precisa dizer isso (G-02). Sem ambiente declarado, o relatório traz `limits: "no-rooms"`, e os limites não são conferidos.
 
 ## Subcaminhos
 

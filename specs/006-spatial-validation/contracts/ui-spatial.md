@@ -35,7 +35,7 @@ Botão "Ver a conferência": leva o foco ao título da lista.
 - Cada item é um botão que abre o detalhe no lugar (`aria-expanded`). Um aberto por vez.
 - O detalhe traz: o que foi encontrado, elementos, ambiente, medida, "Identificado" ou "Possível", o que limita a conclusão e um botão "Selecionar Sofá "Sofá 2"" por elemento.
 - "Informações" vem recolhida, com a quantidade.
-- "O que não é conferido" fica sempre visível no fim: circulação, abertura de portas e janelas, espaço de instalação, teto, apoio e peso, normas. É um cartão próprio, logo abaixo da lista, e aparece também sem lista (casa sem móveis ou falha). No PR 2, traz também paredes, vãos e limites da casa; as paredes saem na T058, e os vãos, na T062.
+- "O que não é conferido" fica sempre visível no fim: circulação, abertura de portas e janelas, espaço de instalação, teto, apoio e peso, normas. É um cartão próprio, logo abaixo da lista, e aparece também sem lista (casa sem móveis ou falha). No PR 2, traz também paredes, vãos e limites da casa; as paredes saem na T058, os vãos, na T062, e os limites, na T066. Sem ambiente declarado, o resumo diz que não há ambientes para comparar (EC-36).
 - Gravidade com ícone **e** palavra (NFR-012).
 
 | Categoria | Frase                                                                                                     |
@@ -47,7 +47,7 @@ Botão "Ver a conferência": leva o foco ao título da lista.
 | K-05      | "A porta … está ocupada por inteiro." ou "… em parte. Largura livre: 0,30 m."                             |
 | K-06      | "Armário "A" ocupa parte da janela …."                                                                    |
 | K-07      | "Há 0,05 m livres em frente à porta …, do lado do Quarto. Você pediu 0,60 m."                             |
-| K-08      | "Parte do Sofá "A" está fora dos ambientes e das paredes da casa."                                        |
+| K-08      | "Sofá "A" está em parte fora dos ambientes e das paredes da casa."                                        |
 | K-09      | "Sofá "A" está fora dos ambientes e das paredes da casa."                                                 |
 | K-10      | "Guarda-roupa "A" é mais alto que as paredes do ambiente: 2,75 m e 2,70 m. O sistema não conhece o teto." |
 | K-11      | "Quadro "A" está a 1,20 m do chão, sem nada encostado." Não fala em apoio, sustentação nem risco de cair  |

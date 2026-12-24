@@ -8,7 +8,6 @@ import { summaryOf } from "./spatial-texts";
  * Os textos do resumo (SPEC-006, contracts/ui-spatial.md § Resumo, FR-131, FR-138, FR-163, SC-023, EC-69). Enquanto só
  * móveis são conferidos, a ressalva do G-02 acompanha todo resumo.
  */
-const CAVEAT = "Os limites da casa ainda não são conferidos.";
 
 const report = (
   conflict: number,
@@ -16,6 +15,7 @@ const report = (
   info: number,
   unanalyzed: readonly string[] = [],
 ): SpatialReport => ({
+  limits: "checked",
   status: unanalyzed.length === 0 ? "complete" : "incomplete",
   findings: [],
   counts: { conflict, attention, info },
@@ -42,11 +42,17 @@ describe("summaryOf", () => {
     "%i conflitos e %i atenções: a quantidade zero não é escrita",
     (conflict, attention, sentence) => {
       expect(textOf(ready(report(conflict, attention, 0)))).toEqual({
-        headline: `${sentence} ${CAVEAT}`,
+        headline: sentence,
         details: [],
       });
     },
   );
+
+  it("sem ambiente declarado, diz que os limites da casa não foram comparados (EC-36)", () => {
+    expect(
+      textOf(ready({ ...report(0, 0, 0), limits: "no-rooms" })).details,
+    ).toEqual(["Não há ambientes para comparar os limites da casa."]);
+  });
 
   it("as informações vêm à parte, com a quantidade", () => {
     expect(textOf(ready(report(1, 0, 4))).details).toEqual(["4 informações"]);
@@ -55,14 +61,14 @@ describe("summaryOf", () => {
 
   it("incompleta diz o mínimo encontrado e cita o que ficou de fora", () => {
     expect(textOf(ready(report(2, 0, 0, ["Sofá 2"])))).toEqual({
-      headline: `Conferência incompleta: ao menos 2 conflitos. ${CAVEAT}`,
+      headline: `Conferência incompleta: ao menos 2 conflitos.`,
       details: ['Não foi possível conferir: Sofá "Sofá 2"'],
     });
   });
 
   it("incompleta sem resultado nunca diz que não há conflito (SC-023)", () => {
     const text = textOf(ready(report(0, 0, 0, ["a"])));
-    expect(text.headline).toBe(`Conferência incompleta. ${CAVEAT}`);
+    expect(text.headline).toBe(`Conferência incompleta.`);
     expect(JSON.stringify(text)).not.toMatch(/nenhum/i);
   });
 
@@ -79,24 +85,22 @@ describe("summaryOf", () => {
     expect(textOf({ status: "editing", report: report(1, 0, 0) })).toEqual({
       headline:
         "Você está mudando a posição de um objeto. Estes números são de antes da mudança.",
-      details: [`1 conflito. ${CAVEAT}`],
+      details: [`1 conflito.`],
     });
   });
 
   it("em andamento e indisponível", () => {
-    expect(textOf({ status: "running" }).headline).toBe(
-      `Conferindo o espaço… ${CAVEAT}`,
-    );
+    expect(textOf({ status: "running" }).headline).toBe(`Conferindo o espaço…`);
     const failed = textOf({ status: "unavailable" });
     expect(failed.headline).toBe(
-      `Não foi possível conferir o espaço. A casa e a gravação continuam normais. ${CAVEAT}`,
+      `Não foi possível conferir o espaço. A casa e a gravação continuam normais.`,
     );
     expect(JSON.stringify(failed)).not.toMatch(/nenhum/i);
   });
 
   it("sem móveis, não há o que conferir (EC-69)", () => {
     expect(textOf({ status: "running" }, 0)).toEqual({
-      headline: `Nada a conferir: a casa ainda não tem móveis. ${CAVEAT}`,
+      headline: `Nada a conferir: a casa ainda não tem móveis.`,
       details: [],
     });
   });

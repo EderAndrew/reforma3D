@@ -9,6 +9,7 @@ import { createSpatialAnnouncer } from "./spatial-announcer";
  * R-16, contracts/ui-spatial.md § Foco, teclado e anúncios).
  */
 const report = (conflict: number, info = 0): SpatialReport => ({
+  limits: "checked",
   status: "complete",
   findings: [],
   counts: { conflict, attention: 0, info },
@@ -61,9 +62,7 @@ describe("createSpatialAnnouncer", () => {
     vi.advanceTimersByTime(999);
     expect(said).toEqual([]);
     vi.advanceTimersByTime(1);
-    expect(said).toEqual([
-      "2 conflitos. Os limites da casa ainda não são conferidos.",
-    ]);
+    expect(said).toEqual(["2 conflitos."]);
   });
 
   it("fica calado quando conflitos e atenções não mudam", () => {

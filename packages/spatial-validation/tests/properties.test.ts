@@ -264,8 +264,13 @@ describe("casos extremos", () => {
       const far = sign * (MAX_COORDINATE_MM - 5000);
       const at = (offset: number, id: string) =>
         objectAt({ id, type: "cabinet", at: [far + offset, far] });
-      expect(analyze([at(0, "a"), at(799, "b")]).findings).toEqual([]);
-      const [finding] = analyze([at(0, "a"), at(798, "b")]).findings;
+      // Longe assim, os dois estão fora da casa: o que se confere aqui é o contato entre eles.
+      const pairsAt = (offset: number) =>
+        analyze([at(0, "a"), at(offset, "b")]).findings.filter(
+          ({ category }) => category !== "K-09",
+        );
+      expect(pairsAt(799)).toEqual([]);
+      const [finding] = pairsAt(798);
       expect(finding?.measures[0]).toEqual({ name: "separation", valueMm: 2 });
     },
   );
@@ -295,6 +300,7 @@ describe("casos extremos", () => {
 
   it("casa sem objetos: nada a relatar", () => {
     expect(analyze([])).toEqual({
+      limits: "checked",
       status: "complete",
       findings: [],
       counts: { conflict: 0, attention: 0, info: 0 },

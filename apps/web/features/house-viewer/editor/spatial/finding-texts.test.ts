@@ -360,3 +360,25 @@ describe("móveis em vãos (FR-060 a FR-064)", () => {
     ]);
   });
 });
+
+describe("móveis fora da casa (FR-071)", () => {
+  const { label } = context(sofas);
+  const sentence = (category: "K-08" | "K-09") =>
+    sentenceOf(finding(category, ["a"]), label, wallName, openingName);
+
+  it("diz se é em parte ou todo, sem falar em retângulo da casa", () => {
+    expect(sentence("K-08")).toBe(
+      'Sofá "A" está em parte fora dos ambientes e das paredes da casa.',
+    );
+    expect(sentence("K-09")).toBe(
+      'Sofá "A" está fora dos ambientes e das paredes da casa.',
+    );
+  });
+
+  it("os títulos das categorias", () => {
+    expect(categoryTitleOf("K-08", 1, false)).toBe(
+      "Móveis em parte fora da casa: 1",
+    );
+    expect(categoryTitleOf("K-09", 2, false)).toBe("Móveis fora da casa: 2");
+  });
+});

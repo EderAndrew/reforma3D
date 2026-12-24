@@ -1,5 +1,6 @@
 import { type FurnitureTypeId, typeOf } from "@repo/furniture/catalog";
 import {
+  outsideRooms,
   overlapping,
   sameType,
   stacked,
@@ -7,6 +8,7 @@ import {
 } from "@repo/furniture/fixtures";
 import type { FurnitureObject } from "@repo/furniture/object";
 import { referenceHouse } from "@repo/geometry/fixtures/reference-house";
+import { lShapedRoom } from "@repo/geometry/fixtures/rooms";
 import type { Project, Wall } from "@repo/geometry/project";
 
 /**
@@ -698,5 +700,182 @@ export const openingCases: readonly OpeningCase[] = [
     [{ category: "K-02", opening: "bedroom-door", objects: ["armario"] }],
     [],
     ["armario"],
+  ),
+];
+
+export interface BoundsCase {
+  readonly name: string;
+  readonly project: Project;
+  readonly objects: readonly FurnitureObject[];
+  readonly expected: readonly {
+    readonly category: "K-08" | "K-09";
+    readonly object: string;
+  }[];
+  /** Os K-04, que continuam valendo ao lado dos resultados de limites (FR-077). */
+  readonly walls: readonly {
+    readonly object: string;
+    readonly ids: readonly string[];
+  }[];
+  readonly unanalyzed: readonly string[];
+}
+
+const boundsCase = (
+  name: string,
+  objects: readonly FurnitureObject[],
+  expected: BoundsCase["expected"] = [],
+  walls: BoundsCase["walls"] = [],
+  project: Project = referenceHouse.project,
+  unanalyzed: readonly string[] = [],
+): BoundsCase => ({ name, project, objects, expected, walls, unanalyzed });
+
+/** A casa em L da tabela H: o ambiente de 4 × 4 m sem um canto de 2 × 2 m, com paredes de 150 mm. */
+const lHouse: Project = {
+  ...lShapedRoom.project,
+  walls: (
+    [
+      ["south", [-75, -75], [4075, -75]],
+      ["east", [4075, -75], [4075, 2075]],
+      ["inner-north", [4075, 2075], [2075, 2075]],
+      ["inner-east", [2075, 2075], [2075, 4075]],
+      ["north", [2075, 4075], [-75, 4075]],
+      ["west", [-75, 4075], [-75, -75]],
+    ] as const
+  ).map(([id, from, to]) => wallBetween(id, from, to, 150)),
+};
+
+const sofaAt = (x: number, y: number, rotation = 0) =>
+  objectAt({ id: "sofa", type: "sofa", at: [x, y], rotation });
+
+/** A face de fora da parede sul fica em `y` = −150, e o armário tem 550 mm de profundidade. */
+const atSouthFace = (y: number) => cabinet(2000, y);
+
+const [inside, farCorner, farEast] = fromFurniture(outsideRooms);
+const partly = (object: string) => ({ category: "K-08", object }) as const;
+const wholly = (object: string) => ({ category: "K-09", object }) as const;
+
+/** Um tipo que o catálogo não conhece: o volume existe, e a forma não. */
+const unreadable = (object: FurnitureObject): FurnitureObject => ({
+  ...object,
+  type: "piano" as FurnitureTypeId,
+});
+
+/** Tabelas G e H, e os casos de borda dos limites da casa. */
+export const boundsCases: readonly BoundsCase[] = [
+  boundsCase(
+    "sofá atravessando a parede externa: conflito e parte fora",
+    [sofaAt(4000, -150)],
+    [partly("sofa")],
+    [{ object: "sofa", ids: ["south"] }],
+  ),
+  boundsCase(
+    "os três sofás de `outsideRooms`",
+    fromFurniture(outsideRooms),
+    [wholly(farCorner?.id ?? ""), wholly(farEast?.id ?? "")],
+    [{ object: inside?.id ?? "", ids: ["middle"] }],
+  ),
+  boundsCase(
+    "casa em L: os quatro cantos dentro e parte na reentrância (EC-33, EC-82)",
+    [
+      objectAt({
+        id: "sofa",
+        type: "sofa",
+        at: [2100, 2100],
+        rotation: 315,
+        size: [2800, 500, 850],
+      }),
+    ],
+    [partly("sofa")],
+    [{ object: "sofa", ids: ["inner-east", "inner-north"] }],
+    lHouse,
+  ),
+  boundsCase(
+    "casa em L: dentro, sobre as emendas das peças do ambiente",
+    [sofaAt(1100, 1100, 45)],
+    [],
+    [],
+    lHouse,
+  ),
+  boundsCase(
+    "casa em L: todo na reentrância (EC-82)",
+    [sofaAt(3300, 3300)],
+    [wholly("sofa")],
+    [],
+    lHouse,
+  ),
+  boundsCase("sofá sobre o limite entre sala e cozinha (EC-32)", [
+    sofaAt(3000, 3800),
+  ]),
+  boundsCase(
+    "armário dentro da parede externa: está na casa (FR-077)",
+    [atSouthFace(200)],
+    [],
+    [{ object: "armario", ids: ["south"] }],
+  ),
+  boundsCase(
+    "1 mm além da face de fora não é parte fora",
+    [atSouthFace(124)],
+    [],
+    [{ object: "armario", ids: ["south"] }],
+  ),
+  boundsCase(
+    "2 mm além da face de fora é parte fora",
+    [atSouthFace(123)],
+    [partly("armario")],
+    [{ object: "armario", ids: ["south"] }],
+  ),
+  boundsCase(
+    "entrar 1 mm na casa é estar fora",
+    [atSouthFace(-424)],
+    [wholly("armario")],
+  ),
+  boundsCase(
+    "entrar 2 mm na casa é estar em parte fora",
+    [atSouthFace(-423)],
+    [partly("armario")],
+    [{ object: "armario", ids: ["south"] }],
+  ),
+  boundsCase(
+    "tapete em parte fora, como qualquer objeto (EC-73)",
+    [objectAt({ id: "tapete", type: "rug", at: [3500, 0] })],
+    [partly("tapete")],
+    [{ object: "tapete", ids: ["south"] }],
+  ),
+  boundsCase(
+    "junto ao limite de 100 m (EC-37)",
+    [sofaAt(99_000, 99_000)],
+    [wholly("sofa")],
+  ),
+  boundsCase(
+    "num espaço que nenhum ambiente declara (EC-35)",
+    [sofaAt(8000, 1750)],
+    [wholly("sofa")],
+    [],
+    {
+      ...referenceHouse.project,
+      rooms: referenceHouse.project.rooms.filter(({ id }) => id !== "bedroom"),
+    },
+  ),
+  boundsCase(
+    "casa sem nenhum ambiente declarado (EC-36)",
+    [sofaAt(90_000, 0)],
+    [],
+    [],
+    {
+      ...referenceHouse.project,
+      rooms: [],
+    },
+  ),
+  boundsCase(
+    "partes não comparáveis saindo da casa: não dá para afirmar",
+    [unreadable(atSouthFace(100))],
+    [],
+    [],
+    referenceHouse.project,
+    ["armario"],
+  ),
+  boundsCase(
+    "partes não comparáveis, todo fora: o volume basta",
+    [unreadable(atSouthFace(-2000))],
+    [wholly("armario")],
   ),
 ];

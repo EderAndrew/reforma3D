@@ -27,8 +27,7 @@ const items = (page: Page) => results(page).locator("button[aria-expanded]");
 const item = (page: Page, text: string) =>
   items(page).filter({ hasText: text });
 
-const CAVEAT = "Os limites da casa ainda não são conferidos.";
-const TWO = `2 conflitos. ${CAVEAT}`;
+const TWO = "2 conflitos.";
 const SOFAS = 'Sofá "Sofá" e Sofá "Sofá 2" ocupam o mesmo espaço.';
 const STANDS =
   'Criado-mudo "Criado-mudo" e Criado-mudo "Criado-mudo 2" ocupam o mesmo espaço.';
@@ -227,7 +226,6 @@ test.describe("em 360 px, por toque", () => {
 
 const notChecked = (page: Page) => region(page, "O que não é conferido");
 const NOT_CHECKED_ITEMS = [
-  "Móveis fora dos limites da casa",
   "Circulação pela casa",
   "Abertura de portas e janelas",
   "Espaço de instalação",
@@ -271,7 +269,7 @@ test("o que não é conferido aparece com conflitos, sem conflitos e sem móveis
     ]),
   );
   await expect(check(page)).toContainText(
-    `Nenhum conflito encontrado no que o sistema confere. ${CAVEAT}`,
+    "Nenhum conflito encontrado no que o sistema confere.",
   );
   await expect(items(page)).toHaveCount(0);
   await expect(results(page)).not.toContainText(/passagem|circula/iu);

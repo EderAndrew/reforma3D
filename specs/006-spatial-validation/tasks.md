@@ -198,10 +198,10 @@ description: "Task list for SPEC-006 — Spatial Validation"
 
 **Independent Test**: tabela G/H de fixtures.md.
 
-- [ ] T064 [US4] Acrescentar os casos G e H a `PKG/src/fixtures.ts`, com a casa em L
-- [ ] T065 [P] [US4] Testes de `PKG/src/checks/bounds.test.ts`: dentro, parte fora, fora, casa em L com os cantos dentro, sem ambientes, emendas entre peças, espaço não declarado (FR-070 a FR-077, EC-32 a EC-37, EC-73, EC-82, SC-007)
-- [ ] T066 [US4] Implementar `PKG/src/planar/outside.ts` com a parada antecipada e `PKG/src/checks/bounds.ts` com K-08, K-09 e ambientes ocupados (R-06), e ligar a `PKG/src/analyze.ts`; criar `Relatório.limits` e seguir `ÁreaDaCasa.pieces`, as duas de data-model.md; frases de K-08 e K-09 em `HV/editor/spatial/finding-texts.ts`, com teste
-- [ ] T067 [US4] E2E `E2E/spatial-bounds.spec.ts`: US-004, cenários 1 e 2, com "Levar para o ambiente…" ainda disponível
+- [x] T064 [US4] Acrescentar os casos G e H a `PKG/src/fixtures.ts`, com a casa em L
+- [x] T065 [P] [US4] Testes de `PKG/src/checks/bounds.test.ts`: dentro, parte fora, fora, casa em L com os cantos dentro, sem ambientes, emendas entre peças, espaço não declarado (FR-070 a FR-077, EC-32 a EC-37, EC-73, EC-82, SC-007)
+- [x] T066 [US4] Implementar `PKG/src/planar/outside.ts` com a parada antecipada e `PKG/src/checks/bounds.ts` com K-08, K-09 e ambientes ocupados (R-06), e ligar a `PKG/src/analyze.ts`; criar `Relatório.limits` e seguir `ÁreaDaCasa.pieces`, as duas de data-model.md; frases de K-08 e K-09 em `HV/editor/spatial/finding-texts.ts`, com teste
+- [x] T067 [US4] E2E `E2E/spatial-bounds.spec.ts`: US-004, cenários 1 e 2, com "Levar para o ambiente…" ainda disponível
 
 ---
 
@@ -212,7 +212,7 @@ description: "Task list for SPEC-006 — Spatial Validation"
 - [ ] T068 [P] [US5] Testes de `PKG/src/checks/height.test.ts`: K-10 pela parede mais alta dos ambientes ocupados, K-11 só sem contato com área e sem sobreposição (FR-042, FR-043, EC-18, EC-38)
 - [ ] T069 [US5] Implementar `PKG/src/checks/height.ts` e ligar a `PKG/src/analyze.ts`; frases de K-10 e K-11 em `HV/editor/spatial/finding-texts.ts`, com teste
 - [ ] T078 [US8] Conferir em `HV/editor/spatial/finding-texts.test.ts` que toda categoria até o K-12, menos o K-07, tem frase; incluir o aviso de medida da parede ou da abertura não revisada (FR-104) e passar as frases por `HV/editor/furniture/no-fit-claims.test.ts` (FR-162)
-- [ ] T081 [US8] Tirar paredes, vãos e limites da lista de não conferidos em `HV/editor/spatial/not-checked.tsx` e a ressalva do G-02 do resumo, em `HV/editor/spatial/spatial-summary.tsx`; atualizar junto o que a T042 confere, porque o requisito muda neste PR. As paredes já saíram na Phase 8, com a ressalva trocada por "Portas, janelas e limites da casa ainda não são conferidos." Os vãos saíram na Phase 9, com a ressalva trocada por "Os limites da casa ainda não são conferidos."
+- [x] T081 [US8] Tirar paredes, vãos e limites da lista de não conferidos em `HV/editor/spatial/not-checked.tsx` e a ressalva do G-02 do resumo, em `HV/editor/spatial/spatial-summary.tsx`; atualizar junto o que a T042 confere, porque o requisito muda neste PR. As paredes já saíram na Phase 8, com a ressalva trocada por "Portas, janelas e limites da casa ainda não são conferidos." Os vãos saíram na Phase 9, com a ressalva trocada por "Os limites da casa ainda não são conferidos." Os limites saíram na Phase 10, e a ressalva deixou de existir: os textos ficam em `spatial-texts.ts`.
 - [ ] T070 [US5] Conferir a casa mobiliada (fixture J) em `PKG/tests/furnished-house.test.ts`: zero conflitos, zero atenções e um K-11 (SC-001, SC-003)
 - [ ] T071 [US11] Testes hostis em `PKG/tests/hostile.test.ts`: fixture L, coordenadas extremas, identidades iguais; e o teto do SEC-003 contado, e não cronometrado: até 19.900 pares e, no pior caso, resultados na quantidade que as identidades permitem (SEC-002, SEC-003, SEC-005, EC-37, EC-61 a EC-63, EC-66)
 - [ ] T072 Acrescentar K3, K4 e K5 a `PKG/bench/analyze.bench.ts` e registrar em `VAL/performance.md`; acima da meta, seguir a V-01 (SC-014, SEC-013); medir de novo na tela a operação com 200 objetos, sem e com CPU 4×. K1 acima de 16 ms para a entrega (G-05, G-06)
