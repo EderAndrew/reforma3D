@@ -69,6 +69,8 @@ export interface Finding {
 }
 
 export interface SpatialReport {
+  /** `no-rooms`: sem ambiente declarado, não há área para comparar, e não há K-08 nem K-09 (EC-36). */
+  readonly limits: "checked" | "no-rooms";
   /** `incomplete` quando algum elemento não pôde ser analisado por inteiro (FR-181). */
   readonly status: "complete" | "incomplete";
   readonly findings: readonly Finding[];
@@ -118,6 +120,7 @@ const SEVERITY_ORDER: Readonly<Record<Severity, number>> = {
 export function reportOf(
   findings: readonly Finding[],
   unanalyzed: readonly ElementRef[],
+  limits: SpatialReport["limits"],
 ): SpatialReport {
   const unique = [...new Map(findings.map((f) => [f.key, f])).values()];
   const ordered = unique.sort(
@@ -136,6 +139,7 @@ export function reportOf(
     .sort(([a], [b]) => byText(a, b))
     .map(([, ref]) => ref);
   return {
+    limits,
     status: missing.length === 0 ? "complete" : "incomplete",
     findings: ordered,
     counts,

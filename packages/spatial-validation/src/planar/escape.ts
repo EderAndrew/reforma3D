@@ -110,7 +110,7 @@ function joinSpans(stretches: readonly Stretch[]): readonly Stretch[] {
 const compare = (a: number, b: number) => (a < b ? -1 : a > b ? 1 : 0);
 
 /** O contorno convexo de todos os `b − a`, anti-horário. */
-function differences(b: Polygon, a: Polygon): Polygon {
+export function differences(b: Polygon, a: Polygon): Polygon {
   const points = b
     .flatMap((q) => a.map((p) => ({ x: q.x - p.x, y: q.y - p.y })))
     .sort((p, q) => p.x - q.x || p.y - q.y);

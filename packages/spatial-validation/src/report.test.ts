@@ -33,6 +33,7 @@ describe("identidade (FR-111, FR-113, FR-114)", () => {
     const report = reportOf(
       [between("K-01", "a", "b"), between("K-01", "a", "b")],
       [],
+      "checked",
     );
     expect(report.findings).toHaveLength(1);
     expect(report.counts.conflict).toBe(1);
@@ -60,6 +61,7 @@ describe("relatório (FR-103, FR-112)", () => {
         between("K-01", "B", "c"),
       ],
       [],
+      "checked",
     );
     expect(
       report.findings.map(({ category, elements }) => [
@@ -77,12 +79,15 @@ describe("relatório (FR-103, FR-112)", () => {
   });
 
   it("completo só sem elemento por analisar, citado uma vez e em ordem", () => {
-    expect(reportOf([], [])).toMatchObject({
+    expect(reportOf([], [], "checked")).toMatchObject({
       status: "complete",
       unanalyzed: [],
     });
-    expect(reportOf([], [object("b"), object("a"), object("b")])).toMatchObject(
-      { status: "incomplete", unanalyzed: [object("a"), object("b")] },
-    );
+    expect(
+      reportOf([], [object("b"), object("a"), object("b")], "checked"),
+    ).toMatchObject({
+      status: "incomplete",
+      unanalyzed: [object("a"), object("b")],
+    });
   });
 });

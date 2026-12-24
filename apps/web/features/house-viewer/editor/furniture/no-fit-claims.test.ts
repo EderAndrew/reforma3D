@@ -106,20 +106,20 @@ function spatialTexts(): readonly string[] {
     objectAt({ id: "b", type: "rug", at: [0, 0] }),
   ];
   const label = findingTexts.labelsOf(objects, () => ROOM);
-  const findings: Finding[] = (["K-01", "K-02", "K-03"] as const).map(
-    (category) => ({
-      key: category,
-      category,
-      severity: "conflict",
-      certainty: category === "K-02" ? "possible" : "identified",
-      elements: [
-        { entity: "object", id: "a" },
-        { entity: "object", id: "b" },
-      ],
-      measures: [{ name: "separation", valueMm: 300 }],
-      place: { point: { x: 0, y: 0 }, roomIds: [] },
-    }),
-  );
+  const findings: Finding[] = (
+    ["K-01", "K-02", "K-03", "K-08", "K-09"] as const
+  ).map((category) => ({
+    key: category,
+    category,
+    severity: "conflict",
+    certainty: category === "K-02" ? "possible" : "identified",
+    elements: [
+      { entity: "object", id: "a" },
+      { entity: "object", id: "b" },
+    ],
+    measures: [{ name: "separation", valueMm: 300 }],
+    place: { point: { x: 0, y: 0 }, roomIds: [] },
+  }));
   findings.push({
     key: "K-04",
     category: "K-04",
@@ -160,6 +160,7 @@ function spatialTexts(): readonly string[] {
     })),
   );
   const report: SpatialReport = {
+    limits: "checked",
     status: "incomplete",
     findings,
     counts: { conflict: 2, attention: 1, info: 1 },
@@ -177,6 +178,11 @@ function spatialTexts(): readonly string[] {
       ),
     ),
     summaryOf({ status: "incomplete", report }, 2, label),
+    summaryOf(
+      { status: "incomplete", report: { ...report, limits: "no-rooms" } },
+      2,
+      label,
+    ),
   ];
   return [
     CHECK_TITLE,

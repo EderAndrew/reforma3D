@@ -81,8 +81,9 @@ describe("análise da Casa F com 200 objetos", () => {
   });
 
   test("K2, coincidentes", { timeout: TIMEOUT_MS }, () => {
+    // Um K-01 por par, e um K-04 por sofá, com a parede do meio.
     expect(measure("K2", coincident, { samples: 100, warmup: 10 })).toBe(
-      19_900,
+      19_900 + 200,
     );
   });
 });

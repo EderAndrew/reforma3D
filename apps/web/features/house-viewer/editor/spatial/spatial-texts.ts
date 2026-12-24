@@ -1,7 +1,6 @@
 /**
  * Os textos do resumo da conferência do espaço (SPEC-006, contracts/ui-spatial.md § Resumo). Nenhum afirma que algo
- * cabe, passa ou está seguro (FR-162). Enquanto os limites da casa não são conferidos, a ressalva do
- * G-02 acompanha todo resumo.
+ * cabe, passa ou está seguro (FR-162).
  */
 import type { SpatialReport } from "@repo/spatial-validation/analyze";
 
@@ -17,12 +16,8 @@ export const CHECK_TITLE = "Conferência do espaço";
 export const RETRY = "Tentar de novo";
 
 export const NOT_CHECKED_TITLE = "O que não é conferido";
-/**
- * O que a conferência deixa de fora (FR-090, FR-161), sempre à vista junto dos resultados. Os limites da casa saem daqui
- * quando passarem a ser conferidos.
- */
+/** O que a conferência deixa de fora (FR-090, FR-161), sempre à vista junto dos resultados. */
 export const NOT_CHECKED: readonly string[] = [
-  "Móveis fora dos limites da casa",
   "Circulação pela casa",
   "Abertura de portas e janelas",
   "Espaço de instalação",
@@ -31,7 +26,6 @@ export const NOT_CHECKED: readonly string[] = [
   "Normas técnicas",
 ];
 
-const CAVEAT = "Os limites da casa ainda não são conferidos.";
 /** Quantos elementos sem análise são citados pelo nome antes de "e mais N". */
 const NAMED = 5;
 
@@ -61,8 +55,6 @@ function sentenceOf(report: SpatialReport): string {
     : "Conferência incompleta.";
 }
 
-const withCaveat = (sentence: string) => `${sentence} ${CAVEAT}`;
-
 /** `nameOf` dá o nome de um objeto com o tipo, como `Sofá "Sofá 2"` (SEC-012). */
 export function summaryOf(
   situation: Situation,
@@ -71,16 +63,15 @@ export function summaryOf(
 ): SummaryText {
   if (objectCount === 0)
     return {
-      headline: withCaveat("Nada a conferir: a casa ainda não tem móveis."),
+      headline: "Nada a conferir: a casa ainda não tem móveis.",
       details: [],
     };
   if (situation.status === "running")
-    return { headline: withCaveat("Conferindo o espaço…"), details: [] };
+    return { headline: "Conferindo o espaço…", details: [] };
   if (situation.status === "unavailable")
     return {
-      headline: withCaveat(
+      headline:
         "Não foi possível conferir o espaço. A casa e a gravação continuam normais.",
-      ),
       details: [],
     };
   const { report } = situation;
@@ -88,14 +79,17 @@ export function summaryOf(
     return {
       headline:
         "Você está mudando a posição de um objeto. Estes números são de antes da mudança.",
-      details: [withCaveat(sentenceOf(report))],
+      details: [sentenceOf(report)],
     };
   const { info } = report.counts;
   const names = report.unanalyzed.slice(0, NAMED).map(({ id }) => nameOf(id));
   const others = report.unanalyzed.length - names.length;
   return {
-    headline: withCaveat(sentenceOf(report)),
+    headline: sentenceOf(report),
     details: [
+      ...(report.limits === "no-rooms"
+        ? ["Não há ambientes para comparar os limites da casa."]
+        : []),
       ...(info > 0 ? [counted(info, "informação", "informações")] : []),
       ...(names.length > 0
         ? [

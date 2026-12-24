@@ -1,6 +1,5 @@
 import type { Analysis } from "@repo/geometry/analysis";
-import { SPATIAL_TOLERANCE_MM } from "../limits.ts";
-import { overlapsBeyond } from "../planar/overlap.ts";
+import { entersBeyond } from "../planar/outside.ts";
 import { type Piece, pieceOf } from "../planar/piece.ts";
 import { convexPieces } from "../planar/pieces.ts";
 
@@ -39,10 +38,6 @@ export function roomsUnder(
   rooms: readonly RoomSolid[],
 ): readonly string[] {
   return rooms
-    .filter(({ pieces }) =>
-      pieces.some((piece) =>
-        overlapsBeyond(volume, piece, SPATIAL_TOLERANCE_MM),
-      ),
-    )
+    .filter(({ pieces }) => entersBeyond(volume, pieces))
     .map(({ id }) => id);
 }

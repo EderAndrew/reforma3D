@@ -16,6 +16,7 @@ const SUBPATHS: Readonly<
   fixtures: {
     module: fixtures,
     symbols: [
+      "boundsCases",
       "gaps",
       "objectAt",
       "oneAbove",
@@ -66,6 +67,7 @@ describe("símbolos públicos de @repo/spatial-validation", () => {
       place,
     };
     const report: analyze.SpatialReport = {
+      limits: "checked",
       status: "complete",
       findings: [finding],
       counts: { conflict: 1, attention: 0, info: 0 },

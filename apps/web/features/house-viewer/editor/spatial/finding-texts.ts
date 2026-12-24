@@ -34,7 +34,7 @@ const CERTAINTY_TEXTS: Readonly<Record<Certainty, string>> = {
   possible: "Possível",
 };
 
-/** As categorias que o sistema confere hoje. As de frente da porta, limites e altura chegam nas fases seguintes. */
+/** As categorias que o sistema confere hoje. As de frente da porta e altura chegam nas fases seguintes. */
 const CATEGORY_TITLES: Partial<Record<Category, string>> = {
   "K-01": "Móveis no mesmo espaço",
   "K-02": "Possível conflito",
@@ -42,6 +42,8 @@ const CATEGORY_TITLES: Partial<Record<Category, string>> = {
   "K-04": "Móveis que atravessam paredes",
   "K-05": "Portas e passagens ocupadas",
   "K-06": "Janelas ocupadas",
+  "K-08": "Móveis em parte fora da casa",
+  "K-09": "Móveis fora da casa",
   "K-12": "Tapetes em portas e passagens",
 };
 
@@ -146,6 +148,11 @@ export function sentenceOf(
         : `A ${opening ?? ""} está ocupada em parte. ${measureTexts(finding).join(" ")}`;
     case "K-06":
       return `${listed(objects)} ${objects.length > 1 ? "ocupam" : "ocupa"} parte da ${opening ?? ""}.`;
+    // Sem "parte do": o nome do tipo pode ser masculino ou feminino.
+    case "K-08":
+      return `${first} está em parte fora dos ambientes e das paredes da casa.`;
+    case "K-09":
+      return `${first} está fora dos ambientes e das paredes da casa.`;
     case "K-12":
       return `${first} está na ${opening ?? ""}.`;
     default:
