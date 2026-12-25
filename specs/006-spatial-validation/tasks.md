@@ -263,12 +263,12 @@ description: "Task list for SPEC-006 — Spatial Validation"
 
 **Independent Test**: armário a 50 mm da porta do quarto, com e sem 0,60 m pedidos.
 
-- [ ] T088 [P] [US3] Acrescentar a `PKG/src/distances.test.ts` os dois lados da porta, a porta da rua, o corredor estreito e o K-07 (FR-065 a FR-067, EC-79, EC-80, A-05)
-- [ ] T089 [P] [US3] Testes de `HV/editor/spatial/requested-distance.test.ts`: `EstadoDaTela.requestedMm` de data-model.md, vazio, inválidos e valor anterior mantido (FR-068, EC-83)
-- [ ] T090 [US3] Implementar `distancesInFrontOf` e `doorFindings` em `PKG/src/distances.ts`, com `MIN_REQUESTED_MM` e `MAX_REQUESTED_MM` em `PKG/src/limits.ts`
-- [ ] T091 [US3] Implementar `HV/editor/spatial/requested-distance.tsx` com `parseMeters`, fora da store do editor, e juntar os K-07 ao relatório sem refazer a análise (FR-069, R-14); regras em data-model.md: `EstadoDaTela.requestedMm`
-- [ ] T092 [US3] Mostrar a distância de cada lado no painel da porta em `HV/editor/spatial/element-findings.tsx` e a frase do K-07 em `HV/editor/spatial/finding-texts.ts`; passar os textos por `HV/editor/furniture/no-fit-claims.test.ts` (FR-162)
-- [ ] T093 [US3] E2E `E2E/spatial-doors.spec.ts`: US-003, cenários 5 e 6; desfazer mantém o valor; recarregar e trocar de casa o descartam, sem gravação (EC-88, SC-022)
+- [x] T088 [P] [US3] Acrescentar a `PKG/src/distances.test.ts` os dois lados da porta, a porta da rua, o corredor estreito e o K-07 (FR-065 a FR-067, EC-79, EC-80, A-05)
+- [x] T089 [P] [US3] Testes de `HV/editor/spatial/requested-distance.test.ts`: `EstadoDaTela.requestedMm` de data-model.md, vazio, inválidos e valor anterior mantido (FR-068, EC-83)
+- [x] T090 [US3] Implementar `distancesInFrontOf` e `doorFindings` em `PKG/src/distances.ts`, com `MIN_REQUESTED_MM` e `MAX_REQUESTED_MM` em `PKG/src/limits.ts`
+- [x] T091 [US3] Implementar `HV/editor/spatial/requested-distance.tsx` com `parseMeters`, fora da store do editor, e juntar os K-07 ao relatório sem refazer a análise (FR-069, R-14); regras em data-model.md: `EstadoDaTela.requestedMm`
+- [x] T092 [US3] Mostrar a distância de cada lado no painel da porta em `HV/editor/spatial/element-findings.tsx` e a frase do K-07 em `HV/editor/spatial/finding-texts.ts`; passar os textos por `HV/editor/furniture/no-fit-claims.test.ts` (FR-162)
+- [x] T093 [US3] E2E `E2E/spatial-doors.spec.ts`: US-003, cenários 5 e 6; desfazer mantém o valor; recarregar e trocar de casa o descartam, sem gravação (EC-88, SC-022)
 
 ---
 

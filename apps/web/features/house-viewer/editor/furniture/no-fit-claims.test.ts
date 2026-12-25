@@ -11,6 +11,7 @@ import {
 } from "../rejection-texts";
 import * as elementTexts from "../spatial/element-texts";
 import * as findingTexts from "../spatial/finding-texts";
+import { OUT_OF_RANGE, REQUESTED_LABEL } from "../spatial/requested-distance";
 import {
   CHECK_TITLE,
   NOT_CHECKED,
@@ -108,7 +109,7 @@ function spatialTexts(): readonly string[] {
   ];
   const label = findingTexts.labelsOf(objects, () => ROOM);
   const findings: Finding[] = (
-    ["K-01", "K-02", "K-03", "K-08", "K-09", "K-10", "K-11"] as const
+    ["K-01", "K-02", "K-03", "K-07", "K-08", "K-09", "K-10", "K-11"] as const
   ).map((category) => ({
     key: category,
     category,
@@ -119,7 +120,14 @@ function spatialTexts(): readonly string[] {
       { entity: "object", id: "b" },
     ],
     measures: (
-      ["separation", "objectTop", "wallTop", "floorDistance"] as const
+      [
+        "separation",
+        "objectTop",
+        "wallTop",
+        "floorDistance",
+        "frontDistance",
+        "requested",
+      ] as const
     ).map((name) => ({ name, valueMm: 300 })),
     place: { point: { x: 0, y: 0 }, roomIds: [] },
   }));
@@ -214,7 +222,23 @@ function spatialTexts(): readonly string[] {
       ] as const
     ).map((distance) => elementTexts.distanceText(distance, label, () => ROOM)),
   ];
+  const doors = [
+    ...Object.values(elementTexts.DOOR_SPACE_TEXTS),
+    ...elementTexts.sideTitles([[], [ROOM, ROOM]]),
+    ...(
+      [
+        { kind: "none" },
+        { kind: "inside", obstacle: { entity: "object", id: "b" } },
+        { kind: "free", valueMm: 50, obstacle: { entity: "object", id: "b" } },
+      ] as const
+    ).map((distance) =>
+      elementTexts.doorDistanceText(distance, label, () => ROOM),
+    ),
+    REQUESTED_LABEL,
+    OUT_OF_RANGE,
+  ];
   return [
+    ...doors,
     ...panel,
     CHECK_TITLE,
     RETRY,
@@ -232,6 +256,7 @@ function spatialTexts(): readonly string[] {
         findingTexts.sentenceOf(
           finding,
           label,
+          () => ROOM,
           () => ROOM,
           () => ROOM,
         ),

@@ -1,45 +1,30 @@
 "use client";
 
-import type {
-  distancesAround,
-  DistancesAround,
-} from "@repo/spatial-validation/distances";
+import type { DistancesAround } from "@repo/spatial-validation/distances";
 import { ChevronRight } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 
 import { useEditorStore } from "../editor-store-provider";
 import type { ElementNames } from "../element-names";
 
 import { distanceText, SPACE_SIDES, SPACE_TEXTS } from "./element-texts";
 import { useCheck } from "./spatial-check";
+import { useDistancesModule } from "./use-distances-module";
 
 /** `undefined` enquanto o pacote não chegou, e `null` quando o móvel não tem distâncias. */
 function useDistances(objectId: string): DistancesAround | null | undefined {
-  const [load, setLoad] = useState<{ of: typeof distancesAround } | null>(null);
+  const loaded = useDistancesModule(true);
   const project = useEditorStore((state) => state.house.project);
   const analysis = useEditorStore((state) => state.house.analysis);
   const objects = useEditorStore((state) => state.house.objects);
-  useEffect(() => {
-    let isCurrent = true;
-    import("@repo/spatial-validation/distances").then(
-      (loaded) => {
-        if (isCurrent) setLoad({ of: loaded.distancesAround });
-      },
-      // Sem o pacote, o resumo já diz que a conferência está indisponível.
-      () => undefined,
-    );
-    return () => {
-      isCurrent = false;
-    };
-  }, []);
   return useMemo(() => {
-    if (!load) return undefined;
+    if (!loaded) return undefined;
     try {
-      return load.of({ project, analysis, objects }, objectId);
+      return loaded.distancesAround({ project, analysis, objects }, objectId);
     } catch {
       return undefined;
     }
-  }, [load, project, analysis, objects, objectId]);
+  }, [loaded, project, analysis, objects, objectId]);
 }
 
 /**

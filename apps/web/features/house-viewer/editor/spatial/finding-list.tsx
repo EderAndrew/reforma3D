@@ -275,7 +275,7 @@ function Item({
           <span className="font-semibold">
             {SEVERITY_TEXTS[finding.severity]}:
           </span>{" "}
-          {sentenceOf(finding, label, names.wall, names.opening)}
+          {sentenceOf(finding, label, names.wall, names.opening, names.room)}
         </span>
       </Button>
       {isOpen && (
