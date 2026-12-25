@@ -1,6 +1,7 @@
 # Validação: etapa 006.2 (PR 3)
 
-Em andamento. A T073 encerra a etapa e completa este arquivo.
+Etapa encerrada em 2026-12-25, com a T073 fechada a pedido do responsável. As Phases 8, 9 e 10 já estão na `main` (PRs 75, 76 e
+77). A Phase 11 entra pelo PR seguinte, com o merge autorizado pelo responsável quando a CI passar.
 
 ## Phase 8: conflitos com paredes (T056 a T059)
 
@@ -54,3 +55,24 @@ Em andamento. A T073 encerra a etapa e completa este arquivo.
 - **Não coberto**: os cenários 3 (painel com os ambientes ocupados, FR-073) e 4 da US-004 não têm E2E. O 4 é coberto pelo
   teste de unidade da casa em L, e o 3 depende do painel do objeto, de outra fase.
 - **Falta**: as três verificações de design dos textos novos e o desempenho (T072, T073).
+
+## Phase 11: altura e falta de contato (T068 a T073, e T078)
+
+- **Portões**, em 2026-12-25: formatação, lint, tipos, testes de unidade e build passam.
+- **E2E completa** (Chromium, local): 384 de 384, em 8,1 min. Inclui `spatial-height.spec.ts`, que não estava nas tarefas.
+- **Ordem do trabalho**: os testes de `height.test.ts` e o código foram escritos juntos, sem rodar antes sem o código. O
+  mesmo vale para as frases. O E2E veio depois da tela.
+- **Tabelas D, F, I e J**: os casos de K-10 e K-11 dão os valores feitos à mão. Na casa mobiliada, zero conflitos, zero
+  atenções e o K-11 do quadro. Nenhum valor de tabela mudou.
+- **Testes antigos**: os de pares em `pairs.test.ts` e `vertical.test.ts` passaram a ignorar K-10 e K-11, que são de um
+  objeto só.
+- **Decisões**: o K-11 não é afirmado se algum elemento não pôde ser representado, e o objeto vai para `unanalyzed`. Sem a
+  forma do móvel, vale o volume, que é maior. Uma sobreposição só de volumes, sem partes que se cruzem, não conta como
+  sobreposição no K-11.
+- **FR-104**: o aviso de medida não revisada vale para as paredes e os vãos citados, para todas as paredes no K-08 e no
+  K-09 e para as paredes dos ambientes no K-10.
+- **Hostis (T071)**: o pior caso é contado: 19.900 pares e um K-04 por objeto, sem repetição. O corpo não convexo continua
+  em `house-solid.test.ts`, e a falha da análise inteira, em `check-state.test.ts`.
+- **Desempenho (T072)**: SC-013 e SC-014 atingidos, com uma otimização no K4. Veja [performance.md](./performance.md).
+- **Design (T073)**: veja [design-pr3.md](./design-pr3.md). O `docs/design-system.md` não mudou, porque não há componente,
+  token nem estado novo.

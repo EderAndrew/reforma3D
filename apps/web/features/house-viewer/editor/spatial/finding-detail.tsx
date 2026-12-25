@@ -27,11 +27,13 @@ export function FindingDetail({
 }) {
   const { label } = useCheck();
   const objects = useEditorStore((state) => state.house.objects);
+  const project = useEditorStore((state) => state.house.project);
   const { room, measure, certainty, limits } = detailOf(finding, {
     objects,
     label,
     roomName: names.room,
     wallName: names.wall,
+    project,
   });
   return (
     <div id={id} className="flex flex-col gap-2 pb-3 pl-6 text-sm">

@@ -1,4 +1,5 @@
 import { boundsFindings } from "./checks/bounds.ts";
+import { heightFindings } from "./checks/height.ts";
 import { openingFindings } from "./checks/openings.ts";
 import { type PlacedSolid, pairFindings } from "./checks/pair-findings.ts";
 import { wallFindings } from "./checks/walls.ts";
@@ -44,12 +45,20 @@ export function analyzeSpace({
   const walls = wallFindings(placed, house);
   const openings = openingFindings(placed, house);
   const bounds = boundsFindings(placed, project, analysis);
+  const heights = heightFindings(
+    placed,
+    project,
+    house,
+    unanalyzed.length > 0 ||
+      house.unanalyzed.some(({ entity }) => entity === "wall"),
+  );
   return reportOf(
     [
       ...pairs.findings,
       ...walls.findings,
       ...openings.findings,
       ...bounds.findings,
+      ...heights.findings,
     ],
     [
       ...unanalyzed,
@@ -58,6 +67,7 @@ export function analyzeSpace({
       ...walls.unanalyzed,
       ...openings.unanalyzed,
       ...bounds.unanalyzed,
+      ...heights.unanalyzed,
     ],
     bounds.limits,
   );

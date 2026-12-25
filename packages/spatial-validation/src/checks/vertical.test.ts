@@ -14,8 +14,12 @@ describe("alturas e sobreposições intencionais", () => {
     (_name, { objects, expected }) => {
       const { findings, status } = analyzeSpace({ project, analysis, objects });
       expect(status).toBe("complete");
+      // A tabela é sobre pares: o K-10 e o K-11, de um objeto só, estão em height.test.ts.
+      const pairs = findings.filter(
+        ({ category }) => category !== "K-10" && category !== "K-11",
+      );
       expect(
-        findings.map(({ category, elements, measures }) => ({
+        pairs.map(({ category, elements, measures }) => ({
           category,
           between: elements.map(({ id }) => id),
           separationMm: measures.find(({ name }) => name === "separation")

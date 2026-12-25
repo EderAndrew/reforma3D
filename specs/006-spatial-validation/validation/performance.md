@@ -113,3 +113,59 @@ Medição de 2026-12-22 pelo método da SPEC-005, com o Chrome 159.0.8154.113: `
 - Na base, há uns 300 ms parados antes de a cena ser montada. Com o arquivo da análise atrasado em 1,5 s, a versão final volta a 501 a 534 ms (três aberturas), contra 244 a 315 ms sem atraso.
 - Ou seja, a atualização de estado que recebe a análise antecipa a montagem da cena. A explicação provável é o tempo mínimo que o React segura um aviso de carregamento, mas isso não foi conferido no código dele.
 - No pior caso, com a análise chegando tarde, a abertura fica igual à da base, dentro da meta.
+
+## Etapa 006.2: K1 a K5 com paredes, vãos, limites e altura (T072, SC-014)
+
+Medição de 2026-12-25, com o mesmo comando e o mesmo método da T024. Apple M4, Node 26.15.0, **na bateria**, carga de 1 min entre 2,6 e 2,8. K1 com 200 amostras depois de 20 de aquecimento; as outras, 100 depois de 10.
+
+| Caso                                  | Medianas (ms)       | p95 (ms)            | Maiores (ms)         | p95, referência | Meta (p95) |
+| ------------------------------------- | ------------------- | ------------------- | -------------------- | --------------- | ---------- |
+| K1, Casa F em grade                   | 6,45, 6,27, 6,27    | 7,61, 7,58, 7,21    | 18,34, 14,33, 14,66  | **7,58**        | 16         |
+| K2, coincidentes sobre a parede       | 25,42, 25,10, 25,15 | 34,75, 34,86, 34,18 | 36,92, 43,28, 38,00  | **34,75**       | 100        |
+| K3, malha de 200 paredes com 200 vãos | 38,85, 38,52, 38,70 | 54,44, 60,64, 58,79 | 101,49, 62,61, 61,33 | **58,79**       | 100        |
+| K4, muro com 200 vãos                 | 46,27, 46,48, 46,24 | 58,87, 60,79, 59,64 | 60,88, 62,82, 64,00  | **59,64**       | 100        |
+| K5, grade de 992 junções              | 33,03, 32,65, 32,67 | 44,92, 43,97, 43,15 | 55,39, 46,67, 56,43  | **43,97**       | 100        |
+
+**SC-014 atingido.** Resultados: 828 no K1, 20.100 no K2, 20.300 no K3, 20.102 no K4 e 20.100 no K5.
+
+**V-01 no K4**: a primeira medição, de 30 amostras, deu p95 de 109,69 ms, acima da meta. A causa era o "quanto afastar", que montava o conjunto de deslocamentos de todos os trechos do muro para cada móvel. Agora entram primeiro só os trechos próximos, e o raio cresce até o menor deslocamento achado caber nele: o resultado é o mesmo, porque um trecho mais distante que o deslocamento não pode mudá-lo.
+
+## Etapa 006.2: operação com 200 móveis (T072, SC-013)
+
+Medição de 2026-12-25, com o método da T048, três execuções de 20 amostras, **na bateria**. Carga antes das execuções entre 1,0 e 1,6, salvo a primeira, com 10,0 logo depois dos portões. Ela deu o mesmo que as outras, e foi mantida.
+
+| Casa   | Operação   | Medianas (ms) | Maiores valores (ms) | Referência |
+| ------ | ---------- | ------------- | -------------------- | ---------- |
+| comum  | selecionar | 47, 48, 47    | 48, 50, 48           | 48         |
+| comum  | mover      | 62, 62, 62    | 79, 78, 79           | 79         |
+| comum  | desfazer   | 64, 48, 48    | 64, 64, 64           | 64         |
+| comum  | refazer    | 63, 63, 48    | 64, 64, 64           | 64         |
+| comum  | girar      | 62, 61, 62    | 64, 64, 63           | 64         |
+| comum  | medida     | 55, 53, 54    | 63, 55, 65           | 63         |
+| comum  | pintar     | 45, 45, 44    | 46, 48, 48           | 48         |
+| comum  | duplicar   | 63, 62, 62    | 79, 79, 79           | 79         |
+| comum  | remover    | 63, 62, 62    | 64, 64, 64           | 64         |
+| comum  | inserir    | 76, 63, 78    | 79, 79, 79           | 79         |
+| hostil | selecionar | 46, 47, 46    | 50, 48, 49           | 49         |
+| hostil | mover      | 80, 80, 94    | 96, 96, 96           | 96         |
+
+**SC-013 atingido**: o maior valor da casa comum foi 79 ms, contra a meta de 100 ms (78 ms na T048).
+
+**Com CPU 4×**, informativo e sem meta:
+
+| Casa   | Operação   | Medianas (ms) | Maiores valores (ms) | Referência |
+| ------ | ---------- | ------------- | -------------------- | ---------- |
+| comum  | selecionar | 46, 47, 47    | 51, 49, 48           | 49         |
+| comum  | mover      | 95, 96, 96    | 128, 129, 128        | 128        |
+| comum  | desfazer   | 94, 96, 96    | 111, 111, 112        | 111        |
+| comum  | refazer    | 95, 95, 96    | 112, 111, 113        | 112        |
+| comum  | girar      | 95, 95, 96    | 111, 113, 113        | 113        |
+| comum  | medida     | 81, 81, 83    | 98, 95, 108          | 98         |
+| comum  | pintar     | 60, 61, 62    | 63, 63, 63           | 63         |
+| comum  | duplicar   | 111, 112, 112 | 127, 129, 127        | 127        |
+| comum  | remover    | 110, 112, 112 | 113, 128, 113        | 113        |
+| comum  | inserir    | 113, 112, 114 | 128, 130, 129        | 129        |
+| hostil | selecionar | 47, 46, 47    | 51, 47, 63           | 51         |
+| hostil | mover      | 162, 163, 163 | 227, 213, 230        | 227        |
+
+O Playwright travou ao fechar o Chrome em parte das execuções, depois de os números saírem, e os processos foram encerrados à parte. Uma série anterior foi perdida quando o disco do projeto se desconectou, e outra, quando a máquina entrou em suspensão: nenhum número delas está aqui.

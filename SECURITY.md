@@ -238,25 +238,26 @@ atualizações do Dependabot (`next`, `vite`, `turbo`, `@types/react`, `eslint-p
 desenvolvimento, entrou em 2026-12-19 pela SPEC-004. `pnpm run audit` e `pnpm licenses:check` da etapa estão em
 `validation/stage-6.md`.
 
-### Validação espacial (SPEC-006, etapas 006.0 e 006.1)
+### Validação espacial (SPEC-006, etapas 006.0 a 006.2)
 
 O domínio fica em `packages/spatial-validation`, e a tela, em `apps/web/features/house-viewer/editor/spatial`.
 Ativos: a disponibilidade da página e a mobília da casa, que revela o uso de cada cômodo. Análise de ameaças: R-18 de
 [research.md](specs/006-spatial-validation/research.md). `sv:` é `packages/spatial-validation/`, `web:` é `apps/web/` e
 `sp:` é `web:features/house-viewer/editor/spatial/`.
 
-| Ameaça                                                        | Controle                                                                                | Requisito        | Teste                                                               |
-| ------------------------------------------------------------- | --------------------------------------------------------------------------------------- | ---------------- | ------------------------------------------------------------------- |
-| Casa válida que multiplica pares                              | Teto de 200 objetos da SPEC-005: no máximo 19.900 pares, com um resultado por par       | SEC-002, SEC-003 | `sv:tests/properties.test.ts`, `sv:bench/analyze.bench.ts`          |
-| Valor não finito ou forma ilegível derruba a análise          | O objeto sai para `unanalyzed`, os outros seguem, e o relatório fica incompleto         | SEC-005          | `sv:src/solids/object-solid.test.ts`, `sv:tests/properties.test.ts` |
-| Coordenadas no limite do envelope mudam a conclusão           | Contas a partir das normais dos lados, conferidas a 95 m da origem                      | SEC-005          | `sv:tests/properties.test.ts`                                       |
-| Identidades iguais em coleções diferentes, ou com separadores | Identidade em JSON, com o tipo de cada elemento                                         | FR-114           | `sv:src/report.test.ts`                                             |
-| Nome, posição ou resultado em console ou rede                 | O lint proíbe `console`, rede, navegador e Node no pacote, e o relatório não traz nomes | SEC-008          | `sv:tests/boundaries.test.ts`                                       |
-| Nome do móvel que imita uma mensagem do sistema               | O nome vai entre aspas, cortado em 40 caracteres, com o tipo do elemento                | SEC-012          | `sp:finding-texts.test.ts`                                          |
-| Muitos resultados travam a tela                               | 50 itens por vez, e as informações só são criadas quando abertas                        | SEC-004, SEC-013 | `web:e2e/spatial-many.spec.ts`                                      |
-| Falha da análise impede gravar ou exportar                    | A falha vira "indisponível", fora da store e da gravação, sem mensagem interna          | SEC-006, FR-182  | `sp:check-state.test.ts`, `web:e2e/spatial-storage.spec.ts`         |
-| Resultado sai para console, rede, endereço ou armazenamento   | Nada é escrito fora da tela; o arquivo e o registro continuam sendo só a casa           | SEC-008, FR-170  | `web:e2e/spatial-storage.spec.ts`                                   |
-| A casa parece conferida por inteiro                           | Ressalva em todo resumo, "O que não é conferido" sempre à vista e o aviso do P-19       | FR-161, FR-162   | `web:e2e/spatial-results.spec.ts`, `sp:spatial-texts.test.ts`       |
+| Ameaça                                                        | Controle                                                                                                         | Requisito        | Teste                                                               |
+| ------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- | ---------------- | ------------------------------------------------------------------- |
+| Casa válida que multiplica pares                              | Teto de 200 objetos da SPEC-005: no máximo 19.900 pares, com um resultado por par                                | SEC-002, SEC-003 | `sv:tests/properties.test.ts`, `sv:bench/analyze.bench.ts`          |
+| Casa e mobília no pior caso deixam a análise sem teto         | Resultados contados no pior caso, sem repetição; só os trechos próximos de uma parede entram no "quanto afastar" | SEC-002, SEC-003 | `sv:tests/hostile.test.ts`, `sv:bench/analyze.bench.ts`             |
+| Valor não finito ou forma ilegível derruba a análise          | O objeto sai para `unanalyzed`, os outros seguem, e o relatório fica incompleto                                  | SEC-005          | `sv:src/solids/object-solid.test.ts`, `sv:tests/properties.test.ts` |
+| Coordenadas no limite do envelope mudam a conclusão           | Contas a partir das normais dos lados, conferidas a 95 m da origem                                               | SEC-005          | `sv:tests/properties.test.ts`                                       |
+| Identidades iguais em coleções diferentes, ou com separadores | Identidade em JSON, com o tipo de cada elemento                                                                  | FR-114           | `sv:src/report.test.ts`                                             |
+| Nome, posição ou resultado em console ou rede                 | O lint proíbe `console`, rede, navegador e Node no pacote, e o relatório não traz nomes                          | SEC-008          | `sv:tests/boundaries.test.ts`                                       |
+| Nome do móvel que imita uma mensagem do sistema               | O nome vai entre aspas, cortado em 40 caracteres, com o tipo do elemento                                         | SEC-012          | `sp:finding-texts.test.ts`                                          |
+| Muitos resultados travam a tela                               | 50 itens por vez, e as informações só são criadas quando abertas                                                 | SEC-004, SEC-013 | `web:e2e/spatial-many.spec.ts`                                      |
+| Falha da análise impede gravar ou exportar                    | A falha vira "indisponível", fora da store e da gravação, sem mensagem interna                                   | SEC-006, FR-182  | `sp:check-state.test.ts`, `web:e2e/spatial-storage.spec.ts`         |
+| Resultado sai para console, rede, endereço ou armazenamento   | Nada é escrito fora da tela; o arquivo e o registro continuam sendo só a casa                                    | SEC-008, FR-170  | `web:e2e/spatial-storage.spec.ts`                                   |
+| A casa parece conferida por inteiro                           | Ressalva em todo resumo, "O que não é conferido" sempre à vista e o aviso do P-19                                | FR-161, FR-162   | `web:e2e/spatial-results.spec.ts`, `sp:spatial-texts.test.ts`       |
 
 **Riscos residuais**: a função não valida a casa que recebe (SEC-001); na tela, ela só recebe a da store, que sai de
 `openHouse` ou de `proposeEdit`. Uma captura só da cena perde os avisos. Nenhuma dependência externa nova, e a CSP não

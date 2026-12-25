@@ -173,8 +173,8 @@ apps/web → renderer → furniture
 `packages/spatial-validation` (SPEC-006, [ADR-0013](adr/0013-analise-espacial-derivada.md)) recebe `{ project, analysis, objects }`, que a `House` do editor já tem, e devolve um relatório, por funções puras. Só importa `@repo/geometry`, os subcaminhos `frame`, `shapes`, `object` e `catalog` de `@repo/furniture` e ele mesmo. O uso está no [README do pacote](../packages/spatial-validation/README.md).
 
 - **Derivado**: o relatório não recusa operação, não muda a casa, não entra no histórico e não é gravado. A análise é sempre refeita por inteiro, e só as peças de cada objeto e de cada casa ficam guardadas, por referência.
-- **Pastas**: `src/planar` (polígonos convexos), `src/solids` (objetos e ambientes em peças) e `src/checks` (as regras).
-- **Estado atual (etapa 006.1)**: só relações entre objetos. Na tela, `apps/web/features/house-viewer/editor/spatial` carrega o pacote depois da primeira pintura, analisa numa tarefa própria depois de cada alteração confirmada, nunca durante um arraste, e guarda o resultado no estado do componente, fora da store e do histórico.
+- **Pastas**: `src/planar` (polígonos convexos), `src/solids` (objetos, ambientes, paredes e vãos em peças) e `src/checks` (as regras).
+- **Estado atual (etapa 006.2)**: relações entre objetos, paredes, vãos, limites da casa e altura. Na tela, `apps/web/features/house-viewer/editor/spatial` carrega o pacote depois da primeira pintura, analisa numa tarefa própria depois de cada alteração confirmada, nunca durante um arraste, e guarda o resultado no estado do componente, fora da store e do histórico.
 
 ```text
 apps/web → spatial-validation → furniture

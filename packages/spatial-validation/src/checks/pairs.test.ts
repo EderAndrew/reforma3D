@@ -94,7 +94,10 @@ describe("contato e sobreposição (tabela B, SC-002)", () => {
 
   it.each(gaps)("um sobre o outro, com folga de $gapMm mm", (item) => {
     const objects = oneAbove(item.gapMm);
-    const { findings } = analyze(objects);
+    // O armário de cima, quando há folga, é um K-11, que é de um objeto só (height.test.ts).
+    const findings = analyze(objects).findings.filter(
+      ({ category }) => category !== "K-11",
+    );
     const [first] = findings;
     if (item.separationMm === null) expect(findings).toEqual([]);
     else
