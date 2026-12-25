@@ -1,10 +1,10 @@
 import type { Point, Polygon } from "@repo/geometry/shapes";
-import { at, lowest, type Piece } from "./piece.ts";
+import { at, lowest, type Extent, type Piece } from "./piece.ts";
 
 /** Relações entre peças convexas (SPEC-006, FR-016, FR-020, R-04). Nenhuma medida é arredondada (FR-022). */
 
 /** `v`: a altura em comum. Negativa quando há espaço entre os dois. */
-export function verticalOverlap(a: Piece, b: Piece): number {
+export function verticalOverlap(a: Extent, b: Extent): number {
   return Math.min(a.topMm, b.topMm) - Math.max(a.baseMm, b.baseMm);
 }
 

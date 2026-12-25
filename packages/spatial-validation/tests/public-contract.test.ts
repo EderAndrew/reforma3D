@@ -14,8 +14,19 @@ const SUBPATHS: Readonly<
   Record<string, { module: object; symbols: readonly string[] }>
 > = {
   analyze: { module: analyze, symbols: ["analyzeSpace", "sameSpatialInput"] },
-  distances: { module: distances, symbols: ["distancesAround"] },
-  limits: { module: limits, symbols: ["SPATIAL_TOLERANCE_MM"] },
+  distances: {
+    module: distances,
+    symbols: [
+      "distancesAround",
+      "distancesInFrontOf",
+      "doorFindings",
+      "withDoorFindings",
+    ],
+  },
+  limits: {
+    module: limits,
+    symbols: ["MAX_REQUESTED_MM", "MIN_REQUESTED_MM", "SPATIAL_TOLERANCE_MM"],
+  },
   relations: { module: relations, symbols: ["relationsOf"] },
   fixtures: {
     module: fixtures,

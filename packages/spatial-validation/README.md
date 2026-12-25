@@ -20,17 +20,17 @@ O que o sistema confere numa casa mobiliada: quais objetos ocupam o mesmo espaç
 | K-11      | Um objeto elevado sem nada encostado                        | informação | identificado |
 | K-12      | Tapete no chão numa porta ou passagem                       | informação | identificado |
 
-**Ainda não**: o espaço em frente a portas e passagens e a distância pedida. A distância em volta de um móvel é uma consulta (`./distances`), e não um resultado. Quem mostra o relatório precisa dizer isso (G-02). Sem ambiente declarado, o relatório traz `limits: "no-rooms"`, e os limites não são conferidos.
+**À parte**: o K-07 (um objeto a menos que a distância pedida em frente a uma porta ou passagem; atenção, identificado) só existe com um valor pedido e vem de `doorFindings`, e não de `analyzeSpace`. As distâncias em volta de um móvel e em frente a um vão são consultas (`./distances`), e não resultados. Sem ambiente declarado, o relatório traz `limits: "no-rooms"`, e os limites não são conferidos.
 
 ## Subcaminhos
 
-| Subcaminho    | Exporta                                                                              |
-| ------------- | ------------------------------------------------------------------------------------ |
-| `./analyze`   | `analyzeSpace`, `sameSpatialInput` e os tipos do relatório                           |
-| `./limits`    | `SPATIAL_TOLERANCE_MM`, de 1 mm                                                      |
-| `./fixtures`  | Casos com valores feitos à mão, só para testes                                       |
-| `./relations` | `relationsOf`: encostados, volumes que só se cruzam e ambientes ocupados de um móvel |
-| `./distances` | `distancesAround`: o que sobra em volta de um móvel, pelos lados dele                |
+| Subcaminho    | Exporta                                                                                                |
+| ------------- | ------------------------------------------------------------------------------------------------------ |
+| `./analyze`   | `analyzeSpace`, `sameSpatialInput` e os tipos do relatório                                             |
+| `./limits`    | `SPATIAL_TOLERANCE_MM`, de 1 mm, e `MIN_REQUESTED_MM` e `MAX_REQUESTED_MM`, os limites do valor pedido |
+| `./fixtures`  | Casos com valores feitos à mão, só para testes                                                         |
+| `./relations` | `relationsOf`: encostados, volumes que só se cruzam e ambientes ocupados de um móvel                   |
+| `./distances` | `distancesAround`, `distancesInFrontOf`, `doorFindings` e `withDoorFindings`                           |
 
 ## Exemplo
 
@@ -94,9 +94,13 @@ it("acha dois sofás no mesmo lugar e vê o conflito sumir", () => {
 
 `distancesAround(input, objectId)` olha à frente de cada face do móvel, na largura (ou profundidade) e na altura dele, e devolve, por lado, `free` (a distância até a primeira parte de outro móvel ou parede, zero a até τ), `inside` (o obstáculo cruza o plano da face) ou `none` (nada até o limite da casa). Tapete no chão, limite virtual e vão não contam. `null` para o que não é um móvel da casa ou está todo fora dela. Nenhum valor é arredondado.
 
+`distancesInFrontOf(input, openingId)` faz o mesmo em frente a uma porta ou passagem, dos dois lados da parede (`left` e `right`), a partir da face dela, na largura e na altura do vão, e diz os ambientes de cada lado (`roomIds`, vazio do lado de fora). Não para no limite da casa: do lado de fora, conta o que houver. `null` para janela.
+
+`doorFindings(input, requestedMm)` dá os K-07, um por lado, quando um móvel está a menos que o pedido em mais que τ. Uma parede não gera. Um móvel que as paredes mais próximas escondem em toda a largura também não, e o que já ocupa o vão conta só no K-05. `frontDistance` é a distância livre daquele lado, sem contar quem ocupa o vão. `withDoorFindings(report, findings)` os junta ao relatório, na ordem dele e com as contagens refeitas.
+
 ## Quem usa
 
-`apps/web/features/house-viewer/editor/spatial` chama `sameSpatialInput` para decidir se refaz a análise, e `analyzeSpace` para refazê-la. O painel de um móvel chama `relationsOf` e, com "Espaço em volta" aberto, `distancesAround`. Os textos ficam na aplicação: o relatório não traz nomes nem frases.
+`apps/web/features/house-viewer/editor/spatial` chama `sameSpatialInput` para decidir se refaz a análise, e `analyzeSpace` para refazê-la. O painel de um móvel chama `relationsOf` e, com "Espaço em volta" aberto, `distancesAround`; o de uma porta ou passagem, `distancesInFrontOf`. Com uma distância pedida, a tela chama `doorFindings` e `withDoorFindings`, sem refazer a análise. Os textos ficam na aplicação: o relatório não traz nomes nem frases.
 
 ## Limites conhecidos
 
