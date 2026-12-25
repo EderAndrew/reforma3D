@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useRef } from "react";
+import { useId, useRef, type ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -21,6 +21,7 @@ export function SpatialSummary({
   onRetry,
   onShowList,
   className,
+  children,
 }: {
   situation: Situation;
   runs: number;
@@ -30,6 +31,8 @@ export function SpatialSummary({
   /** Leva o foco ao título da lista. Ausente enquanto não há lista. */
   onShowList?: (() => void) | undefined;
   className?: string;
+  /** O que vem no fim da seção. */
+  children?: ReactNode;
 }) {
   const id = useId();
   const title = useRef<HTMLHeadingElement>(null);
@@ -81,6 +84,7 @@ export function SpatialSummary({
           {RETRY}
         </Button>
       )}
+      {children}
     </section>
   );
 }

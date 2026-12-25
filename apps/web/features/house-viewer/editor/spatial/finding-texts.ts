@@ -35,7 +35,6 @@ const CERTAINTY_TEXTS: Readonly<Record<Certainty, string>> = {
   possible: "Possível",
 };
 
-/** As categorias que o sistema confere hoje. A da frente da porta chega em outra fase. */
 const CATEGORY_TITLES: Partial<Record<Category, string>> = {
   "K-01": "Móveis no mesmo espaço",
   "K-02": "Possível conflito",
@@ -43,6 +42,7 @@ const CATEGORY_TITLES: Partial<Record<Category, string>> = {
   "K-04": "Móveis que atravessam paredes",
   "K-05": "Portas e passagens ocupadas",
   "K-06": "Janelas ocupadas",
+  "K-07": "Menos que o pedido em frente a portas e passagens",
   "K-08": "Móveis em parte fora da casa",
   "K-09": "Móveis fora da casa",
   "K-10": "Móveis mais altos que as paredes",
@@ -122,6 +122,7 @@ export function sentenceOf(
   label: LabelOf,
   wallName: WallName,
   openingName: OpeningName,
+  roomName: (roomId: string) => string,
 ): string {
   const [first = "", second = ""] = finding.elements.map(({ id }) => label(id));
   const walls = [...wallsOf(finding, wallName).values()].map(
@@ -155,6 +156,14 @@ export function sentenceOf(
     case "K-06":
       return `${listed(objects)} ${objects.length > 1 ? "ocupam" : "ocupa"} parte da ${opening ?? ""}.`;
     // Sem "parte do": o nome do tipo pode ser masculino ou feminino.
+    case "K-07": {
+      const rooms = finding.place.roomIds.map(roomName);
+      const side =
+        rooms.length === 0
+          ? "do lado de fora dos ambientes"
+          : `do lado ${rooms.length === 1 ? "do ambiente" : "dos ambientes"} ${listed(rooms)}`;
+      return `Há ${lengthOf(finding, "frontDistance")} livres em frente à ${opening ?? ""}, ${side}. Você pediu ${lengthOf(finding, "requested")}.`;
+    }
     case "K-08":
       return `${first} está em parte fora dos ambientes e das paredes da casa.`;
     case "K-09":

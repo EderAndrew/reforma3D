@@ -21,6 +21,7 @@ import type { Selection } from "../editor-store";
 import { useEditorStore } from "../editor-store-provider";
 import type { ElementNames } from "../element-names";
 
+import { DoorSpace } from "./door-space";
 import {
   DOOR_LEAF_TEXT,
   PANEL_TEXTS,
@@ -135,7 +136,14 @@ export function ElementFindings({
         />
       )}
       {(openingType === "door" || openingType === "passage") && (
-        <p className="mt-2 text-muted-foreground">{DOOR_LEAF_TEXT}</p>
+        <>
+          <DoorSpace
+            openingId={element.id}
+            names={names}
+            isIncomplete={report?.status === "incomplete"}
+          />
+          <p className="mt-2 text-muted-foreground">{DOOR_LEAF_TEXT}</p>
+        </>
       )}
     </section>
   );

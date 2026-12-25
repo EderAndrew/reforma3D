@@ -94,3 +94,37 @@ export function distanceText(
     ? `${formatLength(0)}: este lado já está ocupado por ${name}.`
     : `${formatLength(distance.valueMm)} até: ${name}.`;
 }
+
+export const DOOR_SPACE_TEXTS = {
+  title: "Espaço em frente",
+  hint: "Distância livre a partir de cada face da parede, na largura e na altura do vão. Tapete no chão não conta.",
+  incomplete: SPACE_TEXTS.incomplete,
+} as const;
+
+/**
+ * Como cada lado da porta é chamado, pelos ambientes dele. Os dois iguais, como numa divisória, ganham um número
+ * (FR-065). Sem gênero para concordar com o nome que a pessoa deu ao ambiente.
+ */
+export function sideTitles(
+  sides: readonly (readonly string[])[],
+): readonly string[] {
+  const titles = sides.map((rooms) =>
+    rooms.length === 0
+      ? "Lado de fora dos ambientes"
+      : `Lado ${rooms.length === 1 ? "do ambiente" : "dos ambientes"} ${listed(rooms)}`,
+  );
+  return new Set(titles).size === titles.length
+    ? titles
+    : titles.map((title, index) => `${title} (${String(index + 1)})`);
+}
+
+export function doorDistanceText(
+  distance: Distance,
+  label: LabelOf,
+  wallName: WallName,
+): string {
+  if (distance.kind === "none") return "Nada encontrado.";
+  if (distance.kind === "inside")
+    return distanceText(distance, label, wallName);
+  return `${formatLength(distance.valueMm)} livres até: ${nameOf(distance.obstacle, label, wallName)}.`;
+}

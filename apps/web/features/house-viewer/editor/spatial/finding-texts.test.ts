@@ -60,6 +60,7 @@ const OPENINGS: Readonly<Record<string, string>> = {
   janela: "Janela em Sala",
 };
 const openingName = (id: string) => OPENINGS[id] ?? "Abertura";
+const roomName = (id: string) => (id === "bedroom" ? "Quarto" : "Sala");
 
 /** Um resultado de um móvel com paredes, como o relatório traz: o móvel primeiro. */
 const withWalls = (
@@ -123,13 +124,25 @@ describe("frases de K-01 a K-03", () => {
 
   it("móveis no mesmo espaço", () => {
     expect(
-      sentenceOf(finding("K-01", ["a", "b"]), label, wallName, openingName),
+      sentenceOf(
+        finding("K-01", ["a", "b"]),
+        label,
+        wallName,
+        openingName,
+        roomName,
+      ),
     ).toBe('Sofá "A" e Sofá "B" ocupam o mesmo espaço.');
   });
 
   it("possível conflito", () => {
     expect(
-      sentenceOf(finding("K-02", ["a", "b"]), label, wallName, openingName),
+      sentenceOf(
+        finding("K-02", ["a", "b"]),
+        label,
+        wallName,
+        openingName,
+        roomName,
+      ),
     ).toBe(
       'Pode haver um conflito entre Sofá "A" e Sofá "B". Não foi possível comparar o desenho dos dois.',
     );
@@ -137,7 +150,13 @@ describe("frases de K-01 a K-03", () => {
 
   it("sobre o tapete: o relatório traz o tapete antes do objeto", () => {
     expect(
-      sentenceOf(finding("K-03", ["t", "a"]), label, wallName, openingName),
+      sentenceOf(
+        finding("K-03", ["t", "a"]),
+        label,
+        wallName,
+        openingName,
+        roomName,
+      ),
     ).toBe('Sofá "A" está sobre o Tapete "B".');
   });
 });
@@ -213,7 +232,7 @@ describe("quantidades (FR-136, SC-020, SC-023)", () => {
 describe("móveis e paredes (FR-050, FR-051, SC-005)", () => {
   const { label } = context(sofas);
   const sentence = (found: Finding) =>
-    sentenceOf(found, label, wallName, openingName);
+    sentenceOf(found, label, wallName, openingName, roomName);
 
   it("diz a parede atravessada e quanto afastar", () => {
     const found = withWalls("K-04", [["w1", 50]]);
@@ -278,7 +297,7 @@ describe("móveis e paredes (FR-050, FR-051, SC-005)", () => {
 describe("móveis em vãos (FR-060 a FR-064)", () => {
   const { label } = context(sofas);
   const sentence = (found: Finding) =>
-    sentenceOf(found, label, wallName, openingName);
+    sentenceOf(found, label, wallName, openingName, roomName);
   const object = (id: string) => ({ entity: "object" as const, id });
   const hole = (id: string) => ({ entity: "opening" as const, id });
   const occupied = (
@@ -366,7 +385,13 @@ describe("móveis em vãos (FR-060 a FR-064)", () => {
 describe("móveis fora da casa (FR-071)", () => {
   const { label } = context(sofas);
   const sentence = (category: "K-08" | "K-09") =>
-    sentenceOf(finding(category, ["a"]), label, wallName, openingName);
+    sentenceOf(
+      finding(category, ["a"]),
+      label,
+      wallName,
+      openingName,
+      roomName,
+    );
 
   it("diz se é em parte ou todo, sem falar em retângulo da casa", () => {
     expect(sentence("K-08")).toBe(
@@ -398,7 +423,7 @@ describe("altura e falta de contato (FR-042, FR-043)", () => {
     measures: [{ name: "floorDistance", valueMm: 1200 }],
   });
   const sentence = (found: Finding) =>
-    sentenceOf(found, label, wallName, openingName);
+    sentenceOf(found, label, wallName, openingName, roomName);
 
   it("mais alto que as paredes: as duas alturas, sem falar em teto atravessado", () => {
     expect(sentence(tall)).toBe(
@@ -440,7 +465,13 @@ describe("toda categoria conferida tem frase e título (T078)", () => {
 
   it.each(categories)("%s", (category) => {
     expect(
-      sentenceOf(finding(category, ["a", "b"]), label, wallName, openingName),
+      sentenceOf(
+        finding(category, ["a", "b"]),
+        label,
+        wallName,
+        openingName,
+        roomName,
+      ),
     ).not.toMatch(/^Resultado sobre/u);
     expect(categoryTitleOf(category, 1, false)).not.toMatch(
       /^Outros resultados/u,
@@ -511,5 +542,37 @@ describe("medida da casa não revisada (FR-104)", () => {
     expect(
       limitsOf(finding("K-01", ["a", "b"]), unreviewedWall("middle")),
     ).not.toContain(NOTE);
+  });
+});
+
+describe("o K-07, abaixo da distância pedida (FR-066, contracts/ui-spatial.md)", () => {
+  const { label } = context([
+    objectAt({ id: "a", type: "cabinet", at: [0, 0] }),
+  ]);
+  const tooClose = (roomIds: readonly string[]): Finding => ({
+    ...finding("K-07", ["a"]),
+    elements: [
+      { entity: "opening", id: "o" },
+      { entity: "object", id: "a" },
+    ],
+    measures: [
+      { name: "frontDistance", valueMm: 50 },
+      { name: "requested", valueMm: 600 },
+    ],
+    place: { point: { x: 0, y: 0 }, roomIds },
+  });
+
+  it("diz a medida, o lado e o valor que a pessoa pediu", () => {
+    expect(
+      sentenceOf(tooClose(["bedroom"]), label, wallName, openingName, roomName),
+    ).toMatch(
+      /^Há 0,05\sm livres em frente à .+, do lado do ambiente Quarto\. Você pediu 0,60\sm\.$/,
+    );
+  });
+
+  it("e, do lado de fora, sem ambiente", () => {
+    expect(
+      sentenceOf(tooClose([]), label, wallName, openingName, roomName),
+    ).toContain(", do lado de fora dos ambientes.");
   });
 });

@@ -1,5 +1,6 @@
 "use client";
 
+import type { House } from "@repo/editor/house";
 import { referenceRoomOf } from "@repo/editor/objects";
 import type { SpatialReport } from "@repo/spatial-validation/analyze";
 import {
@@ -19,8 +20,10 @@ import { useEditorStore } from "../editor-store-provider";
 import type { Situation } from "./check-state";
 import { labelsOf, type LabelOf } from "./finding-texts";
 import { HighlightedContext } from "./highlighted";
+import { RequestedDistanceField } from "./requested-distance";
 import { SpatialAnnouncer } from "./spatial-announcer";
 import { SpatialSummary } from "./spatial-summary";
+import { useDistancesModule } from "./use-distances-module";
 import { useSpatialCheck } from "./use-spatial-check";
 
 interface Check {
@@ -33,6 +36,9 @@ interface Check {
   readonly label: LabelOf;
   /** O título da lista, para onde o resumo leva o foco. */
   readonly listTitleId: string;
+  /** A distância que a pessoa pediu em frente às portas, desta casa e só desta tela (FR-069). */
+  readonly requestedMm: number | null;
+  readonly setRequestedMm: (requestedMm: number | null) => void;
 }
 
 /** Onde o resultado foi aberto: um só fica aberto, na lista ou no painel do elemento. */
@@ -93,10 +99,25 @@ export function SpatialCheckProvider({
 }) {
   const house = useEditorStore((state) => state.house);
   const openedCount = useEditorStore((state) => state.openedCount);
-  const { situation, lastReport, runs, retry } = useSpatialCheck(
+  const checked = useSpatialCheck(house, openedCount, isEditing);
+  const { runs, retry } = checked;
+  // Guardada com a casa: ao abrir outra, deixa de valer. Ao recarregar, some com a tela (EC-88).
+  const [requested, setRequested] = useState<{
+    openedCount: number;
+    mm: number | null;
+  } | null>(null);
+  const requestedMm =
+    requested?.openedCount === openedCount ? requested.mm : null;
+  const setRequestedMm = useCallback(
+    (mm: number | null) => {
+      setRequested({ openedCount, mm });
+    },
+    [openedCount],
+  );
+  const { situation, lastReport } = useWithDoorFindings(
+    checked,
     house,
-    openedCount,
-    isEditing,
+    requestedMm,
   );
   const label = useMemo(
     () =>
@@ -129,8 +150,20 @@ export function SpatialCheckProvider({
       retry,
       label,
       listTitleId,
+      requestedMm,
+      setRequestedMm,
     }),
-    [situation, lastReport, report, runs, retry, label, listTitleId],
+    [
+      situation,
+      lastReport,
+      report,
+      runs,
+      retry,
+      label,
+      listTitleId,
+      requestedMm,
+      setRequestedMm,
+    ],
   );
 
   const [opened, setOpened] = useState<Opened | null>(null);
@@ -171,8 +204,54 @@ export function SpatialCheckProvider({
   );
 }
 
+/** Junta os K-07 ao relatório, sem refazer a análise (FR-069, R-14). */
+function useWithDoorFindings(
+  { situation, lastReport }: ReturnType<typeof useSpatialCheck>,
+  { project, analysis, objects }: House,
+  requestedMm: number | null,
+) {
+  const distances = useDistancesModule(requestedMm !== null);
+  const findings = useMemo(() => {
+    if (!distances || requestedMm === null) return null;
+    try {
+      return distances.doorFindings(
+        { project, analysis, objects },
+        requestedMm,
+      );
+    } catch {
+      return null;
+    }
+  }, [distances, project, analysis, objects, requestedMm]);
+  // A mesma referência enquanto nada muda: o anúncio depende dela.
+  const merged = useMemo(
+    () =>
+      lastReport && distances && findings
+        ? distances.withDoorFindings(lastReport, findings)
+        : lastReport,
+    [lastReport, distances, findings],
+  );
+  return {
+    lastReport: merged,
+    // O relatório de uma situação é sempre o último desta casa.
+    situation:
+      "report" in situation && merged
+        ? { ...situation, report: merged }
+        : situation,
+  };
+}
+
 export function SpatialCheckSummary({ className }: { className?: string }) {
-  const { situation, lastReport, runs, retry, label, listTitleId } = useCheck();
+  const {
+    situation,
+    lastReport,
+    runs,
+    retry,
+    label,
+    listTitleId,
+    requestedMm,
+    setRequestedMm,
+  } = useCheck();
+  const openedCount = useEditorStore((state) => state.openedCount);
   const objectCount = useEditorStore((state) => state.house.objects.length);
   return (
     <SpatialSummary
@@ -187,6 +266,12 @@ export function SpatialCheckSummary({ className }: { className?: string }) {
           : undefined
       }
       className={className}
-    />
+    >
+      <RequestedDistanceField
+        key={openedCount}
+        requestedMm={requestedMm}
+        onChange={setRequestedMm}
+      />
+    </SpatialSummary>
   );
 }

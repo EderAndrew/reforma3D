@@ -8,7 +8,7 @@ Funções puras, sem React, navegador, Node, relógio, acaso ou `console`. Não 
 | ------------- | ------------------------------------------------------------------------------- | ----------------------------- |
 | `./analyze`   | `analyzeSpace`, `sameSpatialInput`, tipos do relatório                          | 006.0                         |
 | `./relations` | `relationsOf`: o que o painel do elemento mostra                                | 006.3                         |
-| `./distances` | `distancesAround`, `distancesInFrontOf`, `doorFindings`                         | 006.4                         |
+| `./distances` | `distancesAround`, `distancesInFrontOf`, `doorFindings`, `withDoorFindings`     | 006.4                         |
 | `./limits`    | `SPATIAL_TOLERANCE_MM = 1`, `MIN_REQUESTED_MM = 10`, `MAX_REQUESTED_MM = 10000` | 006.0; os dois últimos, 006.4 |
 | `./fixtures`  | Casas e objetos de [fixtures.md](fixtures.md)                                   | 006.0                         |
 
@@ -82,8 +82,9 @@ interface SpatialReport {
 | `sameSpatialInput(a, b)`               | `true` se a geometria de paredes, aberturas, ambientes, limites virtuais e objetos é igual. Ignora nome, cor, cota, origem e confirmação. Na dúvida, `false`: só custa uma análise a mais |
 | `relationsOf(input, element)`          | Do objeto: encostados (elemento e lado), volumes que se cruzam sem partes que se cruzam, ambientes ocupados. Não gera resultado                                                           |
 | `distancesAround(input, objectId)`     | Frente, trás, esquerda e direita: `{ kind: "free", valueMm, obstacle }`, `{ kind: "inside", obstacle }` ou `{ kind: "none" }`. `null` se o objeto está todo fora da casa                  |
-| `distancesInFrontOf(input, openingId)` | Um valor para cada lado da porta ou passagem. `null` para janela                                                                                                                          |
-| `doorFindings(input, requestedMm)`     | Só os K-07. A tela os junta ao relatório, na mesma ordem (FR-069)                                                                                                                         |
+| `distancesInFrontOf(input, openingId)` | Um valor para cada lado da porta ou passagem, com os ambientes daquele lado. `null` para janela                                                                                           |
+| `doorFindings(input, requestedMm)`     | Só os K-07. Um móvel escondido por inteiro atrás de paredes não gera                                                                                                                      |
+| `withDoorFindings(report, findings)`   | O relatório com os K-07, na mesma ordem e com as contagens refeitas (FR-069)                                                                                                              |
 
 ## Garantias, cada uma com teste
 
