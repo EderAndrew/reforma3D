@@ -28,6 +28,7 @@ import {
   type EditedScene,
   type ReadyHouse,
 } from "./house-context";
+import { FindingHighlight } from "./finding-highlight";
 import { ElementPointerLayer } from "./element-highlight";
 import { ObjectDragLayer } from "./object-drag-layer";
 import { FurnitureLayer } from "./furniture-layer";
@@ -187,6 +188,12 @@ function DrawnHouse({
             }
           />
         )}
+        {/* O traço do resultado aberto da conferência, antes do contorno da seleção (SPEC-006, FR-151). */}
+        <FindingHighlight
+          scene={scene}
+          objects={objects}
+          hiddenRef={hiddenRef}
+        />
         {/* Só o objeto já selecionado, nas vistas superior e 3D: na visão interna o movimento é pelo painel (FR-081). */}
         {picking && view.mode !== "interior" && (
           <ObjectDragLayer
