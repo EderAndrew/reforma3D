@@ -133,10 +133,14 @@ test.describe("na janela do computador", () => {
     ])
       await expect(results(page)).toContainText(text);
     await expect(panel(page)).toHaveCount(0);
+    // Só o traço do resultado muda a cena: fechado, ela volta igual, com a mesma câmera (FR-150).
+    await page.keyboard.press("Enter");
+    await expect(sofas).toHaveAttribute("aria-expanded", "false");
     await waitForIdle(page);
     expect(
       await isSameScene(page, before, await imageOfScene(canvas(page))),
     ).toBe(true);
+    await page.keyboard.press("Enter");
 
     // Um aberto por vez.
     await item(page, STANDS).press("Enter");

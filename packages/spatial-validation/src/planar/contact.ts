@@ -51,7 +51,7 @@ export function isResting(a: Surfaces, b: Surfaces): boolean {
 }
 
 /** Vertical: um sobre o outro. */
-function isStacked(a: Piece, b: Piece): boolean {
+export function isStacked(a: Piece, b: Piece): boolean {
   return (
     Math.abs(verticalOverlap(a, b)) <= TOLERANCE_MM &&
     horizontalOverlap(a, b) > TOLERANCE_MM
@@ -62,7 +62,7 @@ function isStacked(a: Piece, b: Piece): boolean {
  * Lateral: duas faces voltadas uma para a outra, com um trecho comum maior que τ e distância de até τ nas duas pontas
  * dele. Os lados são retos, e por isso as pontas bastam.
  */
-function isAlongside(a: Face, b: Face): boolean {
+export function isAlongside(a: Face, b: Face): boolean {
   const height = Math.min(a.topMm, b.topMm) - Math.max(a.baseMm, b.baseMm);
   if (height <= TOLERANCE_MM || a.nx * b.nx + a.ny * b.ny >= 0) return false;
   // Posição ao longo de `a` e distância até a reta dela.

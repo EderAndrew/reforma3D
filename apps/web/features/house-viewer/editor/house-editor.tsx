@@ -687,7 +687,13 @@ function EditorWorkspace({ session }: { session: SavingSession | undefined }) {
         painel (NFR-004 da SPEC-003). Os painéis que rolam são posicionados, para o texto só de leitores de tela, que é
         absoluto, não esticar a página.
       */}
-      <SpatialCheckProvider isEditing={isDragging} names={names}>
+      <SpatialCheckProvider
+        isEditing={isDragging}
+        movingId={
+          isDragging && selection?.kind === "object" ? selection.objectId : null
+        }
+        names={names}
+      >
         <div className="flex flex-col gap-6 p-4 sm:p-6 lg:grid lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start wide:min-h-0 wide:flex-1 wide:grid-cols-[16rem_minmax(0,1fr)_24rem] wide:grid-rows-[auto_minmax(0,1fr)] wide:items-stretch wide:gap-0 wide:p-0">
           <div className="flex min-w-0 flex-col gap-6 wide:contents">
             <section

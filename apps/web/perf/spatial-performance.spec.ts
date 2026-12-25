@@ -289,3 +289,95 @@ test("casa hostil (K2): escolher e mover, 20 vezes", async ({ page }) => {
   }
   print("K2");
 });
+
+/** O arraste com o traço de um resultado aberto na cena, contra o mesmo arraste sem ele (R-15, T082). */
+test("arraste com e sem o traço: tempo de quadro e chamadas de desenho (K1)", async ({
+  page,
+}) => {
+  test.setTimeout(300_000);
+  await open(page, common());
+  await selectTarget(page);
+  await page.getByRole("radio", { name: "Vista superior" }).click();
+  await waitForIdle(page);
+  const canvas = region(page, "Casa em 3D").locator("canvas");
+  const box = await canvas.boundingBox();
+  if (!box) throw new Error("sem cena");
+  let from: { x: number; y: number } | null = null;
+  for (let y = box.y + 20; !from && y < box.y + box.height - 20; y += 12)
+    for (let x = box.x + 20; !from && x < box.x + box.width - 20; x += 12) {
+      await page.mouse.move(x, y);
+      await page.evaluate(
+        () => new Promise((resolve) => requestAnimationFrame(resolve)),
+      );
+      if ((await canvas.evaluate((el) => el.style.cursor)) === "grab")
+        from = { x, y };
+    }
+  if (!from) throw new Error("o alvo não foi achado");
+
+  // Um resultado sem o alvo, para o traço dele continuar durante o arraste (FR-122).
+  const finding = region(page, "Resultados da conferência")
+    .locator("button[aria-expanded]")
+    .filter({ hasNotText: "Alvo" })
+    .first();
+
+  const drag = async () => {
+    await waitForIdle(page);
+    await page.mouse.move(from.x, from.y);
+    await page.mouse.down();
+    await page.evaluate(() => {
+      const w = window as unknown as {
+        __webglProbe: { draws: number };
+        __frames: { ms: number; draws: number }[];
+        __stop: boolean;
+      };
+      w.__frames = [];
+      w.__stop = false;
+      let last = performance.now();
+      let draws = w.__webglProbe.draws;
+      const tick = () => {
+        const now = performance.now();
+        const made = w.__webglProbe.draws - draws;
+        // Só quadros em que a cena foi desenhada.
+        if (made > 0) w.__frames.push({ ms: now - last, draws: made });
+        last = now;
+        draws = w.__webglProbe.draws;
+        if (!w.__stop) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    });
+    for (let i = 0; i < 60; i += 1)
+      await page.mouse.move(from.x + (i % 2 ? 40 : -40), from.y + (i % 10) * 4);
+    const frames = await page.evaluate(() => {
+      const w = window as unknown as {
+        __frames: { ms: number; draws: number }[];
+        __stop: boolean;
+      };
+      w.__stop = true;
+      return w.__frames;
+    });
+    // Cancelado: a casa volta como estava, e a próxima medida parte do mesmo lugar.
+    await page.keyboard.press("Escape");
+    await page.mouse.up();
+    const at = (values: number[], part: number) =>
+      values.toSorted((a, b) => a - b)[Math.floor(values.length * part)] ?? 0;
+    const ms = frames.map((frame) => frame.ms);
+    return {
+      frames: frames.length,
+      medianMs: Math.round(at(ms, 0.5)),
+      p95Ms: Math.round(at(ms, 0.95)),
+      draws: at(
+        frames.map((frame) => frame.draws),
+        0.5,
+      ),
+    };
+  };
+
+  await drag(); // Aquecimento, descartado: o primeiro arraste compila os materiais.
+  const without = await drag();
+  await finding.click();
+  await expect(finding).toHaveAttribute("aria-expanded", "true");
+  const withLine = await drag();
+  console.log(
+    `arraste CPU ${String(RATE)}x ${JSON.stringify({ sem: without, com: withLine })}`,
+  );
+});

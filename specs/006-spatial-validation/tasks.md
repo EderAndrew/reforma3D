@@ -228,17 +228,17 @@ description: "Task list for SPEC-006 — Spatial Validation"
 
 ### Tests
 
-- [ ] T074 [P] [US8] Testes de `PKG/src/relations.test.ts`: encostados com o lado, volumes que se cruzam sem partes, ambientes ocupados (FR-032, FR-073, FR-083)
-- [ ] T075 [P] [US8] Testes de `HV/scene/finding-highlight-geometry.test.ts`: arestas de todos os elementos em uma geometria, parede oculta na marca do piso (R-15, FR-153)
-- [ ] T076 [P] [US8] E2E `E2E/spatial-highlight.spec.ts`: US-008, cenários 3 e 5; US-001, cenário 2; US-004, cenário 3; US-005, cenário 1, no painel, e cenário 4; traço junto com seleção, cor intacta, elemento em movimento sem traço, falha da cena sem afetar a lista (FR-122, FR-150 a FR-153, FR-184, EC-49, EC-67)
+- [x] T074 [P] [US8] Testes de `PKG/src/relations.test.ts`: encostados com o lado, volumes que se cruzam sem partes, ambientes ocupados (FR-032, FR-073, FR-083)
+- [x] T075 [P] [US8] Testes de `HV/scene/finding-highlight-geometry.test.ts`: arestas de todos os elementos em uma geometria, parede oculta na marca do piso (R-15, FR-153)
+- [x] T076 [P] [US8] E2E `E2E/spatial-highlight.spec.ts`: US-008, cenários 3 e 5; US-001, cenário 2; US-004, cenário 3; US-005, cenário 1, no painel, e cenário 4; traço junto com seleção, cor intacta, elemento em movimento sem traço, falha da cena sem afetar a lista (FR-122, FR-150 a FR-153, FR-184, EC-49, EC-67)
 
 ### Implementation
 
-- [ ] T077 [US8] Implementar `relationsOf` em `PKG/src/relations.ts`, exportar o subcaminho e atualizar `PKG/tests/public-contract.test.ts`
-- [ ] T079 [US8] Implementar `HV/editor/spatial/element-findings.tsx` e encaixá-lo em `HV/editor/selection-panel.tsx`: resultados do elemento, com o limite de 50, contatos ditos só como "encostado", ambientes ocupados e a abertura da folha não conferida (FR-041, FR-064, FR-134)
-- [ ] T080 [US8] Implementar `HV/scene/finding-highlight-geometry.ts` e `HV/scene/finding-highlight.tsx`: tracejado duplo com no máximo 2 chamadas de desenho e liberação de recursos, e ligá-lo em `HV/scene/house-model.tsx` (NFR-016, FR-152)
-- [ ] T082 Fazer as três verificações de design, com contraste do traço em navegador com GPU, e registrar em `VAL/design-pr4.md`; medir o quadro do arraste e as chamadas de desenho com o traço, sem e com CPU 4×, em `VAL/performance.md`
-- [ ] T083 Encerrar a etapa 006.3: portões e E2E completo em `VAL/stage-3.md`; atualizar `SECURITY.md`, `docs/architecture.md`, `docs/design-system.md` e `PKG/README.md` com o que o PR criou; pedir autorização para o **PR 4**; entregar com o PR o roteiro da sessão, as tarefas do participante, os critérios e o formulário, em `VAL/session.md`, e perguntar a data (G-15)
+- [x] T077 [US8] Implementar `relationsOf` em `PKG/src/relations.ts`, exportar o subcaminho e atualizar `PKG/tests/public-contract.test.ts`
+- [x] T079 [US8] Implementar `HV/editor/spatial/element-findings.tsx` e encaixá-lo em `HV/editor/selection-panel.tsx`: resultados do elemento, com o limite de 50, contatos ditos só como "encostado", ambientes ocupados e a abertura da folha não conferida (FR-041, FR-064, FR-134)
+- [x] T080 [US8] Implementar `HV/scene/finding-highlight-geometry.ts` e `HV/scene/finding-highlight.tsx`: tracejado duplo com no máximo 2 chamadas de desenho e liberação de recursos, e ligá-lo em `HV/scene/house-model.tsx` (NFR-016, FR-152)
+- [x] T082 Fazer as três verificações de design, com contraste do traço em navegador com GPU, e registrar em `VAL/design-pr4.md`; medir o quadro do arraste e as chamadas de desenho com o traço, sem e com CPU 4×, em `VAL/performance.md`
+- [x] T083 Encerrar a etapa 006.3: portões e E2E completo em `VAL/stage-3.md`; atualizar `SECURITY.md`, `docs/architecture.md`, `docs/design-system.md` e `PKG/README.md` com o que o PR criou; pedir autorização para o **PR 4**; entregar com o PR o roteiro da sessão, as tarefas do participante, os critérios e o formulário, em `VAL/session.md`, e perguntar a data (G-15)
 
 ---
 

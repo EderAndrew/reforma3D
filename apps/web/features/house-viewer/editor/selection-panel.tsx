@@ -17,6 +17,7 @@ import { ConfirmPosition } from "./confirm-position";
 import { MoveWallField } from "./move-wall-field";
 import { DELETE_CONTEXT } from "./furniture/delete-key";
 import { ObjectPanel } from "./furniture/object-panel";
+import { ElementFindings } from "./spatial/element-findings";
 import { PropertyPanel } from "./property-panel";
 
 const NOTE = "mt-3 rounded-md bg-muted px-3 py-2 text-sm";
@@ -124,6 +125,16 @@ export function SelectionPanel({
           onRemove={onRemoveObject}
           onDuplicate={onDuplicateObject}
           announce={announce}
+        />
+      )}
+      {selection.kind !== "room" && (
+        <ElementFindings
+          key={`findings:${selection.kind === "object" ? selection.objectId : selection.kind === "opening" ? selection.openingId : selection.wallId}`}
+          selection={selection}
+          names={names}
+          onSelectObject={(objectId) => {
+            onSelect({ kind: "object", objectId });
+          }}
         />
       )}
       {selection.kind === "wall" && (

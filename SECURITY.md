@@ -258,6 +258,7 @@ Ativos: a disponibilidade da página e a mobília da casa, que revela o uso de c
 | Falha da análise impede gravar ou exportar                    | A falha vira "indisponível", fora da store e da gravação, sem mensagem interna                                   | SEC-006, FR-182  | `sp:check-state.test.ts`, `web:e2e/spatial-storage.spec.ts`         |
 | Resultado sai para console, rede, endereço ou armazenamento   | Nada é escrito fora da tela; o arquivo e o registro continuam sendo só a casa                                    | SEC-008, FR-170  | `web:e2e/spatial-storage.spec.ts`                                   |
 | A casa parece conferida por inteiro                           | Ressalva em todo resumo, "O que não é conferido" sempre à vista e o aviso do P-19                                | FR-161, FR-162   | `web:e2e/spatial-results.spec.ts`, `sp:spatial-texts.test.ts`       |
+| Falha da cena ou do traço esconde os resultados               | A lista e os textos não dependem da cena; o traço só lê a geometria que já existe                                | FR-184           | `web:e2e/spatial-highlight.spec.ts`                                 |
 
 **Riscos residuais**: a função não valida a casa que recebe (SEC-001); na tela, ela só recebe a da store, que sai de
 `openHouse` ou de `proposeEdit`. Uma captura só da cena perde os avisos. Nenhuma dependência externa nova, e a CSP não

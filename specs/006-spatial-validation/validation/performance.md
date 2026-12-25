@@ -169,3 +169,17 @@ Medição de 2026-12-25, com o método da T048, três execuções de 20 amostras
 | hostil | mover      | 162, 163, 163 | 227, 213, 230        | 227        |
 
 O Playwright travou ao fechar o Chrome em parte das execuções, depois de os números saírem, e os processos foram encerrados à parte. Uma série anterior foi perdida quando o disco do projeto se desconectou, e outra, quando a máquina entrou em suspensão: nenhum número delas está aqui.
+
+## Traço do resultado aberto no arraste (T082, 2026-12-25)
+
+Casa comum K1 (200 móveis), vista superior, 60 passos de arraste, com um aquecimento descartado. `apps/web/perf/spatial-performance.spec.ts`.
+
+| CPU | Sem o traço: mediana / p95 | Com o traço: mediana / p95 | Chamadas de desenho por quadro |
+| --- | -------------------------- | -------------------------- | ------------------------------ |
+| 1×  | 17 / 18 ms                 | 17 / 18 ms                 | 220 → 222                      |
+| 4×  | 17 / 18 ms                 | 17 / 18 ms                 | 220 → 222                      |
+
+O traço custa 2 chamadas de desenho, como o R-15 previu, e não muda o tempo de quadro nesta máquina.
+
+Uma rodada anterior, sem o aquecimento, foi descartada: o primeiro arraste só teve 2 quadros, e o segundo, com o traço, deu
+33 ms de mediana. Na rodada com CPU 4×, os números saíram, mas o Playwright não fechou o Chrome sozinho e foi encerrado.

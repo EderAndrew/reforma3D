@@ -7,10 +7,8 @@ import type {
 } from "@repo/spatial-validation/analyze";
 import { Info, OctagonAlert, TriangleAlert } from "lucide-react";
 import {
-  useCallback,
   useId,
   useLayoutEffect,
-  useMemo,
   useRef,
   useState,
   type RefObject,
@@ -32,7 +30,7 @@ import {
   sentenceOf,
   SEVERITY_TEXTS,
 } from "./finding-texts";
-import { useCheck } from "./spatial-check";
+import { useCheck, useOpened } from "./spatial-check";
 
 /** Quantos resultados a tela cria de cada vez (FR-136, SEC-004). */
 const STEP = 50;
@@ -43,7 +41,9 @@ const ICONS: Readonly<Record<Severity, typeof Info>> = {
   info: Info,
 };
 
-interface Shared {
+export interface Shared {
+  /** O nível do título de categoria; na lista, `h3`. */
+  readonly CategoryHeading?: "h5";
   readonly names: ElementNames;
   readonly openKey: string | null;
   readonly onToggle: (key: string) => void;
@@ -65,20 +65,10 @@ export function FindingList({
   names: ElementNames;
   onSelectObject: (objectId: string) => void;
 }) {
-  const { lastReport } = useCheck();
-  const objects = useEditorStore((state) => state.house.objects);
+  const { report } = useCheck();
+  const objectCount = useEditorStore((state) => state.house.objects.length);
   const openedCount = useEditorStore((state) => state.openedCount);
-  const report = useMemo(() => {
-    if (!lastReport) return null;
-    const ids = new Set(objects.map(({ id }) => id));
-    return {
-      ...lastReport,
-      findings: lastReport.findings.filter(({ elements }) =>
-        elements.every(({ entity, id }) => entity !== "object" || ids.has(id)),
-      ),
-    };
-  }, [lastReport, objects]);
-  if (!report || objects.length === 0) return null;
+  if (!report || objectCount === 0) return null;
   return (
     <Findings
       key={openedCount}
@@ -99,21 +89,15 @@ function Findings({
   onSelectObject: (objectId: string) => void;
 }) {
   const { situation, listTitleId } = useCheck();
-  const [openKey, setOpenKey] = useState<string | null>(null);
+  const { openKey, onToggle } = useOpened("list");
   const title = useRef<HTMLHeadingElement>(null);
   const hasLostFocus = useRef(false);
   const { findings, status } = report;
-  // Um resultado que sai do relatório é fechado, e não reabre se voltar (EC-43).
-  if (openKey !== null && !findings.some(({ key }) => key === openKey))
-    setOpenKey(null);
   useLayoutEffect(() => {
     if (!hasLostFocus.current) return;
     hasLostFocus.current = false;
     title.current?.focus();
   });
-  const onToggle = useCallback((key: string) => {
-    setOpenKey((open) => (open === key ? null : key));
-  }, []);
   const problems = findings.filter(({ severity }) => severity !== "info");
   const infos = findings.filter(({ severity }) => severity === "info");
   const [isInfoOpen, setIsInfoOpen] = useState(false);
@@ -168,7 +152,7 @@ function Findings({
 }
 
 /** Um título por categoria, com a quantidade real dela, e 50 itens por vez (R-13). */
-function Paged({
+export function Paged({
   findings,
   isIncomplete,
   shared,
@@ -239,11 +223,12 @@ function Category({
   shared: Shared;
 }) {
   const id = useId();
+  const Heading = shared.CategoryHeading ?? "h3";
   return (
     <>
-      <h3 id={id} className="mt-3 text-sm font-semibold">
+      <Heading id={id} className="mt-3 text-sm font-semibold">
         {title}
-      </h3>
+      </Heading>
       <ul aria-labelledby={id} className="divide-y divide-border">
         {findings.map((finding) => (
           <Item key={finding.key} finding={finding} shared={shared} />

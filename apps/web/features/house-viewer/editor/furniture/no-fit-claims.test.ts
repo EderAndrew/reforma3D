@@ -9,6 +9,7 @@ import {
   NAME_TEXT,
   editRejectionMessage,
 } from "../rejection-texts";
+import * as elementTexts from "../spatial/element-texts";
 import * as findingTexts from "../spatial/finding-texts";
 import {
   CHECK_TITLE,
@@ -186,7 +187,22 @@ function spatialTexts(): readonly string[] {
       label,
     ),
   ];
+  const touching = (
+    ["front", "back", "left", "right", "above", "below"] as const
+  ).map((side) => ({
+    element: { entity: "object", id: "b" } as const,
+    side,
+  }));
+  const panel = [
+    ...Object.values(elementTexts.PANEL_TEXTS),
+    elementTexts.DOOR_LEAF_TEXT,
+    elementTexts.roomsText([]),
+    elementTexts.roomsText([ROOM, ROOM]),
+    elementTexts.touchingText(touching, label, () => ROOM),
+    elementTexts.partsClearText(label("b")),
+  ];
   return [
+    ...panel,
     CHECK_TITLE,
     RETRY,
     NOT_CHECKED_TITLE,
