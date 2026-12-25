@@ -1,7 +1,7 @@
 import type { Project } from "@repo/geometry/project";
 
 import { SPATIAL_TOLERANCE_MM as TOLERANCE_MM } from "../limits.ts";
-import { facesOf, isResting, type Surfaces } from "../planar/contact.ts";
+import { isResting } from "../planar/contact.ts";
 import { boxesOverlapBeyond, intersectionPoint } from "../planar/overlap.ts";
 import type { Piece } from "../planar/piece.ts";
 import {
@@ -11,7 +11,7 @@ import {
   type Place,
 } from "../report.ts";
 import type { HouseSolid } from "../solids/house-solid.ts";
-import type { ObjectSolid } from "../solids/object-solid.ts";
+import { type ObjectSolid, surfacesOf } from "../solids/object-solid.ts";
 import type { PlacedSolid } from "./pair-findings.ts";
 import { relationOf } from "./pairs.ts";
 import { piecesCrossed } from "./walls.ts";
@@ -19,19 +19,6 @@ import { piecesCrossed } from "./walls.ts";
 interface HeightFindings {
   readonly findings: readonly Finding[];
   readonly unanalyzed: readonly ElementRef[];
-}
-
-/** Enquanto o objeto for a mesma referência, as faces não são calculadas de novo (R-10). */
-const cache = new WeakMap<ObjectSolid, Surfaces>();
-
-/** O desenho, e, sem ele, o volume, que é maior: na dúvida, o objeto não é dito solto. */
-function surfacesOf(solid: ObjectSolid): Surfaces {
-  const known = cache.get(solid);
-  if (known) return known;
-  const pieces = solid.parts ?? [solid.volume];
-  const surfaces = { pieces, faces: pieces.flatMap(facesOf) };
-  cache.set(solid, surfaces);
-  return surfaces;
 }
 
 /**

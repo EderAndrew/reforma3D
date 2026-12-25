@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import * as analyze from "@repo/spatial-validation/analyze";
 import * as fixtures from "@repo/spatial-validation/fixtures";
 import * as limits from "@repo/spatial-validation/limits";
+import * as relations from "@repo/spatial-validation/relations";
 import manifest from "../package.json" with { type: "json" };
 
 /**
@@ -13,6 +14,7 @@ const SUBPATHS: Readonly<
 > = {
   analyze: { module: analyze, symbols: ["analyzeSpace", "sameSpatialInput"] },
   limits: { module: limits, symbols: ["SPATIAL_TOLERANCE_MM"] },
+  relations: { module: relations, symbols: ["relationsOf"] },
   fixtures: {
     module: fixtures,
     symbols: [

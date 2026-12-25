@@ -2,6 +2,7 @@ import { frameOf, type ObjectFrame } from "@repo/furniture/frame";
 import type { FurnitureObject } from "@repo/furniture/object";
 import { type Primitive, type Shape, shapeOf } from "@repo/furniture/shapes";
 import type { Point, Polygon } from "@repo/geometry/shapes";
+import { facesOf, type Surfaces } from "../planar/contact.ts";
 import { type Piece, pieceOf } from "../planar/piece.ts";
 
 /** Um objeto na posição da casa: o volume e as partes que geram o desenho (SPEC-006, FR-010 a FR-015). */
@@ -102,4 +103,17 @@ function isSound({ box, baseMm, topMm }: Piece): boolean {
     box.maxX > box.minX &&
     box.maxY > box.minY
   );
+}
+
+/** Enquanto o objeto for a mesma referência, as faces não são calculadas de novo (R-10). */
+const surfaces = new WeakMap<ObjectSolid, Surfaces>();
+
+/** O desenho, e, sem ele, o volume, que é maior: na dúvida, o objeto não é dito solto. */
+export function surfacesOf(solid: ObjectSolid): Surfaces {
+  const known = surfaces.get(solid);
+  if (known) return known;
+  const pieces = solid.parts ?? [solid.volume];
+  const made = { pieces, faces: pieces.flatMap(facesOf) };
+  surfaces.set(solid, made);
+  return made;
 }

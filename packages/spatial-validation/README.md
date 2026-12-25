@@ -24,11 +24,12 @@ O que o sistema confere numa casa mobiliada: quais objetos ocupam o mesmo espaç
 
 ## Subcaminhos
 
-| Subcaminho   | Exporta                                                    |
-| ------------ | ---------------------------------------------------------- |
-| `./analyze`  | `analyzeSpace`, `sameSpatialInput` e os tipos do relatório |
-| `./limits`   | `SPATIAL_TOLERANCE_MM`, de 1 mm                            |
-| `./fixtures` | Casos com valores feitos à mão, só para testes             |
+| Subcaminho    | Exporta                                                                              |
+| ------------- | ------------------------------------------------------------------------------------ |
+| `./analyze`   | `analyzeSpace`, `sameSpatialInput` e os tipos do relatório                           |
+| `./limits`    | `SPATIAL_TOLERANCE_MM`, de 1 mm                                                      |
+| `./fixtures`  | Casos com valores feitos à mão, só para testes                                       |
+| `./relations` | `relationsOf`: encostados, volumes que só se cruzam e ambientes ocupados de um móvel |
 
 ## Exemplo
 

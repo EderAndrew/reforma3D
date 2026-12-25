@@ -12,6 +12,7 @@
   "exports": {
     "./analyze": "./src/analyze.ts",
     "./limits": "./src/limits.ts",
+    "./relations": "./src/relations.ts",
     "./fixtures": "./src/fixtures.ts"
   },
   "dependencies": {
