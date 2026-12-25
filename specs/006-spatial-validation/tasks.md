@@ -216,7 +216,7 @@ description: "Task list for SPEC-006 — Spatial Validation"
 - [x] T070 [US5] Conferir a casa mobiliada (fixture J) em `PKG/tests/furnished-house.test.ts`: zero conflitos, zero atenções e um K-11 (SC-001, SC-003)
 - [x] T071 [US11] Testes hostis em `PKG/tests/hostile.test.ts`: fixture L, coordenadas extremas, identidades iguais; e o teto do SEC-003 contado, e não cronometrado: até 19.900 pares e, no pior caso, resultados na quantidade que as identidades permitem (SEC-002, SEC-003, SEC-005, EC-37, EC-61 a EC-63, EC-66)
 - [x] T072 Acrescentar K3, K4 e K5 a `PKG/bench/analyze.bench.ts` e registrar em `VAL/performance.md`; acima da meta, seguir a V-01 (SC-014, SEC-013); medir de novo na tela a operação com 200 objetos, sem e com CPU 4×. K1 acima de 16 ms para a entrega (G-05, G-06)
-- [ ] T073 Encerrar a etapa 006.2: as três verificações de design dos textos novos em `VAL/design-pr3.md`; portões e E2E completo em `VAL/stage-2.md`; atualizar `SECURITY.md`, `docs/architecture.md`, `docs/design-system.md` e `PKG/README.md` com o que o PR criou; pedir autorização para o **PR 3**; commits por paredes, vãos, limites e altura (G-14)
+- [x] T073 Encerrar a etapa 006.2: as três verificações de design dos textos novos em `VAL/design-pr3.md`; portões e E2E completo em `VAL/stage-2.md`; atualizar `SECURITY.md`, `docs/architecture.md`, `docs/design-system.md` e `PKG/README.md` com o que o PR criou; pedir autorização para o **PR 3**; commits por paredes, vãos, limites e altura (G-14)
 
 ---
 
