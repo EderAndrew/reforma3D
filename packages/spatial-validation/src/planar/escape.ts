@@ -1,6 +1,6 @@
 import type { Point, Polygon } from "@repo/geometry/shapes";
 import { clipped } from "./overlap.ts";
-import { at, pieceOf } from "./piece.ts";
+import { at, type Piece, pieceOf } from "./piece.ts";
 
 /**
  * "Quanto afastar" (SPEC-006, FR-050, R-05): o menor deslocamento horizontal que tira um contorno convexo da união
@@ -47,14 +47,49 @@ export function escapeVector(
   footprint: Polygon,
   stretches: readonly Stretch[],
 ): Point {
-  // Para cada trecho, o conjunto dos deslocamentos que ainda o tocam: um polígono convexo.
-  const blocked = joinSpans(stretches)
+  const slabs = joinSpans(stretches)
     .map(slabOf)
     .filter((slab) => slab.length >= 3)
-    .map((slab) =>
-      pieceOf(differences(slab, footprint), { baseMm: 0, topMm: 0 }),
+    .map((slab) => ({ slab, away: distanceBetween(footprint, slab) }));
+
+  // Só os trechos próximos. Os de fora do raio ficam a mais que ele, e um ponto livre a menos que o raio vale para
+  // todos: num muro comprido, a maior parte nem é montada.
+  const known = new Map<Polygon, Piece>();
+  for (let radius = NEAR_MM; ; radius *= 4) {
+    const near = slabs.filter(({ away }) => away <= radius);
+    const blocked = near.map(({ slab }) => {
+      const piece =
+        known.get(slab) ??
+        pieceOf(differences(slab, footprint), { baseMm: 0, topMm: 0 });
+      known.set(slab, piece);
+      return piece;
+    });
+    const best = nearestFree(blocked);
+    if (near.length === slabs.length || (best && lengthOf(best) < radius))
+      return best ?? { x: 0, y: 0 };
+  }
+}
+
+/** O primeiro raio da busca. Só muda o custo, e não o resultado. */
+const NEAR_MM = 1000;
+
+/** A distância entre as caixas, que nunca passa do menor deslocamento para os dois se tocarem. */
+function distanceBetween(a: Polygon, b: Polygon): number {
+  const gap = (axis: "x" | "y") => {
+    const one = a.map((point) => point[axis]);
+    const two = b.map((point) => point[axis]);
+    return Math.max(
+      0,
+      Math.min(...one) - Math.max(...two),
+      Math.min(...two) - Math.max(...one),
     );
-  const isInside = ({ x, y }: Point, { sides }: (typeof blocked)[number]) =>
+  };
+  return Math.hypot(gap("x"), gap("y"));
+}
+
+/** O ponto mais próximo da origem fora do interior de todos. `null` quando nenhum foi achado. */
+function nearestFree(blocked: readonly Piece[]): Point | null {
+  const isInside = ({ x, y }: Point, { sides }: Piece) =>
     sides.every(({ nx, ny, max }) => x * nx + y * ny < max - EPSILON_MM);
   const origin = { x: 0, y: 0 };
   if (!blocked.some((one) => isInside(origin, one))) return origin;
@@ -68,7 +103,7 @@ export function escapeVector(
       }),
     )
     .sort((a, b) => a.reach - b.reach);
-  let best: Point = origin;
+  let best: Point | null = null;
   let found = Infinity;
   for (const { owner, from, to, reach } of edges) {
     if (reach >= found) break;

@@ -75,6 +75,20 @@ describe("quanto afastar (FR-050, R-05)", () => {
     expect(found).toBeCloseTo(50 * Math.SQRT2, 5);
   });
 
+  it("com a saída a mais de um raio de busca, vale a mesma medida, e os trechos distantes também", () => {
+    // Um bloco de 6 m de largura por 8 m de fundo sobre um muro comprido, com um segundo trecho a 90 m.
+    const block = rectangle(0, -100, 6000, 7900);
+    const stretches = [
+      stretch(-5000, 9000, rectangle(-5000, 0, 9000, 150)),
+      stretch(90_000, 91_000, rectangle(90_000, 0, 91_000, 150)),
+    ];
+    expect(escapeMm(block, stretches)).toBeCloseTo(150 + 100, 6);
+    expect(escapeMm(rectangle(0, -4000, 6000, 4000), stretches)).toBeCloseTo(
+      4000,
+      6,
+    );
+  });
+
   it("a medida separa, e 0,1 mm a menos não separa (D-03)", () => {
     const obstacles = withDoor.map(({ fromMm, toMm }) =>
       pieceOf(rectangle(Math.max(fromMm, 0), 0, Math.min(toMm, 3000), 150), {
