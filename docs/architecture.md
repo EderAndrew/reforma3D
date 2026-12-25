@@ -174,7 +174,7 @@ apps/web → renderer → furniture
 
 - **Derivado**: o relatório não recusa operação, não muda a casa, não entra no histórico e não é gravado. A análise é sempre refeita por inteiro, e só as peças de cada objeto e de cada casa ficam guardadas, por referência.
 - **Pastas**: `src/planar` (polígonos convexos), `src/solids` (objetos, ambientes, paredes e vãos em peças) e `src/checks` (as regras).
-- **Estado atual (etapa 006.3)**: relações entre objetos, paredes, vãos, limites da casa e altura; `./relations` dá o que o painel mostra de um móvel, sem gerar resultado. O resultado aberto chega à cena por contexto (`editor/spatial/highlighted.ts`), numa camada própria (`scene/finding-highlight.tsx`), sem refazer a casa. Na tela, `apps/web/features/house-viewer/editor/spatial` carrega o pacote depois da primeira pintura, analisa numa tarefa própria depois de cada alteração confirmada, nunca durante um arraste, e guarda o resultado no estado do componente, fora da store e do histórico.
+- **Estado atual (etapa 006.4)**: relações entre objetos, paredes, vãos, limites da casa e altura; `./relations` dá o que o painel mostra de um móvel, sem gerar resultado, e `./distances`, o que sobra em volta dele, calculado só com a seção "Espaço em volta" aberta (`editor/spatial/space-around.tsx`). O resultado aberto chega à cena por contexto (`editor/spatial/highlighted.ts`), numa camada própria (`scene/finding-highlight.tsx`), sem refazer a casa. Na tela, `apps/web/features/house-viewer/editor/spatial` carrega o pacote depois da primeira pintura, analisa numa tarefa própria depois de cada alteração confirmada, nunca durante um arraste, e guarda o resultado no estado do componente, fora da store e do histórico.
 
 ```text
 apps/web → spatial-validation → furniture

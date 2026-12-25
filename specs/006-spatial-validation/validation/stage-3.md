@@ -2,6 +2,7 @@
 
 Phase 12 (T074 a T083), em 2026-12-25. O responsável autorizou o PR 4 e o merge quando a CI passar. A data da sessão foi
 perguntada (G-15) e ainda não tem resposta: a sessão fica pendente e não bloqueia as próximas fases.
+O PR 79 entrou na `main` em 2026-12-25, com a CI verde (`quality`, `e2e` e `security`), no commit `4d72b1d`.
 
 - **Portões**: formatação, lint, tipos, testes de unidade, build, licenças e auditoria passam.
 - **E2E completa** (Chromium, local): 391 de 391, em 9,6 min. Depois dela, `spatial-highlight.spec.ts` ganhou dois testes, e
