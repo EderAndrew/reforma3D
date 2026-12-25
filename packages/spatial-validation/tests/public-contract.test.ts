@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import * as analyze from "@repo/spatial-validation/analyze";
+import * as distances from "@repo/spatial-validation/distances";
 import * as fixtures from "@repo/spatial-validation/fixtures";
 import * as limits from "@repo/spatial-validation/limits";
 import * as relations from "@repo/spatial-validation/relations";
@@ -13,6 +14,7 @@ const SUBPATHS: Readonly<
   Record<string, { module: object; symbols: readonly string[] }>
 > = {
   analyze: { module: analyze, symbols: ["analyzeSpace", "sameSpatialInput"] },
+  distances: { module: distances, symbols: ["distancesAround"] },
   limits: { module: limits, symbols: ["SPATIAL_TOLERANCE_MM"] },
   relations: { module: relations, symbols: ["relationsOf"] },
   fixtures: {

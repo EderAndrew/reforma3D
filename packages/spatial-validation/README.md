@@ -20,7 +20,7 @@ O que o sistema confere numa casa mobiliada: quais objetos ocupam o mesmo espaç
 | K-11      | Um objeto elevado sem nada encostado                        | informação | identificado |
 | K-12      | Tapete no chão numa porta ou passagem                       | informação | identificado |
 
-**Ainda não**: o espaço em frente a portas e passagens e as distâncias. Quem mostra o relatório precisa dizer isso (G-02). Sem ambiente declarado, o relatório traz `limits: "no-rooms"`, e os limites não são conferidos.
+**Ainda não**: o espaço em frente a portas e passagens e a distância pedida. A distância em volta de um móvel é uma consulta (`./distances`), e não um resultado. Quem mostra o relatório precisa dizer isso (G-02). Sem ambiente declarado, o relatório traz `limits: "no-rooms"`, e os limites não são conferidos.
 
 ## Subcaminhos
 
@@ -30,6 +30,7 @@ O que o sistema confere numa casa mobiliada: quais objetos ocupam o mesmo espaç
 | `./limits`    | `SPATIAL_TOLERANCE_MM`, de 1 mm                                                      |
 | `./fixtures`  | Casos com valores feitos à mão, só para testes                                       |
 | `./relations` | `relationsOf`: encostados, volumes que só se cruzam e ambientes ocupados de um móvel |
+| `./distances` | `distancesAround`: o que sobra em volta de um móvel, pelos lados dele                |
 
 ## Exemplo
 
@@ -89,9 +90,13 @@ it("acha dois sofás no mesmo lugar e vê o conflito sumir", () => {
 - **Medidas**: em milímetros, sem arredondar. `separation` é o menor deslocamento horizontal que separa os volumes.
 - **Identidade**: `key` tem a categoria e os elementos, com tipo, e não muda com a ordem das listas.
 
+## Distâncias
+
+`distancesAround(input, objectId)` olha à frente de cada face do móvel, na largura (ou profundidade) e na altura dele, e devolve, por lado, `free` (a distância até a primeira parte de outro móvel ou parede, zero a até τ), `inside` (o obstáculo cruza o plano da face) ou `none` (nada até o limite da casa). Tapete no chão, limite virtual e vão não contam. `null` para o que não é um móvel da casa ou está todo fora dela. Nenhum valor é arredondado.
+
 ## Quem usa
 
-`apps/web/features/house-viewer/editor/spatial` chama `sameSpatialInput` para decidir se refaz a análise, e `analyzeSpace` para refazê-la. Os textos ficam na aplicação: o relatório não traz nomes nem frases.
+`apps/web/features/house-viewer/editor/spatial` chama `sameSpatialInput` para decidir se refaz a análise, e `analyzeSpace` para refazê-la. O painel de um móvel chama `relationsOf` e, com "Espaço em volta" aberto, `distancesAround`. Os textos ficam na aplicação: o relatório não traz nomes nem frases.
 
 ## Limites conhecidos
 
