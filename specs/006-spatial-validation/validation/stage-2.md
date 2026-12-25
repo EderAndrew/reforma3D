@@ -1,7 +1,7 @@
 # Validação: etapa 006.2 (PR 3)
 
 Etapa encerrada em 2026-12-25, com a T073 fechada a pedido do responsável. As Phases 8, 9 e 10 já estão na `main` (PRs 75, 76 e
-77). A Phase 11 está na branch `006-spatial-validation`, e o PR dela ainda não foi aberto.
+77). A Phase 11 entra pelo PR seguinte, com o merge autorizado pelo responsável quando a CI passar.
 
 ## Phase 8: conflitos com paredes (T056 a T059)
 
