@@ -5,6 +5,7 @@
  */
 import { typeOf } from "@repo/furniture/catalog";
 import type { FurnitureObject } from "@repo/furniture/object";
+import type { Project } from "@repo/geometry/project";
 import type {
   Category,
   Certainty,
@@ -34,7 +35,7 @@ const CERTAINTY_TEXTS: Readonly<Record<Certainty, string>> = {
   possible: "Possível",
 };
 
-/** As categorias que o sistema confere hoje. As de frente da porta e altura chegam nas fases seguintes. */
+/** As categorias que o sistema confere hoje. A da frente da porta chega em outra fase. */
 const CATEGORY_TITLES: Partial<Record<Category, string>> = {
   "K-01": "Móveis no mesmo espaço",
   "K-02": "Possível conflito",
@@ -44,6 +45,8 @@ const CATEGORY_TITLES: Partial<Record<Category, string>> = {
   "K-06": "Janelas ocupadas",
   "K-08": "Móveis em parte fora da casa",
   "K-09": "Móveis fora da casa",
+  "K-10": "Móveis mais altos que as paredes",
+  "K-11": "Móveis sem nada encostado",
   "K-12": "Tapetes em portas e passagens",
 };
 
@@ -111,6 +114,9 @@ function wallsOf(finding: Finding, wallName: WallName): Map<string, string> {
   return new Map(walls.map(({ id }) => [id, names.get(id) ?? ""]));
 }
 
+const lengthOf = ({ measures }: Finding, wanted: Measure["name"]) =>
+  formatLength(measures.find(({ name }) => name === wanted)?.valueMm ?? 0);
+
 export function sentenceOf(
   finding: Finding,
   label: LabelOf,
@@ -153,6 +159,11 @@ export function sentenceOf(
       return `${first} está em parte fora dos ambientes e das paredes da casa.`;
     case "K-09":
       return `${first} está fora dos ambientes e das paredes da casa.`;
+    // Sem "é mais alto": o nome do tipo pode ser masculino ou feminino.
+    case "K-10":
+      return `O topo de ${first} fica acima das paredes do ambiente: ${lengthOf(finding, "objectTop")} e ${lengthOf(finding, "wallTop")}. O sistema não conhece o teto.`;
+    case "K-11":
+      return `${first} está a ${lengthOf(finding, "floorDistance")} do chão, sem nada encostado.`;
     case "K-12":
       return `${first} está na ${opening ?? ""}.`;
     default:
@@ -166,6 +177,8 @@ export interface DetailContext {
   readonly roomName: (roomId: string) => string;
   /** Só é preciso para os resultados com paredes. */
   readonly wallName?: WallName;
+  /** Para dizer se o resultado usa medida ainda não revisada. */
+  readonly project?: Project;
 }
 
 export interface FindingDetailText {
@@ -241,6 +254,62 @@ function catalogLimitsOf(
   });
 }
 
+interface Measured {
+  readonly status: string;
+}
+const isUnreviewed = (...measures: readonly Measured[]) =>
+  measures.some(({ status }) => status !== "confirmed");
+
+/**
+ * O resultado depende de medida da casa ainda não revisada (FR-104): das paredes e dos vãos citados; nos limites da casa,
+ * de qualquer parede; e, na altura, das paredes dos ambientes ocupados.
+ */
+function usesUnreviewed(
+  { category, elements, place }: Finding,
+  { walls, openings, rooms }: Project,
+): boolean {
+  const cited = (entity: "wall" | "opening") =>
+    elements.filter((ref) => ref.entity === entity).map(({ id }) => id);
+  const openingIds = new Set(cited("opening"));
+  const own = openings.filter(({ id }) => openingIds.has(id));
+  const wallIds = new Set([
+    ...cited("wall"),
+    ...own.map(({ wallId }) => wallId),
+    ...(category === "K-08" || category === "K-09"
+      ? walls.map(({ id }) => id)
+      : []),
+    ...(category === "K-10"
+      ? rooms
+          .filter(({ id }) => place.roomIds.includes(id))
+          .flatMap((room) => room.walls.map(({ wallId }) => wallId))
+      : []),
+  ]);
+  return (
+    walls.some(
+      (wall) =>
+        wallIds.has(wall.id) &&
+        isUnreviewed(
+          wall.start,
+          wall.end,
+          wall.thickness,
+          wall.height,
+          wall.baseElevation,
+        ),
+    ) ||
+    own.some(({ offset, width, height, elevation }) =>
+      isUnreviewed(offset, width, height, elevation),
+    )
+  );
+}
+
+function boundOf({ category, certainty }: Finding): string {
+  // O K-10 é possível porque não há teto, e não por falta do desenho.
+  if (category === "K-10") return "A comparação é só com a altura das paredes.";
+  return certainty === "identified"
+    ? "Vale no desenho e nas medidas da casa, e não no produto real."
+    : "Só o espaço que cada um ocupa por fora foi comparado.";
+}
+
 export function detailOf(
   finding: Finding,
   context: DetailContext,
@@ -250,10 +319,13 @@ export function detailOf(
     measure: measureOf(finding, context),
     certainty: CERTAINTY_TEXTS[finding.certainty],
     limits: [
-      finding.certainty === "identified"
-        ? "Vale no desenho e nas medidas da casa, e não no produto real."
-        : "Só o espaço que cada um ocupa por fora foi comparado.",
+      boundOf(finding),
       ...catalogLimitsOf(finding, context),
+      ...(context.project && usesUnreviewed(finding, context.project)
+        ? [
+            "Usa medida da casa ainda não revisada. Com a medida real, o resultado pode mudar.",
+          ]
+        : []),
     ],
   };
 }

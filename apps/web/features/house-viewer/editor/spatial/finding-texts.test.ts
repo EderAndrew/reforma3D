@@ -1,4 +1,6 @@
+import { referenceHouse } from "@repo/geometry/fixtures/reference-house";
 import { MAX_NAME_LENGTH } from "@repo/geometry/limits";
+import type { Project } from "@repo/geometry/project";
 import type { Finding } from "@repo/spatial-validation/analyze";
 import { objectAt } from "@repo/spatial-validation/fixtures";
 import { describe, expect, it } from "vitest";
@@ -380,5 +382,134 @@ describe("móveis fora da casa (FR-071)", () => {
       "Móveis em parte fora da casa: 1",
     );
     expect(categoryTitleOf("K-09", 2, false)).toBe("Móveis fora da casa: 2");
+  });
+});
+
+describe("altura e falta de contato (FR-042, FR-043)", () => {
+  const { label } = context(sofas);
+  const tall = finding("K-10", ["a"], {
+    certainty: "possible",
+    measures: [
+      { name: "objectTop", valueMm: 2750 },
+      { name: "wallTop", valueMm: 2700 },
+    ],
+  });
+  const loose = finding("K-11", ["a"], {
+    measures: [{ name: "floorDistance", valueMm: 1200 }],
+  });
+  const sentence = (found: Finding) =>
+    sentenceOf(found, label, wallName, openingName);
+
+  it("mais alto que as paredes: as duas alturas, sem falar em teto atravessado", () => {
+    expect(sentence(tall)).toBe(
+      'O topo de Sofá "A" fica acima das paredes do ambiente: 2,75\u00a0m e 2,70\u00a0m. O sistema não conhece o teto.',
+    );
+  });
+
+  it("sem nada encostado: só a distância do chão, sem falar em apoio nem em queda", () => {
+    expect(sentence(loose)).toBe(
+      'Sofá "A" está a 1,20\u00a0m do chão, sem nada encostado.',
+    );
+  });
+
+  it("o detalhe do possível fala da altura das paredes, e não do espaço por fora", () => {
+    const detail = detailOf(tall, context(sofas));
+    expect(detail.certainty).toBe("Possível");
+    expect(detail.measure).toBeNull();
+    expect(detail.limits[0]).toBe(
+      "A comparação é só com a altura das paredes.",
+    );
+  });
+
+  it("os títulos das categorias", () => {
+    expect(categoryTitleOf("K-10", 1, false)).toBe(
+      "Móveis mais altos que as paredes: 1",
+    );
+    expect(categoryTitleOf("K-11", 2, false)).toBe(
+      "Móveis sem nada encostado: 2",
+    );
+  });
+});
+
+describe("toda categoria conferida tem frase e título (T078)", () => {
+  // Até o K-12, menos o K-07, que é da frente da porta.
+  const categories = [1, 2, 3, 4, 5, 6, 8, 9, 10, 11, 12].map(
+    (number) => `K-${String(number).padStart(2, "0")}` as Finding["category"],
+  );
+  const { label } = context(sofas);
+
+  it.each(categories)("%s", (category) => {
+    expect(
+      sentenceOf(finding(category, ["a", "b"]), label, wallName, openingName),
+    ).not.toMatch(/^Resultado sobre/u);
+    expect(categoryTitleOf(category, 1, false)).not.toMatch(
+      /^Outros resultados/u,
+    );
+  });
+});
+
+describe("medida da casa não revisada (FR-104)", () => {
+  const house = referenceHouse.project;
+  const NOTE =
+    "Usa medida da casa ainda não revisada. Com a medida real, o resultado pode mudar.";
+  const unreviewedWall = (id: string): Project => ({
+    ...house,
+    walls: house.walls.map((wall) =>
+      wall.id === id
+        ? { ...wall, height: { ...wall.height, status: "unconfirmed" } }
+        : wall,
+    ),
+  });
+  const unreviewedOpening = (id: string): Project => ({
+    ...house,
+    openings: house.openings.map((opening) =>
+      opening.id === id
+        ? { ...opening, width: { ...opening.width, status: "unconfirmed" } }
+        : opening,
+    ),
+  });
+  const openingId = house.openings[0]?.id ?? "";
+  const hostId = house.openings[0]?.wallId ?? "";
+  const limitsOf = (found: Finding, project: Project) =>
+    detailOf(found, { ...context(sofas), project }).limits;
+  const citing = (entity: "wall" | "opening", id: string) =>
+    finding("K-04", [], {
+      elements: [
+        { entity: "object", id: "a" },
+        { entity, id },
+      ],
+    });
+
+  it("é dito quando a parede citada não foi revisada", () => {
+    expect(
+      limitsOf(citing("wall", "middle"), unreviewedWall("middle")),
+    ).toContain(NOTE);
+    expect(
+      limitsOf(citing("wall", "middle"), unreviewedWall("north")),
+    ).not.toContain(NOTE);
+  });
+
+  it("é dito quando o vão citado, ou a parede dele, não foi revisado", () => {
+    const found = citing("opening", openingId);
+    expect(limitsOf(found, unreviewedOpening(openingId))).toContain(NOTE);
+    expect(limitsOf(found, unreviewedWall(hostId))).toContain(NOTE);
+    expect(limitsOf(found, house)).not.toContain(NOTE);
+  });
+
+  it("nos limites da casa, vale qualquer parede; na altura, as do ambiente", () => {
+    expect(limitsOf(finding("K-09", ["a"]), unreviewedWall("north"))).toContain(
+      NOTE,
+    );
+    const inRoom = finding("K-10", ["a"], {
+      place: { point: { x: 0, y: 0 }, roomIds: ["living"] },
+    });
+    expect(limitsOf(inRoom, unreviewedWall("middle"))).toContain(NOTE);
+    expect(limitsOf(inRoom, unreviewedWall("north"))).not.toContain(NOTE);
+  });
+
+  it("entre móveis, a casa não entra", () => {
+    expect(
+      limitsOf(finding("K-01", ["a", "b"]), unreviewedWall("middle")),
+    ).not.toContain(NOTE);
   });
 });

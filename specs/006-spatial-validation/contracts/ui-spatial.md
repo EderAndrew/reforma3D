@@ -38,20 +38,20 @@ Botão "Ver a conferência": leva o foco ao título da lista.
 - "O que não é conferido" fica sempre visível no fim: circulação, abertura de portas e janelas, espaço de instalação, teto, apoio e peso, normas. É um cartão próprio, logo abaixo da lista, e aparece também sem lista (casa sem móveis ou falha). No PR 2, traz também paredes, vãos e limites da casa; as paredes saem na T058, os vãos, na T062, e os limites, na T066. Sem ambiente declarado, o resumo diz que não há ambientes para comparar (EC-36).
 - Gravidade com ícone **e** palavra (NFR-012).
 
-| Categoria | Frase                                                                                                     |
-| --------- | --------------------------------------------------------------------------------------------------------- |
-| K-01      | "Sofá "A" e Mesa "B" ocupam o mesmo espaço." Medida: "Para separar, afaste 0,30 m."                       |
-| K-02      | "Pode haver um conflito entre … e …. Não foi possível comparar o desenho dos dois."                       |
-| K-03      | "Sofá "A" está sobre o Tapete "B"."                                                                       |
-| K-04      | "Sofá "A" atravessa a parede …." Uma medida por parede                                                    |
-| K-05      | "A porta … está ocupada por inteiro." ou "… em parte. Largura livre: 0,30 m."                             |
-| K-06      | "Armário "A" ocupa parte da janela …."                                                                    |
-| K-07      | "Há 0,05 m livres em frente à porta …, do lado do Quarto. Você pediu 0,60 m."                             |
-| K-08      | "Sofá "A" está em parte fora dos ambientes e das paredes da casa."                                        |
-| K-09      | "Sofá "A" está fora dos ambientes e das paredes da casa."                                                 |
-| K-10      | "Guarda-roupa "A" é mais alto que as paredes do ambiente: 2,75 m e 2,70 m. O sistema não conhece o teto." |
-| K-11      | "Quadro "A" está a 1,20 m do chão, sem nada encostado." Não fala em apoio, sustentação nem risco de cair  |
-| K-12      | "Tapete "A" está na passagem …."                                                                          |
+| Categoria | Frase                                                                                                           |
+| --------- | --------------------------------------------------------------------------------------------------------------- |
+| K-01      | "Sofá "A" e Mesa "B" ocupam o mesmo espaço." Medida: "Para separar, afaste 0,30 m."                             |
+| K-02      | "Pode haver um conflito entre … e …. Não foi possível comparar o desenho dos dois."                             |
+| K-03      | "Sofá "A" está sobre o Tapete "B"."                                                                             |
+| K-04      | "Sofá "A" atravessa a parede …." Uma medida por parede                                                          |
+| K-05      | "A porta … está ocupada por inteiro." ou "… em parte. Largura livre: 0,30 m."                                   |
+| K-06      | "Armário "A" ocupa parte da janela …."                                                                          |
+| K-07      | "Há 0,05 m livres em frente à porta …, do lado do Quarto. Você pediu 0,60 m."                                   |
+| K-08      | "Sofá "A" está em parte fora dos ambientes e das paredes da casa."                                              |
+| K-09      | "Sofá "A" está fora dos ambientes e das paredes da casa."                                                       |
+| K-10      | "O topo de Guarda-roupa "A" fica acima das paredes do ambiente: 2,75 m e 2,70 m. O sistema não conhece o teto." |
+| K-11      | "Quadro "A" está a 1,20 m do chão, sem nada encostado." Não fala em apoio, sustentação nem risco de cair        |
+| K-12      | "Tapete "A" está na passagem …."                                                                                |
 
 Toda frase de resultado identificado vale "no desenho e nas medidas da casa", dito no detalhe (FR-017).
 

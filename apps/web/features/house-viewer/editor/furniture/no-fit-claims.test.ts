@@ -107,7 +107,7 @@ function spatialTexts(): readonly string[] {
   ];
   const label = findingTexts.labelsOf(objects, () => ROOM);
   const findings: Finding[] = (
-    ["K-01", "K-02", "K-03", "K-08", "K-09"] as const
+    ["K-01", "K-02", "K-03", "K-08", "K-09", "K-10", "K-11"] as const
   ).map((category) => ({
     key: category,
     category,
@@ -117,7 +117,9 @@ function spatialTexts(): readonly string[] {
       { entity: "object", id: "a" },
       { entity: "object", id: "b" },
     ],
-    measures: [{ name: "separation", valueMm: 300 }],
+    measures: (
+      ["separation", "objectTop", "wallTop", "floorDistance"] as const
+    ).map((name) => ({ name, valueMm: 300 })),
     place: { point: { x: 0, y: 0 }, roomIds: [] },
   }));
   findings.push({

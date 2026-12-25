@@ -16,9 +16,11 @@ O que o sistema confere numa casa mobiliada: quais objetos ocupam o mesmo espaç
 | K-06      | Uma janela está ocupada                                     | atenção    | identificado |
 | K-08      | Parte de um objeto está fora dos ambientes e das paredes    | atenção    | identificado |
 | K-09      | Um objeto está todo fora                                    | atenção    | identificado |
+| K-10      | O topo de um objeto fica acima das paredes do ambiente      | atenção    | possível     |
+| K-11      | Um objeto elevado sem nada encostado                        | informação | identificado |
 | K-12      | Tapete no chão numa porta ou passagem                       | informação | identificado |
 
-**Ainda não**: o espaço em frente a portas e passagens, altura e distâncias. Quem mostra o relatório precisa dizer isso (G-02). Sem ambiente declarado, o relatório traz `limits: "no-rooms"`, e os limites não são conferidos.
+**Ainda não**: o espaço em frente a portas e passagens e as distâncias. Quem mostra o relatório precisa dizer isso (G-02). Sem ambiente declarado, o relatório traz `limits: "no-rooms"`, e os limites não são conferidos.
 
 ## Subcaminhos
 
@@ -81,6 +83,7 @@ it("acha dois sofás no mesmo lugar e vê o conflito sumir", () => {
 - **Duas etapas**: volumes girados e, quando eles se sobrepõem, as partes de `shapeOf`. A caixa alinhada aos eixos só descarta candidatos.
 - **Tolerância**: sobreposição só com mais de 1 mm na horizontal **e** na vertical. 1 mm exato é contato, e contato não é resultado.
 - **Tapete**: a exceção vale só para tapete no chão, com um objeto que não é tapete e passa do topo dele.
+- **Altura**: o K-10 compara com o topo mais alto das paredes dos ambientes ocupados, porque a casa não tem teto. O K-11 só vale sem contato com área e sem sobreposição com objeto ou parede. "Encostado" não é apoio nem estabilidade. Com um elemento que não pôde ser representado, o K-11 não é afirmado.
 - **Falhas**: um objeto que não pode ser representado vai para `unanalyzed`, o relatório fica `incomplete`, e os outros são analisados. Um relatório incompleto não permite dizer que não há conflitos.
 - **Medidas**: em milímetros, sem arredondar. `separation` é o menor deslocamento horizontal que separa os volumes.
 - **Identidade**: `key` tem a categoria e os elementos, com tipo, e não muda com a ordem das listas.
