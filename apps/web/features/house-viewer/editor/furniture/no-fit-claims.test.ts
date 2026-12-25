@@ -200,6 +200,19 @@ function spatialTexts(): readonly string[] {
     elementTexts.roomsText([ROOM, ROOM]),
     elementTexts.touchingText(touching, label, () => ROOM),
     elementTexts.partsClearText(label("b")),
+    ...Object.values(elementTexts.SPACE_TEXTS),
+    ...elementTexts.SPACE_SIDES.map(([, name]) => name),
+    ...(
+      [
+        { kind: "none" },
+        { kind: "inside", obstacle: { entity: "object", id: "b" } },
+        {
+          kind: "free",
+          valueMm: 16,
+          obstacle: { entity: "wall", id: "w" },
+        },
+      ] as const
+    ).map((distance) => elementTexts.distanceText(distance, label, () => ROOM)),
   ];
   return [
     ...panel,

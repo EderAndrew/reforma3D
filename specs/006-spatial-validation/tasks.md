@@ -252,10 +252,10 @@ description: "Task list for SPEC-006 — Spatial Validation"
 
 **Independent Test**: sofá em (3000, 1900): 1450, 3750, 1900 e 2000.
 
-- [ ] T084 [P] [US6] Testes de `PKG/src/distances.test.ts` contra a tabela "Distâncias" de fixtures.md: tapete, limite virtual e vão não contam, face cruzada dá zero, nada até o limite da casa, objeto fora sem distâncias (FR-080 a FR-085, EC-07, EC-81, SC-008)
-- [ ] T085 [US6] Implementar `distancesAround` em `PKG/src/distances.ts` e exportar o subcaminho (R-09)
-- [ ] T086 [US6] Implementar `HV/editor/spatial/space-around.tsx` no painel do objeto, com o sentido em palavras e metros pelas regras da SPEC-004 (FR-081, FR-082); passar os textos por `HV/editor/furniture/no-fit-claims.test.ts` (FR-162)
-- [ ] T087 [US6] E2E `E2E/spatial-distances.spec.ts`: US-006, cenários 1 a 3
+- [x] T084 [P] [US6] Testes de `PKG/src/distances.test.ts` contra a tabela "Distâncias" de fixtures.md: tapete, limite virtual e vão não contam, face cruzada dá zero, nada até o limite da casa, objeto fora sem distâncias (FR-080 a FR-085, EC-07, EC-81, SC-008)
+- [x] T085 [US6] Implementar `distancesAround` em `PKG/src/distances.ts` e exportar o subcaminho (R-09)
+- [x] T086 [US6] Implementar `HV/editor/spatial/space-around.tsx` no painel do objeto, com o sentido em palavras e metros pelas regras da SPEC-004 (FR-081, FR-082); passar os textos por `HV/editor/furniture/no-fit-claims.test.ts` (FR-162)
+- [x] T087 [US6] E2E `E2E/spatial-distances.spec.ts`: US-006, cenários 1 a 3
 
 ---
 

@@ -11,6 +11,7 @@
   },
   "exports": {
     "./analyze": "./src/analyze.ts",
+    "./distances": "./src/distances.ts",
     "./limits": "./src/limits.ts",
     "./relations": "./src/relations.ts",
     "./fixtures": "./src/fixtures.ts"

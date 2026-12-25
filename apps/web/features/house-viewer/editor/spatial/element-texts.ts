@@ -2,8 +2,10 @@
  * Os textos da conferência no painel do elemento (SPEC-006, contracts/ui-spatial.md § Painel). "Encostado" nunca é apoio,
  * fixação nem estabilidade (FR-024, FR-041), e nada afirma que cabe ou passa (FR-162).
  */
+import type { Distance } from "@repo/spatial-validation/distances";
 import type { Touching } from "@repo/spatial-validation/relations";
 
+import { formatLength } from "../../format";
 import { OUTSIDE_ROOMS } from "../element-list-items";
 
 import type { LabelOf, WallName } from "./finding-texts";
@@ -36,23 +38,59 @@ export const roomsText = (rooms: readonly string[]) =>
     ? `Ambientes que ocupa: ${OUTSIDE_ROOMS.toLowerCase()}.`
     : `${rooms.length === 1 ? "Ambiente que ocupa" : "Ambientes que ocupa"}: ${listed(rooms)}.`;
 
+/** O nome no meio de uma frase: o da parede perde a maiúscula, e o do móvel é o nome que a pessoa vê. */
+function nameOf(
+  { entity, id }: Touching["element"],
+  label: LabelOf,
+  wallName: WallName,
+): string {
+  if (entity !== "wall") return label(id);
+  const name = wallName(id);
+  return name.charAt(0).toLowerCase() + name.slice(1);
+}
+
 export function touchingText(
   touching: readonly Touching[],
   label: LabelOf,
   wallName: WallName,
 ): string {
-  const parts = touching.map(({ element, side }) => {
-    const name =
-      element.entity === "wall" ? wallName(element.id) : label(element.id);
-    const lower =
-      element.entity === "wall"
-        ? name.charAt(0).toLowerCase() + name.slice(1)
-        : name;
-    return `${lower} (${SIDES[side]})`;
-  });
+  const parts = touching.map(
+    ({ element, side }) =>
+      `${nameOf(element, label, wallName)} (${SIDES[side]})`,
+  );
   // Como rótulo, "Encostado em" não concorda com o nome do tipo (FR-041).
   return `Encostado em: ${listed(parts)}.`;
 }
 
 export const partsClearText = (label: string) =>
   `Em parte no espaço de ${label}, sem partes que se cruzam.`;
+
+export const SPACE_TEXTS = {
+  title: "Espaço em volta",
+  // Entre superfícies, com o sentido em palavras (FR-081, FR-084).
+  hint: "Distância livre a partir de cada face do móvel, até a primeira superfície à frente dela. Tapete no chão, limite virtual e vão não contam.",
+  outside: "Este móvel está todo fora da casa: não há distâncias.",
+  // Um elemento que não pôde ser conferido pode ser o obstáculo mais próximo (SC-023).
+  incomplete: "A conferência está incompleta: pode faltar um obstáculo.",
+} as const;
+
+/** Os lados do próprio móvel, na ordem em que o painel os mostra. */
+export const SPACE_SIDES = [
+  ["front", "Frente"],
+  ["back", "Trás"],
+  ["left", "Esquerda"],
+  ["right", "Direita"],
+] as const;
+
+/** Sem artigo antes do nome: o gênero do nome dado pela pessoa não é conhecido (FR-085). */
+export function distanceText(
+  distance: Distance,
+  label: LabelOf,
+  wallName: WallName,
+): string {
+  if (distance.kind === "none") return "Nada encontrado até o limite da casa.";
+  const name = nameOf(distance.obstacle, label, wallName);
+  return distance.kind === "inside"
+    ? `${formatLength(0)}: este lado já está ocupado por ${name}.`
+    : `${formatLength(distance.valueMm)} até: ${name}.`;
+}

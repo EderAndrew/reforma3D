@@ -10,6 +10,7 @@ import {
   findingOf,
   type SpatialReport,
 } from "../report.ts";
+import type { ObjectSolid } from "../solids/object-solid.ts";
 import type { PlacedSolid } from "./pair-findings.ts";
 
 interface BoundsFindings {
@@ -19,7 +20,7 @@ interface BoundsFindings {
 }
 
 /** A área da casa: os ambientes e os corpos das paredes (FR-070). Os vãos estão dentro dos corpos (FR-075). */
-interface HouseArea {
+export interface HouseArea {
   readonly pieces: readonly Piece[];
   /** As mesmas, aumentadas em τ. */
   readonly grown: readonly Piece[];
@@ -28,8 +29,20 @@ interface HouseArea {
 /** Enquanto a análise da casa for a mesma referência, nada é calculado de novo (R-10). */
 const cache = new WeakMap<Analysis, HouseArea | null>();
 
+/** Todo fora da casa: nem o volume, nem parte alguma, entra na área. */
+export function isWhollyOutside(
+  { volume, parts }: ObjectSolid,
+  area: HouseArea,
+): boolean {
+  const enters = (piece: Piece) => entersBeyond(piece, area.pieces);
+  return !enters(volume) || (parts !== null && !parts.some(enters));
+}
+
 /** `null` quando falta um ambiente ou uma parede: com um buraco na área, nada de "fora" pode ser afirmado. */
-function houseArea(project: Project, analysis: Analysis): HouseArea | null {
+export function houseArea(
+  project: Project,
+  analysis: Analysis,
+): HouseArea | null {
   const known = cache.get(analysis);
   if (known !== undefined) return known;
   const rooms = new Map(
@@ -85,8 +98,7 @@ export function boundsFindings(
     // Primeiro o volume: se ele não sai da casa, nenhuma parte sai.
     let point: Point | null = outsidePoint(volume.polygon, area.grown);
     if (point === null) continue;
-    const enters = (piece: Piece) => entersBeyond(piece, area.pieces);
-    const isOutside = !enters(volume) || (parts && !parts.some(enters));
+    const isOutside = isWhollyOutside(solid, area);
     if (!isOutside) {
       if (parts === null) {
         unanalyzed.push(self);

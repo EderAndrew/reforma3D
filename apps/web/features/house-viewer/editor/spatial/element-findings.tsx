@@ -29,6 +29,7 @@ import {
   touchingText,
 } from "./element-texts";
 import { Paged } from "./finding-list";
+import { SpaceAround } from "./space-around";
 import { useCheck, useOpened } from "./spatial-check";
 
 type ElementSelection = Exclude<Selection, { kind: "room" }>;
@@ -125,6 +126,13 @@ export function ElementFindings({
             </p>
           ))}
         </div>
+      )}
+      {element.entity === "object" && (
+        <SpaceAround
+          objectId={element.id}
+          names={names}
+          isIncomplete={report?.status === "incomplete"}
+        />
       )}
       {(openingType === "door" || openingType === "passage") && (
         <p className="mt-2 text-muted-foreground">{DOOR_LEAF_TEXT}</p>
