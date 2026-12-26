@@ -1,6 +1,6 @@
 # @repo/spatial-validation
 
-O que o sistema confere numa casa mobiliada: quais objetos ocupam o mesmo espaço, quais atravessam paredes, ocupam vãos ou saem da casa e, nas próximas etapas da [SPEC-006](../../specs/006-spatial-validation/spec.md), altura e distâncias.
+O que o sistema confere numa casa mobiliada: quais objetos ocupam o mesmo espaço, quais atravessam paredes, ocupam vãos, saem da casa ou têm a altura a conferir, e as distâncias em volta de um móvel e em frente às portas ([SPEC-006](../../specs/006-spatial-validation/spec.md)).
 
 **O usuário posiciona. O sistema analisa. A interface informa. O usuário decide.** Um resultado nunca recusa uma operação, não muda a casa e não é gravado ([ADR-0013](../../docs/adr/0013-analise-espacial-derivada.md)).
 

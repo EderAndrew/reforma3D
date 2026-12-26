@@ -785,12 +785,7 @@ function EditorWorkspace({ session }: { session: SavingSession | undefined }) {
                 announce={announce}
               />
             )}
-            <FindingList
-              names={names}
-              onSelectObject={(objectId) => {
-                choose({ kind: "object", objectId });
-              }}
-            />
+            <FindingList names={names} onSelect={choose} />
             <NotChecked />
             {!selection && (
               <>

@@ -69,8 +69,32 @@ const hostile = () =>
     at: [5950, 2000],
   }));
 
+interface LongTask {
+  readonly at: number;
+  readonly ms: number;
+}
+
+/** As tarefas longas (mais de 50 ms) desde a última leitura: quantas e a maior (T100, NFR-005). */
+async function longTasks(page: Page) {
+  // O navegador entrega as entradas depois da tarefa.
+  await page.waitForTimeout(100);
+  const tasks = await page.evaluate(() => {
+    const w = window as unknown as { __longTasks: LongTask[] };
+    return w.__longTasks.splice(0).map(({ ms }) => ms);
+  });
+  return { count: tasks.length, maxMs: Math.round(Math.max(0, ...tasks)) };
+}
+
 async function open(page: Page, house: string) {
   await page.addInitScript(instrumentWebGL);
+  await page.addInitScript(() => {
+    const w = window as unknown as { __longTasks: LongTask[] };
+    w.__longTasks = [];
+    new PerformanceObserver((entries) => {
+      for (const entry of entries.getEntries())
+        w.__longTasks.push({ at: entry.startTime, ms: entry.duration });
+    }).observe({ entryTypes: ["longtask"] });
+  });
   await page.goto("/visualizacao");
   await expect(region(page, "Casa em 3D").locator("canvas")).toBeVisible({
     timeout: 15_000,
@@ -88,14 +112,18 @@ async function open(page: Page, house: string) {
     mimeType: "application/octet-stream",
     buffer: Buffer.from(house, "utf8"),
   });
-  await page
+  const replace = page
     .getByRole("dialog")
-    .getByRole("button", { name: "Substituir" })
-    .click();
+    .getByRole("button", { name: "Substituir" });
+  await longTasks(page);
+  await replace.click();
   await expect(check(page)).toHaveAttribute("data-conflicts", /\d+/, {
     timeout: 60_000,
   });
   await waitForIdle(page);
+  console.log(
+    `abrir 200: tarefas longas ${JSON.stringify(await longTasks(page))}`,
+  );
   if (DISTANCES) {
     const field = check(page).getByRole("textbox", {
       name: /^Espaço livre que você quer/,
@@ -157,6 +185,11 @@ async function latencyOf(
 const times: Record<string, number[]> = {};
 const add = async (name: string, value: Promise<number>) => {
   (times[name] ??= []).push(await value);
+};
+const printLongTasks = async (page: Page, scenario: string) => {
+  console.log(
+    `${scenario} CPU ${String(RATE)}x tarefas longas nas operações ${JSON.stringify(await longTasks(page))}`,
+  );
 };
 const print = (scenario: string) => {
   const summary = Object.fromEntries(
@@ -287,6 +320,7 @@ test("casa comum (K1): cada operação, 20 vezes", async ({ page }) => {
     await button(page, /^Remover/).click();
   }
   print("K1");
+  await printLongTasks(page, "K1");
 });
 
 test("casa hostil (K2): escolher e mover, 20 vezes", async ({ page }) => {
@@ -309,6 +343,7 @@ test("casa hostil (K2): escolher e mover, 20 vezes", async ({ page }) => {
     );
   }
   print("K2");
+  await printLongTasks(page, "K2");
 });
 
 /** O arraste com o traço de um resultado aberto na cena, contra o mesmo arraste sem ele (R-15, T082). */
@@ -366,7 +401,7 @@ test("arraste com e sem o traço: tempo de quadro e chamadas de desenho (K1)", a
       };
       requestAnimationFrame(tick);
     });
-    for (let i = 0; i < 60; i += 1)
+    for (let i = 0; i < 240; i += 1)
       await page.mouse.move(from.x + (i % 2 ? 40 : -40), from.y + (i % 10) * 4);
     const frames = await page.evaluate(() => {
       const w = window as unknown as {
@@ -397,7 +432,9 @@ test("arraste com e sem o traço: tempo de quadro e chamadas de desenho (K1)", a
   const without = await drag();
   await finding.click();
   await expect(finding).toHaveAttribute("aria-expanded", "true");
+  await longTasks(page);
   const withLine = await drag();
+  await printLongTasks(page, "arraste");
   console.log(
     `arraste CPU ${String(RATE)}x ${JSON.stringify({ sem: without, com: withLine })}`,
   );

@@ -18,6 +18,7 @@ import {
 import { Button } from "@/components/ui/button";
 
 import { PANEL } from "../../house-viewer";
+import type { Selection } from "../editor-store";
 import { useEditorStore } from "../editor-store-provider";
 import type { ElementNames } from "../element-names";
 
@@ -57,7 +58,7 @@ export interface Shared {
   readonly names: ElementNames;
   readonly openKey: string | null;
   readonly onToggle: (key: string) => void;
-  readonly onSelectObject: (objectId: string) => void;
+  readonly onSelect: (selection: Selection) => void;
   /** Ligado quando o item com o foco sai da tela. */
   readonly hasLostFocus: RefObject<boolean>;
   /** "Anterior" e "Próximo" do resultado aberto; só na lista. */
@@ -73,10 +74,10 @@ export interface Shared {
  */
 export function FindingList({
   names,
-  onSelectObject,
+  onSelect,
 }: {
   names: ElementNames;
-  onSelectObject: (objectId: string) => void;
+  onSelect: (selection: Selection) => void;
 }) {
   const { report } = useCheck();
   const objectCount = useEditorStore((state) => state.house.objects.length);
@@ -87,7 +88,7 @@ export function FindingList({
       key={openedCount}
       report={report}
       names={names}
-      onSelectObject={onSelectObject}
+      onSelect={onSelect}
     />
   );
 }
@@ -95,11 +96,11 @@ export function FindingList({
 function Findings({
   report,
   names,
-  onSelectObject,
+  onSelect,
 }: {
   report: SpatialReport;
   names: ElementNames;
-  onSelectObject: (objectId: string) => void;
+  onSelect: (selection: Selection) => void;
 }) {
   const { situation, listTitleId } = useCheck();
   const { openKey, onToggle } = useOpened("list");
@@ -147,7 +148,7 @@ function Findings({
     names,
     openKey,
     onToggle,
-    onSelectObject,
+    onSelect,
     hasLostFocus,
     stepsOf: (key) => (
       <FindingSteps
@@ -329,12 +330,12 @@ function Category({
 
 function Item({
   finding,
-  shared: { names, openKey, onToggle, onSelectObject, hasLostFocus, stepsOf },
+  shared: { names, openKey, onToggle, onSelect, hasLostFocus, stepsOf },
 }: {
   finding: Finding;
   shared: Shared;
 }) {
-  const { label } = useCheck();
+  const { label, movingId } = useCheck();
   const id = useId();
   const item = useRef<HTMLLIElement>(null);
   // A limpeza roda antes de o item sair da tela, quando ainda dá para saber se o foco estava nele.
@@ -346,6 +347,9 @@ function Item({
     };
   }, [hasLostFocus]);
   const isOpen = openKey === finding.key;
+  const isWaiting = finding.elements.some(
+    (element) => element.entity === "object" && element.id === movingId,
+  );
   const Icon = ICONS[finding.severity];
   return (
     <li ref={item}>
@@ -366,6 +370,11 @@ function Item({
             {SEVERITY_TEXTS[finding.severity]}:
           </span>{" "}
           {sentenceOf(finding, label, names.wall, names.opening, names.room)}
+          {isWaiting && (
+            <span className="block text-muted-foreground">
+              {LIST_TEXTS.waiting}
+            </span>
+          )}
         </span>
       </Button>
       {isOpen && (
@@ -373,7 +382,7 @@ function Item({
           id={id}
           finding={finding}
           names={names}
-          onSelectObject={onSelectObject}
+          onSelect={onSelect}
         />
       )}
       {isOpen && stepsOf?.(finding.key)}

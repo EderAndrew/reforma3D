@@ -287,14 +287,14 @@ description: "Task list for SPEC-006 — Spatial Validation"
 
 ## Phase 16: Polish & convergência (etapa 006.5, PR 6)
 
-- [ ] T100 Medir na tela, com 200 objetos: operação até desenho e resultados, quadro do arraste, abertura e tarefas longas, em `VAL/performance.md` (SC-013, SC-015, SC-016, NFR-005); repetir com CPU 4×, à parte (G-06)
-- [ ] T101 E2E `E2E/spatial-memory.spec.ts`: 100 alterações com um resultado aberto e recursos de volta ao início (NFR-006, SC-025)
-- [ ] T102 [P] Revisar em `SECURITY.md` se todas as ameaças do R-18 têm controle e teste, e registrar os riscos residuais (SEC-011, V-05)
-- [ ] T103 [P] Revisar `docs/architecture.md`, `docs/design-system.md` e `PKG/README.md` contra o que foi entregue, e atualizar `CLAUDE.md`
-- [ ] T105 Rodar o [quickstart.md](./quickstart.md) inteiro em navegador com GPU e registrar em `VAL/quickstart.md`, com as pendências do V-06: Firefox, Safari, Edge e toque reais
-- [ ] T106 Rodar format, lint, tipos, testes, build, E2E, `pnpm run audit` e `pnpm licenses:check`, com a saída em `VAL/stage-5.md`
-- [ ] T107 Escrever `VAL/traceability.md`: cada FR, SEC, NFR e SC com teste, evidência ou pendência; conferir também FR-190 a FR-192 e NFR-007, que valem para todas as tarefas; registrar em separado o que foi concluído, verificado, está pendente, é limitação e é risco (G-13)
-- [ ] T108 Rodar `/speckit-converge`, resolver os achados, pedir autorização para o **PR 6** e a aprovação formal do responsável
+- [x] T100 Medir na tela, com 200 objetos: operação até desenho e resultados, quadro do arraste, abertura e tarefas longas, em `VAL/performance.md` (SC-013, SC-015, SC-016, NFR-005); repetir com CPU 4×, à parte (G-06)
+- [x] T101 E2E `E2E/spatial-memory.spec.ts`: 100 alterações com um resultado aberto e recursos de volta ao início (NFR-006, SC-025)
+- [x] T102 [P] Revisar em `SECURITY.md` se todas as ameaças do R-18 têm controle e teste, e registrar os riscos residuais (SEC-011, V-05)
+- [x] T103 [P] Revisar `docs/architecture.md`, `docs/design-system.md` e `PKG/README.md` contra o que foi entregue, e atualizar `CLAUDE.md`
+- [x] T105 Rodar o [quickstart.md](./quickstart.md) inteiro em navegador com GPU e registrar em `VAL/quickstart.md`, com as pendências do V-06: Firefox, Safari, Edge e toque reais
+- [x] T106 Rodar format, lint, tipos, testes, build, E2E, `pnpm run audit` e `pnpm licenses:check`, com a saída em `VAL/stage-5.md`
+- [x] T107 Escrever `VAL/traceability.md`: cada FR, SEC, NFR e SC com teste, evidência ou pendência; conferir também FR-190 a FR-192 e NFR-007, que valem para todas as tarefas; registrar em separado o que foi concluído, verificado, está pendente, é limitação e é risco (G-13)
+- [x] T108 Rodar `/speckit-converge`, resolver os achados, pedir autorização para o **PR 6** e a aprovação formal do responsável
 
 ---
 
@@ -333,3 +333,10 @@ Depois: T010 → T011 · T012 → T013 → T014
 - **MVP**: PRs 1 e 2, as Phases 1 a 6. A US1 sozinha não chega à pessoa: o fluxo vertical mínimo da spec é US1, US5 entre móveis, US8 e US9.
 - **PRs 3 e 4**: completam o que é P1. **PR 5**: P2. **PR 6**: medições e fechamento.
 - Medir desde a T024, e não só no fim: o caso K4 tem pouca folga no protótipo.
+
+---
+
+## Phase 17: Convergence
+
+- [x] T109 Dar, no detalhe do resultado, um controle de seleção a cada elemento envolvido, também a paredes, portas, passagens e janelas, com o nome do elemento per FR-133, NFR-013, contracts/ui-spatial.md § Lista e detalhe (partial)
+- [x] T110 Mostrar como "em espera" os resultados do móvel que está sendo arrastado, na lista e no painel per FR-122, US-009/AC4, data-model.md § Situação na tela (partial)

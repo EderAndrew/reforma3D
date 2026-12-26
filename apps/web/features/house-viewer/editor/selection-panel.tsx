@@ -132,9 +132,7 @@ export function SelectionPanel({
           key={`findings:${selection.kind === "object" ? selection.objectId : selection.kind === "opening" ? selection.openingId : selection.wallId}`}
           selection={selection}
           names={names}
-          onSelectObject={(objectId) => {
-            onSelect({ kind: "object", objectId });
-          }}
+          onSelect={onSelect}
         />
       )}
       {selection.kind === "wall" && (

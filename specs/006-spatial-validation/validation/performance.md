@@ -208,3 +208,84 @@ Medição de 2026-12-25, com o método da T072, na tomada, com a carga da máqui
 "Selecionar" não inclui abrir "Espaço em volta", que vem fechado: o teste o abre fora do tempo medido.
 
 Uma tentativa anterior ficou cerca de duas horas parada no fechamento do Chrome, sem número nenhum, e foi encerrada.
+
+## Etapa 006.5: medição final na tela (T100, SC-013, SC-015, SC-016, NFR-005)
+
+Medição de 2026-12-26, na tomada, no Apple M4, com Chrome com janela e placa de vídeo real, contra o build de produção do código final (o de `038c116`; depois dele só mudaram testes e documentos). O servidor correu no Node 24.23.0, o padrão do terminal, e não no 26.15.0 das medições anteriores: nas duas versões da abertura, igual.
+
+### Operação com 200 móveis
+
+Com as distâncias ligadas (`PLAYWRIGHT_DISTANCES=1`), que é o caso mais caro da tela. 20 amostras por operação, três execuções em 1× e uma em 4×, que é informativa. Carga de 1 min antes de cada execução: 2,95, 1,43, 1,76 e 1,46.
+
+| Casa   | Operação   | 1×: medianas (ms) | 1×: maiores (ms) | Referência | 4×: mediana (ms) | 4×: maior (ms) |
+| ------ | ---------- | ----------------- | ---------------- | ---------- | ---------------- | -------------- |
+| comum  | selecionar | 47, 47, 46        | 48, 48, 48       | 48         | 47               | 61             |
+| comum  | mover      | 76, 78, 77        | 79, 79, 80       | 79         | 127              | 130            |
+| comum  | desfazer   | 64, 64, 64        | 65, 65, 65       | 65         | 112              | 128            |
+| comum  | refazer    | 64, 64, 64        | 65, 64, 65       | 65         | 112              | 130            |
+| comum  | girar      | 79, 78, 77        | 84, 79, 79       | 79         | 127              | 130            |
+| comum  | medida     | 56, 55, 56        | 71, 70, 70       | 70         | 107              | 128            |
+| comum  | pintar     | 45, 45, 44        | 48, 47, 47       | 47         | 77               | 95             |
+| comum  | duplicar   | 79, 79, 79        | 81, 80, 81       | 81         | 145              | 154            |
+| comum  | remover    | 63, 64, 64        | 79, 79, 79       | 79         | 112              | 129            |
+| comum  | inserir    | 78, 78, 78        | 80, 80, 81       | 80         | 143              | 148            |
+| hostil | selecionar | 47, 46, 48        | 49, 63, 62       | 62         | 62               | 78             |
+| hostil | mover      | 94, 95, 94        | 111, 111, 111    | 111        | 196              | 262            |
+
+**SC-013 atingido**: o maior valor de todas as amostras da casa comum foi 84 ms, contra a meta de 100 ms. A hostil não tem meta, e o maior valor foi 111 ms.
+
+### Arraste com 200 móveis
+
+Vista superior, 240 passos e 239 quadros desenhados por execução, depois de um arraste de aquecimento descartado.
+
+| CPU | p95 sem o traço (ms) | p95 com o traço (ms) | Mediana (ms) | Chamadas de desenho |
+| --- | -------------------- | -------------------- | ------------ | ------------------- |
+| 1×  | 17, 18, 18           | 17, 18, 18           | 17           | 220 → 222           |
+| 4×  | 19                   | 19                   | 17           | 220 → 222           |
+
+**SC-015 atingido**: p95 de 18 ms, contra 33 ms.
+
+### Tarefas longas (acima de 50 ms)
+
+| Trecho                           | 1× (três execuções)       | 4×                     |
+| -------------------------------- | ------------------------- | ---------------------- |
+| Operações da casa comum          | nenhuma                   | 201, a maior de 104 ms |
+| Operações da casa hostil         | 1 de 50 ms, 0, 1 de 53 ms | 41, a maior de 123 ms  |
+| Arraste                          | nenhuma                   | nenhuma                |
+| Trocar para a casa de 200 móveis | nenhuma                   | não medido             |
+
+O último trecho vai do "Substituir" até a cena parar. A leitura do arquivo vem antes e fica fora, e a limitação de CPU só é ligada depois dele.
+
+### Abertura de `/visualizacao`
+
+Método da T048: `e127f92` (a `main` de antes da SPEC-006) e a versão final, intercaladas em duas séries com a ordem invertida. 28 aberturas de cada uma em 1× e 14 em 4×. Carga entre 2,9 e 3,3 em 1× e entre 3,0 e 4,6 em 4×.
+
+| Medida            | Base     | Final    | Diferença das medianas | Meta   |
+| ----------------- | -------- | -------- | ---------------------- | ------ |
+| Sem cache         | 531,2 ms | 245,9 ms | **-285,3 ms**          | +15 ms |
+| Com cache         | 488,6 ms | 182,3 ms | **-306,3 ms**          | +15 ms |
+| CPU 4×, sem cache | 905,2 ms | 696,4 ms | -208,8 ms              | —      |
+| CPU 4×, com cache | 699,8 ms | 463,6 ms | -236,2 ms              | —      |
+
+**SC-016 atingido.** A ressalva da T048 continua: o ganho vem de a cena ser montada antes, e não de menos trabalho.
+
+O Chrome travou ao fechar depois de a primeira execução já ter publicado todos os números. O grupo de processos dela foi encerrado à parte, e nenhum número depende disso.
+
+### Repetição depois da T109 e da T110
+
+Uma rodada em 2026-12-26, CPU 1×, distâncias ligadas, depois das mudanças do `/speckit-converge`. As metas continuam cumpridas:
+
+- Casa comum: maior tempo de 81 ms (duplicar), com meta de 100 ms.
+- Casa hostil: maior tempo de 97 ms, sem meta.
+- Arraste: p95 de 18 ms com e sem o traço, com meta de 33 ms.
+- Nenhuma tarefa longa. A abertura não foi comparada de novo com a base.
+
+## Memória e recursos gráficos (T101, NFR-006, SC-025)
+
+`apps/web/e2e/spatial-memory.spec.ts`: 100 alterações com um resultado aberto, no Chromium por software. Nove repetições, todas aprovadas.
+
+- **Recursos gráficos**: 93 buffers e 6 texturas no início e em cada conferência, a cada 20 alterações.
+- **Programas**: 5 no início, e às vezes 4. O `Line` da drei descarta o material do traço quando ele muda, e, se isso ocorre logo depois do desenho, o programa só é refeito no quadro seguinte. O traço continua na tela (imagens comparadas). O teste aceita a menos e reprova a mais. As primeiras versões dele exigiam igualdade e falharam em parte das execuções por isso.
+- **Dados da aplicação**: de 4.099 a 4.108 KB antes, e de 4.095 a 4.104 KB depois, com a casa reaberta nos dois momentos. Vale a regra da SPEC-005: a meta de ± 5% é dos dados, e não do código compilado.
+
+**SC-025 atingido.**

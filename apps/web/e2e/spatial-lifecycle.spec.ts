@@ -207,6 +207,7 @@ test("durante um arraste nada é analisado e o resumo avisa; cancelar devolve e 
   await waitForIdle(page);
   const runs = await runsOf(page);
   const from = await findSelected(page);
+  const waiting = page.getByText("Em espera: o móvel está mudando de lugar.");
 
   const drag = async () => {
     await page.mouse.move(from.x, from.y);
@@ -215,14 +216,18 @@ test("durante um arraste nada é analisado e o resumo avisa; cancelar devolve e 
     await expect(check(page)).toHaveAttribute("data-spatial-status", "editing");
     await expect(check(page)).toContainText(EDITING);
     await expect(check(page)).toContainText(ONE);
+    // Os resultados do móvel arrastado ficam em espera, na lista e no painel dele (FR-122).
+    await expect(waiting).toHaveCount(2);
     expect(await runsOf(page)).toBe(runs);
   };
 
+  await expect(waiting).toHaveCount(0);
   await drag();
   await page.keyboard.press("Escape");
   await page.mouse.up();
   await expect(check(page)).toHaveAttribute("data-spatial-status", "complete");
   await expect(check(page)).toContainText(ONE);
+  await expect(waiting).toHaveCount(0);
   expect(await runsOf(page)).toBe(runs);
 
   await drag();

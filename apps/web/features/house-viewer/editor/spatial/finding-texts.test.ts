@@ -10,6 +10,7 @@ import {
   filteredLineOf,
   detailOf,
   labelsOf,
+  selectTextsOf,
   sentenceOf,
   categoryTitleOf,
 } from "./finding-texts";
@@ -159,6 +160,42 @@ describe("frases de K-01 a K-03", () => {
         roomName,
       ),
     ).toBe('Sofá "A" está sobre o Tapete "B".');
+  });
+});
+
+describe("um controle de seleção por elemento (FR-133, NFR-013)", () => {
+  const { label } = context([object("a", "sofa", "A")]);
+  const textsOf = (found: Finding) =>
+    selectTextsOf(found, label, wallName, openingName).map(({ text }) => text);
+
+  it("o móvel e a parede", () => {
+    expect(textsOf(withWalls("K-04", [["w1", 100]]))).toEqual([
+      'Selecionar Sofá "A"',
+      "Selecionar parede entre Sala e Quarto",
+    ]);
+  });
+
+  it("duas paredes com o mesmo nome continuam distintas", () => {
+    const texts = textsOf(
+      withWalls("K-04", [
+        ["w2", 100],
+        ["w3", 200],
+      ]),
+    );
+    expect(new Set(texts).size).toBe(3);
+  });
+
+  it("o vão vem primeiro, como no relatório", () => {
+    expect(
+      textsOf(
+        finding("K-05", [], {
+          elements: [
+            { entity: "opening", id: "porta" },
+            { entity: "object", id: "a" },
+          ],
+        }),
+      ),
+    ).toEqual(["Selecionar porta entre Sala e Quarto", 'Selecionar Sofá "A"']);
   });
 });
 
