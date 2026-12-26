@@ -41,6 +41,20 @@ test("200 móveis no mesmo ponto: total exato e 50 itens por vez", async ({
     "Mostrando 50 de 19.900. Todos foram conferidos.",
   );
 
+  // "Próximo", no 50º, mostra mais 50 e leva o foco ao 51º (FR-135).
+  await items.nth(49).click();
+  await expect(results).toContainText("50 de 19.900");
+  await results.getByRole("button", { name: "Próximo", exact: true }).click();
+  await expect(items).toHaveCount(100);
+  await expect(items.nth(50)).toBeFocused();
+  await expect(items.nth(50)).toHaveAttribute("aria-expanded", "true");
+
+  // Um filtro novo volta aos 50 primeiros, e o total continua à vista.
+  await results.getByLabel("Gravidade").selectOption({ label: "Conflito" });
+  await expect(items).toHaveCount(50);
+  await expect(results).toContainText("Com o filtro: 19.900 de 19.900.");
+  await results.getByLabel("Gravidade").selectOption({ label: "Todas" });
+
   await results.getByRole("button", { name: "Mostrar mais 50" }).click();
   await expect(items).toHaveCount(100);
   await expect(results).toContainText("Mostrando 100 de 19.900.");

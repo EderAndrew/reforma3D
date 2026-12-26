@@ -7,6 +7,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   countLineOf,
+  filteredLineOf,
   detailOf,
   labelsOf,
   sentenceOf,
@@ -226,6 +227,14 @@ describe("quantidades (FR-136, SC-020, SC-023)", () => {
     expect(countLineOf(50, 19_900, true)).toBe(
       "Mostrando 50 de ao menos 19.900.",
     );
+  });
+
+  it("com filtro, diz também o total sem ele (FR-135)", () => {
+    expect(filteredLineOf(2, 1_200, false)).toBe("Com o filtro: 2 de 1.200.");
+    expect(filteredLineOf(0, 3, false)).toBe(
+      "Nenhum resultado com esse filtro. Com o filtro: 0 de 3.",
+    );
+    expect(filteredLineOf(2, 3, true)).toBe("Com o filtro: 2 de ao menos 3.");
   });
 });
 

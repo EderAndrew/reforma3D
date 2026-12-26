@@ -1,8 +1,8 @@
 # Validação: etapa 006.4 (PR 5)
 
-Etapa em andamento. Este registro cobre a Phase 13 (T084 a T087) e a Phase 14 (T088 a T093), em 2026-12-25. O responsável
+Este registro cobre a Phase 13 (T084 a T087), a Phase 14 (T088 a T093) e a Phase 15 (T094 a T099), em 2026-12-25. O responsável
 autorizou um PR só com a Phase 13, antes do resto da etapa: PR 80, com `quality`, `e2e` e `security` passando na CI, merge
-`41e70b2` em 2026-12-25.
+`41e70b2` em 2026-12-25. A Phase 14 saiu no PR 81, também com as três verificações passando, merge `b4ebac2` em 2026-12-25.
 
 ## Phase 13: distâncias em volta do móvel (US-006)
 
@@ -63,3 +63,29 @@ autorizou um PR só com a Phase 13, antes do resto da etapa: PR 80, com `quality
 - **Chrome DevTools**, no build de produção: em 1440 px e em 390 px (emulado), sem rolagem horizontal, com nome comprido.
   Lighthouse 100 nas quatro categorias (52 de 52). No console, só o aviso já conhecido do `THREE.Clock`. Nenhuma requisição
   a outra origem nem com erro.
+
+## Phase 15: filtros e navegação (US-008, cenário 7)
+
+- **Portões**: formatação, lint, tipos, testes de unidade, build, licenças e auditoria passam. 796 testes na web e 386 no
+  pacote espacial.
+- **E2E novos** (Chromium, local): o cenário 7 em `spatial-results.spec.ts`, e, em `spatial-many.spec.ts`, a passagem do
+  50º para o 51º resultado e a volta aos 50 primeiros. Cada um passou nas duas repetições e nas rodadas completas em que
+  estava.
+- **E2E completa** (Chromium, local): **não passou inteira numa só rodada**, mas todos os testes passaram no código final
+  da aplicação.
+  - Primeira: 401 de 402, em 11,7 min. Os três testes lentos das fases anteriores passaram.
+  - Segunda, com os testes já corrigidos e a carga perto de 30: 397 de 402, em 17,5 min. As cinco falhas foram de tempo
+    esgotado. As cinco tinham passado na primeira, e passaram de novo com um teste por vez.
+- **Teste instável corrigido**: a falha da primeira rodada, em `editor-history.spec.ts`, já existia: 3 de 16 na `main` e 4
+  de 16 aqui. O teste pedia a segunda alteração antes de a primeira terminar. O editor a recusa de propósito (EC-31), deixa
+  o valor no campo e avisa: "A casa mudou enquanto isso. Digite o valor de novo." Agora o teste espera a primeira, e passou
+  24 de 24. O editor não mudou.
+- **Desempenho**: SC-013 atingido com as distâncias ligadas, com maior valor de 94 ms contra a meta de 100 ms. Veja
+  [performance.md](./performance.md).
+- **Design**: veja [design-pr5.md](./design-pr5.md).
+- **Decisões que a spec não detalha**:
+  - "Anterior" e "Próximo" ficam no resultado aberto, e o foco vai para o resultado que abre.
+  - O filtro fecha o resultado aberto que ele esconde, para o destaque não ficar na cena sem ele na lista.
+  - Sem ambiente, o resultado aparece em "Fora dos ambientes".
+
+**Falta para encerrar a T099**: a autorização do PR e a suíte inteira passando numa só rodada, na CI.

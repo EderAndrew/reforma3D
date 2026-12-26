@@ -203,6 +203,68 @@ test.describe("na janela do computador", () => {
     await expect(check(page)).toHaveAttribute("data-conflicts", "1");
     await expect(title(page)).toBeFocused();
   });
+
+  test("filtrar por gravidade e por ambiente e percorrer com Anterior e Próximo, só com o teclado (US-008, cenário 7)", async ({
+    page,
+  }) => {
+    const severity = results(page).getByLabel("Gravidade");
+    const room = results(page).getByLabel("Ambiente", { exact: true });
+    const step = (name: string) =>
+      results(page).getByRole("button", { name, exact: true });
+    const press = async (name: string) => {
+      await tabTo(page, step(name));
+      await page.keyboard.press("Enter");
+    };
+    await results(page).getByText("Informações: 1").click();
+    await expect(items(page)).toHaveCount(3);
+
+    // Pelo teclado, a opção é escolhida pela primeira letra dela.
+    await severity.focus();
+    await page.keyboard.type("Conflito");
+    await expect(severity).toHaveValue("conflict");
+    await expect(items(page)).toHaveCount(2);
+    await expect(results(page)).toContainText("Com o filtro: 2 de 3.");
+    // O resumo não muda com o filtro (FR-137).
+    await expect(check(page)).toContainText(TWO);
+    await expect(check(page)).toContainText("1 informação");
+
+    await tabTo(page, item(page, SOFAS));
+    await page.keyboard.press("Enter");
+    await expect(step("Anterior")).toBeDisabled();
+    await press("Próximo");
+    await expect(item(page, STANDS)).toBeFocused();
+    await expect(item(page, STANDS)).toHaveAttribute("aria-expanded", "true");
+    await expect(item(page, SOFAS)).toHaveAttribute("aria-expanded", "false");
+    await expect(step("Próximo")).toBeDisabled();
+    await press("Anterior");
+    await expect(item(page, SOFAS)).toBeFocused();
+
+    // Sem o filtro de gravidade, as informações voltam abertas, como estavam.
+    await severity.focus();
+    await page.keyboard.type("Todas");
+    await expect(severity).toHaveValue("all");
+    await expect(results(page)).not.toContainText("Com o filtro");
+    await expect(items(page)).toHaveCount(3);
+
+    // Recolhidas, "Próximo" as abre quando chega nelas.
+    await results(page).getByText("Informações: 1").click();
+    await expect(items(page)).toHaveCount(2);
+    await item(page, STANDS).press("Enter");
+    await press("Próximo");
+    await expect(item(page, ON_RUG)).toBeFocused();
+    await expect(item(page, ON_RUG)).toHaveAttribute("aria-expanded", "true");
+    await item(page, SOFAS).press("Enter");
+
+    // O ambiente dos criados-mudos esconde o resultado aberto, que é fechado.
+    const options = await room.locator("option").allTextContents();
+    expect(options[0]).toBe("Todos");
+    await room.selectOption({ label: "Quarto" });
+    await expect(items(page)).toHaveText([`Conflito: ${STANDS}`]);
+    await expect(results(page)).toContainText("Com o filtro: 1 de 3.");
+    await room.selectOption({ label: "Todos" });
+    await expect(item(page, SOFAS)).toHaveAttribute("aria-expanded", "false");
+    await expect(items(page)).toHaveCount(3);
+  });
 });
 
 test.describe("em 360 px, por toque", () => {
