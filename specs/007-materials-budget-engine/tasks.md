@@ -38,11 +38,11 @@ description: "Task list for SPEC-007 — Materials & Budget Engine"
 
 ## Phase 1: Setup (etapa 007.0, PR 1)
 
-- [ ] T001 Criar `PKG/package.json`, `PKG/tsconfig.json`, `PKG/src/tsconfig.json`, `PKG/vitest.config.ts` e `PKG/eslint.config.js` no molde de `packages/spatial-validation`, com os subcaminhos de [materials-budget-api.md](./contracts/materials-budget-api.md) e os scripts `lint`, `check-types`, `test` e `bench`; ligar com `pnpm install`
-- [ ] T002 Criar as barreiras em `packages/config/eslint/materials-budget.js` e exportá-las em `packages/config/package.json`: só `@repo/geometry`, `@repo/furniture/catalog`, `zod` e o próprio pacote; sem `Date`, `Math.random`, `console` ou globais de navegador e Node (R-01)
-- [ ] T003 [P] Escrever `PKG/tests/boundaries.test.ts` com amostras reprovadas em `PKG/tests/samples/`: React, `three`, `@repo/editor`, `@repo/renderer`, `@repo/spatial-validation`, Zustand e `node:fs`
-- [ ] T004 [P] Escrever `docs/adr/0014-dinheiro-e-quantidades-exatas.md` a partir de R-02 a R-04 e [precision.md](./contracts/precision.md): inteiros, `BigInt`, grade, resíduo, mínimo de uma embalagem, maior resto e desempate (V-05)
-- [ ] T005 [P] Medir a abertura de `/visualizacao` e as operações da SPEC-006 na `main`, pelo método de [delivery-stages.md](./delivery-stages.md), e registrar a base em `VAL/performance.md` (SC-017)
+- [x] T001 Criar `PKG/package.json`, `PKG/tsconfig.json`, `PKG/src/tsconfig.json`, `PKG/vitest.config.ts` e `PKG/eslint.config.js` no molde de `packages/spatial-validation`, com os subcaminhos de [materials-budget-api.md](./contracts/materials-budget-api.md) e os scripts `lint`, `check-types`, `test` e `bench`; ligar com `pnpm install`
+- [x] T002 Criar as barreiras em `packages/config/eslint/materials-budget.js` e exportá-las em `packages/config/package.json`: só `@repo/geometry`, `@repo/furniture/catalog`, `zod` e o próprio pacote; sem `Date`, `Math.random`, `console` ou globais de navegador e Node (R-01)
+- [x] T003 [P] Escrever `PKG/tests/boundaries.test.ts` com amostras reprovadas em `PKG/tests/samples/`: React, `three`, `@repo/editor`, `@repo/renderer`, `@repo/spatial-validation`, Zustand e `node:fs`
+- [x] T004 [P] Escrever `docs/adr/0014-dinheiro-e-quantidades-exatas.md` a partir de R-02 a R-04 e [precision.md](./contracts/precision.md): inteiros, `BigInt`, grade, resíduo, mínimo de uma embalagem, maior resto e desempate (V-05)
+- [x] T005 [P] Medir a abertura de `/visualizacao` e as operações da SPEC-006 na `main`, pelo método de [delivery-stages.md](./delivery-stages.md), e registrar a base em `VAL/performance.md` (SC-017)
 
 ---
 
