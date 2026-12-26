@@ -9,6 +9,7 @@ import type { Project } from "@repo/geometry/project";
 import type {
   Category,
   Certainty,
+  ElementRef,
   Finding,
   Measure,
   Severity,
@@ -20,6 +21,7 @@ import { OUTSIDE_ROOMS } from "../element-list-items";
 export const LIST_TEXTS = {
   title: "Resultados da conferência",
   show: "Ver a conferência",
+  waiting: "Em espera: o móvel está mudando de lugar.",
   empty: "Nenhum resultado na lista.",
   info: "Informações",
   severity: "Gravidade",
@@ -374,4 +376,22 @@ export const filteredLineOf = (
 export const moreText = (step: number): string =>
   `Mostrar mais ${formatCount(step)}`;
 
-export const selectText = (label: string): string => `Selecionar ${label}`;
+/** Um controle de seleção por elemento do resultado, na ordem dele, com o nome que a frase usa (FR-133, NFR-013). */
+export function selectTextsOf(
+  finding: Finding,
+  label: LabelOf,
+  wallName: WallName,
+  openingName: OpeningName,
+): readonly { readonly element: ElementRef; readonly text: string }[] {
+  const walls = wallsOf(finding, wallName);
+  return finding.elements.map((element) => {
+    const { entity, id } = element;
+    const name =
+      entity === "object"
+        ? label(id)
+        : entity === "wall"
+          ? (walls.get(id) ?? "")
+          : lowerFirst(openingName(id));
+    return { element, text: `Selecionar ${name}` };
+  });
+}

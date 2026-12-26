@@ -57,6 +57,13 @@ test("uma cômoda que ocupa parte da porta diz a largura livre, e o móvel pode 
       name: 'Selecionar Cômoda "Porta"',
     }),
   ).toBeVisible();
+  // A porta também tem o próprio controle (FR-133).
+  await results(page)
+    .getByRole("button", {
+      name: "Selecionar porta entre Sala de estar e Quarto",
+    })
+    .click();
+  await expect(panel(page).getByRole("heading", { level: 3 })).toHaveText(DOOR);
 });
 
 test("dois móveis que fecham a passagem dão um resultado só, por inteiro (US-003, cenário 2)", async ({

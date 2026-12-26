@@ -86,11 +86,11 @@ function useRelations(element: ElementRef): ObjectRelations | null {
 export function ElementFindings({
   selection,
   names,
-  onSelectObject,
+  onSelect,
 }: {
   selection: ElementSelection;
   names: ElementNames;
-  onSelectObject: (objectId: string) => void;
+  onSelect: (selection: Selection) => void;
 }) {
   const { report, label } = useCheck();
   const element = refOf(selection);
@@ -109,7 +109,7 @@ export function ElementFindings({
           report={report}
           element={element}
           names={names}
-          onSelectObject={onSelectObject}
+          onSelect={onSelect}
         />
       )}
       {relations && (
@@ -155,13 +155,13 @@ function Own({
   report,
   element,
   names,
-  onSelectObject,
+  onSelect,
 }: {
   titleId: string;
   report: SpatialReport;
   element: ElementRef;
   names: ElementNames;
-  onSelectObject: (objectId: string) => void;
+  onSelect: (selection: Selection) => void;
 }) {
   const { openKey, onToggle } = useOpened("panel");
   const [count, setCount] = useState(STEP);
@@ -203,7 +203,7 @@ function Own({
           names,
           openKey,
           onToggle,
-          onSelectObject,
+          onSelect,
           hasLostFocus,
           // Abaixo do título desta seção, que fica sob o nome do elemento.
           CategoryHeading: "h5",

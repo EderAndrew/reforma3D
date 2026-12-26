@@ -4,10 +4,12 @@ import type { Finding } from "@repo/spatial-validation/analyze";
 
 import { Button } from "@/components/ui/button";
 
+import type { Selection } from "../editor-store";
 import { useEditorStore } from "../editor-store-provider";
 import type { ElementNames } from "../element-names";
+import { selectionOf } from "../selection";
 
-import { detailOf, selectText } from "./finding-texts";
+import { detailOf, selectTextsOf } from "./finding-texts";
 import { useCheck } from "./spatial-check";
 
 /**
@@ -18,12 +20,12 @@ export function FindingDetail({
   id,
   finding,
   names,
-  onSelectObject,
+  onSelect,
 }: {
   id: string;
   finding: Finding;
   names: ElementNames;
-  onSelectObject: (objectId: string) => void;
+  onSelect: (selection: Selection) => void;
 }) {
   const { label } = useCheck();
   const objects = useEditorStore((state) => state.house.objects);
@@ -52,21 +54,21 @@ export function FindingDetail({
           {limit}
         </p>
       ))}
-      {finding.elements
-        .filter(({ entity }) => entity === "object")
-        .map(({ id: objectId }) => (
+      {selectTextsOf(finding, label, names.wall, names.opening).map(
+        ({ element, text }) => (
           <Button
-            key={objectId}
+            key={`${element.entity}:${element.id}`}
             type="button"
             variant="outline"
             className="h-auto justify-start py-2 text-left wrap-anywhere whitespace-normal"
             onClick={() => {
-              onSelectObject(objectId);
+              onSelect(selectionOf(element));
             }}
           >
-            {selectText(label(objectId))}
+            {text}
           </Button>
-        ))}
+        ),
+      )}
     </div>
   );
 }

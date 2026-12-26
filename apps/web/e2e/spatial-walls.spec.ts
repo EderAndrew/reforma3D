@@ -63,10 +63,19 @@ test("cada móvel que atravessa uma parede tem um resultado, com as paredes dele
   await expect(results(page)).toContainText(
     `Para separar da parede entre Sala de estar / Cozinha e Quarto / Lavanderia, afaste 1,05${METER}.`,
   );
-  // Só o móvel pode ser selecionado a partir do resultado.
+  // Cada elemento do resultado tem o próprio controle, também a parede (FR-133, NFR-013).
   await expect(
     results(page).getByRole("button", { name: /^Selecionar / }),
-  ).toHaveCount(1);
+  ).toHaveText([
+    `Selecionar ${labelOf("sofa", "Meio")}`,
+    "Selecionar parede entre Sala de estar / Cozinha e Quarto / Lavanderia",
+  ]);
+  await results(page)
+    .getByRole("button", { name: /^Selecionar parede/ })
+    .click();
+  await expect(
+    region(page, "Elemento selecionado").getByRole("heading", { level: 3 }),
+  ).toHaveText("Parede entre Sala de estar / Cozinha e Quarto / Lavanderia");
 });
 
 test("ocultar as paredes não muda nenhum resultado (US-002, cenário 3; FR-052, EC-48)", async ({

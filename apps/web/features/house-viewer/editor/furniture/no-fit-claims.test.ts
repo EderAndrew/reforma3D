@@ -260,6 +260,14 @@ function spatialTexts(): readonly string[] {
           () => ROOM,
           () => ROOM,
         ),
+        ...findingTexts
+          .selectTextsOf(
+            finding,
+            label,
+            () => ROOM,
+            () => ROOM,
+          )
+          .map(({ text }) => text),
         detail.room,
         detail.measure ?? "",
         detail.certainty,
@@ -272,7 +280,6 @@ function spatialTexts(): readonly string[] {
     findingTexts.filteredLineOf(3, 120, true),
     ...Object.values(findingTexts.SEVERITY_TEXTS),
     ...Object.values(findingTexts.LIST_TEXTS),
-    findingTexts.selectText('Sofá "Sofá"'),
     findingTexts.moreText(50),
   ];
 }

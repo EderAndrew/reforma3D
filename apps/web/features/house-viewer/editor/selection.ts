@@ -1,6 +1,19 @@
 import type { House } from "@repo/editor/house";
+import type { ElementRef } from "@repo/spatial-validation/analyze";
 
 import type { Selection } from "./editor-store";
+
+/** A seleção de um elemento citado num resultado da conferência (SPEC-006, FR-133). */
+export function selectionOf({ entity, id }: ElementRef): Selection {
+  switch (entity) {
+    case "object":
+      return { kind: "object", objectId: id };
+    case "opening":
+      return { kind: "opening", openingId: id };
+    case "wall":
+      return { kind: "wall", wallId: id };
+  }
+}
 
 /** Duas seleções do mesmo elemento. */
 export const sameSelection = (

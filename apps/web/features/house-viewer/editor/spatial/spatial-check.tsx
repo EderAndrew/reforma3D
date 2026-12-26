@@ -37,6 +37,8 @@ interface Check {
   /** O título da lista, para onde o resumo leva o foco. */
   readonly listTitleId: string;
   /** A distância que a pessoa pediu em frente às portas, desta casa e só desta tela (FR-069). */
+  /** O móvel que está sendo arrastado: os resultados dele ficam em espera (FR-122). */
+  readonly movingId: string | null;
   readonly requestedMm: number | null;
   readonly setRequestedMm: (requestedMm: number | null) => void;
 }
@@ -152,6 +154,7 @@ export function SpatialCheckProvider({
       listTitleId,
       requestedMm,
       setRequestedMm,
+      movingId,
     }),
     [
       situation,
@@ -163,6 +166,7 @@ export function SpatialCheckProvider({
       listTitleId,
       requestedMm,
       setRequestedMm,
+      movingId,
     ],
   );
 
