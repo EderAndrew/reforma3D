@@ -51,6 +51,10 @@ Nome do ambiente, ordem de cadastro e ordem na tela não entram na conta. Catego
 - **Por que "depois da grade"**: tirar o revestimento de um trecho pode deixar 0,000000002 mm² de ruído. Sem a grade, isso compraria uma lata para nada.
 - As 298.455 combinações da sondagem, refeitas com a regra, não mudaram.
 
+## Preço por m² (FR-076)
+
+`centavos por m² × mm² da caixa ÷ 1.000.000`, em `BigInt`, com um só arredondamento: ao centavo mais próximo, meio centavo para cima. Os dois fatores já são inteiros, e nada é arredondado antes. O custo usa o preço da caixa já guardado, sem voltar ao preço por m². Por isso, o total pode diferir da conta da loja em até meio centavo por caixa.
+
 ## Limites da representação
 
 | Valor                                               | Máximo                         | Folga até 2⁵³ (9,0 × 10¹⁵) |

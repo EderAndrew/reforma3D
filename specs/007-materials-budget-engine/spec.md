@@ -28,6 +28,8 @@ O responsável aprovou a especificação e adotou as recomendações de P-01 a P
 
 Revisão do plano (mesma data): o P-21 passou de 5.000 para 3.000 aplicações e ganhou o limite de 200 ligações de auxiliares. A conta está em [limits.md](contracts/limits.md). O FR-062 passou a pedir ao menos uma embalagem quando há consumo.
 
+Rodada de decisões antes da implementação (mesma data): piso e revestimento aceitam também preço por m² (P-10, FR-076); os campos dizem onde achar cada dado (FR-019); um teste curto com uma pessoa vem depois da primeira tela.
+
 As outras 21 decisões estão em "Decisões de Produto". Na revisão, a RC-09 passou a dizer a posição do lado de fora no desempate e o caso de consumo zero, que faltavam.
 
 ## Contexto e Valor
@@ -75,6 +77,7 @@ Conferido em 2026-12-26, na implementação e não só na documentação.
 - Identidade gravável para a ponta livre de uma divisória.
 - Categorias "Móveis" e "Eletrodomésticos": o catálogo agrupa por Sala, Quarto, Cozinha, Banheiro e lavanderia, e Decoração.
 - Impressão, CSV ou PDF.
+- Exportar o projeto sem as informações financeiras. É uma ideia para o futuro; nesta versão há só o aviso.
 
 **Diferenças entre documentação e implementação**
 
@@ -191,6 +194,8 @@ Como usuário, quero saber quantas caixas de piso e de revestimento comprar.
 3. **Given** sala e cozinha integradas por limite virtual, com o mesmo piso, **Then** a base é 35,87 m², sem falta nem repetição na divisa.
 4. **Given** um sofá e um tapete na sala, **Then** a área do piso é a mesma que sem eles, e a explicação diz isso.
 5. **Given** um revestimento informado para 6 m² de um trecho de parede com 10 m² líquidos, e uma tinta no mesmo trecho, **Then** o revestimento usa 6 m² e a tinta, 4 m² (P-04).
+6. **Given** um piso com caixa de 2,2 m², **When** a pessoa informa R$ 39,90 por m², **Then** a tela mostra "R$ 39,90 × 2,2 m² = R$ 87,78 por caixa" antes de salvar, e guarda R$ 87,78 (FR-076).
+7. **Given** esse piso salvo, **When** a pessoa muda a caixa para 2,5 m², **Then** o preço continua R$ 87,78, e a tela pede para conferi-lo.
 
 ---
 
@@ -426,6 +431,9 @@ Como usuário, quero saber quanto rodapé, argamassa e rejunte comprar.
 | EC-56 | Nome que imita aviso ("Total: R$ 0,00")                                                              | Delimitado e com o tipo do item                                                                                                                            |
 | EC-57 | Soma das partes diferente do total                                                                   | Não pode acontecer (FR-075). Se a conferência falhar, vale o EC-53, e nenhum total aparece                                                                 |
 | EC-58 | Operação de orçamento que deixaria a casa grande demais para gravar, ou casa que já passou do máximo | Recusada inteira (FR-152). Numa casa já acima do máximo, a que diminui é aceita, e a tela diz que nada está sendo salvo ([limits.md](contracts/limits.md)) |
+| EC-59 | Preço por m² sem os m² da caixa                                                                      | Não converte. A tela pede os m² da caixa e mantém o texto digitado                                                                                         |
+| EC-60 | Preço por m² positivo que daria menos de meio centavo por caixa, ou acima do limite de preço         | Recusado com explicação. Nunca vira preço zero                                                                                                             |
+| EC-61 | Mudar os m² da caixa de um material que já tem preço                                                 | O preço fica igual. Antes de salvar, a tela diz: "Confira o preço da caixa". O aviso não é guardado                                                        |
 
 ## Requirements _(mandatory)_
 
@@ -453,6 +461,7 @@ Requisitos com `P-nn` seguem a decisão registrada.
 - **FR-016**: O tipo NÃO DEVE mudar depois da criação. (US-001)
 - **FR-017**: Um material DEVE poder ter uma observação opcional, em texto simples de até 200 caracteres. Um endereço nela NÃO DEVE virar link (P-02). (US-001)
 - **FR-018**: Remover um material em uso DEVE pedir confirmação, dizendo quantas aplicações e ligações saem juntas, e DEVE ser um só passo, reversível (P-17). (US-001)
+- **FR-019**: Cada campo de material DEVE ter uma ajuda curta com o que significa e onde achar o dado (rótulo, embalagem, loja ou fabricante), distinguindo rendimento por demão e pintura acabada. A ajuda NÃO DEVE ter valor sugerido nem exemplo com número de produto. (US-001)
 
 **Aplicação às superfícies**
 
@@ -502,6 +511,7 @@ Requisitos com `P-nn` seguem a decisão registrada.
 
 - **FR-070**: Todo valor monetário DEVE ser em reais e representado sem erro de ponto flutuante, com exatidão de centavos (P-19). (US-005, US-007)
 - **FR-071**: O preço de um material DEVE ser por embalagem ou peça (P-10). O custo DEVE ser embalagens × preço, sem arredondamento. (US-006)
+- **FR-076**: Em piso e revestimento, a pessoa DEVE poder informar o preço por caixa ou por m². Por m², o preço da caixa é `preço por m² × m² da caixa`, em conta exata com **um** arredondamento, ao centavo mais próximo, com meio centavo para cima. A tela DEVE mostrar a conta antes de salvar, e só o preço da caixa DEVE ser guardado. Mudar depois os m² da caixa NÃO DEVE mudar o preço guardado, e a tela DEVE pedir que a pessoa o confira. (US-003)
 - **FR-072**: Preço ausente e preço zero DEVEM ser estados distintos nos dados, nas somas e na tela. (US-005, US-008)
 - **FR-073**: Campos numéricos DEVEM aceitar vírgula ou ponto decimal, como os campos de medida. O preço DEVE aceitar também "R$" e ponto de milhar na forma brasileira ("1.234,56"). Uma entrada ambígua, como "1.234", DEVE ser recusada com explicação. (US-001, US-005)
 - **FR-074**: O custo por ambiente DEVE dividir o custo da compra consolidada na proporção do consumo, em centavos inteiros que somam o custo do material (RC-09, P-11). (US-007)
@@ -851,11 +861,11 @@ Consumo sempre em kg/m², informado pela pessoa. Calcular rejunte por junta e pe
 
 **P-10 — Embalagem, preço e consolidação** (FR-060 a FR-062, FR-071)
 
-| Opção                                                                                       | Vantagens                          | Desvantagens e consequências                                                           |
-| ------------------------------------------------------------------------------------------- | ---------------------------------- | -------------------------------------------------------------------------------------- |
-| **A) Uma embalagem por material, preço por embalagem, soma antes de arredondar** (aprovada) | Uma regra, sem arredondar dinheiro | Piso anunciado por m² pede que a pessoa calcule o preço da caixa. O campo explica como |
-| B) A, aceitando também preço por m², L ou kg                                                | Igual à etiqueta de muitas lojas   | Preço da embalagem com fração de centavo: mais um arredondamento e uma pergunta        |
-| C) Arredondar por ambiente                                                                  | Cada ambiente fecha sozinho        | Compra a mais: 5 latas em vez de 4 (M-03)                                              |
+| Opção                                                                                                                                         | Vantagens                                                 | Desvantagens e consequências                                                    |
+| --------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| **A) Uma embalagem por material, preço por embalagem, soma antes de arredondar** (aprovada, com a parte da B para piso e revestimento por m²) | Uma regra. A conta da caixa é do sistema, e não da pessoa | Mais um arredondamento, ao centavo, só na conversão                             |
+| B) A, aceitando também preço por m², L ou kg                                                                                                  | Igual à etiqueta de muitas lojas                          | Preço da embalagem com fração de centavo: mais um arredondamento e uma pergunta |
+| C) Arredondar por ambiente                                                                                                                    | Cada ambiente fecha sozinho                               | Compra a mais: 5 latas em vez de 4 (M-03)                                       |
 
 **P-11 — Custo por ambiente** (FR-074, RC-09)
 
@@ -1048,20 +1058,20 @@ As fixtures das SPECs 002 a 006 ficam sem mudança. Nomes e valores finais são 
 
 ### Rastreabilidade
 
-| História          | Requisitos principais                                                                                     | Regras                     | Casos de borda                              | Critérios de sucesso             |
-| ----------------- | --------------------------------------------------------------------------------------------------------- | -------------------------- | ------------------------------------------- | -------------------------------- |
-| US-001            | FR-005, FR-006, FR-010 a FR-018, FR-073, UN-06                                                            | —                          | EC-15 a EC-23, EC-43, EC-54 a EC-56         | SC-008, SC-019                   |
-| US-002            | FR-001, FR-020 a FR-022, FR-025 a FR-027, FR-030, FR-031, FR-033, FR-040 a FR-042, FR-062, FR-131, FR-133 | RC-01, RC-02, RC-06, RC-07 | EC-01 a EC-04, EC-07 a EC-10, EC-24 a EC-28 | SC-001 a SC-003                  |
-| US-003            | FR-001, FR-020, FR-022 a FR-024, FR-030, FR-032, FR-033, FR-045, FR-062, FR-131, FR-133                   | RC-01, RC-03, RC-06, RC-07 | EC-05, EC-06, EC-14, EC-26, EC-27           | SC-001 a SC-003                  |
-| US-004            | FR-001, FR-020, FR-050 a FR-057                                                                           | RC-04, RC-05               | EC-05, EC-11, EC-12                         | SC-001, SC-004                   |
-| US-005            | FR-004, FR-070, FR-072, FR-073, FR-080 a FR-086, FR-088, FR-131                                           | RC-10                      | EC-30 a EC-32, EC-34 a EC-39                | SC-006, SC-007                   |
-| US-006 (e US-012) | FR-014, FR-015, FR-060 a FR-064, FR-071, FR-134, UN-03                                                    | RC-06 a RC-08              | EC-21, EC-22, EC-26 a EC-29, EC-43          | SC-002, SC-003, SC-005           |
-| US-007            | FR-070, FR-074, FR-075, FR-086 a FR-092, FR-096, FR-130, FR-132                                           | RC-09, RC-10               | EC-33, EC-37, EC-39 a EC-42, EC-57          | SC-005, SC-006, SC-020           |
-| US-008            | FR-012, FR-034, FR-072, FR-085, FR-091 a FR-095, FR-171                                                   | —                          | EC-02, EC-14, EC-29, EC-30, EC-41           | SC-007, SC-019, SC-020           |
-| US-009            | FR-064, FR-100 a FR-102, UN-01, UN-02, UN-04, UN-05                                                       | RC-01 a RC-09              | EC-08, EC-28                                | SC-009                           |
-| US-010            | FR-002, FR-003, FR-028, FR-120 a FR-125, FR-150 a FR-152, FR-170, FR-192                                  | —                          | EC-13, EC-35, EC-36, EC-44 a EC-47, EC-53   | SC-010 a SC-012, SC-015 a SC-018 |
-| US-011            | FR-150, FR-160 a FR-165, FR-170                                                                           | —                          | EC-48 a EC-52, EC-54, EC-58                 | SC-013, SC-014                   |
-| US-013            | FR-002, FR-024, FR-033, FR-096, FR-110 a FR-114, FR-180, FR-181                                           | —                          | EC-02, EC-09, EC-14                         | SC-020 a SC-022                  |
+| História          | Requisitos principais                                                                                     | Regras                     | Casos de borda                                   | Critérios de sucesso             |
+| ----------------- | --------------------------------------------------------------------------------------------------------- | -------------------------- | ------------------------------------------------ | -------------------------------- |
+| US-001            | FR-005, FR-006, FR-010 a FR-019, FR-073, UN-06                                                            | —                          | EC-15 a EC-23, EC-43, EC-54 a EC-56              | SC-008, SC-019                   |
+| US-002            | FR-001, FR-020 a FR-022, FR-025 a FR-027, FR-030, FR-031, FR-033, FR-040 a FR-042, FR-062, FR-131, FR-133 | RC-01, RC-02, RC-06, RC-07 | EC-01 a EC-04, EC-07 a EC-10, EC-24 a EC-28      | SC-001 a SC-003                  |
+| US-003            | FR-001, FR-020, FR-022 a FR-024, FR-030, FR-032, FR-033, FR-045, FR-062, FR-076, FR-131, FR-133           | RC-01, RC-03, RC-06, RC-07 | EC-05, EC-06, EC-14, EC-26, EC-27, EC-59 a EC-61 | SC-001 a SC-003                  |
+| US-004            | FR-001, FR-020, FR-050 a FR-057                                                                           | RC-04, RC-05               | EC-05, EC-11, EC-12                              | SC-001, SC-004                   |
+| US-005            | FR-004, FR-070, FR-072, FR-073, FR-080 a FR-086, FR-088, FR-131                                           | RC-10                      | EC-30 a EC-32, EC-34 a EC-39                     | SC-006, SC-007                   |
+| US-006 (e US-012) | FR-014, FR-015, FR-060 a FR-064, FR-071, FR-134, UN-03                                                    | RC-06 a RC-08              | EC-21, EC-22, EC-26 a EC-29, EC-43               | SC-002, SC-003, SC-005           |
+| US-007            | FR-070, FR-074, FR-075, FR-086 a FR-092, FR-096, FR-130, FR-132                                           | RC-09, RC-10               | EC-33, EC-37, EC-39 a EC-42, EC-57               | SC-005, SC-006, SC-020           |
+| US-008            | FR-012, FR-034, FR-072, FR-085, FR-091 a FR-095, FR-171                                                   | —                          | EC-02, EC-14, EC-29, EC-30, EC-41                | SC-007, SC-019, SC-020           |
+| US-009            | FR-064, FR-100 a FR-102, UN-01, UN-02, UN-04, UN-05                                                       | RC-01 a RC-09              | EC-08, EC-28                                     | SC-009                           |
+| US-010            | FR-002, FR-003, FR-028, FR-120 a FR-125, FR-150 a FR-152, FR-170, FR-192                                  | —                          | EC-13, EC-35, EC-36, EC-44 a EC-47, EC-53        | SC-010 a SC-012, SC-015 a SC-018 |
+| US-011            | FR-150, FR-160 a FR-165, FR-170                                                                           | —                          | EC-48 a EC-52, EC-54, EC-58                      | SC-013, SC-014                   |
+| US-013            | FR-002, FR-024, FR-033, FR-096, FR-110 a FR-114, FR-180, FR-181                                           | —                          | EC-02, EC-09, EC-14                              | SC-020 a SC-022                  |
 
 FR-190 e FR-191 tratam da entrega e são conferidos pela Definition of Done. SEC e NFR valem para todas as histórias (SC-014 a SC-019).
 

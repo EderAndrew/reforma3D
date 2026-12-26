@@ -3,7 +3,7 @@
 **Data**: 2026-12-26 · **Status**: sete PRs aprovados pelo responsável em 2026-12-26 (A-07). Substitui a organização preliminar 007.0 a 007.9, com os ajustes A1 a A6 da spec.
 
 ```text
-PR 1 ─► PR 2 ─► PR 3 (primeira tela) ─► PR 4 ─► PR 5 ─► sessão ─► PR 6 ─► PR 7
+PR 1 ─► PR 2 ─► PR 3 (primeira tela) ─► teste curto ─► PR 4 ─► PR 5 ─► sessão ─► PR 6 ─► PR 7
 ```
 
 | PR  | Etapa                        | Escopo                                                                                                                                               | O que a pessoa ganha                          |
@@ -67,6 +67,20 @@ Em toda medição de tela, a "Conferência do espaço" fica ligada. Nas alteraç
 | 7   | Revisão da análise de ameaças                                | Tudo conferido                            |
 
 **Entrega parcial**: a tela só fala do que aquele PR calcula, e "O que não está incluído" cita o resto.
+
+## Teste curto, depois do PR 3
+
+Informal, só com tinta, e **não vale como SC-022**. Ao abrir o PR 3, o agente entrega `validation/early-test.md` com roteiro e ficha em branco. O responsável conduz, dando objetivos e não passos ("descubra quanta tinta comprar para a sala"), e anota sem o nome da pessoa.
+
+Observar se ela: separa cor da cena e material; cadastra a tinta; acha os dados do produto; entende rendimento, demãos, margem e embalagem; aplica às paredes; lê a diferença entre necessário, compra e custo; e percebe as superfícies sem material.
+
+- **Problema relevante**, sem ajuda: a pessoa não chega à quantidade de latas; confunde o necessário com a compra; ou acha que mudar a cor da parede já a pôs no orçamento. Qualquer um segura o formulário de piso até a decisão do responsável, com as correções propostas pelo agente.
+- **Outras dificuldades** são registradas e não param o PR 4. Segurança, perda de dado, acessibilidade obrigatória e regressão seguem os bloqueios de sempre.
+- **Sem participante**: a pendência é registrada, e o responsável decide se o PR 4 começa.
+
+## Privacidade de quem participa
+
+O repositório é público. Vale para o teste curto e para a sessão: entra nele **só um resumo anônimo**, do que a pessoa conseguiu e onde travou. Nunca nome, idade, relação pessoal, contato, foto, gravação ou fala que identifique. As anotações originais ficam com o responsável, fora do repositório.
 
 ## Sessão com pessoa de fora
 

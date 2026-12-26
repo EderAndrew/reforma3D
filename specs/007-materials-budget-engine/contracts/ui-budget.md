@@ -40,11 +40,26 @@ Até o PR 5, numa casa com móveis, a frase junto do total também diz: "Os pre�
 ## Formulário de material
 
 - Tipo (só na criação), nome e os campos do tipo, vazios, cada um com a unidade no rótulo: "Rendimento (m²)", "Conteúdo da lata (L)", "Margem (%)", "Preço da lata (R$)".
-- Ajuda curta no campo que confunde: preço de piso ("O preço da caixa inteira. Se a loja mostra o preço por m², multiplique pelos m² da caixa") e margem ("É sua escolha. Escreva 0 para não usar margem").
+- Cada campo tem ajuda curta, sempre visível e ligada a ele, sem nenhum valor de exemplo (FR-019). Textos abaixo.
+- **Preço de piso e revestimento**: escolha "Preço da caixa" ou "Preço por m²", que começa em "Preço da caixa". Por m², a conta aparece antes de salvar: "R$ 39,90 × 2,2 m² = R$ 87,78 por caixa. Este é o preço que será guardado." Sem os m² da caixa: "Informe os m² da caixa para calcular o preço dela."
+- Ao abrir de novo, o campo mostra sempre o preço da caixa. Se os m² da caixa mudam e já há preço guardado: "Você mudou os m² da caixa. Confira o preço da caixa." O preço não muda sozinho. O aviso não impede salvar e não é guardado: aparece só durante a edição.
 - "Salvar" vale para o formulário inteiro, em um passo. Erro junto do campo, com o texto mantido e o foco no primeiro. Campo vazio é aceito, e o formulário diz o que ele deixa sem calcular.
 - Material em uso: "Usado em 5 lugares. A mudança vale para todos."
 - Remover em uso: janela de confirmação com as quantidades (P-17). Sem uso, remove direto, e desfazer devolve.
 - Homônimos ganham o número da identidade: "Branco" (tinta 2).
+
+| Campo                | Ajuda                                                                                                              |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| Rendimento da tinta  | "Quantos m² a tinta cobre. Está no rótulo da lata ou no site do fabricante."                                       |
+| Por demão ou acabada | "Por demão: o que cobre em uma camada. Pintura acabada: o que cobre já com todas as camadas. O rótulo diz qual é." |
+| Demãos               | "Quantas camadas de tinta serão dadas. O fabricante ou o pintor indica."                                           |
+| Conteúdo da lata     | "Quantos litros vêm na lata. Está no rótulo."                                                                      |
+| m² da caixa          | "Quantos m² uma caixa cobre. Está na embalagem ou no anúncio da loja."                                             |
+| Comprimento da peça  | "O tamanho de uma barra de rodapé. Está na embalagem ou no anúncio da loja."                                       |
+| Consumo do auxiliar  | "Quantos kg são usados em cada m². Está na embalagem ou no site do fabricante."                                    |
+| Conteúdo do saco     | "Quantos kg vêm na embalagem."                                                                                     |
+| Margem               | "Quanto comprar a mais, para perdas e recortes. É sua escolha. Escreva 0 para não usar margem."                    |
+| Preço                | "O preço de uma embalagem inteira."                                                                                |
 
 ## No elemento selecionado, em "Casa"
 
@@ -73,4 +88,4 @@ Textos e regra em [limits.md](limits.md). A recusa aparece junto do campo e é a
 
 ## Exportar
 
-O aviso passa a dizer que o arquivo contém também os materiais e os preços (SEC-009).
+Antes de exportar: "O arquivo contém a planta deste projeto, os materiais e os preços que você informou. Ele não tem senha." (SEC-009). Exportar sem os preços fica para o futuro.

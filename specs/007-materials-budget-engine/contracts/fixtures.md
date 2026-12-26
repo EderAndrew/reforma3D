@@ -1,6 +1,6 @@
 # Contract: fixtures da SPEC-007
 
-**Valores aprovados e congelados pelo responsável em 2026-12-26**, menos B10, B11 e C9, criados depois, no `/speckit-analyze`, e **à espera de aprovação**.
+**Valores aprovados e congelados pelo responsável em 2026-12-26**, inclusive B10, B11, C9 e J13 a J23.
 
 Valores **feitos à mão**, sem código do produto. **Nunca se muda um valor para combinar com o código.** Divergiu: refazer a conta à mão, registrar, corrigir o código ou pedir aprovação (regra da SPEC-006, G-09).
 
@@ -149,6 +149,13 @@ Versões 1 e 2 dos testes atuais; versão 3 com E1 e F2, ida e volta igual byte 
 | J14 | R$ 100,01 entre um ambiente e o lado de fora, mesma base               | Ambiente 50,01; lado de fora 50,00                       |
 | J15 | E1 aplicada por ambiente ou trecho a trecho, em qualquer ordem         | Igual a E1                                               |
 | J16 | Dois ambientes com consumo zero, nas duas ordens                       | 0,00 e 0,00, sempre na ordem de identidade               |
+| J17 | Preço por m²: R$ 39,90 × 2,2 m²                                        | 87,78 por caixa. As 7 caixas da C2 custam R$ 614,46      |
+| J18 | R$ 45,55 × 1,65 m² = 75,1575                                           | 75,16                                                    |
+| J19 | R$ 10,01 × 2,5 m² = 25,025, meio centavo exato                         | 25,03                                                    |
+| J20 | R$ 0,00 por m²                                                         | 0,00, preço zero informado                               |
+| J21 | R$ 0,01 × 0,01 m² = 0,0001; R$ 0,50 × 0,01 m² = 0,005                  | Recusado; 0,01                                           |
+| J22 | R$ 454.545,45 × 2,2 m²; R$ 454.545,46 × 2,2 m²                         | 999.999,99; recusado, acima do limite                    |
+| J23 | J17 salvo, e a caixa muda para 2,5 m²                                  | Continua 87,78                                           |
 
 ## M — Limites
 

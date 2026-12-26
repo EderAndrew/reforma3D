@@ -51,7 +51,7 @@ _GATE: avaliado antes da Phase 0 e reavaliado após a Phase 1._ Constitution **1
 | **IX. Testabilidade**        | Valores à mão antes do código, propriedades, migração testada                        | ✅          | ✅ [Fixtures](contracts/fixtures.md) escritas e refeitas em frações                |
 | **X. Spec-driven (NN)**      | Spec aprovada, ADRs previstas, extensão com aprovação                                | ✅          | ✅ ADR-0014 e ADR-0015 antes do código que depende delas                           |
 
-**Resultado**: sem violação. O pacote novo e a extensão estão em _Complexity Tracking_.
+**Resultado**: sem violação. Refeito em 2026-12-26, depois das rodadas G-18 a G-27: continua sem violação. O pacote novo e a extensão estão em _Complexity Tracking_.
 
 ## Project Structure
 
@@ -149,6 +149,16 @@ campo ── parseDecimal / parsePrice ─► proposeEdit("budget-…")
 | G-15 | Recusa por limite testada com limite reduzido, pela mesma função da produção                                                                                                                                            |
 | G-16 | Duplicar copia o preço, e inserir nunca herda. É o P-12, já aprovado: F3 e F4 não mudam                                                                                                                                 |
 | G-17 | Aceite final: regra do J12, valores esperados congelados, com J13 a J16, e autorização do `/speckit-tasks`                                                                                                              |
+| G-18 | B10, B11 e C9 aprovados e congelados                                                                                                                                                                                    |
+| G-19 | Teste curto e informal depois do PR 3, só com tinta. Sem participante, o responsável decide se o PR 4 começa: [etapas](delivery-stages.md)                                                                              |
+| G-20 | Ajuda em cada campo, com o que é e onde achar, sem números (FR-019)                                                                                                                                                     |
+| G-21 | Preço por m² em piso (PR 4) e revestimento (PR 6), guardando só o preço da caixa. O arquivo não muda (FR-076, muda o P-10)                                                                                              |
+| G-22 | Na exportação, só o aviso, antes de exportar. Exportar sem preços fica para o futuro                                                                                                                                    |
+| G-23 | Cor e material continuam separados, sem aviso ao pintar. O teste curto diz se a indicação de superfícies sem material basta                                                                                             |
+| G-24 | J17 a J23 congelados. Preço por m²: um arredondamento, meio centavo para cima, e recusa do que viraria zero                                                                                                             |
+| G-25 | O aviso de conferir o preço da caixa aparece só na edição e não é guardado. O dos móveis continua guardado                                                                                                              |
+| G-26 | Três critérios de problema relevante no teste curto: [etapas](delivery-stages.md)                                                                                                                                       |
+| G-27 | Só resumos anônimos no repositório público. As anotações originais ficam com o responsável                                                                                                                              |
 
 ## Contradições e correções
 

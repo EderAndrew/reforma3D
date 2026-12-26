@@ -10,7 +10,7 @@ description: "Task list for SPEC-007 — Materials & Budget Engine"
 
 **Tests**: **obrigatórios** (Estratégia de Testes da spec e Constitution, Princípio IX). Em cada fase vêm **antes** do código e precisam falhar primeiro. Os valores são os de [contracts/fixtures.md](./contracts/fixtures.md), congelados em 2026-12-26: nunca mudam para acompanhar o código.
 
-**Organization**: as fases seguem as etapas 007.0 a 007.6 e os sete pull requests de [delivery-stages.md](./delivery-stages.md). US2, US3, US5, US6 e US7 têm mais de uma fase: o cálculo e a gravação vêm antes da tela, e o revestimento é P2.
+**Organization**: as fases seguem as etapas 007.0 a 007.6 e os sete pull requests de [delivery-stages.md](./delivery-stages.md). O teste curto vem depois do PR 3. US2, US3, US5, US6 e US7 têm mais de uma fase: o cálculo e a gravação vêm antes da tela, e o revestimento é P2.
 
 ## Format: `[ID] [P?] [Story] Description`
 
@@ -21,7 +21,7 @@ description: "Task list for SPEC-007 — Materials & Budget Engine"
 
 ## Regras para todas as tarefas
 
-- **Estado do plano**: aprovado em 2026-12-26, com A-01 a A-11 e G-01 a G-17 de [plan.md](./plan.md). Cada PR é funcional, com CI verde (FR-190), começa com a própria autorização e para antes do merge (G-12).
+- **Estado do plano**: aprovado em 2026-12-26, com A-01 a A-11 e G-01 a G-27 de [plan.md](./plan.md). Cada PR é funcional, com CI verde (FR-190), começa com a própria autorização e para antes do merge (G-12).
 - `packages/geometry`, `packages/furniture`, `packages/spatial-validation` e `packages/renderer` **não mudam**. `ED` muda só no que está em [editor-budget.md](./contracts/editor-budget.md) e [house-file-v3.md](./contracts/house-file-v3.md). Precisou de mais: parar e pedir aprovação (FR-191).
 - Nenhuma dependência nova, cache, worker ou atualização parcial (G-01). `pnpm install` só para ligar o pacote ao workspace.
 - Limites anteriores não mudam. Meta não cumprida: registrar, achar a causa, propor e pedir aprovação.
@@ -29,6 +29,7 @@ description: "Task list for SPEC-007 — Materials & Budget Engine"
 - Teste anterior só muda no número da versão do arquivo, na T040 (G-03).
 - Áreas e comprimentos vêm sempre da análise do Geometry Core. Nada é medido no orçamento, no editor ou na tela (FR-001).
 - Nenhum nome, preço ou total vai para console, rede, endereço ou mensagem de falha (SEC-009).
+- Testes com pessoas: só resumo anônimo no repositório, que é público (G-27).
 - A tela só fala do que aquele PR calcula, e "O que não está incluído" cita o resto.
 - Mudança visual passa pelas três ferramentas de design do `CLAUDE.md`, com registro em `VAL`. O que não for conferido é registrado como não conferido.
 - Depois dos E2E de uma tarefa, apagar `~/Library/Caches/ms-playwright`, `apps/web/test-results` e `apps/web/playwright-report`.
@@ -83,7 +84,7 @@ description: "Task list for SPEC-007 — Materials & Budget Engine"
 ### Implementation
 
 - [ ] T018 [US2] Escrever `PKG/src/bases.ts`: base de cada trecho com bruta, aberturas, `isReviewed`, cotas divergentes e o que ficou fora (R-06, R-07, R-11)
-- [ ] T019 [US2] Escrever `calculateBudget` em `PKG/src/calculate.ts` para tinta, com as situações `unused`, `missing`, `partial`, `too-many` e `calculated` de `data-model.md` § Resultado. Um material de tipo ainda não calculado é listado como tal, e nunca como custo zero. Objetos ainda não são somados: isso é da T086
+- [ ] T019 [US2] Escrever `calculateBudget` em `PKG/src/calculate.ts` para tinta, com as situações `unused`, `missing`, `partial`, `too-many` e `calculated` de `data-model.md` § Resultado. Um material de tipo ainda não calculado é listado como tal, e nunca como custo zero. Objetos ainda não são somados: isso é da T090
 
 ---
 
@@ -174,7 +175,7 @@ description: "Task list for SPEC-007 — Materials & Budget Engine"
 ### Tests
 
 - [ ] T047 [P] [US7] Escrever `BUD/budget-state.test.ts`: entrada do cálculo com o ambiente de cada objeto; carregando, vazio, sem custo conhecido, em arraste, indisponível e "Tentar de novo", sem afetar edição nem gravação (FR-120 a FR-125, FR-170, EC-53)
-- [ ] T048 [P] [US7] Escrever `BUD/budget-texts.test.ts`: valores e unidades em português, nomes delimitados com o tipo (EC-56), nunca "R$ 0,00" sem custo conhecido (FR-072, EC-41), aviso de que os móveis ainda não entram, marcação no nome mostrada como texto (EC-55), termos do NFR-007 só com explicação, "menos de 0,01" (UN-05), não informado, inválido, não calculado, zero e parcial com textos distintos (FR-171), nenhuma promessa de total completo (SC-020, SEC-007, SEC-008, NFR-012)
+- [ ] T048 [P] [US7] Escrever `BUD/budget-texts.test.ts`: valores e unidades em português, nomes delimitados com o tipo (EC-56), nunca "R$ 0,00" sem custo conhecido (FR-072, EC-41), aviso de que os móveis ainda não entram, marcação no nome mostrada como texto (EC-55), termos do NFR-007 só com explicação, "menos de 0,01" (UN-05), não informado, inválido, não calculado, zero e parcial com textos distintos (FR-171), nenhuma promessa de total completo (SC-020, SEC-007, SEC-008, NFR-012); ajuda em todo campo, sem nenhum algarismo além do 0 da margem (FR-019)
 - [ ] T049 [P] [US7] Escrever `E2E/budget-panel.spec.ts`: a alternância; clicar na cena leva a "Casa" com a nova seleção e a mesma câmera; o foco definido; valor não salvo pergunta antes, e cancelar mantém tudo; consultar não cria passo nem usa a rede (A-06, FR-006, FR-130, FR-132, FR-151)
 
 ### Implementation
@@ -198,7 +199,7 @@ description: "Task list for SPEC-007 — Materials & Budget Engine"
 
 ### Implementation
 
-- [ ] T055 [US1] Escrever `BUD/material-form-state.ts` e `BUD/material-form.tsx`, para tinta, e incluir o formulário em `HV/editor/pending-value.ts` (FR-010 a FR-018, NFR-011)
+- [ ] T055 [US1] Escrever `BUD/material-form-state.ts` e `BUD/material-form.tsx`, para tinta, e incluir o formulário em `HV/editor/pending-value.ts` (FR-010 a FR-019, NFR-011)
 - [ ] T056 [US1] Escrever `BUD/material-list.tsx` e `BUD/remove-material.ts`, com `HV/editor/confirm-dialog.tsx` (P-17)
 
 ---
@@ -238,16 +239,19 @@ description: "Task list for SPEC-007 — Materials & Budget Engine"
 - [ ] T065 [P] [US10] Escrever `BUD/sequences.test.ts` com `fast-check`: em sequências de edição, desfazer e refazer, o orçamento mostrado é igual ao cálculo completo do estado atual (SC-010)
 - [ ] T066 [P] [US10] Escrever `E2E/budget-edits.spec.ts`: G1 a G3 na tela; numa mudança de preço, zero cenas novas, zero análises da casa e do espaço e mesma câmera (SC-011); conflito espacial não muda o total (FR-004); arraste cancelado
 - [ ] T067 [US10] Escrever `BUD/budget-announcer.tsx` e ligá-lo em `HV/editor/house-editor.tsx`; dizer em `HV/editor/edit-summary.ts` quantas aplicações saíram (FR-028)
-- [ ] T068 [US10] Trocar o aviso de exportação em `HV/editor/storage/save-texts.ts`, dizendo que o arquivo leva materiais e preços (SEC-009)
+- [ ] T068 [US10] Trocar o aviso de exportação em `HV/editor/storage/save-texts.ts`, com o texto de [ui-budget.md](./contracts/ui-budget.md) § Exportar, à vista antes de exportar (SEC-009, G-22)
 
 ---
 
 ## Fechamento do PR 3 (etapa 007.2)
 
-- [ ] T069 Escrever `PERF/budget-performance.spec.ts` e medir abertura, alteração financeira, alteração geométrica, operações da SPEC-006 e tarefas longas (NFR-003), com a "Conferência do espaço" ligada, em `VAL/performance.md` (SC-015, SC-017). Fora da meta: parar e propor a saída do R-08
-- [ ] T070 Conferir as telas com as três ferramentas em `VAL/design-pr3.md`, atualizar `docs/design-system.md` e `SECURITY.md` (nome que imita aviso) e fechar `VAL/stage-2.md`
+- [ ] T069 Escrever `VAL/early-test.md` ao abrir o PR 3, com o roteiro por objetivos e a ficha em branco de [delivery-stages.md](./delivery-stages.md) § Teste curto
+- [ ] T070 Escrever `PERF/budget-performance.spec.ts` e medir abertura, alteração financeira, alteração geométrica, operações da SPEC-006 e tarefas longas (NFR-003), com a "Conferência do espaço" ligada, em `VAL/performance.md` (SC-015, SC-017). Fora da meta: parar e propor a saída do R-08
+- [ ] T071 Conferir as telas com as três ferramentas em `VAL/design-pr3.md`, atualizar `docs/design-system.md` e `SECURITY.md` (nome que imita aviso) e fechar `VAL/stage-2.md`
 
 **Checkpoint PR 3**: primeira entrega visível. **Parar antes do merge.**
+
+- [ ] T072 Registrar em `VAL/early-test.md` só o que o responsável relatar do teste curto, em resumo anônimo, e propor correções se houver problema relevante pelos três critérios da G-26. **Bloqueia a T078**: sem participante, registrar a pendência e pedir a decisão do responsável (G-19)
 
 ---
 
@@ -257,10 +261,12 @@ description: "Task list for SPEC-007 — Materials & Budget Engine"
 
 **Independent Test**: C1 a C5; passo 8 do quickstart.
 
-- [ ] T071 [P] [US3] Escrever em `PKG/src/calculate.test.ts` C1 a C5, C9 e H1, acrescentando os casos C, G e H a `PKG/src/fixtures.ts` (RC-03, EC-06)
-- [ ] T072 [P] [US3] Escrever `E2E/budget-floors.spec.ts`: cadastrar, aplicar, trocar e retirar piso, e móvel que não muda a área (C5)
-- [ ] T073 [US3] Calcular piso pela área útil da análise, sem descontar móveis (FR-032), em `PKG/src/bases.ts` e `PKG/src/calculate.ts`
-- [ ] T074 [US3] Acrescentar piso a `BUD/material-form.tsx`, `BUD/room-materials.tsx` e `BUD/explanation.ts`, com a ajuda do preço por m² e sem piso em "O que não está incluído"
+- [ ] T073 [P] [US3] Escrever em `PKG/src/calculate.test.ts` C1 a C5, C9 e H1, acrescentando os casos C, G e H a `PKG/src/fixtures.ts` (RC-03, EC-06)
+- [ ] T074 [P] [US3] Escrever `E2E/budget-floors.spec.ts`: cadastrar, aplicar, trocar e retirar piso, e móvel que não muda a área (C5); preço por m² com J17 e J23, um passo no histórico, desfazer e refazer, e recarregar mostrando o preço da caixa
+- [ ] T075 [P] [US3] Escrever `PKG/src/box-price.test.ts`: J17 a J23, um só arredondamento, e nunca zero a partir de preço positivo (FR-076, EC-60)
+- [ ] T076 [US3] Escrever `boxPriceCents` em `PKG/src/box-price.ts`, exportá-la em `/input` e ampliar `PKG/tests/public-contract.test.ts`
+- [ ] T077 [US3] Calcular piso pela área útil da análise, sem descontar móveis (FR-032), em `PKG/src/bases.ts` e `PKG/src/calculate.ts`
+- [ ] T078 [US3] Acrescentar piso a `BUD/material-form.tsx`, `BUD/room-materials.tsx` e `BUD/explanation.ts`, com preço por caixa ou por m² e a conta antes de salvar (FR-076, EC-59 a EC-61), e sem piso em "O que não está incluído"
 
 ---
 
@@ -270,9 +276,9 @@ description: "Task list for SPEC-007 — Materials & Budget Engine"
 
 **Independent Test**: passo 9 do quickstart.
 
-- [ ] T075 [P] [US8] Escrever `BUD/pending-items.test.ts`: ordem fixa, texto do que falta, e "Preços a conferir" fora da contagem (FR-091 a FR-095)
-- [ ] T076 [P] [US8] Escrever `E2E/budget-pending.spec.ts`: seguir cada tipo de pendência leva o foco ao campo, por teclado (SC-007)
-- [ ] T077 [US8] Escrever `BUD/pending-items.ts` e `BUD/pending-list.tsx`
+- [ ] T079 [P] [US8] Escrever `BUD/pending-items.test.ts`: ordem fixa, texto do que falta, e "Preços a conferir" fora da contagem (FR-091 a FR-095)
+- [ ] T080 [P] [US8] Escrever `E2E/budget-pending.spec.ts`: seguir cada tipo de pendência leva o foco ao campo, por teclado (SC-007)
+- [ ] T081 [US8] Escrever `BUD/pending-items.ts` e `BUD/pending-list.tsx`
 
 ---
 
@@ -282,16 +288,16 @@ description: "Task list for SPEC-007 — Materials & Budget Engine"
 
 **Independent Test**: E1, E2 e E6 na tela.
 
-- [ ] T078 [P] [US6] Escrever `BUD/shopping-list.test.ts` e o caso E6 em `PKG/src/consolidate.test.ts`: materiais iguais em linhas separadas, lugares, sobra, textos longos
-- [ ] T079 [P] [US7] Escrever `E2E/budget-lists.spec.ts`: lista e tabelas com cabeçalhos associados, somas iguais até o centavo (SC-005), por palavras e não só por cor (NFR-013, NFR-016), a 360 px sem rolagem lateral; ambiente vazio dito como "nada informado" (EC-42)
-- [ ] T080 [US6] Escrever `BUD/shopping-list.ts` e `BUD/shopping-list.tsx`, só para consulta (FR-134)
-- [ ] T081 [US7] Escrever `BUD/budget-tables.tsx`, por categoria e por ambiente, com "A compra é uma só" e a situação do orçamento (FR-090 a FR-092)
+- [ ] T082 [P] [US6] Escrever `BUD/shopping-list.test.ts` e o caso E6 em `PKG/src/consolidate.test.ts`: materiais iguais em linhas separadas, lugares, sobra, textos longos
+- [ ] T083 [P] [US7] Escrever `E2E/budget-lists.spec.ts`: lista e tabelas com cabeçalhos associados, somas iguais até o centavo (SC-005), por palavras e não só por cor (NFR-013, NFR-016), a 360 px sem rolagem lateral; ambiente vazio dito como "nada informado" (EC-42)
+- [ ] T084 [US6] Escrever `BUD/shopping-list.ts` e `BUD/shopping-list.tsx`, só para consulta (FR-134)
+- [ ] T085 [US7] Escrever `BUD/budget-tables.tsx`, por categoria e por ambiente, com "A compra é uma só" e a situação do orçamento (FR-090 a FR-092)
 
 ---
 
 ## Fechamento do PR 4 (etapa 007.3)
 
-- [ ] T082 Rodar K1 com piso, conferir as telas em `VAL/design-pr4.md`, atualizar `docs/design-system.md` e fechar `VAL/stage-3.md`
+- [ ] T086 Rodar K1 com piso, conferir as telas em `VAL/design-pr4.md`, atualizar `docs/design-system.md` e fechar `VAL/stage-3.md`
 
 **Checkpoint PR 4. Parar antes do merge.**
 
@@ -305,27 +311,27 @@ description: "Task list for SPEC-007 — Materials & Budget Engine"
 
 ### Tests
 
-- [ ] T083 [P] [US5] Escrever `PKG/src/objects.test.ts` com F1 a F8 (SC-006, SC-007), os quatro grupos do P-15 para todos os tipos do catálogo, e "Fora dos ambientes"
-- [ ] T084 [P] [US5] Escrever `BUD/object-price-state.test.ts`: informar, zero explícito, retirar, "Não vou comprar", "O preço continua certo", valor ambíguo mantido no campo
-- [ ] T085 [P] [US5] Escrever `E2E/budget-objects.spec.ts`: F1 a F8 e o passo 11 do quickstart; mover, girar, elevar, renomear e colorir não pedem conferência; recarregar mantém a marca (G-11); informar o preço por toque a 360 px, sem rolagem lateral (NFR-006)
+- [ ] T087 [P] [US5] Escrever `PKG/src/objects.test.ts` com F1 a F8 (SC-006, SC-007), os quatro grupos do P-15 para todos os tipos do catálogo, e "Fora dos ambientes"
+- [ ] T088 [P] [US5] Escrever `BUD/object-price-state.test.ts`: informar, zero explícito, retirar, "Não vou comprar", "O preço continua certo", valor ambíguo mantido no campo
+- [ ] T089 [P] [US5] Escrever `E2E/budget-objects.spec.ts`: F1 a F8 e o passo 11 do quickstart; mover, girar, elevar, renomear e colorir não pedem conferência; recarregar mantém a marca (G-11); informar o preço por toque a 360 px, sem rolagem lateral (NFR-006)
 
 ### Implementation
 
-- [ ] T086 [US5] Escrever `PKG/src/object-groups.ts` e somar os objetos em `PKG/src/calculate.ts` (FR-080 a FR-088)
-- [ ] T087 [US5] Escrever `BUD/object-price-state.ts` e `BUD/object-price.tsx` e ligá-los em `HV/editor/furniture/object-panel.tsx` e `HV/editor/pending-value.ts`; "com o mesmo preço" no anúncio de `HV/editor/furniture/duplicate-object.ts`
-- [ ] T088 [US5] Acrescentar objetos a `BUD/shopping-list.ts`, `BUD/pending-items.ts` e `BUD/budget-tables.tsx`, e retirar o aviso de que os móveis não entram de `BUD/not-included.tsx` e `BUD/budget-texts.ts`
+- [ ] T090 [US5] Escrever `PKG/src/object-groups.ts` e somar os objetos em `PKG/src/calculate.ts` (FR-080 a FR-088)
+- [ ] T091 [US5] Escrever `BUD/object-price-state.ts` e `BUD/object-price.tsx` e ligá-los em `HV/editor/furniture/object-panel.tsx` e `HV/editor/pending-value.ts`; "com o mesmo preço" no anúncio de `HV/editor/furniture/duplicate-object.ts`
+- [ ] T092 [US5] Acrescentar objetos a `BUD/shopping-list.ts`, `BUD/pending-items.ts` e `BUD/budget-tables.tsx`, e retirar o aviso de que os móveis não entram de `BUD/not-included.tsx` e `BUD/budget-texts.ts`
 
 ---
 
 ## Fechamento do PR 5 (etapa 007.4)
 
-- [ ] T089 Medir K1 e as operações com 200 objetos com preço em `VAL/performance.md` (SC-015, SC-016)
-- [ ] T090 Escrever `VAL/session.md` ao abrir o PR 5: roteiro, tarefas do SC-022, critérios e ficha em branco, junto das sessões pendentes das SPECs 004 a 006 (P-23); perguntar a data ao responsável
-- [ ] T091 Conferir as telas em `VAL/design-pr5.md`, atualizar `SECURITY.md` (objeto inserido nunca herda preço, valores extremos) e fechar `VAL/stage-4.md`
+- [ ] T093 Medir K1 e as operações com 200 objetos com preço em `VAL/performance.md` (SC-015, SC-016)
+- [ ] T094 Escrever `VAL/session.md` ao abrir o PR 5: roteiro, tarefas do SC-022, critérios e ficha em branco, junto das sessões pendentes das SPECs 004 a 006 (P-23); perguntar a data ao responsável
+- [ ] T095 Conferir as telas em `VAL/design-pr5.md`, atualizar `SECURITY.md` (objeto inserido nunca herda preço, valores extremos) e fechar `VAL/stage-4.md`
 
 **Checkpoint PR 5**: P1 completa. **Parar antes do merge.**
 
-- [ ] T092 Registrar em `VAL/session.md` só o que o responsável relatar da sessão (SC-022). Sem participante até o merge do PR 5, o PR 6 segue e a pendência fica à vista
+- [ ] T096 Registrar em `VAL/session.md` só o que o responsável relatar da sessão, em resumo anônimo (SC-022). Sem participante até o merge do PR 5, o PR 6 segue e a pendência fica à vista
 
 ---
 
@@ -335,10 +341,10 @@ description: "Task list for SPEC-007 — Materials & Budget Engine"
 
 **Independent Test**: C6 a C8.
 
-- [ ] T093 [P] [US3] Escrever C6 a C8 em `PKG/src/bases.test.ts` e `PKG/src/fixtures.ts`: desconto na tinta, área maior que o trecho e nenhum ruído virando lata
-- [ ] T094 [P] [US3] Escrever `E2E/budget-coverings.spec.ts`: "Parede inteira" e "Só uma parte", e a parede que encolhe abaixo da área informada (EC-14)
-- [ ] T095 [US3] Calcular revestimento e o desconto na tinta em `PKG/src/bases.ts` e `PKG/src/calculate.ts` (RC-01, FR-023, FR-024, FR-045)
-- [ ] T096 [US3] Acrescentar revestimento a `BUD/material-form.tsx`, `BUD/wall-materials.tsx` e `BUD/explanation.ts`, com `WallApplication.areaMm2` de `data-model.md`
+- [ ] T097 [P] [US3] Escrever C6 a C8 em `PKG/src/bases.test.ts` e `PKG/src/fixtures.ts`: desconto na tinta, área maior que o trecho e nenhum ruído virando lata
+- [ ] T098 [P] [US3] Escrever `E2E/budget-coverings.spec.ts`: "Parede inteira" e "Só uma parte", e a parede que encolhe abaixo da área informada (EC-14); J17 num revestimento
+- [ ] T099 [US3] Calcular revestimento e o desconto na tinta em `PKG/src/bases.ts` e `PKG/src/calculate.ts` (RC-01, FR-023, FR-024, FR-045)
+- [ ] T100 [US3] Acrescentar revestimento a `BUD/material-form.tsx`, `BUD/wall-materials.tsx` e `BUD/explanation.ts`, com `WallApplication.areaMm2` de `data-model.md`; reutilizar o preço por m² da T078
 
 ---
 
@@ -348,17 +354,17 @@ description: "Task list for SPEC-007 — Materials & Budget Engine"
 
 **Independent Test**: D1 a D10; passo 15 do quickstart.
 
-- [ ] T097 [P] [US4] Escrever `PKG/src/baseboard.test.ts` e `PKG/src/auxiliary.test.ts` com D1 a D10, e estender `PKG/tests/properties.test.ts` com 10.000 combinações de rodapé e auxiliar contra a fração exata, que a sondagem não cobriu
-- [ ] T098 [P] [US4] Escrever `E2E/budget-baseboards.spec.ts`: rodapé num ambiente, ligar e desligar auxiliar, limite de ligações dito com clareza
-- [ ] T099 [US4] Calcular rodapé em `PKG/src/bases.ts`, com vãos no piso, limites virtuais e base elevada (RC-04, FR-050 a FR-052, SC-004)
-- [ ] T100 [US4] Calcular auxiliares pela base dos materiais ligados em `PKG/src/calculate.ts` (RC-05, FR-055 a FR-057)
-- [ ] T101 [US4] Acrescentar rodapé e auxiliar a `BUD/material-form.tsx`, `BUD/room-materials.tsx` e `BUD/explanation.ts`, escrever `BUD/auxiliary-links.tsx` e retirar os tipos de `BUD/not-included.tsx`
+- [ ] T101 [P] [US4] Escrever `PKG/src/baseboard.test.ts` e `PKG/src/auxiliary.test.ts` com D1 a D10, e estender `PKG/tests/properties.test.ts` com 10.000 combinações de rodapé e auxiliar contra a fração exata, que a sondagem não cobriu
+- [ ] T102 [P] [US4] Escrever `E2E/budget-baseboards.spec.ts`: rodapé num ambiente, ligar e desligar auxiliar, limite de ligações dito com clareza
+- [ ] T103 [US4] Calcular rodapé em `PKG/src/bases.ts`, com vãos no piso, limites virtuais e base elevada (RC-04, FR-050 a FR-052, SC-004)
+- [ ] T104 [US4] Calcular auxiliares pela base dos materiais ligados em `PKG/src/calculate.ts` (RC-05, FR-055 a FR-057)
+- [ ] T105 [US4] Acrescentar rodapé e auxiliar a `BUD/material-form.tsx`, `BUD/room-materials.tsx` e `BUD/explanation.ts`, escrever `BUD/auxiliary-links.tsx` e retirar os tipos de `BUD/not-included.tsx`
 
 ---
 
 ## Fechamento do PR 6 (etapa 007.5)
 
-- [ ] T102 Rodar K1 a K3 com todos os tipos, conferir as telas em `VAL/design-pr6.md`, atualizar `PKG/README.md` e fechar `VAL/stage-5.md`
+- [ ] T106 Rodar K1 a K3 com todos os tipos, conferir as telas em `VAL/design-pr6.md`, atualizar `PKG/README.md` e fechar `VAL/stage-5.md`
 
 **Checkpoint PR 6**: P2 completa. **Parar antes do merge.**
 
@@ -366,16 +372,16 @@ description: "Task list for SPEC-007 — Materials & Budget Engine"
 
 ## Phase 18: Polish & convergência (etapa 007.6, PR 7)
 
-- [ ] T103 [P] Conferir teclado, 360 px, toque emulado, contraste e nomes acessíveis de todas as telas novas, sem exceção nova na CSP (NFR-010, SEC-013), em `E2E/budget-a11y.spec.ts`; registrar como não conferido o que exigir aparelho ou leitor de tela real (SC-019)
-- [ ] T104 [P] Medir memória e recursos gráficos depois de 100 alterações em `PERF/heap-growth.spec.ts` (NFR-004, SC-018)
-- [ ] T105 Fazer a rodada final de todas as medidas de [delivery-stages.md](./delivery-stages.md), com a casa no limite, em `VAL/performance.md`
-- [ ] T106 Percorrer o [quickstart.md](./quickstart.md) inteiro e registrar em `VAL/quickstart.md`
-- [ ] T107 Rever a análise de ameaças da spec contra `SECURITY.md`, com o teste de cada controle (SEC-014, V-06)
-- [ ] T108 Escrever `VAL/traceability.md`: cada FR, NFR, SEC, SC, EC, RC e UN com o teste ou a evidência
-- [ ] T109 Rever `docs/architecture.md`, `docs/design-system.md`, `CLAUDE.md` e os READMEs de `PKG` e `ED`
-- [ ] T110 Rodar formatação, lint, tipos, testes, build, E2E, auditoria e licenças, conferir que o lockfile não ganhou dependência externa (NFR-005), e registrar as saídas em `VAL/stage-6.md`
-- [ ] T111 Rodar `/speckit-converge` e tratar os achados em `specs/007-materials-budget-engine/tasks.md`
-- [ ] T112 Levar ao responsável a aprovação formal, com as pendências declaradas, e registrá-la em `specs/007-materials-budget-engine/plan.md`
+- [ ] T107 [P] Conferir teclado, 360 px, toque emulado, contraste e nomes acessíveis de todas as telas novas, sem exceção nova na CSP (NFR-010, SEC-013), em `E2E/budget-a11y.spec.ts`; registrar como não conferido o que exigir aparelho ou leitor de tela real (SC-019)
+- [ ] T108 [P] Medir memória e recursos gráficos depois de 100 alterações em `PERF/heap-growth.spec.ts` (NFR-004, SC-018)
+- [ ] T109 Fazer a rodada final de todas as medidas de [delivery-stages.md](./delivery-stages.md), com a casa no limite, em `VAL/performance.md`
+- [ ] T110 Percorrer o [quickstart.md](./quickstart.md) inteiro e registrar em `VAL/quickstart.md`
+- [ ] T111 Rever a análise de ameaças da spec contra `SECURITY.md`, com o teste de cada controle (SEC-014, V-06)
+- [ ] T112 Escrever `VAL/traceability.md`: cada FR, NFR, SEC, SC, EC, RC e UN com o teste ou a evidência
+- [ ] T113 Rever `docs/architecture.md`, `docs/design-system.md`, `CLAUDE.md` e os READMEs de `PKG` e `ED`
+- [ ] T114 Rodar formatação, lint, tipos, testes, build, E2E, auditoria e licenças, conferir que o lockfile não ganhou dependência externa (NFR-005), e registrar as saídas em `VAL/stage-6.md`
+- [ ] T115 Rodar `/speckit-converge` e tratar os achados em `specs/007-materials-budget-engine/tasks.md`
+- [ ] T116 Levar ao responsável a aprovação formal, com as pendências declaradas, e registrá-la em `specs/007-materials-budget-engine/plan.md`
 
 ---
 
@@ -384,21 +390,21 @@ description: "Task list for SPEC-007 — Materials & Budget Engine"
 ```text
 Phases 1–2 ─► 3 (US2) ─► 4 (US6) ─► [PR 1] ─► 5 (US11) ─► 6 (US5) ─► [PR 2]
   ─► 7 (US7) ─► 8 (US1) ─► 9 (US2) ─► 10 (US9, US13) ─► 11 (US10) ─► [PR 3]
-  ─► 12 (US3) ─► 13 (US8) ─► 14 (US6, US7) ─► [PR 4] ─► 15 (US5) ─► [PR 5]
-  ─► sessão (T092) ─► 16 (US3) ─► 17 (US4) ─► [PR 6] ─► 18 ─► [PR 7]
+  ─► teste curto (T072) ─► 12 (US3) ─► 13 (US8) ─► 14 (US6, US7) ─► [PR 4] ─► 15 (US5) ─► [PR 5]
+  ─► sessão (T096) ─► 16 (US3) ─► 17 (US4) ─► [PR 6] ─► 18 ─► [PR 7]
 ```
 
 - **Phase 2** bloqueia tudo. **Phase 5** bloqueia as telas: sem ela, um material sumiria ao recarregar.
 - A T015 vem antes da T016, da T017 e da T020. A T004 vem antes da T013, e a T026, antes da T034 (V-05).
 - Na Phase 5: T033 → T034 → T035 e T036 → T037 → T038 e T039. A T041 vem depois da T036, e a T040, junto dela.
-- `PKG/src/calculate.ts` é tocado por T019, T022, T073, T086, T095 e T100: uma de cada vez.
+- `PKG/src/calculate.ts` é tocado por T019, T022, T077, T090, T099 e T104: uma de cada vez.
 - Cada PR começa depois do merge do anterior e da própria autorização.
 - A sessão não bloqueia o PR 6 se não houver participante.
 
 ## Parallel Opportunities
 
 - **Phase 1**: T003 a T005. **Phase 2**: T006 a T009. **Phase 3**: T016 e T017. **Phase 4**: T020 e T021. **Fechamento do PR 1**: T023 e T024.
-- **Phase 5**: T026 a T032. **Phases 7, 8, 10 e 11**: os testes marcados [P]. **Phases 12 a 17**: idem, dentro de cada fase. **Phase 18**: T103 e T104.
+- **Phase 5**: T026 a T032. **Phases 7, 8, 10 e 11**: os testes marcados [P]. **Phases 12 a 17**: idem, dentro de cada fase. **Phase 18**: T107 e T108.
 
 Exemplo, Phase 2:
 

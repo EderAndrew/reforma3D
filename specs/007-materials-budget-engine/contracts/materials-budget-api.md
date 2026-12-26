@@ -85,6 +85,13 @@ function parseDecimal(
   unitsPerWhole: 1 | 10 | 100 | 1000,
 ): NumberResult;
 function parsePrice(text: string): NumberResult; // centavos
+/** Preço por m² → preço da caixa (FR-076). Entradas inteiras, já conferidas. */
+function boxPriceCents(
+  pricePerM2Cents: number,
+  coverageMm2: number,
+):
+  | { ok: true; value: number }
+  | { ok: false; reason: "below-one-cent" | "above-limit" };
 ```
 
 A faixa é conferida depois, por `checkMaterial`. Regras do preço em R-09.
