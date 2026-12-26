@@ -39,8 +39,11 @@ A leitura do código contra a spec, o plano e as tarefas achou duas partes por f
 - Quickstart (T105): [quickstart.md](quickstart.md). Foi rodado antes da T109 e da T110. Os testes dele rodaram de novo na E2E completa, no Chromium.
 - Rastreabilidade, pendências, limitações e riscos (T107): [traceability.md](traceability.md).
 
+## Aprovação
+
+O responsável aprovou formalmente a SPEC-006 em 2026-12-26 (T108) e autorizou o PR 6, sabendo das pendências abaixo e de que o `/speckit-converge` não foi repetido.
+
 ## Em aberto
 
-- **T108**: faltam a autorização do PR 6 e a aprovação formal do responsável.
 - **T104** (SC-024): sessão com uma pessoa de fora, sem data.
 - **V-06**: Firefox, Safari, Edge e toque reais.

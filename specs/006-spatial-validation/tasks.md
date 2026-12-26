@@ -294,7 +294,7 @@ description: "Task list for SPEC-006 — Spatial Validation"
 - [x] T105 Rodar o [quickstart.md](./quickstart.md) inteiro em navegador com GPU e registrar em `VAL/quickstart.md`, com as pendências do V-06: Firefox, Safari, Edge e toque reais
 - [x] T106 Rodar format, lint, tipos, testes, build, E2E, `pnpm run audit` e `pnpm licenses:check`, com a saída em `VAL/stage-5.md`
 - [x] T107 Escrever `VAL/traceability.md`: cada FR, SEC, NFR e SC com teste, evidência ou pendência; conferir também FR-190 a FR-192 e NFR-007, que valem para todas as tarefas; registrar em separado o que foi concluído, verificado, está pendente, é limitação e é risco (G-13)
-- [ ] T108 Rodar `/speckit-converge`, resolver os achados, pedir autorização para o **PR 6** e a aprovação formal do responsável
+- [x] T108 Rodar `/speckit-converge`, resolver os achados, pedir autorização para o **PR 6** e a aprovação formal do responsável
 
 ---
 
