@@ -13,11 +13,10 @@ import { OUTSIDE_ROOMS } from "../element-list-items";
 import type { ElementNames } from "../element-names";
 
 /**
- * O aviso do P-19 da SPEC-006, na forma curta do FR-164, no fim do painel do objeto e no topo do catálogo. Passa a dizer
- * também que mede espaços quando as distâncias existirem.
+ * O aviso do P-19 da SPEC-006, na forma completa do FR-160, no fim do painel do objeto e no topo do catálogo.
  */
 export const FREEDOM_NOTICE =
-  "Você pode deixar os objetos onde quiser. O sistema identifica conflitos com base nas medidas e no desenho simplificado do projeto. A análise não garante a compatibilidade com produtos reais, a circulação adequada nem a conformidade com normas, e não confere a abertura de portas e janelas.";
+  "Você pode deixar os objetos onde quiser. O sistema identifica conflitos e mede espaços com base nas medidas e no desenho simplificado do projeto. A análise não garante a compatibilidade com produtos reais, a circulação adequada nem a conformidade com normas, e não confere a abertura de portas e janelas.";
 
 export const ORIGIN_TEXT: Readonly<Record<SizeOrigin, string>> = {
   catalog: "Padrão do catálogo",

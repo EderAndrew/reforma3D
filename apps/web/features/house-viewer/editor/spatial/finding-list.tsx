@@ -11,6 +11,7 @@ import {
   useLayoutEffect,
   useRef,
   useState,
+  type ReactNode,
   type RefObject,
 } from "react";
 
@@ -22,8 +23,20 @@ import type { ElementNames } from "../element-names";
 
 import { FindingDetail } from "./finding-detail";
 import {
+  countToShow,
+  filterFindings,
+  INITIAL_VIEW,
+  isFiltering,
+  neighboursOf,
+  sequenceOf,
+  STEP,
+  withFilters,
+} from "./finding-filters";
+import { FindingFilters, FindingSteps } from "./finding-navigation";
+import {
   categoryTitleOf,
   countLineOf,
+  filteredLineOf,
   formatCount,
   LIST_TEXTS,
   moreText,
@@ -31,9 +44,6 @@ import {
   SEVERITY_TEXTS,
 } from "./finding-texts";
 import { useCheck, useOpened } from "./spatial-check";
-
-/** Quantos resultados a tela cria de cada vez (FR-136, SEC-004). */
-const STEP = 50;
 
 const ICONS: Readonly<Record<Severity, typeof Info>> = {
   conflict: OctagonAlert,
@@ -50,11 +60,14 @@ export interface Shared {
   readonly onSelectObject: (objectId: string) => void;
   /** Ligado quando o item com o foco sai da tela. */
   readonly hasLostFocus: RefObject<boolean>;
+  /** "Anterior" e "Próximo" do resultado aberto; só na lista. */
+  readonly stepsOf?: (key: string) => ReactNode;
 }
 
 /**
  * A lista da conferência do espaço, no painel (SPEC-006, US-008, FR-130 a FR-133, FR-136). Os conflitos e pontos de
- * atenção e as informações, recolhidas, são mostrados de 50 em 50, e a quantidade dita é sempre a real. Enquanto a análise
+ * atenção e as informações, recolhidas, são mostrados de 50 em 50, e a quantidade dita é sempre a real. Os filtros e
+ * "Anterior" e "Próximo" (FR-135) mudam só o que aparece aqui; o resumo continua com tudo (FR-137). Enquanto a análise
  * seguinte não termina, o relatório anterior continua aqui, sem os móveis que saíram, para o foco não se perder
  * (NFR-015): o resumo diz que a conferência está em andamento.
  */
@@ -98,19 +111,55 @@ function Findings({
     hasLostFocus.current = false;
     title.current?.focus();
   });
-  const problems = findings.filter(({ severity }) => severity !== "info");
-  const infos = findings.filter(({ severity }) => severity === "info");
+  const [view, setView] = useState(INITIAL_VIEW);
   const [isInfoOpen, setIsInfoOpen] = useState(false);
+  const list = useRef<HTMLElement>(null);
+  const focusKey = useRef<string | null>(null);
+  // Depois de "Anterior" ou "Próximo", o foco vai para o resultado que abriu.
+  useLayoutEffect(() => {
+    const key = focusKey.current;
+    if (key === null) return;
+    focusKey.current = null;
+    [...(list.current?.querySelectorAll("button") ?? [])]
+      .find((button) => button.dataset.findingKey === key)
+      ?.focus();
+  });
+  const filtered = filterFindings(findings, view.filters);
+  const problems = filtered.filter(({ severity }) => severity !== "info");
+  const infos = filtered.filter(({ severity }) => severity === "info");
+  const sequence = sequenceOf(filtered);
   const isIncomplete = status === "incomplete";
-  const shared = {
+
+  const goTo = ({ key, severity }: Finding) => {
+    const isInfo = severity === "info";
+    const part = isInfo ? infos : problems;
+    const needed = countToShow(part.findIndex((other) => other.key === key));
+    if (isInfo) setIsInfoOpen(true);
+    setView((now) =>
+      isInfo
+        ? { ...now, shownInfos: Math.max(now.shownInfos, needed) }
+        : { ...now, shown: Math.max(now.shown, needed) },
+    );
+    onToggle(key);
+    focusKey.current = key;
+  };
+  const shared: Shared = {
     names,
     openKey,
     onToggle,
     onSelectObject,
     hasLostFocus,
+    stepsOf: (key) => (
+      <FindingSteps
+        {...neighboursOf(sequence, key)}
+        total={sequence.length}
+        onGo={goTo}
+      />
+    ),
   };
   return (
     <section
+      ref={list}
       aria-labelledby={listTitleId}
       aria-busy={situation.status === "running"}
       className={PANEL}
@@ -126,10 +175,43 @@ function Findings({
       {findings.length === 0 && (
         <p className="mt-2 text-sm text-muted-foreground">{LIST_TEXTS.empty}</p>
       )}
-      <Paged findings={problems} isIncomplete={isIncomplete} shared={shared} />
+      {findings.length > 0 && (
+        <FindingFilters
+          findings={findings}
+          filters={view.filters}
+          roomName={names.room}
+          onChange={(filters) => {
+            // O resultado que o filtro esconde é fechado, para o destaque não ficar na cena sem ele na lista.
+            if (
+              openKey !== null &&
+              !filterFindings(findings, filters).some(
+                ({ key }) => key === openKey,
+              )
+            )
+              onToggle(openKey);
+            if (filters.severity === "info") setIsInfoOpen(true);
+            setView((now) => withFilters(now, filters));
+          }}
+        />
+      )}
+      {/* Sempre na tela, para o leitor de tela ouvir a mudança. */}
+      <p aria-live="polite" className="mt-2 text-sm text-muted-foreground">
+        {isFiltering(view.filters) &&
+          filteredLineOf(filtered.length, findings.length, isIncomplete)}
+      </p>
+      <Paged
+        findings={problems}
+        isIncomplete={isIncomplete}
+        shared={shared}
+        count={view.shown}
+        onCount={(shown) => {
+          setView((now) => ({ ...now, shown }));
+        }}
+      />
       {infos.length > 0 && (
         <details
           className="mt-3"
+          open={isInfoOpen}
           onToggle={(event) => {
             setIsInfoOpen(event.currentTarget.open);
           }}
@@ -143,6 +225,10 @@ function Findings({
               findings={infos}
               isIncomplete={isIncomplete}
               shared={shared}
+              count={view.shownInfos}
+              onCount={(shownInfos) => {
+                setView((now) => ({ ...now, shownInfos }));
+              }}
             />
           )}
         </details>
@@ -156,12 +242,15 @@ export function Paged({
   findings,
   isIncomplete,
   shared,
+  count,
+  onCount,
 }: {
   findings: readonly Finding[];
   isIncomplete: boolean;
   shared: Shared;
+  count: number;
+  onCount: (count: number) => void;
 }) {
-  const [count, setCount] = useState(STEP);
   const next = useRef<HTMLDivElement>(null);
   const [focusAt, setFocusAt] = useState<number | null>(null);
   // Quando "Mostrar mais" sai da tela, o foco vai para o primeiro item que ele mostrou.
@@ -203,7 +292,7 @@ export function Paged({
           className="mt-2"
           onClick={() => {
             if (count + STEP >= findings.length) setFocusAt(count);
-            setCount(count + STEP);
+            onCount(count + STEP);
           }}
         >
           {moreText(Math.min(STEP, findings.length - count))}
@@ -240,7 +329,7 @@ function Category({
 
 function Item({
   finding,
-  shared: { names, openKey, onToggle, onSelectObject, hasLostFocus },
+  shared: { names, openKey, onToggle, onSelectObject, hasLostFocus, stepsOf },
 }: {
   finding: Finding;
   shared: Shared;
@@ -264,6 +353,7 @@ function Item({
         type="button"
         variant="ghost"
         aria-expanded={isOpen}
+        data-finding-key={finding.key}
         aria-controls={isOpen ? id : undefined}
         className="h-auto w-full items-start justify-start gap-2 px-1 py-2 text-left font-normal wrap-anywhere whitespace-normal"
         onClick={() => {
@@ -286,6 +376,7 @@ function Item({
           onSelectObject={onSelectObject}
         />
       )}
+      {isOpen && stepsOf?.(finding.key)}
     </li>
   );
 }

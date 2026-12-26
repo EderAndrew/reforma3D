@@ -21,8 +21,10 @@ test.use({
   viewport: { width: 1280, height: 900 },
 });
 
-const SAMPLES = 20;
+const SAMPLES = Number(process.env.PLAYWRIGHT_SAMPLES ?? "20");
 const RATE = Number(process.env.PLAYWRIGHT_CPU_RATE ?? "1");
+// Com `PLAYWRIGHT_DISTANCES=1`, mede com a distância pedida em frente às portas e "Espaço em volta" aberto (T098).
+const DISTANCES = process.env.PLAYWRIGHT_DISTANCES === "1";
 
 const region = (page: Page, name: string) =>
   page.getByRole("region", { name, exact: true });
@@ -94,6 +96,14 @@ async function open(page: Page, house: string) {
     timeout: 60_000,
   });
   await waitForIdle(page);
+  if (DISTANCES) {
+    const field = check(page).getByRole("textbox", {
+      name: /^Espaço livre que você quer/,
+    });
+    await field.fill("0,60");
+    await field.press("Enter");
+    await waitForIdle(page);
+  }
   const session = await page.context().newCDPSession(page);
   await session.send("Emulation.setCPUThrottlingRate", { rate: RATE });
 }
@@ -162,7 +172,9 @@ const print = (scenario: string) => {
       ];
     }),
   );
-  console.log(`${scenario} CPU ${String(RATE)}x ${JSON.stringify(summary)}`);
+  console.log(
+    `${scenario} CPU ${String(RATE)}x distâncias ${String(DISTANCES)} ${JSON.stringify(summary)}`,
+  );
   for (const name of Object.keys(times)) Reflect.deleteProperty(times, name);
 };
 
@@ -176,6 +188,13 @@ async function selectTarget(page: Page) {
     .getByRole("button", { name: "Alvo, Sofá", exact: true })
     .first()
     .click();
+}
+
+/** Abre "Espaço em volta" do móvel escolhido, fora do tempo medido. */
+async function openSpace(page: Page) {
+  if (!DISTANCES) return;
+  await panel(page).getByText("Espaço em volta", { exact: true }).click();
+  await expect(panel(page).locator("details[open]")).toContainText(" m");
 }
 
 /** Escolhe outra coisa, para a próxima escolha do alvo mudar a seleção. */
@@ -203,6 +222,7 @@ test("casa comum (K1): cada operação, 20 vezes", async ({ page }) => {
       "selecionar",
       latencyOf(page, () => selectTarget(page), false),
     );
+    await openSpace(page);
     await add(
       "mover",
       latencyOf(
@@ -278,6 +298,7 @@ test("casa hostil (K2): escolher e mover, 20 vezes", async ({ page }) => {
       "selecionar",
       latencyOf(page, () => selectTarget(page), false),
     );
+    await openSpace(page);
     await add(
       "mover",
       latencyOf(

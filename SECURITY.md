@@ -238,7 +238,7 @@ atualizações do Dependabot (`next`, `vite`, `turbo`, `@types/react`, `eslint-p
 desenvolvimento, entrou em 2026-12-19 pela SPEC-004. `pnpm run audit` e `pnpm licenses:check` da etapa estão em
 `validation/stage-6.md`.
 
-### Validação espacial (SPEC-006, etapas 006.0 a 006.2)
+### Validação espacial (SPEC-006, etapas 006.0 a 006.4)
 
 O domínio fica em `packages/spatial-validation`, e a tela, em `apps/web/features/house-viewer/editor/spatial`.
 Ativos: a disponibilidade da página e a mobília da casa, que revela o uso de cada cômodo. Análise de ameaças: R-18 de
@@ -263,6 +263,14 @@ Ativos: a disponibilidade da página e a mobília da casa, que revela o uso de c
 **Riscos residuais**: a função não valida a casa que recebe (SEC-001); na tela, ela só recebe a da store, que sai de
 `openHouse` ou de `proposeEdit`. Uma captura só da cena perde os avisos. Nenhuma dependência externa nova, e a CSP não
 mudou.
+
+#### Distâncias e filtros (etapa 006.4)
+
+- A distância pedida em frente às portas é aceita de 10 mm a 10.000 mm, e uma entrada fora disso é recusada no campo.
+  Ela e os filtros da lista ficam só no estado da tela: não são gravados, exportados nem enviados (SEC-008), e somem ao
+  trocar de casa ou recarregar.
+- Os filtros mudam só o que a lista mostra. Eles não dispensam resultados, e o resumo continua com todos (FR-137).
+- Os nomes de ambientes nas opções do filtro entram como texto, sem HTML (SEC-007).
 
 ## Integração contínua
 

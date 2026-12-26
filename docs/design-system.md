@@ -71,6 +71,9 @@ logo, uma faixa de título e três colunas.
   falha.
 - A lista "Resultados da conferência" fica no painel, depois do elemento escolhido, e "O que não é conferido" vem logo
   abaixo dela, sempre à vista, mesmo sem lista. A gravidade é dita com ícone **e** palavra.
+- Os filtros da lista são dois `<select>` nativos com rótulo acima, lado a lado, com 16 px no celular (abaixo disso o iOS
+  aproxima a tela) e 14 px a partir de `md`. "Anterior" e "Próximo" ficam junto do resultado aberto, e o foco vai para o
+  resultado que eles abrem.
 - Nada da captura que o produto não tem entra na tela: orçamento, ferramentas de medir e pisos, bússola e ajuda.
 
 ## Bordas, raios e sombra

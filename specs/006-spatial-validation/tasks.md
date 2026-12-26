@@ -276,11 +276,11 @@ description: "Task list for SPEC-006 — Spatial Validation"
 
 **Independent Test**: filtrar por ambiente e percorrer com "Próximo" e "Anterior" só com o teclado.
 
-- [ ] T094 [P] [US8] Testes de `HV/editor/spatial/finding-filters.test.ts`: gravidade e ambiente, total sem filtro preservado, volta a 50 (FR-135, FR-137)
-- [ ] T095 [US8] Implementar `HV/editor/spatial/finding-filters.ts` e os controles em `HV/editor/spatial/finding-list.tsx`; regras em data-model.md: `EstadoDaTela.filters` e `EstadoDaTela.shownCount`
-- [ ] T096 [US8] Acrescentar a `E2E/spatial-results.spec.ts` o cenário 7 da US-008
-- [ ] T097 [US7] Trocar o aviso em `HV/editor/furniture/object-texts.ts` pelo texto completo do FR-160 e atualizar os testes dele
-- [ ] T098 Fazer as três verificações de design e registrar em `VAL/design-pr5.md`; medir a operação com distâncias ligadas, sem e com CPU 4×, em `VAL/performance.md`
+- [x] T094 [P] [US8] Testes de `HV/editor/spatial/finding-filters.test.ts`: gravidade e ambiente, total sem filtro preservado, volta a 50 (FR-135, FR-137)
+- [x] T095 [US8] Implementar `HV/editor/spatial/finding-filters.ts` e os controles em `HV/editor/spatial/finding-list.tsx`; regras em data-model.md: `EstadoDaTela.filters` e `EstadoDaTela.shownCount`
+- [x] T096 [US8] Acrescentar a `E2E/spatial-results.spec.ts` o cenário 7 da US-008
+- [x] T097 [US7] Trocar o aviso em `HV/editor/furniture/object-texts.ts` pelo texto completo do FR-160 e atualizar os testes dele
+- [x] T098 Fazer as três verificações de design e registrar em `VAL/design-pr5.md`; medir a operação com distâncias ligadas, sem e com CPU 4×, em `VAL/performance.md`
 - [ ] T099 Encerrar a etapa 006.4: portões e E2E completo em `VAL/stage-4.md`; atualizar `SECURITY.md`, `docs/architecture.md`, `docs/design-system.md` e `PKG/README.md` com o que o PR criou; pedir autorização para o **PR 5**
 
 ---

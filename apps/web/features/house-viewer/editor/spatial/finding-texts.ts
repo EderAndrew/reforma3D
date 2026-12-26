@@ -22,6 +22,12 @@ export const LIST_TEXTS = {
   show: "Ver a conferência",
   empty: "Nenhum resultado na lista.",
   info: "Informações",
+  severity: "Gravidade",
+  allSeverities: "Todas",
+  room: "Ambiente",
+  allRooms: "Todos",
+  previous: "Anterior",
+  next: "Próximo",
 } as const;
 
 export const SEVERITY_TEXTS: Readonly<Record<Severity, string>> = {
@@ -356,6 +362,14 @@ export const countLineOf = (
   isIncomplete: boolean,
 ): string =>
   `Mostrando ${formatCount(shown)} de ${amount(total, isIncomplete)}.${isIncomplete ? "" : " Todos foram conferidos."}`;
+
+/** Com filtro, o total sem filtro continua à vista (FR-135). */
+export const filteredLineOf = (
+  shown: number,
+  total: number,
+  isIncomplete: boolean,
+): string =>
+  `${shown === 0 ? "Nenhum resultado com esse filtro. " : ""}Com o filtro: ${formatCount(shown)} de ${amount(total, isIncomplete)}.`;
 
 export const moreText = (step: number): string =>
   `Mostrar mais ${formatCount(step)}`;

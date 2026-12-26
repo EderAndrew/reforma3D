@@ -81,7 +81,7 @@ describe("objectFactsOf", () => {
 
   it("o aviso do P-19 é o texto decidido", () => {
     expect(FREEDOM_NOTICE).toBe(
-      "Você pode deixar os objetos onde quiser. O sistema identifica conflitos com base nas medidas e no desenho simplificado do projeto. A análise não garante a compatibilidade com produtos reais, a circulação adequada nem a conformidade com normas, e não confere a abertura de portas e janelas.",
+      "Você pode deixar os objetos onde quiser. O sistema identifica conflitos e mede espaços com base nas medidas e no desenho simplificado do projeto. A análise não garante a compatibilidade com produtos reais, a circulação adequada nem a conformidade com normas, e não confere a abertura de portas e janelas.",
     );
   });
 });

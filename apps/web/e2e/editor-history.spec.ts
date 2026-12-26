@@ -69,6 +69,10 @@ test("ordem inversa, refazer e descarte depois de uma nova alteração (US-006, 
   const start = await imageOfScene(canvas(page));
 
   await apply(height, "3,00");
+  // Uma alteração pedida antes de a anterior terminar é recusada, com aviso (EC-31).
+  await expect(undoButton(page)).toHaveAccessibleName(
+    `Desfazer: altura da ${MIDDLE_LOWERED}`,
+  );
   await apply(thickness, "0,20");
   await expect(undoButton(page)).toHaveAccessibleName(
     `Desfazer: espessura da ${MIDDLE_LOWERED}`,

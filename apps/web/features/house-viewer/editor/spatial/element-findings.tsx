@@ -29,6 +29,7 @@ import {
   roomsText,
   touchingText,
 } from "./element-texts";
+import { STEP } from "./finding-filters";
 import { Paged } from "./finding-list";
 import { SpaceAround } from "./space-around";
 import { useCheck, useOpened } from "./spatial-check";
@@ -163,6 +164,7 @@ function Own({
   onSelectObject: (objectId: string) => void;
 }) {
   const { openKey, onToggle } = useOpened("panel");
+  const [count, setCount] = useState(STEP);
   const title = useRef<HTMLHeadingElement>(null);
   const hasLostFocus = useRef(false);
   useLayoutEffect(() => {
@@ -193,6 +195,8 @@ function Own({
         </p>
       )}
       <Paged
+        count={count}
+        onCount={setCount}
         findings={own}
         isIncomplete={report.status === "incomplete"}
         shared={{

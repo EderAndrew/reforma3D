@@ -183,3 +183,28 @@ O traço custa 2 chamadas de desenho, como o R-15 previu, e não muda o tempo de
 
 Uma rodada anterior, sem o aquecimento, foi descartada: o primeiro arraste só teve 2 quadros, e o segundo, com o traço, deu
 33 ms de mediana. Na rodada com CPU 4×, os números saíram, mas o Playwright não fechou o Chrome sozinho e foi encerrado.
+
+## Etapa 006.4: operação com as distâncias ligadas (T098, SC-013)
+
+Medição de 2026-12-25, com o método da T072, na tomada, com a carga da máquina entre 1,7 e 2,3. "Ligadas" quer dizer: distância pedida de 0,60 m em frente às portas e, com um móvel escolhido, "Espaço em volta" aberto (`PLAYWRIGHT_DISTANCES=1`). Por CPU, uma execução de 20 amostras por operação e duas de 5 (`PLAYWRIGHT_SAMPLES=5`), só para ver a variação entre execuções. São menos amostras do que na T072, que teve três execuções de 20.
+
+| Casa   | Operação   | 1×: medianas (ms) | 1×: maiores (ms) | 4×: medianas (ms) | 4×: maiores (ms) |
+| ------ | ---------- | ----------------- | ---------------- | ----------------- | ---------------- |
+| comum  | selecionar | 46, 46, 45        | 48, 49, 46       | 46, 46, 46        | 62, 64, 63       |
+| comum  | mover      | 76, 76, 76        | 79, 77, 77       | 128, 128, 128     | 145, 146, 145    |
+| comum  | desfazer   | 64, 64, 64        | 64, 64, 64       | 128, 128, 128     | 130, 129, 131    |
+| comum  | refazer    | 64, 64, 64        | 64, 64, 64       | 129, 128, 129     | 146, 145, 145    |
+| comum  | girar      | 76, 76, 77        | 79, 77, 78       | 129, 128, 130     | 146, 129, 146    |
+| comum  | medida     | 67, 67, 68        | 71, 68, 69       | 111, 110, 113     | 127, 115, 118    |
+| comum  | pintar     | 44, 42, 42        | 45, 43, 43       | 78, 78, 93        | 110, 94, 95      |
+| comum  | duplicar   | 77, 78, 77        | 79, 94, 78       | 146, 147, 156     | 157, 156, 167    |
+| comum  | remover    | 63, 77, 61        | 79, 77, 77       | 128, 127, 128     | 130, 131, 129    |
+| comum  | inserir    | 77, 76, 75        | 78, 80, 76       | 146, 146, 146     | 159, 147, 147    |
+| hostil | selecionar | 46, 46, 46        | 48, 48, 48       | 62, 63, 63        | 82, 81, 83       |
+| hostil | mover      | 94, 94, 94        | 110, 111, 111    | 208, 207, 215     | 279, 262, 264    |
+
+**SC-013 atingido** com as distâncias ligadas: o maior valor da casa comum foi 94 ms, uma vez, contra a meta de 100 ms (79 ms na T072, sem as distâncias). Várias medianas subiram perto de um quadro. A folga diminuiu. Com CPU 4×, que é informativo e sem meta, mover foi de 96 para 128 ms de mediana.
+
+"Selecionar" não inclui abrir "Espaço em volta", que vem fechado: o teste o abre fora do tempo medido.
+
+Uma tentativa anterior ficou cerca de duas horas parada no fechamento do Chrome, sem número nenhum, e foi encerrada.

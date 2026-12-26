@@ -268,6 +268,8 @@ function spatialTexts(): readonly string[] {
       ];
     }),
     findingTexts.countLineOf(50, 120, false),
+    findingTexts.filteredLineOf(0, 120, false),
+    findingTexts.filteredLineOf(3, 120, true),
     ...Object.values(findingTexts.SEVERITY_TEXTS),
     ...Object.values(findingTexts.LIST_TEXTS),
     findingTexts.selectText('Sofá "Sofá"'),

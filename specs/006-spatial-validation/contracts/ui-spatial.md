@@ -37,6 +37,8 @@ Botão "Ver a conferência": leva o foco ao título da lista.
 - "Informações" vem recolhida, com a quantidade.
 - "O que não é conferido" fica sempre visível no fim: circulação, abertura de portas e janelas, espaço de instalação, teto, apoio e peso, normas. É um cartão próprio, logo abaixo da lista, e aparece também sem lista (casa sem móveis ou falha). No PR 2, traz também paredes, vãos e limites da casa; as paredes saem na T058, os vãos, na T062, e os limites, na T066. Sem ambiente declarado, o resumo diz que não há ambientes para comparar (EC-36).
 - Gravidade com ícone **e** palavra (NFR-012).
+- Filtros "Gravidade" e "Ambiente", em `<select>`. Um resultado em dois ambientes aparece nos dois; sem ambiente, em "Fora dos ambientes". Com filtro, a lista diz "Com o filtro: 2 de 7." e volta a 50 itens; o resumo não muda (FR-137). O resultado aberto que o filtro esconde é fechado.
+- "Anterior" e "Próximo" ficam no fim do resultado aberto, com "2 de 7", na ordem da tela. O foco vai para o resultado que abre, e a lista mostra mais itens ou abre "Informações" quando preciso.
 
 | Categoria | Frase                                                                                                                       |
 | --------- | --------------------------------------------------------------------------------------------------------------------------- |
@@ -76,7 +78,7 @@ Só o resultado aberto, em traço **tracejado** duplo. A seleção continua cont
 
 ## Aviso da SPEC-005 (C-01, FR-160, FR-164)
 
-Muda no PR que mostra os primeiros resultados, nos dois lugares. Até a US-006, diz só "identifica conflitos". O teste que procura afirmações de encaixe passa a cobrir os textos novos.
+Muda no PR que mostra os primeiros resultados, nos dois lugares. Até a US-006, dizia só "identifica conflitos"; desde a T097, usa o texto completo do FR-160. O teste que procura afirmações de encaixe passa a cobrir os textos novos.
 
 ## Atributos para teste
 
