@@ -3,6 +3,7 @@
 Este registro cobre a Phase 13 (T084 a T087), a Phase 14 (T088 a T093) e a Phase 15 (T094 a T099), em 2026-12-25. O responsável
 autorizou um PR só com a Phase 13, antes do resto da etapa: PR 80, com `quality`, `e2e` e `security` passando na CI, merge
 `41e70b2` em 2026-12-25. A Phase 14 saiu no PR 81, também com as três verificações passando, merge `b4ebac2` em 2026-12-25.
+A Phase 15 saiu no PR 82, com as três verificações passando, merge `c4a7cdb` em 2026-12-25.
 
 ## Phase 13: distâncias em volta do móvel (US-006)
 
@@ -88,4 +89,6 @@ autorizou um PR só com a Phase 13, antes do resto da etapa: PR 80, com `quality
   - O filtro fecha o resultado aberto que ele esconde, para o destaque não ficar na cena sem ele na lista.
   - Sem ambiente, o resultado aparece em "Fora dos ambientes".
 
-**Falta para encerrar a T099**: a autorização do PR e a suíte inteira passando numa só rodada, na CI.
+**T099 encerrada em 2026-12-25**: o responsável autorizou o PR, e a suíte E2E completa passou inteira numa só rodada na CI
+(Chromium), no commit `038c116`: 402 de 402, em 19,6 min. `quality` e `security` também passaram. Localmente, nenhuma
+rodada completa passou inteira.
