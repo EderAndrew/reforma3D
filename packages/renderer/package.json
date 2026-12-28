@@ -23,12 +23,12 @@
   "dependencies": {
     "@repo/furniture": "workspace:*",
     "@repo/geometry": "workspace:*",
-    "three": "0.187.0"
+    "three": "0.188.0"
   },
   "devDependencies": {
     "@repo/config": "workspace:*",
     "@types/node": "26.6.12",
-    "@types/three": "0.187.0",
+    "@types/three": "0.188.0",
     "eslint": "10.17.0",
     "fast-check": "4.11.0",
     "typescript": "6.0.3",
