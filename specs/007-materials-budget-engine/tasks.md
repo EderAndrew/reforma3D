@@ -52,18 +52,18 @@ description: "Task list for SPEC-007 — Materials & Budget Engine"
 
 ### Tests
 
-- [ ] T006 [P] Escrever `PKG/src/budget.test.ts`: cada faixa, o múltiplo exigido e a obrigatoriedade dos campos de `data-model.md`, nos dois lados da fronteira; ordem das conferências; cada `BudgetProblem`; listas devolvidas na ordem do modelo; entrada não alterada; problema sem nome nem preço; nome com controle ou direção de texto recusado (EC-55; SEC-001 a SEC-005, SEC-009, SEC-011)
-- [ ] T007 [P] Escrever `PKG/src/limits.test.ts`: 2.999, 3.000 e 3.001 aplicações, somando `walls` e `rooms`; 199, 200 e 201 ligações; 100 e 101 materiais; contagem recusada antes de ler os itens ([limits.md](./contracts/limits.md), SEC-002, SEC-012)
-- [ ] T008 [P] Escrever `PKG/src/exact.test.ts`: J1 a J3, J6 e J8 a J12 para embalagens; E3, J13, J14 e J16 para centavos, com restos iguais, ordem invertida e consumo todo zero; ruído de 0,000000002 mm² dá 0 embalagens ([precision.md](./contracts/precision.md))
-- [ ] T009 [P] Escrever `PKG/src/input.test.ts`: J7, com "R$", espaços, vírgula e ponto, casas demais e valores não finitos (R-09, UN-06)
+- [x] T006 [P] Escrever `PKG/src/budget.test.ts`: cada faixa, o múltiplo exigido e a obrigatoriedade dos campos de `data-model.md`, nos dois lados da fronteira; ordem das conferências; cada `BudgetProblem`; listas devolvidas na ordem do modelo; entrada não alterada; problema sem nome nem preço; nome com controle ou direção de texto recusado (EC-55; SEC-001 a SEC-005, SEC-009, SEC-011)
+- [x] T007 [P] Escrever `PKG/src/limits.test.ts`: 2.999, 3.000 e 3.001 aplicações, somando `walls` e `rooms`; 199, 200 e 201 ligações; 100 e 101 materiais; contagem recusada antes de ler os itens ([limits.md](./contracts/limits.md), SEC-002, SEC-012)
+- [x] T008 [P] Escrever `PKG/src/exact.test.ts`: J1 a J3, J6 e J8 a J12 para embalagens; E3, J13, J14 e J16 para centavos, com restos iguais, ordem invertida e consumo todo zero; ruído de 0,000000002 mm² dá 0 embalagens ([precision.md](./contracts/precision.md))
+- [x] T009 [P] Escrever `PKG/src/input.test.ts`: J7, com "R$", espaços, vírgula e ponto, casas demais e valores não finitos (R-09, UN-06)
 
 ### Implementation
 
-- [ ] T010 Escrever `PKG/src/limits.ts` com as constantes de [materials-budget-api.md](./contracts/materials-budget-api.md) § `/limits`
-- [ ] T011 Escrever o esquema e `checkMaterial` em `PKG/src/budget.ts`, com `z.config({ jitless: true })`, chaves exatas e as regras de `data-model.md`: `Material.id`, `Material.type`, `Material.name`, `Material.note`, `Material.marginPerMille`, `Material.priceCents`; na tinta, `Material.yieldMm2`, `Material.yieldPer`, `Material.yieldBasis`, `Material.coats`, `Material.contentMl`; e `Material.coverageMm2`, `Material.pieceMm`, `Material.gramsPerM2`, `Material.contentG`
-- [ ] T012 Escrever `EMPTY_BUDGET`, `checkBudget(input, refs, limits?)` e `nextMaterialId` em `PKG/src/budget.ts`, com os limites reais por padrão (G-15) e as regras de `data-model.md`: `Budget.materials`, `Budget.walls`, `Budget.rooms`, `Budget.links`, `Budget.objectPrices`; `WallApplication.wallId`, `WallApplication.side`, `WallApplication.roomId`, `WallApplication.materialId`, `WallApplication.areaMm2`; `RoomApplication.roomId`, `RoomApplication.materialId`; `AuxiliaryLink.auxiliaryId`, `AuxiliaryLink.materialId`; `ObjectPrice.objectId`, `ObjectPrice.priceCents`, `ObjectPrice.needsReview`, `ObjectPrice.notBuying`
-- [ ] T013 Escrever `PKG/src/exact.ts`: grade, embalagens em uma só divisão e divisão dos centavos com o desempate, sempre na ordem de identidade ([precision.md](./contracts/precision.md))
-- [ ] T014 Escrever `PKG/src/input.ts`: `parseDecimal` e `parsePrice` (R-09)
+- [x] T010 Escrever `PKG/src/limits.ts` com as constantes de [materials-budget-api.md](./contracts/materials-budget-api.md) § `/limits`
+- [x] T011 Escrever o esquema e `checkMaterial` em `PKG/src/budget.ts`, com `z.config({ jitless: true })`, chaves exatas e as regras de `data-model.md`: `Material.id`, `Material.type`, `Material.name`, `Material.note`, `Material.marginPerMille`, `Material.priceCents`; na tinta, `Material.yieldMm2`, `Material.yieldPer`, `Material.yieldBasis`, `Material.coats`, `Material.contentMl`; e `Material.coverageMm2`, `Material.pieceMm`, `Material.gramsPerM2`, `Material.contentG`
+- [x] T012 Escrever `EMPTY_BUDGET`, `checkBudget(input, refs, limits?)` e `nextMaterialId` em `PKG/src/budget.ts`, com os limites reais por padrão (G-15) e as regras de `data-model.md`: `Budget.materials`, `Budget.walls`, `Budget.rooms`, `Budget.links`, `Budget.objectPrices`; `WallApplication.wallId`, `WallApplication.side`, `WallApplication.roomId`, `WallApplication.materialId`, `WallApplication.areaMm2`; `RoomApplication.roomId`, `RoomApplication.materialId`; `AuxiliaryLink.auxiliaryId`, `AuxiliaryLink.materialId`; `ObjectPrice.objectId`, `ObjectPrice.priceCents`, `ObjectPrice.needsReview`, `ObjectPrice.notBuying`
+- [x] T013 Escrever `PKG/src/exact.ts`: grade, embalagens em uma só divisão e divisão dos centavos com o desempate, sempre na ordem de identidade ([precision.md](./contracts/precision.md))
+- [x] T014 Escrever `PKG/src/input.ts`: `parseDecimal` e `parsePrice` (R-09)
 
 **Checkpoint**: formato e conta prontos, sem medir nada da casa.
 
