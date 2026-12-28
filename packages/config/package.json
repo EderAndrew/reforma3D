@@ -15,6 +15,7 @@
     "./eslint/editor": "./eslint/editor.js",
     "./eslint/furniture": "./eslint/furniture.js",
     "./eslint/geometry": "./eslint/geometry.js",
+    "./eslint/materials-budget": "./eslint/materials-budget.js",
     "./eslint/next": "./eslint/next.js",
     "./eslint/renderer": "./eslint/renderer.js",
     "./eslint/spatial-validation": "./eslint/spatial-validation.js"
