@@ -77,14 +77,14 @@ description: "Task list for SPEC-007 — Materials & Budget Engine"
 
 ### Tests
 
-- [ ] T015 [US2] Escrever `PKG/src/fixtures.ts` com os materiais, as medidas da Casa F e os casos A, B, E e J, com os valores copiados do contrato e nunca do código
-- [ ] T016 [P] [US2] Escrever `PKG/src/bases.test.ts`: B1 a B11, com pontas livres (FR-027), trecho de vários pedaços, lado de fora, área zero (EC-01), superfície sem medida que deixa o material `partial` e fora do total (FR-034), cada lado da parede compartilhada contado uma vez, e medidas iguais às da análise do Geometry Core, sem novo desconto (FR-001, FR-030, FR-031, EC-06, EC-07, SC-001)
-- [ ] T017 [P] [US2] Escrever `PKG/src/calculate.test.ts`: A1 a A6, com por demão e acabada, por litro e por embalagem, sem volume só embalagens (FR-040 a FR-042), e `missing` com o que falta (RC-01, RC-02, RC-06, RC-07, NFR-001, SC-002)
+- [x] T015 [US2] Escrever `PKG/src/fixtures.ts` com os materiais, as medidas da Casa F e os casos A, B, E e J, com os valores copiados do contrato e nunca do código
+- [x] T016 [P] [US2] Escrever `PKG/src/bases.test.ts`: B1 a B11, com pontas livres (FR-027), trecho de vários pedaços, lado de fora, área zero (EC-01), superfície sem medida que deixa o material `partial` e fora do total (FR-034), cada lado da parede compartilhada contado uma vez, e medidas iguais às da análise do Geometry Core, sem novo desconto (FR-001, FR-030, FR-031, EC-06, EC-07, SC-001)
+- [x] T017 [P] [US2] Escrever `PKG/src/calculate.test.ts`: A1 a A6, com por demão e acabada, por litro e por embalagem, sem volume só embalagens (FR-040 a FR-042), e `missing` com o que falta (RC-01, RC-02, RC-06, RC-07, NFR-001, SC-002)
 
 ### Implementation
 
-- [ ] T018 [US2] Escrever `PKG/src/bases.ts`: base de cada trecho com bruta, aberturas, `isReviewed`, cotas divergentes e o que ficou fora (R-06, R-07, R-11)
-- [ ] T019 [US2] Escrever `calculateBudget` em `PKG/src/calculate.ts` para tinta, com as situações `unused`, `missing`, `partial`, `too-many` e `calculated` de `data-model.md` § Resultado. Um material de tipo ainda não calculado é listado como tal, e nunca como custo zero. Objetos ainda não são somados: isso é da T090
+- [x] T018 [US2] Escrever `PKG/src/bases.ts`: base de cada trecho com bruta, aberturas, `isReviewed`, cotas divergentes e o que ficou fora (R-06, R-07, R-11)
+- [x] T019 [US2] Escrever `calculateBudget` em `PKG/src/calculate.ts` para tinta, com as situações `unused`, `missing`, `partial`, `too-many` e `calculated` de `data-model.md` § Resultado. Um material de tipo ainda não calculado é listado como tal, e nunca como custo zero. Objetos ainda não são somados: isso é da T090
 
 ---
 
