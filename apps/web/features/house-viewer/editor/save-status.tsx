@@ -9,6 +9,7 @@ import {
   ANNOUNCED,
   DOWNLOAD_KEPT,
   SAVE_TEXTS,
+  TOO_LARGE_CAUSE,
   UNAVAILABLE_TEXT,
 } from "./storage/save-texts";
 
@@ -71,15 +72,27 @@ function Situation({
     queue.status,
     () => "unchanged",
   );
+  const tooLarge = useSyncExternalStore(
+    queue.subscribe,
+    queue.tooLarge,
+    () => false,
+  );
+  const cause = status === "failed" && tooLarge ? TOO_LARGE_CAUSE : null;
   useEffect(() => {
-    if (ANNOUNCED.has(status)) announce(SAVE_TEXTS[status]);
-  }, [status, announce]);
+    if (ANNOUNCED.has(status))
+      announce(
+        cause === null ? SAVE_TEXTS[status] : `${SAVE_TEXTS[status]}. ${cause}`,
+      );
+  }, [status, cause, announce]);
 
   return (
     <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
       <p className="text-sm text-muted-foreground" data-save-status={status}>
         {SAVE_TEXTS[status]}
       </p>
+      {cause !== null && (
+        <p className="text-sm text-pretty text-muted-foreground">{cause}</p>
+      )}
       {status === "failed" && (
         <Button type="button" size="sm" variant="outline" onClick={queue.retry}>
           Tentar de novo

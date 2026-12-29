@@ -22,6 +22,7 @@
   "dependencies": {
     "@repo/furniture": "workspace:*",
     "@repo/geometry": "workspace:*",
+    "@repo/materials-budget": "workspace:*",
     "zod": "4.6.7"
   },
   "devDependencies": {

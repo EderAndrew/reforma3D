@@ -44,6 +44,7 @@ describe("lint do pacote de edição", () => {
     ["uses-three.ts", "no-restricted-imports"],
     ["uses-renderer.ts", "no-restricted-imports"],
     ["uses-zustand.ts", "no-restricted-imports"],
+    ["uses-materials-calculate.ts", "no-restricted-imports"],
     ["uses-node-fs.ts", "no-restricted-imports"],
     ["geometry-internal.ts", "no-restricted-imports"],
     ["leaves-package.ts", "no-restricted-imports"],
@@ -60,9 +61,12 @@ describe("lint do pacote de edição", () => {
     expect(rulesByFile.get(file)).toContain(rule);
   });
 
-  it.each(["base.ts", "valid.ts"])("aceita %s", (file) => {
-    expect(rulesByFile.get(file)).toEqual([]);
-  });
+  it.each(["base.ts", "valid.ts", "uses-materials-budget.ts"])(
+    "aceita %s",
+    (file) => {
+      expect(rulesByFile.get(file)).toEqual([]);
+    },
+  );
 });
 
 describe("tipos do pacote de edição", () => {

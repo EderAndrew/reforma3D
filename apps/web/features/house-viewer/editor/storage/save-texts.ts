@@ -1,4 +1,5 @@
 import type { ObjectsProblem } from "@repo/editor/house";
+import type { BudgetPart, BudgetProblem } from "@repo/materials-budget/budget";
 
 import type { SaveStatus } from "./save-queue";
 
@@ -13,6 +14,10 @@ export const SAVE_TEXTS: Record<SaveStatus, string> = {
   "other-tab": "Este projeto mudou em outra aba",
   disabled: "Mudanças não serão salvas: os dados guardados têm problema",
 };
+
+/** A causa, junto de "Não foi possível salvar", quando a casa passou do tamanho máximo (SPEC-007, A-10). */
+export const TOO_LARGE_CAUSE =
+  "O projeto está grande demais. Desfaça mudanças ou remova itens para voltar a salvar.";
 
 /** Só falha, conflito e gravação desligada são anunciados: os outros mudam a cada alteração e só atrapalhariam. */
 export const ANNOUNCED: ReadonlySet<SaveStatus> = new Set([
@@ -116,6 +121,38 @@ export function objectsProblemText(problem: ObjectsProblem): string {
       return `${of} tem um nome que não pode ser usado.`;
     case "invalid-color":
       return `${of} tem uma cor que não é válida.`;
+  }
+}
+
+/** O nome de um item de cada lista do orçamento, o plural e a terminação do gênero. */
+const BUDGET_ITEMS: Record<
+  BudgetPart,
+  readonly [one: string, many: string, ending: "o" | "a"]
+> = {
+  materials: ["O material", "materiais demais", "o"],
+  walls: ["A aplicação em parede", "aplicações demais", "a"],
+  rooms: ["A aplicação em ambiente", "aplicações demais", "a"],
+  links: ["A ligação de auxiliar", "ligações demais", "a"],
+  objectPrices: ["O preço de objeto", "preços demais", "o"],
+};
+
+/**
+ * Por que o orçamento do arquivo não serve, em uma frase (house-file-v3.md § Leitura). Diz a parte e o número do item,
+ * contado a partir de 1, e nunca o nome nem o preço (SEC-009).
+ */
+export function budgetProblemText(problem: BudgetProblem): string {
+  if (problem.kind === "malformed")
+    return "O orçamento do arquivo não tem o formato esperado.";
+  const [one, many, ending] = BUDGET_ITEMS[problem.part];
+  if (problem.kind === "too-many") return `O arquivo tem ${many}.`;
+  const of = `${one} ${String(problem.index + 1)} do arquivo`;
+  switch (problem.kind) {
+    case "repeated":
+      return `${of} aparece repetid${ending}.`;
+    case "invalid":
+      return `${of} tem um valor que não é aceito.`;
+    case "unknown-reference":
+      return `${of} cita algo que não está na casa.`;
   }
 }
 

@@ -342,3 +342,22 @@ describe("erros do Geometry Core (R-14)", () => {
     }
   });
 });
+
+describe("recusas do orçamento (SPEC-007, contracts/limits.md § A-10)", () => {
+  const base = { limits: null, issues: [], by: null };
+  it("diz se a casa cabia ou já não cabia", () => {
+    expect(
+      editRejectionMessage({ ...base, reason: "house-too-large" }, context),
+    ).toBe(
+      "O projeto ficaria grande demais para ser salvo. Nada foi alterado.",
+    );
+    expect(
+      editRejectionMessage(
+        { ...base, reason: "house-too-large", alreadyTooLarge: true },
+        context,
+      ),
+    ).toBe(
+      "O projeto está grande demais para ser salvo. Nada foi alterado. Desfaça mudanças ou remova itens.",
+    );
+  });
+});

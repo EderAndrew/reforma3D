@@ -1,3 +1,4 @@
+import { EMPTY_BUDGET } from "@repo/materials-budget/budget";
 import { analyzeProject } from "@repo/geometry/analysis";
 import { unfinishedHouse } from "@repo/geometry/fixtures/draft";
 import { invalidCases } from "@repo/geometry/fixtures/invalid";
@@ -270,5 +271,67 @@ describe("openHouse com objetos (FR-150, FR-154, SEC-004, SEC-007)", () => {
       "a",
       "b",
     ]);
+  });
+});
+
+describe("orçamento (SPEC-007)", () => {
+  const paint = { id: "material-1", type: "paint", name: "Tinta A" };
+  const application = {
+    wallId: "south",
+    side: "left",
+    roomId: "living",
+    materialId: "material-1",
+  };
+  const budget = (parts: object) => ({ ...EMPTY_BUDGET, ...parts });
+  const open = (value: unknown) =>
+    openHouse(referenceHouse.project, undefined, undefined, value);
+
+  it("com três argumentos, o orçamento é o vazio, sempre a mesma referência", () => {
+    for (const result of [
+      openHouse(referenceHouse.project),
+      openHouse(referenceHouse.project, undefined, []),
+      open(budget({ materials: [] })),
+    ]) {
+      if (!result.ok) throw new Error(result.reason);
+      expect(result.house.budget).toBe(EMPTY_BUDGET);
+    }
+  });
+
+  it("guarda uma cópia do que confere contra a casa", () => {
+    const input = budget({ materials: [paint], walls: [application] });
+    const result = open(input);
+    if (!result.ok) throw new Error(result.reason);
+    expect(result.house.budget).toEqual(input);
+    expect(result.house.budget.walls).not.toBe(input.walls);
+  });
+
+  it.each([
+    [{ kind: "malformed" }, { materials: {} }],
+    [
+      { kind: "too-many", part: "materials" },
+      { materials: Array.from({ length: 101 }, () => paint) },
+    ],
+    [
+      { kind: "repeated", part: "materials", index: 1 },
+      { materials: [paint, paint] },
+    ],
+    [
+      { kind: "invalid", part: "materials", index: 0 },
+      { materials: [{ ...paint, coats: 0 }] },
+    ],
+    [
+      { kind: "unknown-reference", part: "walls", index: 0 },
+      { materials: [paint], walls: [{ ...application, wallId: "attic" }] },
+    ],
+    [
+      { kind: "unknown-reference", part: "objectPrices", index: 0 },
+      { objectPrices: [{ objectId: "objeto-1", priceCents: 1 }] },
+    ],
+  ])("recusa a casa com %j", (problem, parts) => {
+    expect(open(budget(parts))).toEqual({
+      ok: false,
+      reason: "invalid-budget",
+      problem,
+    });
   });
 });

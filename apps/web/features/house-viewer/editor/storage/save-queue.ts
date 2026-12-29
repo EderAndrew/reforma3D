@@ -41,6 +41,8 @@ export type RestartState =
 
 export interface SaveQueue {
   status: () => SaveStatus;
+  /** A falha é por tamanho: a casa não vira texto, e nada chega a ser escrito (SPEC-007, A-10). */
+  tooLarge: () => boolean;
   /** A última revisão gravada ou aberta, para recomeçar sem perder o ponto em que está. */
   revision: () => number | null;
   /** Uma alteração confirmada. Várias no mesmo instante viram uma gravação. */
@@ -75,6 +77,7 @@ export function createSaveQueue({
   /** O estado mais novo ainda não gravado. */
   let latest: House | null = null;
   let isWriting = false;
+  let isTooLarge = false;
   /** Cada `restart` e `disable` troca a geração: o resultado de uma gravação antiga não vale. */
   let generation = 0;
   const listeners = new Set<() => void>();
@@ -91,6 +94,7 @@ export function createSaveQueue({
     const house = latest;
     if (house === null) return;
     const text = textOf(house);
+    isTooLarge = text === null;
     if (text === null) {
       setStatus("failed");
       return;
@@ -149,6 +153,7 @@ export function createSaveQueue({
 
   return {
     status: () => status,
+    tooLarge: () => isTooLarge,
     revision: () => revision,
     change(house) {
       if (status === "disabled") return;
@@ -177,6 +182,7 @@ export function createSaveQueue({
     restart(next) {
       generation += 1;
       isWriting = false;
+      isTooLarge = false;
       if ("house" in next) {
         // A casa que ainda não foi gravada fica à espera da escolha, com a última revisão conhecida.
         latest = next.house;

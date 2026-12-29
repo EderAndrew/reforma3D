@@ -12,7 +12,7 @@ import { sceneOriginOf } from "@repo/renderer/coordinates";
 import type { buildHouseScene } from "@repo/renderer/house-scene";
 
 import type { EditorStoreApi } from "./editor-store";
-import { objectsProblemText } from "./storage/save-texts";
+import { budgetProblemText, objectsProblemText } from "./storage/save-texts";
 import type {
   HouseStorage,
   SaveQueue,
@@ -46,7 +46,7 @@ export interface Refusal {
   readonly kind: RefusalKind;
   readonly issues: readonly Issue[];
   readonly truncated: boolean;
-  /** Uma frase pronta, só para os objetos do arquivo: o número do objeto, nunca o nome (EC-42, SEC-006). */
+  /** Uma frase pronta, para os objetos e o orçamento do arquivo: o número do item, nunca o nome (SEC-006, SEC-009). */
   readonly detail?: string;
 }
 
@@ -101,6 +101,8 @@ export async function prepareReplacement(
             false,
             objectsProblemText(read.problem),
           );
+        case "invalid-budget":
+          return refuse("problems", [], false, budgetProblemText(read.problem));
       }
     }
     house = read.house;

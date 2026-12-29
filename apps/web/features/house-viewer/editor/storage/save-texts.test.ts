@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import type { SaveStatus } from "./save-queue";
 import {
   ANNOUNCED,
+  budgetProblemText,
   CONTINUE_NOTE,
   CONTINUE_TITLE,
   EXPORT_NOTE,
@@ -119,5 +120,19 @@ describe("textos da gravação", () => {
       // Sem travessão nos textos novos.
       expect(text).not.toMatch(/[—–]/);
     }
+  });
+});
+
+describe("orçamento do arquivo (SPEC-007, house-file-v3.md)", () => {
+  it("diz a parte e o número do item, a partir de 1", () => {
+    expect(
+      budgetProblemText({ kind: "invalid", part: "materials", index: 2 }),
+    ).toBe("O material 3 do arquivo tem um valor que não é aceito.");
+    expect(
+      budgetProblemText({ kind: "repeated", part: "walls", index: 0 }),
+    ).toBe("A aplicação em parede 1 do arquivo aparece repetida.");
+    expect(budgetProblemText({ kind: "too-many", part: "links" })).toBe(
+      "O arquivo tem ligações demais.",
+    );
   });
 });

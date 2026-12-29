@@ -18,6 +18,7 @@
     "@repo/editor": "workspace:*",
     "@repo/furniture": "workspace:*",
     "@repo/geometry": "workspace:*",
+    "@repo/materials-budget": "workspace:*",
     "@repo/renderer": "workspace:*",
     "@repo/spatial-validation": "workspace:*",
     "class-variance-authority": "0.7.1",

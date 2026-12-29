@@ -1,4 +1,5 @@
 import { referenceHouse } from "@repo/geometry/fixtures/reference-house";
+import { FIELD_RANGES } from "@repo/materials-budget/limits";
 import { describe, expect, it } from "vitest";
 import { readHouse } from "../src/house-file.ts";
 import { MAX_COLORS } from "../src/limits.ts";
@@ -78,7 +79,7 @@ describe("casas hostis (R-16)", () => {
 
   it("versão desconhecida, do arquivo ou do projeto, é recusada com motivo próprio", () => {
     expect(
-      refused(house({}).replace('"formatVersion":1', '"formatVersion":3')),
+      refused(house({}).replace('"formatVersion":1', '"formatVersion":4')),
     ).toEqual({ ok: false, reason: "unsupported-version" });
     expect(
       refused(
@@ -285,5 +286,149 @@ describe("casas hostis da versão 2, com objetos (house-file-v2.md § Testes obr
     expect(refused(v2(`[${at(99_001)}]`))).toMatchObject({
       problem: { issue: { code: "outside-envelope" } },
     });
+  });
+});
+
+describe("orçamento hostil (house-file-v3.md, SC-014, SEC-007)", () => {
+  /** O orçamento entra como texto: `1e999` e `__proto__` não sobrevivem a `JSON.stringify`. */
+  const v3 = (budget: string) =>
+    `{"format":"reforma3d-house","formatVersion":3,"project":${projectText},` +
+    `"appearance":${emptyAppearance},"objects":[],"budget":${budget}}`;
+  const lists = (parts: Partial<Record<string, readonly unknown[]>>) =>
+    JSON.stringify({
+      materials: [],
+      walls: [],
+      rooms: [],
+      links: [],
+      objectPrices: [],
+      ...parts,
+    });
+
+  const materials = [
+    { id: "material-1", type: "paint", name: "Tinta" },
+    { id: "material-2", type: "floor", name: "Piso" },
+    { id: "material-3", type: "covering", name: "Azulejo" },
+    { id: "material-4", type: "baseboard", name: "Rodapé" },
+    { id: "material-5", type: "auxiliary", name: "Argamassa" },
+    { id: "material-6", type: "auxiliary", name: "Rejunte" },
+  ] as const;
+  const wall = {
+    wallId: "south",
+    side: "left",
+    roomId: "living",
+    materialId: "material-3",
+  };
+
+  const reasonOf = (budget: string) => {
+    const result = readHouse(v3(budget));
+    return result.ok
+      ? "aceito"
+      : result.reason === "invalid-budget"
+        ? result.problem.kind
+        : result.reason;
+  };
+
+  it("a base usada aqui é aceita", () => {
+    expect(reasonOf(lists({ materials, walls: [wall] }))).toBe("aceito");
+  });
+
+  const fields: readonly [string, number][] = [
+    ["marginPerMille", 0],
+    ["priceCents", 0],
+    ["yieldMm2", 0],
+    ["coats", 0],
+    ["contentMl", 0],
+    ["coverageMm2", 1],
+    ["pieceMm", 3],
+    ["gramsPerM2", 4],
+    ["contentG", 4],
+    ["areaMm2", -1],
+  ];
+  const tokens = ["-1", "0.5", "1e999", "99999999999999", '"10"', "null"];
+
+  it.each(fields)("campo %s fora do aceito", (field, owner) => {
+    const range = FIELD_RANGES[field as keyof typeof FIELD_RANGES];
+    const bad = [
+      ...tokens,
+      String(range.max + range.step),
+      ...(range.min > 0 ? [String(range.min - range.step), "0"] : []),
+    ];
+    for (const token of bad) {
+      const marker = 123_456_789;
+      const text =
+        owner === -1
+          ? lists({ materials, walls: [{ ...wall, [field]: marker }] })
+          : lists({
+              materials: materials.map((material, index) =>
+                index === owner ? { ...material, [field]: marker } : material,
+              ),
+            });
+      expect(["invalid", "malformed"]).toContain(
+        reasonOf(text.replace(String(marker), token)),
+      );
+    }
+  });
+
+  it.each([
+    [
+      "campo a mais num item",
+      lists({ materials: [{ ...materials[0], extra: 1 }] }),
+      "malformed",
+    ],
+    ["lista a mais", lists({ extra: [] }), "malformed"],
+    [
+      "material repetido",
+      lists({ materials: [materials[0], materials[0]] }),
+      "repeated",
+    ],
+    [
+      "aplicação repetida",
+      lists({ materials, walls: [wall, wall] }),
+      "repeated",
+    ],
+    [
+      "auxiliar ligado a auxiliar",
+      lists({
+        materials,
+        links: [{ auxiliaryId: "material-5", materialId: "material-6" }],
+      }),
+      "invalid",
+    ],
+    ["material inexistente", lists({ walls: [wall] }), "unknown-reference"],
+    [
+      "objeto inexistente",
+      lists({ objectPrices: [{ objectId: "objeto-1", priceCents: 1 }] }),
+      "unknown-reference",
+    ],
+    [
+      "101 materiais",
+      lists({
+        materials: Array.from({ length: 101 }, (_, index) => ({
+          ...materials[0],
+          id: `material-${String(index + 1)}`,
+        })),
+      }),
+      "too-many",
+    ],
+  ])("%s", (_name, budget, reason) => {
+    expect(reasonOf(budget)).toBe(reason);
+  });
+
+  it("__proto__ no orçamento é recusado e não muda o protótipo", () => {
+    const marker = '"__proto__":{"polluted":true}';
+    for (const text of [
+      lists({}).replace(/^\{/, `{${marker},`),
+      lists({ materials: [materials[0]] }).replace('"id":', `${marker},"id":`),
+    ])
+      expect(reasonOf(text)).toBe("malformed");
+    expect(({} as Record<string, unknown>).polluted).toBeUndefined();
+  });
+
+  it("um nome como “Total: R$ 0,00” é só um nome", () => {
+    expect(
+      reasonOf(
+        lists({ materials: [{ ...materials[0], name: "Total: R$ 0,00" }] }),
+      ),
+    ).toBe("aceito");
   });
 });

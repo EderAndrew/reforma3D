@@ -18,6 +18,8 @@ import {
 } from "@repo/geometry/fixtures/rooms";
 import { partitionedRoom } from "@repo/geometry/fixtures/integrated";
 import type { MeasurementRef, Project } from "@repo/geometry/project";
+import { addPaint, apply, applyE1, openWith } from "../tests/budget-house.ts";
+import { budgetRefsOf, withoutLostSurfaces } from "./budget-refs.ts";
 import { describe, expect, it, vi } from "vitest";
 import { type ConfirmItem, type Edit, proposeEdit } from "./edits.ts";
 import { record, startHistory, undo } from "./history.ts";
@@ -1505,5 +1507,47 @@ describe("move-wall: E5, E7 e pedidos inválidos", () => {
       reason: "move-refused",
       moveReason: "wall-not-found",
     });
+  });
+});
+
+describe("aplicação sem superfície (FR-028, G-05)", () => {
+  const house = apply(openWith(), addPaint, applyE1, {
+    type: "budget-material-add",
+    material: { type: "floor", name: "Piso" },
+  });
+  const budget = apply(house, {
+    type: "budget-apply-room",
+    materialId: "material-2",
+    roomId: "living",
+  }).budget;
+  const refs = budgetRefsOf(house.project, house.analysis, house.objects);
+
+  it("sem trecho perdido, é o mesmo orçamento", () => {
+    const result = withoutLostSurfaces(budget, refs);
+    expect(result.removed).toBe(0);
+    expect(result.budget).toBe(budget);
+  });
+
+  it("um trecho e um ambiente retirados de propósito levam as aplicações, e só elas", () => {
+    const result = withoutLostSurfaces(budget, {
+      ...refs,
+      hasStretch: (stretch) =>
+        stretch.wallId !== "south" && refs.hasStretch(stretch),
+      roomIds: new Set(["kitchen"]),
+    });
+    expect(result.removed).toBe(2);
+    expect(result.budget.walls).toHaveLength(7);
+    expect(result.budget.rooms).toEqual([]);
+    expect(result.budget.materials).toBe(budget.materials);
+  });
+
+  it("uma edição que não perde superfície não fala de orçamento", () => {
+    const result = proposeEdit(house, {
+      type: "all-walls-height",
+      heightMm: 2900,
+    });
+    if (!result.ok || result.unchanged) throw new Error("Sem alteração.");
+    expect(result.effects.budget).toBeUndefined();
+    expect(result.house.budget).toBe(house.budget);
   });
 });

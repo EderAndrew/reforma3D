@@ -460,3 +460,20 @@ describe("createSaveQueue", () => {
     expect(heard).toEqual(["unsaved"]);
   });
 });
+
+describe("casa grande demais para gravar (SPEC-007, A-10)", () => {
+  it("diz a causa, não escreve, e volta a gravar quando a casa passa a caber", async () => {
+    const { calls, queue } = setup({
+      textOf: (house) => (textOf(house) === "grande" ? null : textOf(house)),
+    });
+    queue.change(houseOf("grande"));
+    await settle();
+    expect(queue.status()).toBe("failed");
+    expect(queue.tooLarge()).toBe(true);
+    expect(calls).toHaveLength(0);
+    queue.change(houseOf("menor"));
+    await settle();
+    expect(queue.tooLarge()).toBe(false);
+    expect(calls.map(({ text }) => text)).toEqual(["menor"]);
+  });
+});

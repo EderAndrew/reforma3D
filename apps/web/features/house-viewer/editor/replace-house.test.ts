@@ -67,7 +67,7 @@ describe("prepareReplacement: validar e gerar a cena, sem mudar nada", () => {
     ["JSON de outra coisa", '{"hello":"world"}', "not-a-house"],
     [
       "versão que não abrimos",
-      fileText.replace('"formatVersion":2', '"formatVersion":3'),
+      fileText.replace('"formatVersion":3', '"formatVersion":4'),
       "unsupported-version",
     ],
     ["passa do limite de caracteres", "x".repeat(2_097_153), "too-large"],
@@ -185,7 +185,7 @@ describe("prepareReplacement: validar e gerar a cena, sem mudar nada", () => {
 
     it("um arquivo sem problema de objetos não traz frase", async () => {
       const refusal = await refusalOf(
-        fileText.replace('"formatVersion":2', '"formatVersion":3'),
+        fileText.replace('"formatVersion":3', '"formatVersion":4'),
       );
       expect(refusal.detail).toBeUndefined();
     });

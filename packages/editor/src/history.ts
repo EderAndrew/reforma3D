@@ -1,6 +1,7 @@
 import { analyzeProject } from "@repo/geometry/analysis";
 import type { Project } from "@repo/geometry/project";
 import type { FurnitureObject } from "@repo/furniture/object";
+import type { Budget } from "@repo/materials-budget/budget";
 import type { Appearance } from "./appearance.ts";
 import { assembleHouse } from "./assemble.ts";
 import type { House } from "./house.ts";
@@ -17,12 +18,14 @@ interface Cost {
   readonly appearance: number;
   /** A soma dos objetos. Um objeto que continua o mesmo em estados vizinhos conta uma vez (R-12). */
   readonly objects: number;
+  readonly budget: number;
 }
 
 interface Snapshot {
   readonly project: Project;
   readonly appearance: Appearance;
   readonly objects: readonly FurnitureObject[];
+  readonly budget: Budget;
   readonly cost: Cost;
 }
 
@@ -60,15 +63,22 @@ export const startHistory = (house: House): History => ({
     project: sizeOf(house.project),
     appearance: sizeOf(house.appearance),
     objects: sizeOfObjects(house.objects),
+    budget: sizeOf(house.budget),
   },
   past: [],
   future: [],
 });
 
 const presentOf = ({
-  present: { project, appearance, objects },
+  present: { project, appearance, objects, budget },
   presentCost,
-}: History): Snapshot => ({ project, appearance, objects, cost: presentCost });
+}: History): Snapshot => ({
+  project,
+  appearance,
+  objects,
+  budget,
+  cost: presentCost,
+});
 
 /** Registra uma alteração já confirmada. Descarta o que havia para refazer (FR-112) e os passos que não cabem. */
 export function record(
@@ -95,6 +105,10 @@ export function record(
           house.objects === present.objects
             ? presentCost.objects
             : sizeOfObjects(house.objects),
+        budget:
+          house.budget === present.budget
+            ? presentCost.budget
+            : sizeOf(house.budget),
       },
       past: [...history.past, { ...presentOf(history), label }],
       future: [],
@@ -123,12 +137,13 @@ function trimmed(
 
 /** O que um estado não divide com o seguinte. */
 const ownCostOf = (
-  { project, appearance, objects, cost }: Snapshot,
+  { project, appearance, objects, budget, cost }: Snapshot,
   next: Snapshot | undefined,
 ): number =>
   (project === next?.project ? 0 : cost.project) +
   (appearance === next?.appearance ? 0 : cost.appearance) +
-  ownObjectsCost(objects, next?.objects);
+  ownObjectsCost(objects, next?.objects) +
+  (budget === next?.budget ? 0 : cost.budget);
 
 /** Só os objetos que o estado seguinte não tem como a mesma referência. */
 function ownObjectsCost(
@@ -184,13 +199,14 @@ export function redo(history: History): History | null {
 /** Os estados guardados vieram de casas já conferidas: só a análise é refeita, e só se a geometria for outra. */
 const movedTo = (
   { present }: History,
-  { project, appearance, objects, cost }: Snapshot,
+  { project, appearance, objects, budget, cost }: Snapshot,
 ): Pick<History, "present" | "presentCost"> => ({
   present: assembleHouse(
     project,
     project === present.project ? present.analysis : analyzeProject(project),
     appearance,
     objects,
+    budget,
   ),
   presentCost: cost,
 });

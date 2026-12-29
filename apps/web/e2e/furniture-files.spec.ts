@@ -54,6 +54,7 @@ function versionOneText(): string {
   const file = JSON.parse(houseText([])) as Record<string, unknown>;
   file.formatVersion = 1;
   delete file.objects;
+  delete file.budget;
   return JSON.stringify(file);
 }
 
@@ -266,7 +267,7 @@ test("um arquivo da versão 1 é importado como casa sem objetos e gravado na ve
   const stored = await record(page);
   expect(stored?.text).toBe(houseText([]));
   expect(JSON.parse(stored?.text ?? "{}")).toMatchObject({
-    formatVersion: 2,
+    formatVersion: 3,
     objects: [],
   });
   await expect(
@@ -339,7 +340,10 @@ test.describe("arquivos recusados com objetos (SEC-006, SEC-012)", () => {
     },
     {
       name: "a lista de objetos que não é uma lista",
-      text: good.replace(/"objects":\[.*\]\}$/s, '"objects":{"a":1}}'),
+      text: good.replace(
+        /"objects":\[.*\],"budget"/s,
+        '"objects":{"a":1},"budget"',
+      ),
       detail: PROBLEMS,
     },
   ];

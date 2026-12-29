@@ -2,9 +2,11 @@ import { typeOf } from "@repo/furniture/catalog";
 import type { FurnitureObject } from "@repo/furniture/object";
 import { rectangularRoom } from "@repo/geometry/fixtures/rooms";
 import { referenceHouse } from "@repo/geometry/fixtures/reference-house";
+import { EMPTY_BUDGET, type ObjectPrice } from "@repo/materials-budget/budget";
 import { describe, expect, it } from "vitest";
 import { EMPTY_APPEARANCE } from "./appearance.ts";
 import { type Edit, type EditResult, proposeEdit } from "./edits.ts";
+import { record, redo, startHistory, undo } from "./history.ts";
 import { type House, openHouse } from "./house.ts";
 import { checkObjectIntent, type ObjectEdit } from "./object-edits.ts";
 import { insertionPointOf } from "./objects.ts";
@@ -902,5 +904,295 @@ describe("checkObjectIntent (ADR-0009)", () => {
     const result: EditResult = proposeEdit(before, move);
     expect(result.ok).toBe(true);
     expect(before.objects).toHaveLength(2);
+  });
+});
+
+/** data-model.md § Ciclo do preço de um objeto. Valores dos casos F2 a F8 de contracts/fixtures.md. */
+describe("o preço que acompanha o objeto (FR-081 a FR-085, G-11, G-16)", () => {
+  const two = [sofa(), sofa({ id: "objeto-2", name: "Sofá 2" })];
+
+  const priced = (
+    objectPrices: readonly ObjectPrice[],
+    objects: readonly FurnitureObject[] = two,
+  ): House => {
+    const opened = openHouse(
+      rectangularRoom.project,
+      EMPTY_APPEARANCE,
+      objects,
+      { ...EMPTY_BUDGET, objectPrices },
+    );
+    if (!opened.ok) throw new Error(JSON.stringify(opened));
+    return opened.house;
+  };
+
+  const F2: ObjectPrice = { objectId: "objeto-1", priceCents: 250_000 };
+  const OTHER: ObjectPrice = { objectId: "objeto-2", priceCents: 0 };
+  const pricesOf = (house: House) => house.budget.objectPrices;
+
+  const width = (objectId: string, valueMm: number): ObjectEdit => ({
+    type: "object-size",
+    objectId,
+    dimension: "width",
+    valueMm,
+  });
+  const duplicate: ObjectEdit = {
+    type: "object-duplicate",
+    objectId: "objeto-1",
+  };
+  const remove = (objectId: string): ObjectEdit => ({
+    type: "object-remove",
+    objectId,
+  });
+
+  it.each<[string, Omit<ObjectPrice, "objectId">]>([
+    ["o preço", { priceCents: 250_000 }],
+    ["o preço zero", { priceCents: 0 }],
+    ["a marca de conferir", { priceCents: 250_000, needsReview: true }],
+    ["a marca de não comprar, sem preço", { notBuying: true }],
+    ["tudo junto", { priceCents: 250_000, needsReview: true, notBuying: true }],
+  ])("duplicar copia %s", (_, item) => {
+    const house = priced([{ objectId: "objeto-1", ...item }], [sofa()]);
+    const copy = applied(house, duplicate);
+    expect(pricesOf(copy)).toEqual([
+      { objectId: "objeto-1", ...item },
+      { objectId: "objeto-2", ...item },
+    ]);
+  });
+
+  it("duplicar um objeto sem preço não cria item, e o orçamento é o mesmo", () => {
+    const house = priced([OTHER]);
+    expect(applied(house, duplicate).budget).toBe(house.budget);
+  });
+
+  it("a cópia entra na ordem das identidades, e não no fim da lista", () => {
+    const house = priced(
+      [F2, { objectId: "objeto-3", priceCents: 1 }],
+      [sofa(), sofa({ id: "objeto-3", name: "Sofá 3" })],
+    );
+    expect(
+      pricesOf(applied(house, duplicate)).map(({ objectId }) => objectId),
+    ).toEqual(["objeto-1", "objeto-2", "objeto-3"]);
+  });
+
+  it("remover tira o item no mesmo passo, e os outros ficam como a mesma referência", () => {
+    const house = priced([F2, OTHER]);
+    const after = applied(house, remove("objeto-1"));
+    expect(pricesOf(after)).toEqual([OTHER]);
+    expect(pricesOf(after)[0]).toBe(pricesOf(house)[1]);
+    expect(after.budget.materials).toBe(house.budget.materials);
+    expect(after.budget.walls).toBe(house.budget.walls);
+    expect(after.budget.rooms).toBe(house.budget.rooms);
+    expect(after.budget.links).toBe(house.budget.links);
+  });
+
+  it("remover o único objeto com preço deixa a lista vazia", () => {
+    expect(pricesOf(applied(priced([F2]), remove("objeto-1")))).toHaveLength(0);
+  });
+
+  it("remover um objeto sem preço não mexe no orçamento", () => {
+    const house = priced([OTHER]);
+    expect(applied(house, remove("objeto-1")).budget).toBe(house.budget);
+  });
+
+  it("F5: o sofá inserido com a identidade do removido não herda o preço (EC-34)", () => {
+    const house = priced([F2]);
+    const copied = applied(house, duplicate);
+    const removed = applied(copied, remove("objeto-3"));
+    const inserted = applied(removed, {
+      type: "object-insert",
+      objectType: "sofa",
+      roomId: "room",
+    });
+    expect(inserted.objects.map(({ id }) => id)).toContain("objeto-3");
+    expect(pricesOf(inserted)).toEqual([F2]);
+    expect(inserted.budget).toBe(removed.budget);
+  });
+
+  it("inserir nunca dá preço", () => {
+    const house = priced([F2]);
+    const after = applied(house, {
+      type: "object-insert",
+      objectType: "armchair",
+      roomId: "room",
+    });
+    expect(after.budget).toBe(house.budget);
+  });
+
+  it.each(["width", "depth", "height"] as const)(
+    "F4: %s diferente marca o preço como a conferir, sem mudar o valor",
+    (dimension) => {
+      const house = priced([F2, OTHER]);
+      const [first] = house.objects;
+      if (!first) throw new Error("fixture");
+      const after = applied(house, {
+        type: "object-size",
+        objectId: "objeto-1",
+        dimension,
+        valueMm: first[`${dimension}Mm`] + 10,
+      });
+      expect(pricesOf(after)).toEqual([{ ...F2, needsReview: true }, OTHER]);
+      expect(pricesOf(after)[1]).toBe(pricesOf(house)[1]);
+    },
+  );
+
+  it("a medida igual à atual não marca, nem quando só a origem muda", () => {
+    const house = priced([F2]);
+    const after = applied(house, width("objeto-1", 2000));
+    expect(only(after).sizeOrigin.width).toBe("user");
+    expect(after.budget).toBe(house.budget);
+  });
+
+  it("quem já está a conferir continua como estava", () => {
+    const house = priced([{ ...F2, needsReview: true }]);
+    expect(applied(house, width("objeto-1", 2400)).budget).toBe(house.budget);
+  });
+
+  it("sem preço informado não há o que conferir", () => {
+    const house = priced([{ objectId: "objeto-1", notBuying: true }]);
+    expect(applied(house, width("objeto-1", 2400)).budget).toBe(house.budget);
+  });
+
+  it("com preço e fora da compra, a medida diferente também marca", () => {
+    const house = priced([{ ...F2, notBuying: true }]);
+    expect(pricesOf(applied(house, width("objeto-1", 2400)))).toEqual([
+      { ...F2, needsReview: true, notBuying: true },
+    ]);
+  });
+
+  it("restaurar as medidas marca só quando alguma muda de fato", () => {
+    const restore: ObjectEdit = {
+      type: "object-restore-size",
+      objectId: "objeto-1",
+    };
+    const different = priced([F2], [sofa({ widthMm: 2400 })]);
+    expect(pricesOf(applied(different, restore))).toEqual([
+      { ...F2, needsReview: true },
+    ]);
+    const { widthMm, depthMm, heightMm } = only(applied(different, restore));
+    const same = priced(
+      [F2],
+      [
+        sofa({
+          widthMm,
+          depthMm,
+          heightMm,
+          sizeOrigin: { width: "user", depth: "user", height: "user" },
+        }),
+      ],
+    );
+    expect(applied(same, restore).budget).toBe(same.budget);
+  });
+
+  it.each<ObjectEdit>([
+    { type: "object-move", objectId: "objeto-1", to: { xMm: 1, yMm: 2 } },
+    {
+      type: "object-move",
+      objectId: "objeto-1",
+      step: { direction: "front", distanceMm: 100 },
+    },
+    { type: "object-to-room", objectId: "objeto-1", roomId: "room" },
+    { type: "object-rotate", objectId: "objeto-1", turn: "left" },
+    { type: "object-elevation", objectId: "objeto-1", valueMm: 10 },
+    { type: "object-color", objectId: "objeto-1", color: "#112233" },
+    { type: "object-name", objectId: "objeto-1", name: "Outro" },
+  ])("%j mantém o mesmo orçamento (FR-084)", (edit) => {
+    const house = priced([F2, OTHER]);
+    expect(applied(house, edit).budget).toBe(house.budget);
+  });
+
+  it("desfazer e refazer levam o preço e a marca junto com o objeto", () => {
+    const house = priced([F2]);
+    const resized = applied(house, width("objeto-1", 2400));
+    const removed = applied(resized, remove("objeto-1"));
+    const history = record(
+      record(startHistory(house), resized, "Largura"),
+      removed,
+      "Remover",
+    );
+    const restored = undo(history);
+    expect(restored?.present.budget).toEqual(resized.budget);
+    const original = restored && undo(restored);
+    expect(original?.present.budget).toEqual(house.budget);
+    const again = original && redo(original);
+    expect(again?.present.budget).toEqual(resized.budget);
+    expect(again && redo(again)?.present.budget).toEqual(removed.budget);
+  });
+
+  describe("a intenção cobre o orçamento (ADR-0009)", () => {
+    const house = priced([F2, OTHER]);
+    const withPrices = (
+      next: House,
+      objectPrices: readonly ObjectPrice[],
+    ): House => ({
+      ...next,
+      budget: { ...next.budget, objectPrices },
+    });
+    const check = (edit: ObjectEdit, objectPrices: readonly ObjectPrice[]) =>
+      checkObjectIntent(
+        house,
+        withPrices(applied(house, edit), objectPrices),
+        edit,
+      );
+
+    it("aceita o que a própria operação faz", () => {
+      for (const edit of [
+        duplicate,
+        remove("objeto-1"),
+        width("objeto-1", 1900),
+      ])
+        expect(checkObjectIntent(house, applied(house, edit), edit)).toBe(true);
+    });
+
+    it.each<[string, ObjectEdit, readonly ObjectPrice[]]>([
+      ["preço solto ao remover", remove("objeto-1"), [F2, OTHER]],
+      ["preço de outro retirado ao remover", remove("objeto-1"), []],
+      ["cópia sem o preço", duplicate, [F2, OTHER]],
+      [
+        "cópia com outro preço",
+        duplicate,
+        [F2, OTHER, { objectId: "objeto-3", priceCents: 1 }],
+      ],
+      [
+        "preço herdado ao inserir",
+        { type: "object-insert", objectType: "armchair", roomId: "room" },
+        [F2, OTHER, { objectId: "objeto-3", priceCents: 1 }],
+      ],
+      ["marca que faltou", width("objeto-1", 1900), [F2, OTHER]],
+      [
+        "preço reajustado pela medida",
+        width("objeto-1", 1900),
+        [{ ...F2, priceCents: 200_000, needsReview: true }, OTHER],
+      ],
+      [
+        "marca em quem não foi citado",
+        width("objeto-1", 1900),
+        [
+          { ...F2, needsReview: true },
+          { ...OTHER, needsReview: true },
+        ],
+      ],
+      [
+        "marca ao mover",
+        { type: "object-rotate", objectId: "objeto-1", turn: "left" },
+        [{ ...F2, needsReview: true }, OTHER],
+      ],
+    ])("recusa %s", (_, edit, objectPrices) => {
+      expect(check(edit, objectPrices)).toBe(false);
+    });
+
+    it("recusa material, aplicação ou ligação trocados", () => {
+      const edit = width("objeto-1", 1900);
+      const next = applied(house, edit);
+      const extra = {
+        materials: { id: "material-1", type: "paint" },
+        walls: { wallId: "w", side: "left", roomId: null, materialId: "m" },
+        rooms: { roomId: "room", materialId: "m" },
+        links: { auxiliaryId: "a", materialId: "m" },
+      };
+      for (const [part, item] of Object.entries(extra)) {
+        const budget = { ...next.budget, [part]: [item] };
+        expect(checkObjectIntent(house, { ...next, budget }, edit)).toBe(false);
+      }
+    });
   });
 });
