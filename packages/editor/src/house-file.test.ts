@@ -1,8 +1,10 @@
 import { atLimit, furnishedHouse, overLimit } from "@repo/furniture/fixtures";
 import { referenceHouse } from "@repo/geometry/fixtures/reference-house";
+import { EMPTY_BUDGET } from "@repo/materials-budget/budget";
 import { describe, expect, it } from "vitest";
 import type { Appearance } from "./appearance.ts";
-import { EMPTY_OBJECTS, openHouse } from "./house.ts";
+import { e1f2 } from "../tests/budget-house.ts";
+import { EMPTY_OBJECTS, type House, openHouse } from "./house.ts";
 import {
   FILE_FORMAT,
   FILE_FORMAT_VERSION,
@@ -80,7 +82,7 @@ describe("writeHouse e readHouse: ida e volta (FR-131, FR-139)", () => {
     const parsed: unknown = JSON.parse(written(painted));
     expect(parsed).toMatchObject({
       format: "reforma3d-house",
-      formatVersion: 2,
+      formatVersion: 3,
       appearance: painted,
       objects: [],
     });
@@ -90,6 +92,7 @@ describe("writeHouse e readHouse: ida e volta (FR-131, FR-139)", () => {
       "project",
       "appearance",
       "objects",
+      "budget",
     ]);
     expect(written()).not.toContain("analysis");
   });
@@ -141,7 +144,7 @@ describe("readHouse: cada passo da leitura (house-file.md)", () => {
     expect(readHouse(text)).toEqual({ ok: false, reason: "not-a-house" });
   });
 
-  it.each([3, 0, -1, "1", null, 1.5])(
+  it.each([4, 0, -1, "1", null, 1.5])(
     "4. recusa a versão %j e não a interpreta",
     (formatVersion) => {
       expect(readHouse(envelope({ formatVersion }))).toEqual({
@@ -154,7 +157,7 @@ describe("readHouse: cada passo da leitura (house-file.md)", () => {
   it("4. a versão desconhecida vale mesmo que o resto esteja errado", () => {
     expect(
       readHouse(
-        JSON.stringify({ format: FILE_FORMAT, formatVersion: 3, novo: true }),
+        JSON.stringify({ format: FILE_FORMAT, formatVersion: 4, novo: true }),
       ),
     ).toEqual({ ok: false, reason: "unsupported-version" });
   });
@@ -292,7 +295,7 @@ describe("versão 2 com objetos (house-file-v2.md; FR-171 a FR-174, SC-010, SC-0
       ...parts,
     });
 
-  it("grava a versão 2 com as chaves nesta ordem e `objects` em ordem de identidade", () => {
+  it("grava a versão 3 com as chaves nesta ordem e `objects` em ordem de identidade", () => {
     const parsed = JSON.parse(textOf()) as Record<string, unknown>;
     expect(Object.keys(parsed)).toEqual([
       "format",
@@ -300,14 +303,15 @@ describe("versão 2 com objetos (house-file-v2.md; FR-171 a FR-174, SC-010, SC-0
       "project",
       "appearance",
       "objects",
+      "budget",
     ]);
-    expect(parsed.formatVersion).toBe(2);
-    expect(FILE_FORMAT_VERSION).toBe(2);
+    expect(parsed.formatVersion).toBe(3);
+    expect(FILE_FORMAT_VERSION).toBe(3);
     const ids = (parsed.objects as { id: string }[]).map(({ id }) => id);
     expect(ids).toEqual(
       Array.from({ length: 20 }, (_, index) => `objeto-${String(index + 1)}`),
     );
-    expect(textOf()).not.toMatch(/analysis|mesh|vertex|material/);
+    expect(textOf()).not.toMatch(/analysis|mesh|vertex|"material"/);
   });
 
   it("ida e volta da Casa F mobiliada: texto igual byte a byte, casa igual campo a campo", () => {
@@ -361,11 +365,11 @@ describe("versão 2 com objetos (house-file-v2.md; FR-171 a FR-174, SC-010, SC-0
     if (!opened.ok) throw new Error(opened.reason);
     expect(read.house).toEqual(opened.house);
     expect(read.house.objects).toBe(EMPTY_OBJECTS);
-    // Gravada de novo, vira a versão 2 sem objetos.
+    // Gravada de novo, vira a versão 3 sem objetos.
     const again = writeHouse(read.house);
     if (!again.ok) throw new Error(again.reason);
     expect(JSON.parse(again.text)).toMatchObject({
-      formatVersion: 2,
+      formatVersion: 3,
       objects: [],
     });
   });
@@ -402,7 +406,7 @@ describe("versão 2 com objetos (house-file-v2.md; FR-171 a FR-174, SC-010, SC-0
     ["appearance que não é objeto", () => v2({ appearance: [] }), "damaged"],
     [
       "versão desconhecida",
-      () => v2({ formatVersion: 3 }),
+      () => v2({ formatVersion: 4 }),
       "unsupported-version",
     ],
     ["formato errado", () => v2({ format: "outro" }), "not-a-house"],
@@ -527,6 +531,81 @@ describe("versão 2 com objetos (house-file-v2.md; FR-171 a FR-174, SC-010, SC-0
     expect(JSON.stringify(result)).not.toContain("x".repeat(41));
     expect(result).toMatchObject({
       problem: { issue: { code: "unknown-type", type: "x".repeat(40) } },
+    });
+  });
+});
+
+describe("versão 3 com orçamento (house-file-v3.md; SC-013)", () => {
+  const textOf = (value: House): string => {
+    const result = writeHouse(value);
+    if (!result.ok) throw new Error(result.reason);
+    return result.text;
+  };
+
+  it("E1 e F2: ida e volta igual, byte a byte", () => {
+    const original = e1f2();
+    const text = textOf(original);
+    const read = readHouse(text);
+    if (!read.ok) throw new Error(read.reason);
+    expect(read.house).toEqual(original);
+    expect(textOf(read.house)).toBe(text);
+  });
+
+  it("grava só o que foi informado, nada calculado (FR-160)", () => {
+    const parsed = JSON.parse(textOf(e1f2())) as { budget: object };
+    expect(Object.keys(parsed.budget)).toEqual([
+      "links",
+      "materials",
+      "objectPrices",
+      "rooms",
+      "walls",
+    ]);
+    expect(textOf(e1f2())).not.toMatch(/packages|cost|total|pending/i);
+  });
+
+  it("as versões 1 e 2 são lidas com orçamento vazio", () => {
+    for (const parts of [{}, { formatVersion: 2, objects: [] }]) {
+      const read = readHouse(envelope(parts));
+      if (!read.ok) throw new Error(read.reason);
+      expect(read.house.budget).toBe(EMPTY_BUDGET);
+    }
+  });
+
+  const v3 = (parts: Record<string, unknown>) =>
+    envelope({
+      formatVersion: 3,
+      objects: [],
+      budget: EMPTY_BUDGET,
+      ...parts,
+    });
+
+  it.each([
+    ["budget numa versão 1", () => envelope({ budget: EMPTY_BUDGET })],
+    [
+      "budget numa versão 2",
+      () => envelope({ formatVersion: 2, objects: [], budget: EMPTY_BUDGET }),
+    ],
+    ["versão 3 sem budget", () => v3({ budget: undefined })],
+    ["budget que é lista", () => v3({ budget: [] })],
+    ["budget nulo", () => v3({ budget: null })],
+  ])("%s é arquivo danificado", (_name, text) => {
+    expect(readHouse(text())).toEqual({ ok: false, reason: "damaged" });
+  });
+
+  it("orçamento inválido diz a parte e o número do item (passo 9)", () => {
+    expect(
+      readHouse(
+        v3({
+          budget: {
+            ...EMPTY_BUDGET,
+            rooms: [{ roomId: "living", materialId: "material-1" }],
+          },
+        }),
+      ),
+    ).toEqual({
+      ok: false,
+      reason: "invalid-budget",
+      problem: { kind: "unknown-reference", part: "rooms", index: 0 },
     });
   });
 });

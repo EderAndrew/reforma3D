@@ -21,6 +21,12 @@ const GEOMETRY = String.raw`@repo/geometry/[\w/-]+`;
 const FURNITURE = String.raw`@repo/furniture/[\w/-]+`;
 
 /**
+ * O formato e os limites do orçamento (SPEC-007, ADR-0015). O cálculo (`/calculate`) continua fora: a casa só guarda o
+ * que a pessoa informou.
+ */
+const BUDGET = String.raw`@repo/materials-budget/(?:budget|limits)`;
+
+/**
  * @param {string[]} allowed expressões dos caminhos permitidos
  * @param {string} message
  * @returns {import("eslint").Linter.RulesRecord}
@@ -57,6 +63,9 @@ const TEST_IMPORTS = [
   "fast-check",
   GEOMETRY,
   FURNITURE,
+  BUDGET,
+  // Casas de teste com materiais, só nos testes.
+  "@repo/materials-budget/fixtures",
   String.raw`@repo/editor/[\w/-]+`,
 ];
 
@@ -111,8 +120,8 @@ export const editorConfig = defineConfig([
   {
     files: ["src/*.ts"],
     rules: onlyImports(
-      [OWN, GEOMETRY, FURNITURE, "zod"],
-      "O pacote de edição só importa módulos próprios, `@repo/geometry/*`, `@repo/furniture/*` e `zod` (ADR-0009, SPEC-005).",
+      [OWN, GEOMETRY, FURNITURE, BUDGET, "zod"],
+      "O pacote de edição só importa módulos próprios, `@repo/geometry/*`, `@repo/furniture/*`, `@repo/materials-budget/{budget,limits}` e `zod` (ADR-0009, ADR-0015).",
     ),
   },
   {

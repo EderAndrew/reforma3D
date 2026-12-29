@@ -31,6 +31,14 @@ import {
   type WallStretch,
 } from "./appearance.ts";
 import { assembleHouse } from "./assemble.ts";
+import {
+  type BudgetEdit,
+  type BudgetEffects,
+  isBudgetEdit,
+  type MaterialDraft,
+  proposeBudgetEdit,
+} from "./budget-edits.ts";
+import { budgetRefsOf, withoutLostSurfaces } from "./budget-refs.ts";
 import type { House } from "./house.ts";
 import { openParts } from "./open.ts";
 import { type DeclaredChange, undeclaredChanges } from "./intent.ts";
@@ -156,13 +164,21 @@ export type Edit =
   | ConfirmEdit
   | WallColorEdit
   | FloorColorEdit
-  | ObjectEdit;
+  | ObjectEdit
+  | BudgetEdit;
 
-export type { ObjectChange, ObjectEdit, RoomRef };
+export type {
+  BudgetEdit,
+  BudgetEffects,
+  MaterialDraft,
+  ObjectChange,
+  ObjectEdit,
+  RoomRef,
+};
 
 export interface EditEffects {
-  /** `geometry` pede outra cena, e `objects` não muda a casa, só os objetos (SC-013). */
-  readonly kind: "geometry" | "data" | "appearance" | "objects";
+  /** `geometry` pede outra cena; `objects` só muda os objetos (SC-013), e `budget`, só o orçamento (FR-122). */
+  readonly kind: "geometry" | "data" | "appearance" | "objects" | "budget";
   /** Ambientes com outra área útil, em ordem. */
   readonly resizedRoomIds: readonly string[];
   /** Aberturas com a posição recalculada, em ordem. */
@@ -178,6 +194,8 @@ export interface EditEffects {
     readonly id: string;
     readonly change: ObjectChange;
   } | null;
+  /** O que mudou no orçamento. Ausente quando ele não mudou. */
+  readonly budget?: BudgetEffects;
 }
 
 export interface ValueLimits {
@@ -210,7 +228,16 @@ export interface Rejection {
     /** Inserir ou duplicar com o máximo de objetos. */
     | "too-many-objects"
     /** O ambiente não tem medidas disponíveis para receber um objeto. */
-    | "no-insertion-point";
+    | "no-insertion-point"
+    /** O material tem um campo que não é aceito, ou a mais. */
+    | "invalid-material"
+    | "too-many-materials"
+    | "too-many-applications"
+    | "too-many-links"
+    /** A casa ficaria grande demais para ser gravada (A-10). */
+    | "house-too-large"
+    /** O tipo do material não serve para a operação, ou mudaria o tipo dele (FR-016). */
+    | "wrong-material-type";
   /** O elemento do pedido, ou o que impede. */
   readonly by:
     | EntityRef
@@ -221,6 +248,8 @@ export interface Rejection {
   readonly limits: ValueLimits | null;
   /** O motivo de `moveWall`, quando `reason` é `move-refused`. */
   readonly moveReason?: MoveRefusal["reason"];
+  /** Com `house-too-large`: a casa já passava do máximo antes da operação. */
+  readonly alreadyTooLarge?: boolean;
   /** Diagnóstico do Geometry Core, completo. */
   readonly issues: readonly Issue[];
 }
@@ -255,6 +284,8 @@ const reject = (
 export function proposeEdit(house: House, edit: Edit): EditResult {
   // Objeto não passa pelo Geometry Core: o desvio vem antes de `draftOf`, como o das cores (R-05).
   if (isObjectEdit(edit)) return proposeObjectEdit(house, edit);
+  // O orçamento também não: só ele muda (FR-122).
+  if (isBudgetEdit(edit)) return proposeBudgetEdit(house, edit);
   // Cor não passa pelo Geometry Core: o projeto e a análise continuam os mesmos objetos (FR-096).
   if (edit.type === "wall-color" || edit.type === "floor-color")
     return proposeColor(house, edit);
@@ -284,18 +315,39 @@ export function proposeEdit(house: House, edit: Edit): EditResult {
         rejection: reject("link-changed", { entity: "opening", id: relinked }),
       };
   }
+  // Uma edição da casa nunca é recusada por causa do orçamento (FR-003): o que perdeu a superfície sai (FR-028).
+  const { budget, removed } =
+    house.budget.walls.length + house.budget.rooms.length === 0
+      ? { budget: house.budget, removed: 0 }
+      : withoutLostSurfaces(
+          house.budget,
+          budgetRefsOf(opened.project, opened.analysis, house.objects),
+        );
   // Os objetos não passam pelo Geometry Core: seguem como a mesma referência (FR-131, P-16).
   const next = assembleHouse(
     opened.project,
     opened.analysis,
     opened.appearance,
     house.objects,
+    budget,
   );
+  const effects = effectsOf(house, next, draft);
   return {
     ok: true,
     unchanged: false,
     house: next,
-    effects: effectsOf(house, next, draft),
+    effects:
+      removed === 0
+        ? effects
+        : {
+            ...effects,
+            budget: {
+              materialId: null,
+              replacedMaterialIds: [],
+              removedApplications: removed,
+              removedLinks: 0,
+            },
+          },
   };
 }
 
@@ -327,6 +379,7 @@ function proposeColor(
       house.analysis,
       checked.appearance,
       house.objects,
+      house.budget,
     ),
     effects: {
       kind: "appearance",
@@ -340,7 +393,10 @@ function proposeColor(
   };
 }
 
-function draftOf(house: House, edit: Exclude<Edit, ObjectEdit>): DraftResult {
+function draftOf(
+  house: House,
+  edit: Exclude<Edit, ObjectEdit | BudgetEdit>,
+): DraftResult {
   const { project } = house;
   switch (edit.type) {
     case "wall-size":

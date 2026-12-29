@@ -123,26 +123,26 @@ description: "Task list for SPEC-007 — Materials & Budget Engine"
 
 ### Tests
 
-- [ ] T026 [P] [US11] Escrever `docs/adr/0015-orcamento-na-casa-e-versao-3.md` a partir de R-05 e R-10, com a A-10 (V-05)
-- [ ] T027 [P] [US11] Escrever em `ED/src/house.test.ts`: `openHouse` com três argumentos dá orçamento vazio; com quatro, confere referências; `invalid-budget` com cada `BudgetProblem`
-- [ ] T028 [P] [US11] Escrever em `ED/src/house-file.test.ts` e `ED/tests/hostile-house.test.ts`: ida e volta da versão 3, com E1 e F2; versões 1 e 2 com orçamento vazio; um arquivo hostil por linha de `BudgetProblem` e por campo; `budget` em versão antiga é `damaged` ([house-file-v3.md](./contracts/house-file-v3.md) § Testes obrigatórios, SC-013, SC-014)
-- [ ] T029 [P] [US11] Escrever `ED/src/budget-edits.test.ts`: cada operação de [editor-budget.md](./contracts/editor-budget.md), com `unchanged`, recusas sem mudar nada, várias superfícies num passo só, tudo ou nada (FR-020 a FR-022, FR-026), cores intactas (FR-025), G4, troca do mesmo tipo, remoção com aplicações e ligações, e as outras partes da casa com a **mesma referência** (FR-150, FR-152); aplicar a um ambiente em que parte já tem o material muda só o que falta (EC-25)
-- [ ] T030 [P] [US11] Escrever `ED/src/budget-size.test.ts`: as cinco situações da A-10, com aspas, controle e ideogramas; desfazer e refazer nos dois sentidos; recuperação em vários passos; recusa inteira por contagem com limite reduzido, pela função da produção (EC-58, G-13, G-15)
-- [ ] T031 [P] [US11] Escrever `ED/tests/house-with-budget.properties.test.ts` com `fast-check`: as mesmas edições, com orçamento vazio e cheio, são aceitas e recusadas igual, e a casa resultante é a mesma (FR-003, FR-192, SC-012)
-- [ ] T032 [P] [US11] Escrever em `ED/src/history.test.ts`: passo só de orçamento, custo da parte nova, G2, e recusa que mantém o que havia para refazer
+- [x] T026 [P] [US11] Escrever `docs/adr/0015-orcamento-na-casa-e-versao-3.md` a partir de R-05 e R-10, com a A-10 (V-05)
+- [x] T027 [P] [US11] Escrever em `ED/src/house.test.ts`: `openHouse` com três argumentos dá orçamento vazio; com quatro, confere referências; `invalid-budget` com cada `BudgetProblem`
+- [x] T028 [P] [US11] Escrever em `ED/src/house-file.test.ts` e `ED/tests/hostile-house.test.ts`: ida e volta da versão 3, com E1 e F2; versões 1 e 2 com orçamento vazio; um arquivo hostil por linha de `BudgetProblem` e por campo; `budget` em versão antiga é `damaged` ([house-file-v3.md](./contracts/house-file-v3.md) § Testes obrigatórios, SC-013, SC-014)
+- [x] T029 [P] [US11] Escrever `ED/src/budget-edits.test.ts`: cada operação de [editor-budget.md](./contracts/editor-budget.md), com `unchanged`, recusas sem mudar nada, várias superfícies num passo só, tudo ou nada (FR-020 a FR-022, FR-026), cores intactas (FR-025), G4, troca do mesmo tipo, remoção com aplicações e ligações, e as outras partes da casa com a **mesma referência** (FR-150, FR-152); aplicar a um ambiente em que parte já tem o material muda só o que falta (EC-25)
+- [x] T030 [P] [US11] Escrever `ED/src/budget-size.test.ts`: as cinco situações da A-10, com aspas, controle e ideogramas; desfazer e refazer nos dois sentidos; recuperação em vários passos; recusa inteira por contagem com limite reduzido, pela função da produção (EC-58, G-13, G-15)
+- [x] T031 [P] [US11] Escrever `ED/tests/house-with-budget.properties.test.ts` com `fast-check`: as mesmas edições, com orçamento vazio e cheio, são aceitas e recusadas igual, e a casa resultante é a mesma (FR-003, FR-192, SC-012)
+- [x] T032 [P] [US11] Escrever em `ED/src/history.test.ts`: passo só de orçamento, custo da parte nova, G2, e recusa que mantém o que havia para refazer
 
 ### Implementation
 
-- [ ] T033 [US11] Permitir `@repo/materials-budget/budget` e `/limits` em `packages/config/eslint/editor.js`, e ampliar `ED/tests/boundaries.test.ts`: `/calculate` continua proibido
-- [ ] T034 [US11] Acrescentar `budget` em `ED/src/house.ts` e `ED/src/assemble.ts`, com o conjunto de trechos compartilhado com `ED/src/appearance.ts` (R-05)
-- [ ] T035 [US11] Acrescentar `budget` à cópia e ao custo em `ED/src/history.ts`
-- [ ] T036 [US11] Escrever a versão 3 em `ED/src/house-file.ts`, com o passo 9 da leitura e a montagem do texto numa função interna, usada também pela A-10
-- [ ] T037 [US11] Escrever `ED/src/budget-edits.ts` e ligá-lo a `proposeEdit` em `ED/src/edits.ts`: as onze operações, `effects.budget`, a intenção em `ED/src/intent.ts` e os motivos de recusa
-- [ ] T038 [US11] Aplicar a A-10 em `ED/src/budget-edits.ts`: aceita se cabe ou se diminui; o texto atual só é montado quando o novo não cabe ([limits.md](./contracts/limits.md) § A-10)
-- [ ] T039 [US11] Retirar, em `ED/src/edits.ts`, a aplicação cujo trecho deixou de existir, dizendo quantas em `effects.budget`; testar a função com um trecho retirado de propósito, em `ED/src/edits.test.ts` (FR-028, G-05)
-- [ ] T040 [US11] Trocar a versão desconhecida de 3 para 4 nos oito pontos dos seis arquivos de [house-file-v3.md](./contracts/house-file-v3.md), e a gravada de 2 para 3 onde o teste a fixa; listar cada arquivo em `VAL/stage-1.md`, sem tocar em outra asserção
-- [ ] T041 [US11] Levar o orçamento por `HV/editor/open-saved-house.tsx` e `HV/editor/replace-house.ts`, e mostrar em `HV/editor/save-status.tsx` e `HV/editor/storage/save-texts.ts` a causa "grande demais", com os textos de [limits.md](./contracts/limits.md); recusas em `HV/editor/rejection-texts.ts`
-- [ ] T042 [US11] Escrever `E2E/budget-storage.spec.ts`: abrir as versões 1 e 2 não grava; a primeira alteração grava a 3; importação inválida e falha em cada ponto da troca mantêm casa, histórico e registro; casa acima do máximo não aparece como salva, e o registro anterior fica intacto (FR-160 a FR-165, SEC-010); voltar ao exemplo ou trocar de casa não leva materiais nem preços (EC-48). Para passar do máximo, o teste grava antes uma casa válida quase cheia, com identidades longas, e faz uma edição da casa que a ultrapassa
+- [x] T033 [US11] Permitir `@repo/materials-budget/budget` e `/limits` em `packages/config/eslint/editor.js`, e ampliar `ED/tests/boundaries.test.ts`: `/calculate` continua proibido
+- [x] T034 [US11] Acrescentar `budget` em `ED/src/house.ts` e `ED/src/assemble.ts`, com o conjunto de trechos compartilhado com `ED/src/appearance.ts` (R-05)
+- [x] T035 [US11] Acrescentar `budget` à cópia e ao custo em `ED/src/history.ts`
+- [x] T036 [US11] Escrever a versão 3 em `ED/src/house-file.ts`, com o passo 9 da leitura e a montagem do texto numa função interna, usada também pela A-10
+- [x] T037 [US11] Escrever `ED/src/budget-edits.ts` e ligá-lo a `proposeEdit` em `ED/src/edits.ts`: as onze operações, `effects.budget`, a intenção em `ED/src/intent.ts` e os motivos de recusa
+- [x] T038 [US11] Aplicar a A-10 em `ED/src/budget-edits.ts`: aceita se cabe ou se diminui; o texto atual só é montado quando o novo não cabe ([limits.md](./contracts/limits.md) § A-10)
+- [x] T039 [US11] Retirar, em `ED/src/edits.ts`, a aplicação cujo trecho deixou de existir, dizendo quantas em `effects.budget`; testar a função com um trecho retirado de propósito, em `ED/src/edits.test.ts` (FR-028, G-05)
+- [x] T040 [US11] Trocar a versão desconhecida de 3 para 4 nos oito pontos dos seis arquivos de [house-file-v3.md](./contracts/house-file-v3.md), e a gravada de 2 para 3 onde o teste a fixa; listar cada arquivo em `VAL/stage-1.md`, sem tocar em outra asserção
+- [x] T041 [US11] Levar o orçamento por `HV/editor/open-saved-house.tsx` e `HV/editor/replace-house.ts`, e mostrar em `HV/editor/save-status.tsx` e `HV/editor/storage/save-texts.ts` a causa "grande demais", com os textos de [limits.md](./contracts/limits.md); recusas em `HV/editor/rejection-texts.ts`
+- [x] T042 [US11] Escrever `E2E/budget-storage.spec.ts`: abrir as versões 1 e 2 não grava; a primeira alteração grava a 3; importação inválida e falha em cada ponto da troca mantêm casa, histórico e registro; casa acima do máximo não aparece como salva, e o registro anterior fica intacto (FR-160 a FR-165, SEC-010); voltar ao exemplo ou trocar de casa não leva materiais nem preços (EC-48). Para passar do máximo, o teste grava antes uma casa válida quase cheia, com identidades longas, e faz uma edição da casa que a ultrapassa
 
 ---
 

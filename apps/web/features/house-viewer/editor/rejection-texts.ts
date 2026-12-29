@@ -9,6 +9,11 @@ import type { MoveRefusal } from "@repo/geometry/move-wall";
 import type { EntityRef, Project } from "@repo/geometry/project";
 import type { Rejection } from "@repo/editor/edits";
 import { MAX_OBJECTS } from "@repo/furniture/limits";
+import {
+  MAX_APPLICATIONS,
+  MAX_LINKS,
+  MAX_MATERIALS,
+} from "@repo/materials-budget/limits";
 
 import { formatLength } from "../format";
 
@@ -38,6 +43,12 @@ const NO_INSERTION_POINT_TEXT =
 const OUTSIDE_ENVELOPE_TEXT = "O objeto ficaria longe demais da casa.";
 const NOT_FOUND_TEXT = "Este item não está mais na casa.";
 const GENERIC_TEXT = "Esta mudança não cabe na casa.";
+const INVALID_MATERIAL_TEXT = "Confira os dados do material.";
+const WRONG_MATERIAL_TYPE_TEXT = "Este tipo de material não serve para isto.";
+const count = (value: number): string => value.toLocaleString("pt-BR");
+const TOO_MANY_MATERIALS_TEXT = `A casa já tem ${count(MAX_MATERIALS)} materiais, o máximo desta versão. Remova um para cadastrar outro.`;
+const TOO_MANY_APPLICATIONS_TEXT = `A casa passaria de ${count(MAX_APPLICATIONS)} aplicações de material, o máximo desta versão.`;
+const TOO_MANY_LINKS_TEXT = `A casa passaria de ${count(MAX_LINKS)} ligações de auxiliares, o máximo desta versão.`;
 
 /** Quantas aberturas são descritas. As demais viram uma contagem (R-14). */
 export const MAX_OPENING_LINES = 3;
@@ -230,10 +241,11 @@ export function issueLines(
  * frase das aberturas que não cabem.
  */
 export function editRejectionText(
-  { reason, limits, issues, by, moveReason }: Rejection,
+  rejection: Rejection,
   context: RejectionContext,
   heightMm: number | null = null,
 ): string {
+  const { reason, limits, issues, by, moveReason } = rejection;
   switch (reason) {
     case "move-refused":
       return moveReason
@@ -283,6 +295,21 @@ export function editRejectionText(
       return NO_INSERTION_POINT_TEXT;
     case "outside-envelope":
       return OUTSIDE_ENVELOPE_TEXT;
+    // Só operações do orçamento recusam por estes motivos (SPEC-007).
+    case "invalid-material":
+      return INVALID_MATERIAL_TEXT;
+    case "wrong-material-type":
+      return WRONG_MATERIAL_TYPE_TEXT;
+    case "too-many-materials":
+      return TOO_MANY_MATERIALS_TEXT;
+    case "too-many-applications":
+      return TOO_MANY_APPLICATIONS_TEXT;
+    case "too-many-links":
+      return TOO_MANY_LINKS_TEXT;
+    case "house-too-large":
+      return rejection.alreadyTooLarge
+        ? "O projeto está grande demais para ser salvo."
+        : "O projeto ficaria grande demais para ser salvo.";
   }
 }
 
@@ -291,5 +318,12 @@ export const editRejectionMessage = (
   rejection: Rejection,
   context: RejectionContext,
   heightMm: number | null = null,
-): string =>
-  withNothingChanged(editRejectionText(rejection, context, heightMm));
+): string => {
+  const message = withNothingChanged(
+    editRejectionText(rejection, context, heightMm),
+  );
+  // A saída de quem já passou do máximo vem depois de "Nada foi alterado." (contracts/limits.md § A-10).
+  return rejection.alreadyTooLarge
+    ? `${message} Desfaça mudanças ou remova itens.`
+    : message;
+};

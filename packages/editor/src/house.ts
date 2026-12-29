@@ -6,12 +6,18 @@ import {
   type ObjectIssue,
 } from "@repo/furniture/object";
 import { MAX_OBJECTS } from "@repo/furniture/limits";
+import {
+  type BudgetProblem,
+  checkBudget,
+  EMPTY_BUDGET,
+} from "@repo/materials-budget/budget";
 import { type AppearanceProblem, EMPTY_APPEARANCE } from "./appearance.ts";
 import { assembleHouse, type CheckedHouse } from "./assemble.ts";
+import { budgetRefsOf, emptied } from "./budget-refs.ts";
 import { openParts } from "./open.ts";
 import { byId } from "./order.ts";
 
-/** A casa que se edita: projeto, aparência, objetos e análise, sempre válidos em conjunto (SPEC-004 e SPEC-005). */
+/** A casa que se edita: projeto, aparência, objetos, orçamento e análise, sempre válidos em conjunto (SPEC-004 a 007). */
 export type House = CheckedHouse;
 
 /** Sempre a mesma referência para uma casa sem objetos. */
@@ -46,6 +52,11 @@ export type OpenHouseResult =
       readonly ok: false;
       readonly reason: "invalid-objects";
       readonly problem: ObjectsProblem;
+    }
+  | {
+      readonly ok: false;
+      readonly reason: "invalid-budget";
+      readonly problem: BudgetProblem;
     };
 
 /** Única entrada de dados de qualquer origem. Guarda uma cópia e não altera o que recebe. */
@@ -53,6 +64,7 @@ export function openHouse(
   project: unknown,
   appearance: unknown = EMPTY_APPEARANCE,
   objects: unknown = EMPTY_OBJECTS,
+  budget: unknown = EMPTY_BUDGET,
 ): OpenHouseResult {
   const parts = openParts(project, appearance);
   if (!parts.ok) return parts;
@@ -63,6 +75,17 @@ export function openHouse(
       reason: "invalid-objects",
       problem: checkedObjects.problem,
     };
+  // Por último: as aplicações e os preços citam os trechos, os ambientes e os objetos já conferidos.
+  const checkedBudget = checkBudget(
+    budget,
+    budgetRefsOf(parts.project, parts.analysis, checkedObjects.objects),
+  );
+  if (!checkedBudget.ok)
+    return {
+      ok: false,
+      reason: "invalid-budget",
+      problem: checkedBudget.problem,
+    };
   return {
     ok: true,
     house: assembleHouse(
@@ -70,6 +93,7 @@ export function openHouse(
       parts.analysis,
       parts.appearance,
       checkedObjects.objects,
+      emptied(checkedBudget.budget),
     ),
   };
 }

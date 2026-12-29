@@ -49,6 +49,7 @@ function versionOneText(): string {
   const file = JSON.parse(houseText(false)) as Record<string, unknown>;
   file.formatVersion = 1;
   delete file.objects;
+  delete file.budget;
   return JSON.stringify(file);
 }
 
@@ -133,7 +134,7 @@ async function insertFromCatalog(page: Page, room: string, type: string) {
   await expect(panel(page).getByRole("heading", { level: 3 })).toHaveText(type);
 }
 
-test("recarregar mantém os objetos, com o texto da versão 2 (FR-170)", async ({
+test("recarregar mantém os objetos, com o texto da versão 3 (FR-170)", async ({
   page,
 }) => {
   await open(page);
@@ -142,7 +143,7 @@ test("recarregar mantém os objetos, com o texto da versão 2 (FR-170)", async (
   await expect(status(page)).toHaveText(SAVED);
   const stored = await record(page);
   expect(JSON.parse(stored?.text ?? "{}")).toMatchObject({
-    formatVersion: 2,
+    formatVersion: 3,
     objects: [expect.objectContaining({ type: "sofa" })],
   });
 
@@ -208,7 +209,7 @@ test("a versão 1 abre sem objetos e nada é gravado até a primeira alteração
   await expect(status(page)).toHaveText(SAVED);
   expect(await record(page)).toEqual(before);
 
-  // A primeira alteração confirmada grava a versão 2, no mesmo registro, com o que já existia.
+  // A primeira alteração confirmada grava a versão 3, no mesmo registro, com o que já existia.
   await insertFromCatalog(page, "Sala de estar", "Sofá");
   await expect(status(page)).toHaveText(SAVED);
   const after = await record(page);
@@ -218,13 +219,13 @@ test("a versão 1 abre sem objetos e nada é gravado até a primeira alteração
     project: unknown;
     objects: unknown[];
   };
-  expect(file.formatVersion).toBe(2);
+  expect(file.formatVersion).toBe(3);
   expect(file.objects).toHaveLength(1);
   const oldFile = JSON.parse(text) as { project: unknown };
   expect(file.project).toEqual(oldFile.project);
 });
 
-test("falha na primeira gravação da versão 2 mantém o registro da versão 1 e avisa (EC-62)", async ({
+test("falha na primeira gravação da versão 3 mantém o registro da versão 1 e avisa (EC-62)", async ({
   page,
 }) => {
   const text = versionOneText();
@@ -252,7 +253,7 @@ test("falha na primeira gravação da versão 2 mantém o registro da versão 1 
   await expect(status(page)).toHaveText(SAVED);
   const saved = await record(page);
   expect(saved?.revision).toBe(5);
-  expect(JSON.parse(saved?.text ?? "{}")).toMatchObject({ formatVersion: 2 });
+  expect(JSON.parse(saved?.text ?? "{}")).toMatchObject({ formatVersion: 3 });
 });
 
 test("objeto inválido ou versão que o app não conhece: nada abre, nada é apagado, o texto diz o que houve (FR-175, R-13)", async ({
@@ -272,7 +273,7 @@ test("objeto inválido ou versão que o app não conhece: nada abre, nada é apa
 
   const future: Stored = {
     revision: 9,
-    text: JSON.stringify({ format: "reforma3d-house", formatVersion: 3 }),
+    text: JSON.stringify({ format: "reforma3d-house", formatVersion: 4 }),
   };
   await seed(page, future);
   await page.reload();

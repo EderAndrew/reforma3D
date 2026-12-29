@@ -1,5 +1,6 @@
 import { referenceHouse } from "@repo/geometry/fixtures/reference-house";
 import { describe, expect, it } from "vitest";
+import { addPaint, apply, applyE1, openWith } from "../tests/budget-house.ts";
 import { proposeEdit } from "./edits.ts";
 import {
   charactersIn,
@@ -163,5 +164,46 @@ describe("capacidade (FR-115)", () => {
     expect(charactersIn(after) - charactersIn(history)).toBe(
       JSON.stringify(sameProject.appearance).length,
     );
+  });
+});
+
+describe("passos de orçamento (SPEC-007, FR-150)", () => {
+  const painted = () => apply(openWith(), addPaint, applyE1);
+
+  it("um passo só de orçamento custa só a parte nova", () => {
+    const start = startHistory(openWith());
+    const after = record(start, apply(start.present, addPaint), "cadastrar");
+    expect(charactersIn(after) - charactersIn(start)).toBe(
+      JSON.stringify(after.present.budget).length,
+    );
+    expect(undo(after)?.present).toEqual(start.present);
+  });
+
+  it("G2: desfazer a altura volta a E1 e refazer volta a G1, com o mesmo orçamento", () => {
+    const e1 = painted();
+    const g1 = apply(e1, { type: "all-walls-height", heightMm: 2900 });
+    expect(g1.budget).toBe(e1.budget);
+    const history = record(startHistory(e1), g1, "altura");
+    const back = undo(history);
+    if (!back) throw new Error("Há um passo.");
+    expect(back.present).toEqual(e1);
+    expect(redo(back)?.present).toEqual(g1);
+  });
+
+  it("uma recusa mantém o que havia para refazer", () => {
+    const e1 = painted();
+    const removed = apply(e1, {
+      type: "budget-material-remove",
+      materialId: "material-1",
+    });
+    const back = undo(record(startHistory(e1), removed, "remover"));
+    if (!back) throw new Error("Há um passo.");
+    const refused = proposeEdit(back.present, {
+      type: "budget-material-remove",
+      materialId: "material-9",
+    });
+    expect(refused.ok).toBe(false);
+    expect(back.future.map(({ label }) => label)).toEqual(["remover"]);
+    expect(redo(back)?.present.budget).toEqual(removed.budget);
   });
 });

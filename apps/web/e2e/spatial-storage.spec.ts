@@ -49,6 +49,7 @@ function versionOne(): string {
   const file = JSON.parse(houseText([])) as Record<string, unknown>;
   file.formatVersion = 1;
   delete file.objects;
+  delete file.budget;
   return JSON.stringify(file);
 }
 

@@ -1,6 +1,7 @@
 import type { Analysis } from "@repo/geometry/analysis";
 import type { Project } from "@repo/geometry/project";
 import type { FurnitureObject } from "@repo/furniture/object";
+import type { Budget } from "@repo/materials-budget/budget";
 import type { Appearance } from "./appearance.ts";
 
 /** A marca de uma casa conferida. Uso interno: só quem valida pode montar uma. */
@@ -14,6 +15,8 @@ export interface CheckedHouse {
   readonly appearance: Appearance;
   /** Em ordem de identidade. Não passam pelo Geometry Core e não dependem do projeto (SC-013). */
   readonly objects: readonly FurnitureObject[];
+  /** Só o que a pessoa informou. Quantidades e custos são derivados e não entram aqui (SPEC-007, ADR-0015). */
+  readonly budget: Budget;
   readonly [checked]: true;
 }
 
@@ -26,4 +29,6 @@ export const assembleHouse = (
   analysis: Analysis,
   appearance: Appearance,
   objects: readonly FurnitureObject[],
-): CheckedHouse => ({ project, analysis, appearance, objects }) as CheckedHouse;
+  budget: Budget,
+): CheckedHouse =>
+  ({ project, analysis, appearance, objects, budget }) as CheckedHouse;

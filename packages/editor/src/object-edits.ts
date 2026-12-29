@@ -458,6 +458,7 @@ export function proposeObjectEdit(house: House, edit: ObjectEdit): EditResult {
     house.analysis,
     house.appearance,
     withChange(house.objects, targetId, after),
+    house.budget,
   );
   if (!checkObjectIntent(house, next, edit))
     return {

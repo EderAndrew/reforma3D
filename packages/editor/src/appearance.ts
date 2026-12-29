@@ -3,6 +3,7 @@ import { MAX_ID_LENGTH } from "@repo/geometry/limits";
 import type { Project, WallSide } from "@repo/geometry/project";
 import { z } from "zod";
 import { MAX_COLORS } from "./limits.ts";
+import { keyOfStretch, stretchKeysOf } from "./stretches.ts";
 
 /**
  * Cores escolhidas pela pessoa (SPEC-004, ADR-0010). Ficam fora do projeto geométrico e só guardam o que foi escolhido:
@@ -171,16 +172,7 @@ export function checkAppearance(
   if (hasRepeated(wallKeys) || hasRepeated(floorKeys))
     return refuse("repeated");
 
-  const stretches = new Set([
-    ...project.rooms.flatMap(({ id, walls: faces }) =>
-      faces.map((face) => keyOfStretch({ ...face, roomId: id })),
-    ),
-    ...surfaces.flatMap(({ wallId, side, space }) =>
-      side !== null && space.kind === "exterior"
-        ? [keyOfStretch({ wallId, side, roomId: null })]
-        : [],
-    ),
-  ]);
+  const stretches = stretchKeysOf(project, { surfaces });
   const rooms = new Set(project.rooms.map(({ id }) => id));
   if (
     !wallKeys.every((key) => stretches.has(key)) ||
@@ -196,13 +188,6 @@ export function checkAppearance(
     },
   };
 }
-
-/** Identificadores são texto livre: em JSON, nenhum separador se confunde com eles. */
-const keyOfStretch = ({
-  wallId,
-  side,
-  roomId,
-}: Omit<WallColor, "color">): string => JSON.stringify([wallId, side, roomId]);
 
 const hasRepeated = (keys: readonly string[]): boolean =>
   new Set(keys).size < keys.length;
