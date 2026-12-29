@@ -28,6 +28,7 @@ pnpm workspaces com Turborepo: uma aplicação, um pacote de geometria, um de ed
 | `packages/editor/` (`@repo/editor`)                         | Alterações, histórico e aparência da casa, sem framework. Veja [Editor](#editor)                                  |
 | `packages/furniture/` (`@repo/furniture`)                   | Catálogo, objeto, orientação e formas da mobília, sem framework. Veja [Mobília](#mobília)                         |
 | `packages/spatial-validation/` (`@repo/spatial-validation`) | O que o sistema confere entre os elementos da casa, sem framework. Veja [Validação espacial](#validação-espacial) |
+| `packages/materials-budget/` (`@repo/materials-budget`)     | Materiais, quantidades e custo, sem framework. Veja [Materiais e orçamento](#materiais-e-orçamento)               |
 | `scripts/`                                                  | Verificações da raiz (licenças)                                                                                   |
 | `docs/`                                                     | Arquitetura, design system, referências de design e ADRs                                                          |
 | `specs/`                                                    | Specs, planos, tarefas e evidências (Spec Kit)                                                                    |
@@ -181,6 +182,19 @@ apps/web → spatial-validation → furniture
                               → geometry
 ```
 
+## Materiais e orçamento
+
+`packages/materials-budget` (SPEC-007, [ADR-0014](adr/0014-dinheiro-e-quantidades-exatas.md)) recebe `{ project, analysis, budget, objects }` e devolve, por funções puras, quantas embalagens comprar e quanto custam. Só importa `@repo/geometry`, o subcaminho `catalog` de `@repo/furniture`, `zod` e ele mesmo. O uso está no [README do pacote](../packages/materials-budget/README.md).
+
+- **Derivado**: o resultado sai da casa atual. Nada é gravado e a entrada não muda.
+- **Exato**: dinheiro em centavos inteiros; a conta das embalagens e a divisão do custo usam `BigInt`. As medidas vêm do Geometry Core, sem segunda dedução de vãos.
+- **Estado atual**: só a tinta é calculada, e nenhuma tela ou outro pacote usa este ainda. O editor passa a guardar o orçamento na casa no PR 2 da SPEC-007.
+
+```text
+materials-budget → furniture (catalog)
+                 → geometry
+```
+
 ## Fluxo de imports
 
 Os imports seguem uma única direção:
@@ -196,7 +210,7 @@ Para evitar ciclos:
 - Não há arquivos `index.ts` que reexportam módulos. Importe do arquivo que define o símbolo.
 - `packages/*` nunca importa de `apps/*`.
 
-Em `packages/geometry`, `packages/furniture`, `packages/editor`, `packages/renderer` e `packages/spatial-validation`, o lint verifica tudo isso, inclusive ciclos. Em `apps/web`, continua sendo uma convenção
+Em `packages/geometry`, `packages/furniture`, `packages/editor`, `packages/renderer`, `packages/spatial-validation` e `packages/materials-budget`, o lint verifica tudo isso, inclusive ciclos. Em `apps/web`, continua sendo uma convenção
 conferida na revisão.
 
 ## Convenções de código

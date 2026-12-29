@@ -64,3 +64,27 @@ Nenhuma na abertura com 200 móveis nem nas operações. No arraste, **uma de 24
 - Nas três execuções, o Chrome não fechou depois do último teste, como na SPEC-006. Os três testes já tinham passado e publicado os números, e os processos foram encerrados à parte. Por isso o comando terminou com erro.
 - A execução 1 ficou parada nesse ponto por cerca de 1h30, e as execuções 2 e 3 vieram depois dessa pausa.
 - Esta base é uma referência. A comparação que decide a meta intercala a `main` e a versão final na mesma sessão.
+
+## Cálculo, K1 a K3 (T024, SC-016)
+
+Medido em 2026-12-29, PR 1 (etapa 007.0): Apple M4, macOS 27.3.1, Node 26.15.0, na tomada. Sem navegador. Comando: `pnpm --filter @repo/materials-budget bench --disableConsoleIntercept`.
+
+Só `calculateBudget`, da chamada ao retorno, com a análise da casa já pronta. Casa e análise novas em cada amostra.
+
+- **K1**: Casa F com 200 objetos com preço, tinta em todo trecho (24 aplicações) e piso em todo ambiente. 200 amostras depois de 20 de aquecimento.
+- **K2**: malha de 200 paredes com 200 vãos e 50 ambientes, 100 materiais (50 tintas e 50 revestimentos), uma tinta e um revestimento em cada trecho (376 aplicações). 100 amostras depois de 10.
+- **K3**: grade de 992 encontros, com os mesmos materiais. Não declara ambientes, e só as faces de fora viram trechos (8 aplicações). 100 amostras depois de 10.
+
+Cada célula traz mediana / p95 / máximo, em ms. Carga de 1 min no início de cada execução: 2,58; 2,49; 2,45.
+
+| Caso | 1                  | 2                  | 3                  | Referência (p95) | Meta (p95) |
+| ---- | ------------------ | ------------------ | ------------------ | ---------------- | ---------- |
+| K1   | 0,04 / 0,06 / 0,15 | 0,04 / 0,07 / 0,18 | 0,04 / 0,07 / 0,22 | **0,07 ms**      | 16 ms      |
+| K2   | 2,59 / 3,12 / 3,92 | 2,48 / 2,87 / 3,35 | 2,54 / 2,95 / 8,50 | **2,95 ms**      | 50 ms      |
+| K3   | 1,53 / 2,57 / 5,08 | 1,51 / 2,31 / 3,49 | 1,50 / 2,32 / 3,96 | **2,32 ms**      | 50 ms      |
+
+### Ressalvas
+
+- Só a tinta é calculada nesta etapa. Pisos, revestimentos e objetos entram na casa medida, mas saem como `not-yet` ou não são somados. K1 volta a ser medido nos PRs 4, 5, 6 e 7, e K2 e K3 nos PRs 6 e 7.
+- K3 exercita pouco o cálculo, por ter poucos trechos aplicáveis. O pior caso aqui é o K2.
+- K2 não chega às 3.000 aplicações do limite: a malha só tem 376 combinações de trecho com tinta ou revestimento.
