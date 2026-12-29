@@ -14,10 +14,17 @@ import {
 } from "@repo/furniture/object";
 import type { FurnitureTypeId } from "@repo/furniture/catalog";
 import { MAX_NAME_LENGTH } from "@repo/geometry/limits";
+import {
+  type Budget,
+  checkBudget,
+  type ObjectPrice,
+} from "@repo/materials-budget/budget";
 import { assembleHouse } from "./assemble.ts";
 import { isColor } from "./appearance.ts";
+import { budgetRefsOf, emptied } from "./budget-refs.ts";
 import type { EditEffects, EditResult, Rejection } from "./edits.ts";
 import type { House } from "./house.ts";
+import { differencesOf } from "./intent.ts";
 import { byId } from "./order.ts";
 import {
   insertionPointOf,
@@ -123,6 +130,68 @@ function changedFields(
 
 const clean = (value: number): number => value + 0;
 
+const SIZE_FIELDS: readonly (keyof FurnitureObject)[] = [
+  "widthMm",
+  "depthMm",
+  "heightMm",
+];
+
+/** Só a medida conta: a origem (`sizeOrigin`) e a posição podem mudar sem pedir conferência (G-11). */
+const sizeChanged = (
+  before: FurnitureObject,
+  after: FurnitureObject,
+): boolean =>
+  changedFields(before, after).some((field) => SIZE_FIELDS.includes(field));
+
+const priceIn = (house: House, objectId: string): ObjectPrice | undefined =>
+  house.budget.objectPrices.find((item) => item.objectId === objectId);
+
+/** Todo item tem preço ou marca: comparar os três campos também separa "sem item" de "com item". */
+const samePrice = (a?: ObjectPrice, b?: ObjectPrice): boolean =>
+  a?.priceCents === b?.priceCents &&
+  a?.needsReview === b?.needsReview &&
+  a?.notBuying === b?.notBuying;
+
+/** No orçamento, uma operação de objeto só muda o preço do objeto citado, e como o ciclo do preço manda. */
+function keptBudget(
+  before: House,
+  after: House,
+  edit: ObjectEdit,
+  target: string,
+): boolean {
+  const { materials, walls, rooms, links, objectPrices } = differencesOf(
+    before.budget,
+    after.budget,
+  );
+  if (
+    [materials, walls, rooms, links].some((part) => part.changed.length > 0) ||
+    objectPrices.changed.some(({ objectId }) => objectId !== target)
+  )
+    return false;
+  const old = priceIn(before, target);
+  const current = priceIn(after, target);
+  switch (edit.type) {
+    case "object-insert":
+    case "object-remove":
+      return current === undefined;
+    case "object-duplicate":
+      return samePrice(current, priceIn(before, edit.objectId));
+    case "object-size":
+    case "object-restore-size": {
+      const was = before.objects.find(({ id }) => id === target);
+      const now = after.objects.find(({ id }) => id === target);
+      const review =
+        was !== undefined &&
+        now !== undefined &&
+        old?.priceCents !== undefined &&
+        sizeChanged(was, now);
+      return samePrice(current, review ? { ...old, needsReview: true } : old);
+    }
+    default:
+      return samePrice(current, old);
+  }
+}
+
 /** Todos os desvios ficam aqui: o que cada operação pode mudar no objeto citado (data-model.md § Edit). */
 function allowedFields(edit: ObjectEdit): readonly (keyof FurnitureObject)[] {
   switch (edit.type) {
@@ -153,7 +222,8 @@ function allowedFields(edit: ObjectEdit): readonly (keyof FurnitureObject)[] {
 
 /**
  * Segunda conferência de uma alteração de objeto (ADR-0009): o projeto, a análise e a aparência são os mesmos; só o
- * objeto citado (ou o novo, ou o removido) é diferente, e só nos campos que a operação declara. `true` = respeitou.
+ * objeto citado (ou o novo, ou o removido) é diferente, e só nos campos que a operação declara. No orçamento, só muda
+ * o preço dele. `true` = respeitou.
  */
 export function checkObjectIntent(
   before: House,
@@ -174,7 +244,8 @@ export function checkObjectIntent(
     edit.type === "object-insert" || edit.type === "object-duplicate"
       ? [...now.keys()].find((id) => !was.has(id))
       : edit.objectId;
-  if (target === undefined) return false;
+  if (target === undefined || !keptBudget(before, after, edit, target))
+    return false;
   const expectedSize =
     before.objects.length + (adds ? 1 : edit.type === "object-remove" ? -1 : 0);
   if (after.objects.length !== expectedSize || now.size !== expectedSize)
@@ -426,6 +497,66 @@ function withChange(
   return Object.freeze((after ? [...rest, after] : rest).toSorted(byId));
 }
 
+/**
+ * data-model.md § Ciclo do preço de um objeto: o único lugar em que uma operação de objeto mexe no orçamento, no mesmo
+ * passo (R-05). Sem nada a ajustar, devolve o mesmo orçamento. `null`: a cópia não passou na conferência.
+ */
+function budgetAfter(
+  house: House,
+  edit: ObjectEdit,
+  objects: readonly FurnitureObject[],
+  target: string,
+): Budget | null {
+  const { budget } = house;
+  const withPrices = (objectPrices: readonly ObjectPrice[]): Budget =>
+    emptied({ ...budget, objectPrices });
+  switch (edit.type) {
+    case "object-remove": {
+      const item = priceIn(house, target);
+      return item
+        ? withPrices(budget.objectPrices.filter((other) => other !== item))
+        : budget;
+    }
+    case "object-duplicate": {
+      const source = priceIn(house, edit.objectId);
+      if (!source) return budget;
+      // A ordem das identidades é a do modelo: quem a dá é a própria conferência.
+      const checked = checkBudget(
+        {
+          ...budget,
+          objectPrices: [
+            ...budget.objectPrices,
+            { ...source, objectId: target },
+          ],
+        },
+        budgetRefsOf(house.project, house.analysis, objects),
+      );
+      return checked.ok ? checked.budget : null;
+    }
+    case "object-size":
+    case "object-restore-size": {
+      const item = priceIn(house, target);
+      const was = house.objects.find(({ id }) => id === target);
+      const now = objects.find(({ id }) => id === target);
+      if (
+        item?.priceCents === undefined ||
+        item.needsReview ||
+        !was ||
+        !now ||
+        !sizeChanged(was, now)
+      )
+        return budget;
+      return withPrices(
+        budget.objectPrices.map((other) =>
+          other === item ? { ...item, needsReview: true } : other,
+        ),
+      );
+    }
+    default:
+      return budget;
+  }
+}
+
 const EMPTY_EFFECTS = {
   resizedRoomIds: [],
   repositionedOpeningIds: [],
@@ -453,18 +584,21 @@ export function proposeObjectEdit(house: House, edit: ObjectEdit): EditResult {
       return { ok: true, unchanged: true };
   }
 
+  const unintended = (): EditResult => ({
+    ok: false,
+    rejection: reject("unintended-change", refOf(targetId)),
+  });
+  const objects = withChange(house.objects, targetId, after);
+  const budget = budgetAfter(house, edit, objects, targetId);
+  if (!budget) return unintended();
   const next = assembleHouse(
     house.project,
     house.analysis,
     house.appearance,
-    withChange(house.objects, targetId, after),
-    house.budget,
+    objects,
+    budget,
   );
-  if (!checkObjectIntent(house, next, edit))
-    return {
-      ok: false,
-      rejection: reject("unintended-change", refOf(targetId)),
-    };
+  if (!checkObjectIntent(house, next, edit)) return unintended();
   const effects: EditEffects = {
     kind: "objects",
     ...EMPTY_EFFECTS,

@@ -152,8 +152,8 @@ description: "Task list for SPEC-007 — Materials & Budget Engine"
 
 **Independent Test**: a tabela "Ciclo do preço" de `data-model.md`, sem tela.
 
-- [ ] T043 [US5] Escrever em `ED/src/object-edits.test.ts`: duplicar copia preço e marcas; inserir nunca herda, nem com identidade reutilizada (EC-34); medida diferente marca `ObjectPrice.needsReview` de `data-model.md`, e medida igual não; mover, girar, elevar, renomear e colorir mantêm a mesma referência; remover tira o item; desfazer e refazer (G-11, G-16)
-- [ ] T044 [US5] Ajustar o preço numa só função em `ED/src/object-edits.ts`, chamada pelas operações de objeto, e estender `checkObjectIntent` em `ED/src/objects.ts` (R-05)
+- [x] T043 [US5] Escrever em `ED/src/object-edits.test.ts`: duplicar copia preço e marcas; inserir nunca herda, nem com identidade reutilizada (EC-34); medida diferente marca `ObjectPrice.needsReview` de `data-model.md`, e medida igual não; mover, girar, elevar, renomear e colorir mantêm a mesma referência; remover tira o item; desfazer e refazer (G-11, G-16)
+- [x] T044 [US5] Ajustar o preço numa só função em `ED/src/object-edits.ts`, chamada pelas operações de objeto, e estender `checkObjectIntent` em `ED/src/objects.ts` (R-05)
 
 ---
 
