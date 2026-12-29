@@ -54,8 +54,8 @@ export interface PlaceCents {
   readonly cents: number;
 }
 
-/** Pelo código de cada caractere, sem regra de idioma, com o lado de fora por último. */
-function byPlace({ key: a }: PlaceBase, { key: b }: PlaceBase): number {
+/** Pelo código de cada caractere, sem regra de idioma, com o lado de fora (`null`) por último. */
+export function comparePlaces(a: string | null, b: string | null): number {
   if (a === null || b === null) return Number(a === null) - Number(b === null);
   return a < b ? -1 : a > b ? 1 : 0;
 }
@@ -68,12 +68,14 @@ export function splitCents(
   totalCents: number,
   places: readonly PlaceBase[],
 ): PlaceCents[] {
-  const weighed = places.toSorted(byPlace).map(({ key, base }) => {
-    const weight = toGrid(base);
-    // Quem chama já contou as embalagens com a soma destas bases.
-    if (weight === null) throw new Error("base fora da conta");
-    return { key, weight };
-  });
+  const weighed = places
+    .toSorted((a, b) => comparePlaces(a.key, b.key))
+    .map(({ key, base }) => {
+      const weight = toGrid(base);
+      // Quem chama já contou as embalagens com a soma destas bases.
+      if (weight === null) throw new Error("base fora da conta");
+      return { key, weight };
+    });
   const sum = weighed.reduce((total, { weight }) => total + weight, 0n);
   if (sum === 0n) return weighed.map(({ key }) => ({ key, cents: 0 }));
 

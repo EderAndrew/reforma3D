@@ -3,6 +3,7 @@ import type { Project } from "@repo/geometry/project";
 import type { FurnitureTypeId } from "@repo/furniture/catalog";
 import { wallBases, type MaterialBases } from "./bases.ts";
 import type { Budget, Material, MaterialType, Paint } from "./budget.ts";
+import { consolidate, type BudgetReport } from "./consolidate.ts";
 import { countPackages } from "./exact.ts";
 import { BASE_RESIDUE_MM2 } from "./limits.ts";
 
@@ -13,6 +14,15 @@ import { BASE_RESIDUE_MM2 } from "./limits.ts";
 
 export type { DivergentDimension, LeftOutFreeEnd } from "./bases.ts";
 export type { SurfaceMeasure, WallBase } from "./bases.ts";
+export type {
+  BudgetReport,
+  CategoryCost,
+  MaterialShare,
+  Pending,
+  PendingReason,
+  PlaceCost,
+  SplitMaterialReport,
+} from "./consolidate.ts";
 
 export interface BudgetInput {
   readonly project: Project;
@@ -63,20 +73,16 @@ export interface MaterialReport extends MaterialBases {
   readonly costCents: number | null;
 }
 
-export interface BudgetReport {
-  /** Na ordem do orçamento. */
-  readonly materials: readonly MaterialReport[];
-}
-
 export function calculateBudget(input: BudgetInput): BudgetReport {
   const { budget } = input;
-  return {
-    materials: budget.materials.map((material) =>
-      material.type === "paint"
+  return consolidate(
+    budget.materials.map((material) => ({
+      ...(material.type === "paint"
         ? paintReport(input, material)
-        : otherReport(budget, material),
-    ),
-  };
+        : otherReport(budget, material)),
+      priceCents: material.priceCents,
+    })),
+  );
 }
 
 const NOTHING = {

@@ -96,12 +96,12 @@ description: "Task list for SPEC-007 — Materials & Budget Engine"
 
 ### Tests
 
-- [ ] T020 [P] [US6] Escrever `PKG/src/consolidate.test.ts`: E1 a E5, J4, J5 e J15; os exemplos M-01 a M-11 da spec que são de tinta (SC-002); nomes iguais não se juntam (EC-21); lado de fora por último
-- [ ] T021 [P] [US6] Escrever `PKG/tests/properties.test.ts` com `fast-check`: 10.000 combinações iguais à conta em frações exatas com o resíduo e o mínimo do FR-062 (SC-003), mesmo resultado em qualquer ordem e idioma (NFR-002), as cinco garantias de [precision.md](./contracts/precision.md), entrada não alterada (FR-002), soma máxima exata (SEC-006) e total nunca mostrado se as partes não somam (EC-57)
+- [x] T020 [P] [US6] Escrever `PKG/src/consolidate.test.ts`: E1 a E5, J4, J5 e J15; os exemplos M-01 a M-11 da spec que são de tinta (SC-002); nomes iguais não se juntam (EC-21); lado de fora por último
+- [x] T021 [P] [US6] Escrever `PKG/tests/properties.test.ts` com `fast-check`: 10.000 combinações iguais à conta em frações exatas com o resíduo e o mínimo do FR-062 (SC-003), mesmo resultado em qualquer ordem e idioma (NFR-002), as cinco garantias de [precision.md](./contracts/precision.md), entrada não alterada (FR-002), soma máxima exata (SEC-006) e total nunca mostrado se as partes não somam (EC-57)
 
 ### Implementation
 
-- [ ] T022 [US6] Somar as bases antes da margem, dividir o custo e montar `categories`, `places`, `pending`, `knownTotalCents` e `state` em `PKG/src/calculate.ts`, conferindo as somas (RC-08 a RC-10, UN-01 a UN-04, FR-060 a FR-063, FR-070 a FR-072, FR-074, FR-075)
+- [x] T022 [US6] Somar as bases antes da margem, dividir o custo e montar `categories`, `places`, `pending`, `knownTotalCents` e `state` em `PKG/src/calculate.ts`, conferindo as somas (RC-08 a RC-10, UN-01 a UN-04, FR-060 a FR-063, FR-070 a FR-072, FR-074, FR-075)
 
 ---
 
