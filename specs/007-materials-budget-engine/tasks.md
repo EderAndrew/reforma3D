@@ -107,9 +107,9 @@ description: "Task list for SPEC-007 — Materials & Budget Engine"
 
 ## Fechamento do PR 1 (etapa 007.0)
 
-- [ ] T023 [P] Escrever `PKG/tests/public-contract.test.ts`, `PKG/tests/readme-example.test.ts` e `PKG/README.md`
-- [ ] T024 [P] Escrever `PKG/bench/calculate.bench.ts` com K1, K2 e K3 e registrar em `VAL/performance.md` (SC-016)
-- [ ] T025 Atualizar `docs/architecture.md` e `CLAUDE.md` com o pacote e as barreiras, e registrar comandos, resultados e o que não foi conferido em `VAL/stage-0.md`
+- [x] T023 [P] Escrever `PKG/tests/public-contract.test.ts`, `PKG/tests/readme-example.test.ts` e `PKG/README.md`
+- [x] T024 [P] Escrever `PKG/bench/calculate.bench.ts` com K1, K2 e K3 e registrar em `VAL/performance.md` (SC-016)
+- [x] T025 Atualizar `docs/architecture.md` e `CLAUDE.md` com o pacote e as barreiras, e registrar comandos, resultados e o que não foi conferido em `VAL/stage-0.md`
 
 **Checkpoint PR 1**: 007.0 conclui pelos critérios de [delivery-stages.md](./delivery-stages.md). Nada visível. **Parar antes do merge.**
 
