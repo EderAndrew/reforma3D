@@ -7,7 +7,10 @@ import type {
   WallStretch,
 } from "@repo/editor/appearance";
 import {
+  type BudgetEdit,
+  type BudgetEffects,
   type Edit,
+  type MaterialDraft,
   type EditResult,
   type ObjectChange,
   type ObjectEdit,
@@ -101,6 +104,10 @@ describe("subcaminhos", () => {
   it.each([
     "@repo/editor",
     "@repo/editor/assemble",
+    "@repo/editor/budget-edits",
+    "@repo/editor/budget-refs",
+    "@repo/editor/house-text",
+    "@repo/editor/stretches",
     "@repo/editor/intent",
     "@repo/editor/object-edits",
     "@repo/editor/open",
@@ -119,8 +126,9 @@ describe("subcaminhos", () => {
       ...[Edit, EditResult],
       ...[History, HistoryStep],
       ...[ObjectEdit, ObjectChange, ObjectRef, ObjectGroup, Rejection],
+      ...[BudgetEdit, BudgetEffects, MaterialDraft],
     ];
-    expect<Contract["length"]>(16).toBe(16);
+    expect<Contract["length"]>(19).toBe(19);
   });
 });
 
@@ -131,6 +139,25 @@ const EDITS: readonly Edit[] = [
     type: "wall-color",
     targets: [{ wallId: "east", side: "left", roomId: "room" }],
     color: "#a0c4ff",
+  },
+  {
+    type: "budget-material-add",
+    material: {
+      type: "paint",
+      name: "Tinta",
+      yieldMm2: 10_000_000,
+      yieldPer: "liter",
+      yieldBasis: "coat",
+      coats: 2,
+      contentMl: 3600,
+      marginPerMille: 100,
+      priceCents: 9500,
+    },
+  },
+  {
+    type: "budget-apply-walls",
+    materialId: "material-1",
+    stretches: [{ wallId: "east", side: "left", roomId: "room" }],
   },
 ];
 
@@ -159,10 +186,13 @@ describe("a mesma sequência", () => {
 
     expect(second.present.project).toEqual(first.present.project);
     expect(second.present.appearance).toEqual(first.present.appearance);
+    expect(second.present.budget).toEqual(first.present.budget);
     expect(first.past.map(({ label }) => label)).toEqual([
       "wall-size",
       "room-name",
       "wall-color",
+      "budget-material-add",
+      "budget-apply-walls",
     ]);
     expect(openedHouse().project).toEqual(before.project);
   });
@@ -176,6 +206,7 @@ describe("a mesma sequência", () => {
     if (!back) throw new Error("faltou um passo");
     expect(back.present.project).toEqual(openedHouse().project);
     expect(back.present.appearance).toEqual(openedHouse().appearance);
+    expect(back.present.budget).toEqual(openedHouse().budget);
     expect(undo(back)).toBeNull();
 
     const forward = EDITS.reduce<History | null>(
@@ -198,6 +229,7 @@ describe("a casa editada, gravada e lida de novo", () => {
 
     expect(reread.house.project).toEqual(present.project);
     expect(reread.house.appearance).toEqual(present.appearance);
+    expect(reread.house.budget).toEqual(present.budget);
     expect(reread.house.analysis).toEqual(present.analysis);
     expect(writeHouse(reread.house)).toEqual(written);
   });

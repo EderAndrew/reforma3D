@@ -159,8 +159,8 @@ description: "Task list for SPEC-007 — Materials & Budget Engine"
 
 ## Fechamento do PR 2 (etapa 007.1)
 
-- [ ] T045 Atualizar `ED/README.md`, `ED/tests/public-contract.test.ts`, `SECURITY.md` (arquivo hostil, migração, limites e a limitação herdada de tamanho), `docs/architecture.md` e `CLAUDE.md`
-- [ ] T046 Medir abertura contra a `main`, gravar e ler a versão 3, custo da A-10 com um e dois textos, e as quatro casas no limite com o formato real (V-04), em `VAL/performance.md`; fechar `VAL/stage-1.md`. Conferir o texto novo da gravação com as três ferramentas de design em `VAL/design-pr2.md`
+- [x] T045 Atualizar `ED/README.md`, `ED/tests/public-contract.test.ts`, `SECURITY.md` (arquivo hostil, migração, limites e a limitação herdada de tamanho), `docs/architecture.md` e `CLAUDE.md`
+- [x] T046 Medir abertura contra a `main`, gravar e ler a versão 3, custo da A-10 com um e dois textos, e as quatro casas no limite com o formato real (V-04), em `VAL/performance.md`; fechar `VAL/stage-1.md`. Conferir o texto novo da gravação com as três ferramentas de design em `VAL/design-pr2.md`
 
 **Checkpoint PR 2**: nada visível além do texto de tamanho. **Parar antes do merge.**
 

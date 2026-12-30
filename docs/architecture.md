@@ -150,8 +150,9 @@ unknown ──► openProject ──► ready ──► dados de cena ──► 
 
 `packages/editor` guarda as regras da edição por funções puras, sem navegador (SPEC-004). Quem guarda o estado e desenha a tela é `apps/web/features/house-viewer/editor`. O uso de cada função e o limite de cada entrada estão em [`packages/editor/README.md`](../packages/editor/README.md), e um teste (`tests/public-contract.test.ts`) fixa os símbolos exportados.
 
-- **Dependências**: `apps/web → editor → geometry` e `apps/web → renderer → geometry`, e os dois também importam `@repo/furniture`. O editor e o renderer não se conhecem, e o Geometry Core não conhece nenhum dos três. O lint do editor recusa `react`, `three` e `@repo/renderer`.
-- **Objetos (SPEC-005)**: a casa guarda `objects`, que não passam pelo Geometry Core. Uma operação de objeto mantém projeto, análise e aparência como as mesmas referências, e as da SPEC-004 mantêm `objects`. O arquivo da casa está na versão 2 e lê a 1 ([ADR-0012](adr/0012-arquivo-da-casa-versao-2-com-objetos.md)).
+- **Dependências**: `apps/web → editor → geometry` e `apps/web → renderer → geometry`, e os dois também importam `@repo/furniture`. O editor também importa os subcaminhos `budget` e `limits` de `@repo/materials-budget`, e nunca o cálculo. O editor e o renderer não se conhecem, e o Geometry Core não conhece nenhum dos três. O lint do editor recusa `react`, `three` e `@repo/renderer`.
+- **Objetos (SPEC-005)**: a casa guarda `objects`, que não passam pelo Geometry Core. Uma operação de objeto mantém projeto, análise e aparência como as mesmas referências, e as da SPEC-004 mantêm `objects`. O arquivo da casa passou à versão 2 ([ADR-0012](adr/0012-arquivo-da-casa-versao-2-com-objetos.md)).
+- **Orçamento (SPEC-007)**: a casa guarda `budget`, com o mesmo histórico e a mesma gravação. As 11 operações `budget-*` mantêm projeto, análise, aparência e objetos como as mesmas referências, e o preço de um objeto acompanha as operações dele no mesmo passo. O arquivo está na versão 3 e lê a 1 e a 2 ([ADR-0015](adr/0015-orcamento-na-casa-e-versao-3.md)).
 - **Casa**: `openHouse`, em `/house`, valida o projeto e devolve a casa já analisada. `proposeEdit`, em `/edits`, devolve uma casa nova ou uma recusa, sem mudar a anterior. `/history` desfaz e refaz, `/appearance` guarda as cores, e `/house-file` escreve e lê o arquivo da casa, o mesmo texto da gravação.
 - **Estado da aplicação**: `editor-store.ts` troca casa, cena e histórico de uma vez. A câmera e o que está sob o ponteiro ficam na cena, fora da store.
 - **Gravação e arquivo**: `editor/storage/` grava no IndexedDB, uma gravação por vez e conferindo a revisão na mesma transação (`save-queue.ts`), e baixa o arquivo (`house-download.ts`). `replace-house.ts` só troca a casa depois de gravar a nova. Nada passa por rede, cookie ou `localStorage` ([SECURITY.md](../SECURITY.md)).
@@ -188,7 +189,8 @@ apps/web → spatial-validation → furniture
 
 - **Derivado**: o resultado sai da casa atual. Nada é gravado e a entrada não muda.
 - **Exato**: dinheiro em centavos inteiros; a conta das embalagens e a divisão do custo usam `BigInt`. As medidas vêm do Geometry Core, sem segunda dedução de vãos.
-- **Estado atual**: só a tinta é calculada, e nenhuma tela ou outro pacote usa este ainda. O editor passa a guardar o orçamento na casa no PR 2 da SPEC-007.
+- **Estado atual**: só a tinta é calculada, e nenhuma tela mostra o resultado. O editor usa só o formato e a conferência (`/budget` e `/limits`) para guardar o orçamento na casa.
+- **Direção**: `apps/web → editor → materials-budget/{budget,limits}`.
 
 ```text
 materials-budget → furniture (catalog)

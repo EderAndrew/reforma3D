@@ -30,8 +30,26 @@ A casa acima do máximo não é montada com identidades longas: a malha do bench
 | `format:check`, `lint`, `check-types`, `test`, `build` | Passaram na raiz                                                                           |
 | E2E no Chromium                                        | 403 testes anteriores passaram; depois, os 7 de `budget-storage.spec.ts`, rodados sozinhos |
 
-### Pendências desta etapa
+### Fechamento (T045, T046)
 
-- **O PR 2 não pode ser integrado sem a Fase 6 (T043, T044).** Remover um objeto com preço deixa o preço solto, e a casa gravada assim não abre de novo. Nenhuma tela informa preço ainda, mas um arquivo importado pode trazê-lo.
-- O texto novo da gravação não foi conferido com as três ferramentas de design: está na T046 (`design-pr2.md`).
-- README, contrato público, `SECURITY.md`, `docs/architecture.md` e `CLAUDE.md`: T045.
+As fases 5 e 6 foram integradas juntas pelo PR #94, em 2026-12-29, com as três verificações da CI verdes. O fechamento vem depois, sem mudar código de produção: documentação, contrato público, casas no limite e medições.
+
+| Conferência, em 2026-12-29                             | Resultado                                                                                                                                 |
+| ------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `format:check`, `lint`, `check-types`, `test`, `build` | Passaram na raiz. 4.828 testes, 657 deles do editor                                                                                       |
+| E2E no Chromium, seis arquivos de gravação e arquivo   | 68 passaram. A suíte inteira não foi rodada de novo nesta máquina: fica para a CI do PR                                                   |
+| Abertura contra a `main`                               | +1,0 ms, meta de 15 ms ([performance.md](performance.md))                                                                                 |
+| Gravar e ler a versão 3                                | Dentro das metas da versão 2                                                                                                              |
+| A-10                                                   | Medida com um e dois textos, sem meta                                                                                                     |
+| V-04                                                   | Confirmada: as quatro casas no limite cabem e vão e voltam. São mais leves que as da sondagem do plano, e o motivo está em performance.md |
+| Texto da gravação                                      | Conferido com as três ferramentas ([design-pr2.md](design-pr2.md))                                                                        |
+
+### Pendências resolvidas
+
+- O preço solto ao remover um objeto, que impedia integrar a Fase 5 sozinha: resolvido na Fase 6 (T043, T044), no mesmo PR.
+
+### Não conferido
+
+- Leitor de tela, Firefox, Safari e Edge.
+- Operações na casa no limite com a tela aberta: PRs 3 e 7.
+- O aviso ao exportar ainda não cita os preços (SEC-009): T068, no PR 3.
