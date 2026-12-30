@@ -34,7 +34,7 @@ persistência é local: o editor de `/visualizacao` guarda a casa no IndexedDB d
 | Projeto → `@repo/renderer`      | Projeto a desenhar                          | `openProject` recebe `unknown` e sempre valida pelo Geometry Core. Só `ready` é desenhado               |
 | Chamador → primitivas do pacote | Pontos, segmentos e polígonos               | Números finitos, limites de coordenada e de vértices conferidos antes dos cálculos                      |
 | Registro npm → máquina de build | Código de dependências                      | Lockfile com integridade, versões exatas, auditoria e conferência de licenças                           |
-| IndexedDB → editor              | O texto da casa gravada, de qualquer aba    | Não confiável: `readHouse` confere tamanho, JSON, versão, envelope, projeto e cores                     |
+| IndexedDB → editor              | O texto da casa gravada, de qualquer aba    | Não confiável: `readHouse` confere tamanho, JSON, versão, envelope, projeto, cores, objetos e orçamento |
 | Arquivo escolhido → editor      | O arquivo que a pessoa abre e o nome dele   | Não confiável: tamanho antes de ler, `readHouse` e a cena gerada antes de perguntar. Nome só como texto |
 | Pull request → CI               | Código de terceiros, inclusive de forks     | Evento `pull_request`, token somente leitura e nenhum segredo no workflow                               |
 | Ambiente → build                | Variáveis de ambiente (nenhuma em uso hoje) | Declaração obrigatória no `turbo.json`. Prefixo público documentado                                     |
@@ -144,7 +144,7 @@ depósito `houses`, chave `current`, registro `{ revision, text }`). Nada sai da
 
 - **Leitura não confiável** (SEC-002, SEC-013): todo texto passa por `readHouse` em `@repo/editor/house-file`. Até
   2.097.152 caracteres, JSON bem formado, `format` e `formatVersion` conhecidos, envelope exato (campo a mais é
-  recusa), projeto por `validateProject`, até 5.000 cores e referências existentes. A primeira falha para tudo, e
+  recusa), projeto por `validateProject`, até 5.000 cores, objetos, orçamento por `checkBudget` e referências existentes. A primeira falha para tudo, e
   nada é corrigido nem aproveitado em parte. `tests/hostile-house.test.ts` cobre `__proto__`, aninhamento extremo,
   campos a mais, versão desconhecida, cor inválida, referência inexistente e itens demais.
 - **Dado com problema nunca é apagado sozinho** (EC-48): a página oferece baixar o texto guardado, apagar e começar, ou
@@ -273,6 +273,21 @@ mudou.
   trocar de casa ou recarregar.
 - Os filtros mudam só o que a lista mostra. Eles não dispensam resultados, e o resumo continua com todos (FR-137).
 - Os nomes de ambientes nas opções do filtro entram como texto, sem HTML (SEC-007).
+
+### Orçamento na casa e versão 3 (SPEC-007, etapa 007.1)
+
+Contratos: [house-file-v3.md](specs/007-materials-budget-engine/contracts/house-file-v3.md) e [limits.md](specs/007-materials-budget-engine/contracts/limits.md); decisão na [ADR-0015](docs/adr/0015-orcamento-na-casa-e-versao-3.md). O orçamento é dado da casa: entra pelo mesmo arquivo e pela mesma gravação. Ativo novo: **materiais e preços**, que revelam gastos da pessoa. Ficam só no navegador, sem cifra, e vão junto no arquivo exportado. Nenhuma tela informa materiais ainda; um arquivo importado pode trazê-los. O aviso ao exportar ainda não cita os preços: ele muda junto com a primeira tela (T068, SEC-009). `ed:` é `packages/editor`, `mb:` é `packages/materials-budget` e `web:` é `apps/web`.
+
+| Ameaça                                                                                       | Controle                                                                                                                      | SEC                    | Teste                                                          |
+| -------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- | ---------------------- | -------------------------------------------------------------- |
+| Arquivo financeiro hostil: campo a mais, `__proto__`, unidade ou referência falsa, repetição | `checkBudget` com chaves e faixas exatas, depois do projeto e dos objetos; a primeira falha recusa tudo, sem correção         | SEC-001, 003, 004, 005 | `ed:tests/hostile-house.test.ts`, `mb:src/budget.test.ts`      |
+| Exaustão por quantidade                                                                      | 100 materiais, 3.000 aplicações e 200 ligações, contados antes de ler os itens, mais o teto de caracteres do texto            | SEC-002, 012           | `mb:src/limits.test.ts`, `ed:src/budget-size.test.ts`          |
+| Nome com controle ou direção de texto, ou que imita aviso                                    | Recusado na conferência; a recusa não repete nome nem preço. A exibição delimitada vem com a tela (SEC-008)                   | SEC-007, 009           | `mb:src/budget.test.ts`                                        |
+| Preço passar de um objeto a outro                                                            | Remover tira o preço; inserir nunca herda, nem com identidade reutilizada                                                     | SEC-001                | `ed:src/object-edits.test.ts`                                  |
+| Migração apagar ou estragar a casa antiga                                                    | Abrir a 1 ou a 2 não grava; a primeira alteração grava a 3 na transação que confere a revisão; importar grava antes de trocar | SEC-010                | `web:e2e/budget-storage.spec.ts`                               |
+| Orçamento fazer a casa não caber e parar a gravação                                          | Operação de orçamento que passa do máximo e não diminui é recusada inteira (A-10); o registro anterior fica intacto           | SEC-002, 010           | `ed:src/budget-size.test.ts`, `web:e2e/budget-storage.spec.ts` |
+
+**Limitação herdada (SPECs 004 e 005)**: edições da casa, dos móveis e das cores não são recusadas por tamanho e podem passar de 2.097.152 caracteres. A gravação então falha com o motivo na tela, o arquivo não é exportado, e **fechar a página perde o que não foi gravado**. Os limites de contagem, sozinhos, não garantem a gravação de um arquivo feito à mão com identidades de aspas ou de controle. A A-10 só cobre as operações de orçamento. Uma versão anterior do app recusa a gravação na versão 3 sem apagá-la.
 
 ## Integração contínua
 
